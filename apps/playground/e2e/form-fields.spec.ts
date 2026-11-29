@@ -1,0 +1,381 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+
+// Form fields: requirements R-28 to R-34 in docs/SPEC.md (no-JS in no-js.spec.ts).
+
+async function load(page: Page) {
+  await page.goto('/form-fields/')
+  // The React demo is hydrated and the menus have their behaviour.
+  await page.waitForFunction(
+    () =>
+      !!document.querySelector('#react-caret-menu[data-state]') &&
+      !!document.querySelector('#caret-menu[data-state]'),
+  )
+}
+
+const style = (locator: Locator, property: string) =>
+  locator.evaluate(
+    (el, name) => getComputedStyle(el).getPropertyValue(name),
+    property,
+  )
+
+/** Whether this browser, with this pointer, gets the styled open list. */
+const styledList = (page: Page) =>
+  page.evaluate(
+    () =>
+      CSS.supports('appearance: base-select') &&
+      matchMedia('(hover: hover) and (pointer: fine)').matches,
+  )
+
+const caretOf = (select: Locator) => select.locator('+ .sf-caret')
+
+test('R-28: the label names the control; hint, error and own description describe it', async ({
+  page,
+}) => {
+  await load(page)
+  await expect(page.locator('#name')).toHaveAccessibleName('Name')
+  await expect(page.locator('#name')).toHaveAccessibleDescription(
+    'As on the invoice. Used on every document.',
+  )
+  await expect(page.locator('#name')).not.toHaveAttribute('aria-invalid')
+
+  const invalid = page.locator('#invalid-select')
+  await expect(invalid).toHaveAccessibleName('Invalid select')
+  // The mark before the error is not read out where the browser supports that: the words are.
+  await expect(invalid).toHaveAccessibleDescription(
+    /^Needed for the price\. (! ?)?Choose a price group\.$/,
+  )
+  await expect(invalid).toHaveAttribute('aria-invalid', 'true')
+})
+
+test('R-28: an error that appears later is an alert and marks the control; it goes when fixed', async ({
+  page,
+}) => {
+  await load(page)
+  const size = page.locator('#react-size')
+  const alert = page.locator('#react-size-error')
+  await expect(alert).toHaveCount(0)
+  await page.locator('#react-check').click()
+  await expect(alert).toHaveRole('alert')
+  await expect(alert).toHaveText('Choose a size.')
+  await expect(size).toHaveAttribute('aria-invalid', 'true')
+  await expect(size).toHaveAccessibleDescription(/Choose a size\.$/)
+  // `ref` reached the <select> itself.
+  await expect(size).toBeFocused()
+
+  await size.selectOption('l')
+  await expect(page.locator('#react-size-value')).toHaveText('l')
+  await expect(alert).toHaveCount(0)
+  await expect(size).not.toHaveAttribute('aria-invalid')
+})
+
+test('R-29: the closed select has the kit box and caret, not the browser arrow', async ({
+  page,
+}) => {
+  await load(page)
+  const select = page.locator('#group')
+  expect(await style(select, 'appearance')).toBe(
+    (await styledList(page)) ? 'base-select' : 'none',
+  )
+  const text = page.locator('#name')
+  for (const property of [
+    'border-top-color',
+    'border-top-left-radius',
+    'height',
+  ])
+    expect(await style(select, property), property).toBe(
+      await style(text, property),
+    )
+  const box = (await select.boundingBox())!
+  const caret = (await caretOf(select).boundingBox())!
+  expect(caret.width).toBe(16)
+  expect(
+    Math.abs(box.x + box.width - 12 - 1 - (caret.x + caret.width)),
+  ).toBeLessThan(2)
+})
+
+test('R-29: a long value never runs under the caret', async ({ page }) => {
+  await load(page)
+  const select = page.locator('#long-select')
+  await select.scrollIntoViewIfNeeded()
+  // The caret's own pixels must be the same with a long value and with one letter.
+  const under = async () => {
+    const caret = (await caretOf(select).boundingBox())!
+    return page.screenshot({ clip: caret })
+  }
+  const long = await under()
+  await select.selectOption('short')
+  const short = await under()
+  expect(long.equals(short)).toBe(true)
+})
+
+for (const last of [['select'], ['field', 'caret']]) {
+  test(`the look of a select does not depend on load order (${last.join(', ')} last)`, async ({
+    page,
+  }) => {
+    // Each component brings its own CSS (decision 0006), in an order the bundler picks. The
+    // values are spelled out: the page's own order may already be the wrong one.
+    await load(page)
+    for (const name of last)
+      await page.addStyleTag({
+        path: `../../packages/core/dist/styles/${name}.css`,
+      })
+    const select = page.locator('#group')
+    const token = (name: string) =>
+      page.evaluate((property) => {
+        const probe = document.createElement('div')
+        probe.style.width = `var(${property})`
+        probe.style.position = 'absolute'
+        document.body.append(probe)
+        const width = parseFloat(getComputedStyle(probe).width)
+        probe.remove()
+        return width
+      }, name)
+    const padding = await token('--sf-field-padding')
+    const room =
+      padding +
+      (await token('--sf-caret-size')) +
+      (await token('--sf-caret-gap'))
+    expect(room).toBeGreaterThan(padding)
+    expect(await style(select, 'padding-right')).toBe(`${room}px`)
+    expect(await style(select, 'appearance')).toBe(
+      (await styledList(page)) ? 'base-select' : 'none',
+    )
+    expect(await style(caretOf(select), 'margin-right')).toBe(`${padding}px`)
+    expect(await style(caretOf(select), 'margin-left')).toBe('0px')
+  })
+}
+
+test('R-30: the open list has the kit look where supported, below when it fits; phones keep theirs', async ({
+  page,
+}, info) => {
+  await load(page)
+  const styled = await styledList(page)
+  // Phones never get it, whatever the engine supports.
+  if (info.project.name.startsWith('mobile-')) expect(styled).toBe(false)
+  if (info.project.name === 'chromium') expect(styled).toBe(true)
+  test.skip(!styled, "the browser's own list here: nothing to style")
+
+  const select = page.locator('#group')
+  // More room above than below, and enough below: a list that picks the roomier side fails.
+  await page.setViewportSize({ width: 700, height: 900 })
+  await select.evaluate((el) =>
+    window.scrollBy(0, el.getBoundingClientRect().top - 540),
+  )
+  await select.click()
+  const option = select.locator('option', { hasText: 'Shops' })
+  await expect(option).toBeVisible()
+  const box = (await select.boundingBox())!
+  const first = (await option.boundingBox())!
+  expect(box.y).toBeGreaterThan(450)
+  expect(first.y).toBeGreaterThanOrEqual(box.y + box.height)
+  expect(first.height).toBe(44)
+  expect(
+    await select.evaluate(
+      (el) => getComputedStyle(el, '::picker(select)').borderTopLeftRadius,
+    ),
+  ).toBe('8px')
+
+  await option.click()
+  await expect(select).toHaveValue('shops')
+})
+
+test('R-31: the form submits, resets and validates the native controls', async ({
+  page,
+}) => {
+  await load(page)
+  const form = page.locator('#demo-form')
+  const values = () =>
+    form.evaluate((el) =>
+      Object.fromEntries(new FormData(el as HTMLFormElement)),
+    )
+  expect(await values()).toEqual({
+    name: '',
+    group: 'restaurants',
+    plan: 'free',
+    message: 'Hello',
+  })
+  const valid = () =>
+    form.evaluate((el) => (el as HTMLFormElement).checkValidity())
+  expect(await valid()).toBe(false)
+
+  await page.locator('#name').fill('Jana')
+  await page.locator('#group').selectOption('public')
+  await page.locator('#plan').selectOption('pro')
+  expect(await valid()).toBe(true)
+  expect(await values()).toMatchObject({
+    name: 'Jana',
+    group: 'public',
+    plan: 'pro',
+  })
+  await expect(page.locator('#plan option[value="team"]')).toBeDisabled()
+  await expect(page.locator('#group option[value="closed"]')).toBeDisabled()
+
+  await page.locator('#reset').click()
+  expect(await values()).toMatchObject({ name: '', group: 'restaurants' })
+})
+
+test('R-31: the keyboard changes the value', async ({ page }) => {
+  await load(page)
+  const select = page.locator('#group')
+  await select.focus()
+  // Typing the first letters works closed or open, in every engine; Enter confirms an open list.
+  await page.keyboard.type('Pub')
+  await page.keyboard.press('Enter')
+  await expect(select).toHaveValue('public')
+})
+
+/** WCAG contrast of two `rgb()` colours. */
+function contrast(a: string, b: string): number {
+  const luminance = (colour: string) => {
+    const [r, g, bl] = colour
+      .match(/[\d.]+/g)!
+      .slice(0, 3)
+      .map((part) => {
+        const c = Number(part) / 255
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+      })
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * bl!
+  }
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (light! + 0.05) / (dark! + 0.05)
+}
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`R-32: borders and text have enough contrast (${colorScheme})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme })
+    await load(page)
+    for (const id of ['#name', '#group', '#message', '#invalid-select']) {
+      const control = page.locator(id)
+      const background = await style(control, 'background-color')
+      expect(
+        contrast(await style(control, 'border-top-color'), background),
+        `${id} border`,
+      ).toBeGreaterThanOrEqual(3)
+    }
+    const background = await style(page.locator('#group'), 'background-color')
+    for (const id of ['#group-hint', '#invalid-select-error'])
+      expect(
+        contrast(await style(page.locator(id), 'color'), background),
+        id,
+      ).toBeGreaterThanOrEqual(4.5)
+  })
+}
+
+test('R-32: focus, invalid and disabled are visible, an error not only by colour', async ({
+  page,
+}) => {
+  await load(page)
+  const name = page.locator('#name')
+  await name.focus()
+  expect(await style(name, 'outline-style')).toBe('solid')
+  expect(await style(name, 'outline-width')).toBe('2px')
+
+  expect(await style(page.locator('#invalid-select'), 'box-shadow')).toContain(
+    'inset',
+  )
+  expect(
+    await page
+      .locator('#invalid-select-error')
+      .evaluate((el) => getComputedStyle(el, '::before').content),
+  ).toContain('!')
+  for (const id of ['#disabled-select', '#disabled-text'])
+    expect(await style(page.locator(id), 'border-top-style')).toBe('dashed')
+})
+
+test('R-32: in forced colours the caret and the error border are still visible', async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await load(page)
+  test.skip(
+    !(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)),
+    'this engine has no forced colours',
+  )
+  const select = page.locator('#invalid-select')
+  expect(await style(select, 'border-top-width')).toBe('3px')
+  expect(
+    contrast(
+      await style(caretOf(select), 'background-color'),
+      await style(select, 'background-color'),
+    ),
+  ).toBeGreaterThanOrEqual(3)
+})
+
+test('R-33: 44px tall, text of at least 16px, and nothing wider than a 320px screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await load(page)
+  // Even when a project asks for smaller text.
+  await page.addStyleTag({ content: ':root { --sf-field-font-size: 12px }' })
+  for (const id of ['#name', '#group', '#message', '#long-select']) {
+    const control = page.locator(id)
+    expect((await control.boundingBox())!.height, id).toBeGreaterThanOrEqual(44)
+    expect(parseFloat(await style(control, 'font-size')), id).toBe(16)
+  }
+  const overflowing = await page.evaluate(() =>
+    [...document.querySelectorAll('.sf-field, .sf-field *')]
+      .filter(
+        (el) =>
+          el.getBoundingClientRect().right >
+          document.documentElement.clientWidth,
+      )
+      .filter((el) => !el.closest('option, optgroup'))
+      .map((el) => el.id || el.className),
+  )
+  expect(overflowing).toEqual([])
+})
+
+for (const id of [
+  'caret-menu',
+  'caret-popover',
+  'react-caret-menu',
+  'react-caret-popover',
+]) {
+  test(`R-34: the caret of ${id}'s button turns while it is open`, async ({
+    page,
+  }) => {
+    await load(page)
+    const button = page.locator(`#${id}-trigger`)
+    const caret = button.locator('> .sf-caret')
+    await expect(caret).toHaveAttribute('aria-hidden', 'true')
+    await expect(caret).toHaveCSS('rotate', 'none')
+    await button.click()
+    await expect(page.locator(`#${id}`)).toHaveAttribute('data-state', 'open')
+    await expect(caret).toHaveCSS('rotate', '180deg')
+    await page.keyboard.press('Escape')
+    await expect(caret).toHaveCSS('rotate', 'none')
+  })
+}
+
+test('R-34: the caret is opt-in on buttons, and still under reduced motion', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await load(page)
+  await expect(page.locator('#plain-menu-trigger .sf-caret')).toHaveCount(0)
+  expect(
+    await style(
+      page.locator('#caret-menu-trigger .sf-caret'),
+      'transition-duration',
+    ),
+  ).toBe('0s')
+})
+
+test('R-34: the caret of a select turns while its list is open', async ({
+  page,
+}) => {
+  await load(page)
+  test.skip(
+    !(await styledList(page)),
+    "the browser's own list cannot be opened and read by a test",
+  )
+  const select = page.locator('#group')
+  await expect(caretOf(select)).toHaveCSS('rotate', 'none')
+  await select.click()
+  await expect(caretOf(select)).toHaveCSS('rotate', '180deg')
+  await page.keyboard.press('Escape')
+  await expect(caretOf(select)).toHaveCSS('rotate', 'none')
+})

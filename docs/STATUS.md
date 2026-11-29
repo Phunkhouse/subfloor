@@ -6,33 +6,32 @@ Updated: 2026-11-29 by Claude (agent)
 
 ## Goal
 
-SUB-18: base CSS once, component CSS brought by each component (decision 0006), agreed with the owner on 2026-11-28; before SUB-12 (form fields, Select first).
+SUB-12: form fields (Select, TextField, TextArea) and the shared caret, R-28 to R-34, decision 0007. Scope approved by the owner on 2026-11-29.
 
 ## State
 
-- Built on branch `feat/sub-18-component-css`, PR open for the owner's review.
-  - Core: `base.css` (tokens + `page.css`, the R-15 `scroll-padding` moved out of `mobile-nav.css`) and `styles/<component>.css`, exported as `./base.css` and `./styles/*`. `components.css` and `tokens.css` unchanged.
-  - React and Astro components import their own stylesheets; `@subfloor/react` declares the `.css` modules for TypeScript.
-  - After Claude's review: `@subfloor/react` is built as one module per component (the single file loaded every component's CSS on any page); the mobile nav's width no longer depends on stylesheet order (384 px instead of 320 px when the dialog's came last); an ejected component loads its copied CSS. Each has a test that failed before.
-  - The playground imports only `base.css` (pages that use `showToast` directly import `toast.css`).
-  - New `apps/next-fixture` (Next.js 16.4.6, App Router) and `pnpm test:next`, run in CI (`e2e.yml`).
-  - Decision 0006, SPEC, README, AGENTS commands, consumer rules with upgrade notes, changeset (minor, all three packages).
-- On `main`: Modal, Drawer/Sheet, Mobile nav, Popover and Menu, Toast, `keepFocusClear`, the Firefox project, the playground header menu. Live at https://phunkhouse.github.io/subfloor/. Not on npm. Backlog in Vikunja (`SUB`); SUB-17 open; SUB-12 plan recorded; Done policy `verified`.
+- Built on branch `feat/sub-12-form-fields`, PR open for the owner's review.
+  - Core: `field.css`, `select.css`, `caret.css` and the `--sf-field-*` / `--sf-caret-*` tokens; no new script.
+  - React and Astro: `Select`, `TextField`, `TextArea` on one internal `Field`; `caret` on Popover and Menu (off by default).
+  - The open list has the kit's look only with `appearance: base-select` and a mouse or trackpad; elsewhere, and on phones, it is the browser's own.
+  - Playground page and gallery card, `/select-only` in the Next.js fixture, eject (`select`, `text-field`, `text-area`; `caret.css` added to popover and menu), SPEC, README, consumer rules, changeset (minor, all three packages).
+- On `main`: Modal, Drawer/Sheet, Mobile nav, Popover and Menu, Toast, `keepFocusClear`, base and per-component CSS. Live at https://phunkhouse.github.io/subfloor/. Not on npm. Backlog in Vikunja (`SUB`); SUB-17 open; Done policy `verified`.
 
 ## Next step
 
-Owner reviews the SUB-18 PR. Then SUB-12 (Select first) on the owner's word.
+Owner reviews the SUB-12 PR. The next task is the owner's choice.
 
 ## Blockers and open questions
 
 - Owner: is the `@subfloor` npm scope free (O-04)? Confirm the browser support floor (O-03): anchor positioning needs Safari 26. (SUB-2)
 - Manual iPhone check of the scroll lock not done yet (O-01, O-02; SUB-3).
 - O-07: `MobileNav` with `next/link` not yet tried in a Next.js app (SUB-5).
+- Flaky, cause not known: `dialog.spec.ts` R-03 "Astro sheet" on WebKit failed once and passed on retry in CI's image (2026-11-29). The branch does not change dialog code.
 
 ## Last verified
 
-- Commands: `pnpm verify`; `pnpm test:e2e` (macOS); `pnpm test:next`, also against the old single-file React build; the new mobile nav and eject tests before and after their fixes.
-- Revision: `375ad74` plus the review follow-up on this branch.
-- Working tree: clean after the commit; the branch's last commit is the follow-up.
-- Result: verify passed (exit 0, 16 unit tests). E2E on macOS and in CI's image: 466 passed, 24 skipped. `pnpm test:next`: 4 passed in both; against the old single-file React build, its two new tests fail.
-- Not run: bundlers other than Next.js 16 and Astro; a project's own unit tests with the new CSS imports.
+- Commands: `pnpm verify`; `pnpm test:e2e` and `pnpm test:next`, on macOS and in CI's image; the form fields spec five times each with 8 workers in CI's image; 11 single-rule CSS mutations of the new styles.
+- Revision: `e1b9893` plus this branch's changes, before they were committed; only this file changed after the runs.
+- Working tree: clean after the commit.
+- Result: verify passed (exit 0, 19 unit tests). E2E on macOS: 565 passed, 30 skipped. In CI's image: 564 passed, 1 flaky (above), 30 skipped. `pnpm test:next`: 5 passed in both. Repeated spec: 470 passed, 30 skipped. The load-order test first missed its mutation and was rewritten; each mutation now fails at least one test.
+- Not run: released Safari, a real phone, a real screen reader, autofill, bundlers other than Next.js 16 and Astro.

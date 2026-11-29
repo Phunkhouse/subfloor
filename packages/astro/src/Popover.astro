@@ -5,6 +5,7 @@
  * opens and closes it (`popovertarget`), and an outside press or Escape closes it.
  */
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/caret.css'
 import '@subfloor/core/styles/popover.css'
 import type { HTMLAttributes } from 'astro/types'
 
@@ -14,6 +15,8 @@ export interface Props extends Omit<HTMLAttributes<'div'>, 'popover'> {
   label?: string
   /** Where it opens; it flips at a screen edge. */
   placement?: 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end'
+  /** Adds the kit's caret after the button's content; it turns while open (needs the script). */
+  caret?: boolean
   /** Classes for the button. */
   triggerClass?: string
 }
@@ -22,6 +25,7 @@ const {
   id,
   label,
   placement = 'bottom-start',
+  caret = false,
   triggerClass,
   class: className,
   ...rest
@@ -38,6 +42,7 @@ const anchor = `--sf-anchor-${id}`
   style={`anchor-name: ${anchor}`}
 >
   <slot name="trigger">{label}</slot>
+  {caret && <span class="sf-caret" aria-hidden="true" />}
 </button>
 <div
   {...rest}

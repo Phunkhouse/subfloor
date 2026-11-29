@@ -1,0 +1,38 @@
+/*
+ * Caret: the one chevron of the kit, `<span class="sf-caret" aria-hidden="true">`: always in a
+ * Select, with the `caret` option in a Popover's or Menu's button. Requirement: docs/SPEC.md (R-34).
+ */
+@layer subfloor {
+  .sf-caret {
+    display: inline-block;
+    flex: none;
+    width: var(--sf-caret-size);
+    height: var(--sf-caret-size);
+    margin-inline-start: var(--sf-caret-gap);
+    background-color: var(--sf-caret-color);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    vertical-align: middle;
+    pointer-events: none;
+    transition: rotate var(--sf-duration-exit) var(--sf-ease-enter);
+  }
+
+  /* A button turns it with `aria-expanded` (set by the script); a Select does in select.css. */
+  [aria-expanded='true'] > .sf-caret {
+    rotate: 180deg;
+  }
+
+  /* Forced colours replace backgrounds, and the caret is one: keep it, in a system colour. */
+  @media (forced-colors: active) {
+    .sf-caret {
+      forced-color-adjust: none;
+      background-color: ButtonText;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sf-caret {
+      transition: none;
+    }
+  }
+}

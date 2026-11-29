@@ -1,0 +1,251 @@
+---
+import { Code } from 'astro:components'
+import Menu from '@subfloor/astro/Menu.astro'
+import Popover from '@subfloor/astro/Popover.astro'
+import Select from '@subfloor/astro/Select.astro'
+import TextArea from '@subfloor/astro/TextArea.astro'
+import TextField from '@subfloor/astro/TextField.astro'
+import Docs from '../layouts/Docs.astro'
+import Filler from '../components/Filler.astro'
+import ReactFieldsDemo from '../components/ReactFieldsDemo'
+import TokenTable from '../components/TokenTable.astro'
+import { url } from '../lib/url'
+
+const groups = [
+  { value: 'shops', label: 'Shops (−12 %)' },
+  { value: 'restaurants', label: 'Restaurants (−8 %)' },
+  { value: 'closed', label: 'Closed group', disabled: true },
+  { value: 'public', label: 'Public' },
+]
+const long = [
+  {
+    value: 'long',
+    label:
+      'A very long price group name that does not fit into a narrow select',
+  },
+  { value: 'short', label: 'I' },
+]
+
+const astro = `---
+import Select from '@subfloor/astro/Select.astro'
+import TextField from '@subfloor/astro/TextField.astro'
+---
+<Select id="group" name="group" label="Price group" value="shops"
+  options={[
+    { value: 'shops', label: 'Shops' },
+    { value: 'public', label: 'Public' },
+  ]} />
+
+<!-- or your own options and groups -->
+<Select id="plan" name="plan" label="Plan">
+  <optgroup label="Paid"><option value="pro">Pro</option></optgroup>
+</Select>
+
+<TextField id="email" name="email" type="email" label="E-mail"
+  hint="We only use it to reply." error={errors.email} required />`
+
+const react = `import { Select, TextArea, TextField } from '@subfloor/react'
+
+<Select
+  label="Price group"
+  error={errors.group}
+  options={groups}
+  {...register('group')} // native props and ref go to the <select>
+/>
+<TextField label="E-mail" type="email" autoComplete="email" />
+<TextArea label="Message" rows={6} />
+
+// The same caret on a button
+<Menu label="Actions" menuLabel="Actions" caret items={items} />`
+
+const markup = `<div class="sf-field">
+  <label class="sf-field__label" for="group">Price group</label>
+  <p class="sf-field__hint" id="group-hint">Sets the discount.</p>
+  <div class="sf-select">
+    <select class="sf-field__control sf-select__control" id="group" name="group"
+      aria-describedby="group-hint group-error" aria-invalid="true">…</select>
+    <span class="sf-caret" aria-hidden="true"></span>
+  </div>
+  <p class="sf-field__error" id="group-error" role="alert">Choose a group.</p>
+</div>`
+
+const custom = `:root {
+  --sf-field-border-color: #64748b; /* keep 3:1 against the background */
+  --sf-caret-size: 1.25rem;
+  --sf-caret-color: var(--brand);
+}`
+---
+
+<Docs
+  title="Form fields"
+  description="Select, TextField and TextArea: native controls in one look, with a label, a hint and an error that assistive technology reads with them."
+>
+  <form
+    class="demo fields"
+    id="demo-form"
+    aria-label="Demo"
+    action={url('/form-fields/')}
+  >
+    <TextField
+      id="name"
+      name="name"
+      label="Name"
+      hint="As on the invoice."
+      aria-describedby="name-extra"
+      required
+    />
+    <p id="name-extra">Used on every document.</p>
+    <Select
+      id="group"
+      name="group"
+      label="Price group"
+      hint="Sets the discount."
+      value="restaurants"
+      options={groups}
+    />
+    <Select id="plan" name="plan" label="Plan">
+      <option value="free">Free</option>
+      <optgroup label="Paid">
+        <option value="pro">Pro</option>
+        <option value="team" disabled>
+          Team
+        </option>
+      </optgroup>
+    </Select>
+    <TextArea
+      id="message"
+      name="message"
+      label="Message"
+      value="Hello"
+      rows={3}
+    />
+    <div class="actions">
+      <button id="submit" class="primary">
+        Send
+      </button>
+      <button id="reset" type="reset">
+        Reset
+      </button>
+    </div>
+  </form>
+
+  <h2>States</h2>
+  <section class="demo fields" aria-label="States">
+    <Select
+      id="invalid-select"
+      label="Invalid select"
+      hint="Needed for the price."
+      error="Choose a price group."
+      options={groups}
+    />
+    <TextField
+      id="invalid-text"
+      label="Invalid text"
+      value="jana@"
+      type="email"
+      error="Enter a whole e-mail address."
+    />
+    <Select
+      id="disabled-select"
+      label="Disabled select"
+      options={groups}
+      disabled
+    />
+    <TextField
+      id="disabled-text"
+      label="Disabled text"
+      value="Fixed"
+      disabled
+    />
+    <div class="narrow">
+      <Select id="long-select" label="Narrow, long value" options={long} />
+    </div>
+  </section>
+
+  <h2>One caret</h2>
+  <p>
+    The Select's chevron, also on a Popover's or Menu's button with{' '}
+    <code>caret</code>. It turns while open.
+  </p>
+  <section class="demo" aria-label="Caret">
+    <Menu
+      id="caret-menu"
+      label="Actions"
+      menuLabel="Actions"
+      caret
+      items={[{ label: 'Edit' }, { label: 'Duplicate' }]}
+    />
+    <Popover id="caret-popover" label="Filters" caret>
+      <p class="note">Anything here.</p>
+    </Popover>
+    <Menu
+      id="plain-menu"
+      label="No caret"
+      menuLabel="No caret"
+      items={[{ label: 'Edit' }]}
+    />
+  </section>
+
+  <h2>Astro</h2>
+  <Code code={astro} lang="astro" />
+
+  <h2>React</h2>
+  <Code code={react} lang="tsx" />
+  <ReactFieldsDemo client:load />
+
+  <h2>Markup</h2>
+  <Code code={markup} lang="html" />
+
+  <h2>Behaviour</h2>
+  <ul>
+    <li>
+      The controls are native: forms, validation, autofill, the keyboard and{' '}
+      <code>&lt;optgroup&gt;</code> work as usual. Native attributes, and
+      <code>class</code>, go to the control; <code>fieldClass</code> (React:
+      <code>fieldClassName</code>) to the wrapper.
+    </li>
+    <li>
+      The label names the control; the hint, the error and your own{' '}
+      <code>aria-describedby</code> describe it. An error marks it{' '}
+      <code>aria-invalid</code> and is announced when it appears.
+    </li>
+    <li>
+      The closed select looks the same everywhere. The open list has the kit's
+      look where the browser supports it (<code>appearance: base-select</code>),
+      with a mouse or trackpad. Elsewhere it is the browser's own list, and
+      phones keep their picker.
+    </li>
+    <li>
+      Where only the closed box is styled, a long value is cut with an ellipsis;
+      where the list is styled too, it wraps. Either way it stays clear of the
+      caret.
+    </li>
+    <li>
+      Controls are at least 44px tall with text of at least 16px, so iOS does
+      not zoom in. An error has a mark and a thicker border, not only a colour.
+    </li>
+  </ul>
+
+  <h2>Without JavaScript</h2>
+  <p>
+    Everything on this page works except the turning caret on Popover and Menu
+    buttons, which needs the script. React fields need React to render them.
+  </p>
+
+  <h2>Customisation</h2>
+  <Code code={custom} lang="css" />
+  <TokenTable only={['field', 'caret', 'danger', 'radius-control']} />
+
+  <h2>Background</h2>
+  <Filler />
+</Docs>
+
+<style>
+  .narrow {
+    width: 10rem;
+  }
+
+  .note {
+    margin: 0.5rem;
+  }
+</style>

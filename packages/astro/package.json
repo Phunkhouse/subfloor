@@ -12,6 +12,9 @@
     "./Popover.astro": "./src/Popover.astro",
     "./Menu.astro": "./src/Menu.astro",
     "./Toast.astro": "./src/Toast.astro",
+    "./Select.astro": "./src/Select.astro",
+    "./TextField.astro": "./src/TextField.astro",
+    "./TextArea.astro": "./src/TextArea.astro",
     "./package.json": "./package.json"
   },
   "files": [

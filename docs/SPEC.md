@@ -14,7 +14,7 @@ Users: the owner and the agents working in the owner's projects. Public on npm u
 
 - Monorepo: `@subfloor/core` (tokens, CSS, behaviour), `@subfloor/react`, `@subfloor/astro`, the playground (docs, demos, test target), Changesets, an `eject` command.
 - Tokens; **Modal** and **Drawer/Sheet** with core, React and Astro adapters and a playground page each.
-- Playwright on Chromium and WebKit, desktop and phone, proving R-01 to R-10 (R-11 to R-15 in Phase 2, R-16 to R-21 in Phase 3, R-22 to R-27 in Phase 4). Desktop Firefox added 2026-11-27 (SUB-14).
+- Playwright on Chromium and WebKit, desktop and phone, proving R-01 to R-10 (R-11 to R-15 in Phase 2, R-16 to R-21 in Phase 3, R-22 to R-27 in Phase 4, R-28 to R-34 in Phase 5). Desktop Firefox added 2026-11-27 (SUB-14).
 - `AGENTS.md` / `CLAUDE.md`, and a rules snippet for consuming projects ([consumer-rules.md](consumer-rules.md)).
 
 **Confirmed** (owner, 2026-11-27; plan approved the same day).
@@ -27,15 +27,19 @@ Not included: a top sheet under the bar and submenus (SUB-7), drag-to-close (SUB
 
 ### Phase 3: Popover and Menu (SUB-9, built, in review)
 
-Scope approved by the owner on 2026-11-27. **Decided** (owner, 2026-11-27; [0004](decisions/0004-native-popover-and-anchor-positioning.md)). A non-modal panel (`[popover][data-sf-popover]`, `createPopover`) and the action menu on it (`[data-sf-menu]`, `role="menu"`, `createMenu`), with React `Popover` and `Menu` and Astro `Popover.astro` and `Menu.astro`, a playground page and Playwright tests on all five projects. Requirements R-16 to R-21 below. Not included: select, listbox and combobox (SUB-12), submenus, opening on hover, a phone bottom-sheet variant.
+Scope approved by the owner on 2026-11-27. **Decided** (owner, 2026-11-27; [0004](decisions/0004-native-popover-and-anchor-positioning.md)). A non-modal panel (`[popover][data-sf-popover]`, `createPopover`) and the action menu on it (`[data-sf-menu]`, `role="menu"`, `createMenu`), with React `Popover` and `Menu` and Astro `Popover.astro` and `Menu.astro`, a playground page and Playwright tests on all five projects. Requirements R-16 to R-21 below. Not included: select (SUB-12), listbox and combobox, submenus, opening on hover, a phone bottom-sheet variant.
 
 ### Phase 4: Toast (SUB-10, built, in review)
 
 Scope approved by the owner on 2026-11-28. **Decided** (owner, 2026-11-28; [0005](decisions/0005-toast-in-the-top-layer-inside-the-open-modal.md)). A short floating message after Systerna's Snackbar: core `showToast` / `createToast` / `initToasts`, React `Toast`, Astro `Toast.astro` (server-rendered), a playground page and Playwright tests on all five projects. Requirements R-22 to R-27 below. Not included: stacked toasts or a queue, swipe to dismiss, other positions, promise toasts.
 
+### Phase 5: form fields and the caret (SUB-12, built, in review)
+
+Scope approved by the owner on 2026-11-29. **Decided** (owner, 2026-11-29; [0007](decisions/0007-native-select-styled-where-supported.md)). `Select`, `TextField` and `TextArea` (React and Astro) on one internal field with a label, hint and error, and one caret, also opt-in on Popover and Menu. CSS and markup only, no new core script; a playground page, a Next.js fixture page and Playwright tests on all five projects. Requirements R-28 to R-34 below. Not included: checkboxes, radios and switches, search, number and percent fields, validation logic, a custom rich or multi-select listbox (Systerna's Select and MultiSelect would need it).
+
 ### Out of scope now
 
-Tabs and form fields are later phases (SUB-11 and SUB-12 in the [Vikunja backlog](BACKLOG.md)); the API must leave room for them. Publishing to npm, creating the npm organisation and pushing to a remote happen only on the owner's word. **Confirmed** (owner, 2026-11-27).
+Tabs are a later phase (SUB-11 in the [Vikunja backlog](BACKLOG.md)); the API must leave room for them. Publishing to npm, creating the npm organisation and pushing to a remote happen only on the owner's word. **Confirmed** (owner, 2026-11-27).
 
 ## Research: pitfalls found in the owner's projects
 
@@ -52,6 +56,7 @@ Read on 2026-11-27, read-only: Kultomat, Systerna, eucal, david-krapka, job-assi
 | Focus return and containment hand-rolled differently in every menu; Safari does not focus a clicked button, so "the previously focused element" is the body. | eucal `useFocusTrap`; david-krapka sets `inert` on `main` and `footer` by hand (and broke the skip link, WEB-002); Kultomat's phone menu closes on focus loss (WEB-001). | R-07, R-08 |
 | A fixed bottom bar hides the focused control. | Systerna WEB-001. | R-15 |
 | Dropdowns inside a panel are clipped by its `overflow`; a snackbar must sit above the bottom bar. | Systerna `clipEdges`, `Snackbar` with `popover="manual"`. | R-16, R-17; R-22, R-23 |
+| A native select keeps the browser's own arrow, which looks different in each browser. | santana (owner, 2026-11-28). | R-29, R-30, R-34 |
 | jsdom has no `showModal`, so unit tests of dialogs test a fallback, not the browser. | Systerna `Dialog.tsx`. | D-03 |
 
 Components rebuilt in almost every project: dialog or sheet, phone menu, dropdown or menu, select, toast or snackbar, theme menu. They match the later phases.
@@ -87,6 +92,13 @@ Each is tested in `apps/playground/e2e/` (test names start with the id) on Chrom
 - **R-25 Time to read (WCAG 2.2.1).** `done` and `info` close after `timeout` (6 s by default), paused while the pointer is over the toast or focus is in it (a pause keeps the time left); a `problem` stays until closed.
 - **R-26 Closing.** The × button closes it; Escape closes it while focus is in it and does not close the dialog around it; focus that was in it goes back to where it came from. One `sf:toast-close` per toast with the reason (`timeout`, `button`, `escape`, `replaced`, `api`); the React adapter's `onClose` gets all but `api`.
 - **R-27 One at a time.** A new toast replaces the current one (`replaced`, removed at once, no overlapping fade) and starts its own time; one optional action button beside the message. No motion under reduced motion. Without JavaScript a server-rendered toast still shows, fixed at the bottom, without its close button.
+- **R-28 Label, hint and error (form fields).** The label names the control; the hint, the error and the caller's own `aria-describedby` describe it. An error sets `aria-invalid="true"` and is `role="alert"`; in React it can appear later without a reload. Tested through roles and accessible descriptions, not with a real screen reader.
+- **R-29 The same closed look (select).** The kit's box and caret in every browser, no browser arrow. A long value never runs under the caret: it wraps where `base-select` applies and is cut with an ellipsis elsewhere. The look does not depend on the order the stylesheets load in.
+- **R-30 The open list.** In the kit's look where `appearance: base-select` is supported and the pointer is a mouse or trackpad (`(hover: hover) and (pointer: fine)`): below the select when it fits, options at least `--sf-touch-target` tall. Otherwise the browser's own list, or the phone's picker.
+- **R-31 Still native.** Form submission and reset, `required`, autofill, the keyboard, `<optgroup>` and disabled options are the browser's own, with or without JavaScript (autofill is not tested).
+- **R-32 Clear states.** Hover, keyboard focus, invalid and disabled are visible in light, dark and forced colours; an error never relies on colour alone (a mark before it, a thicker border). The control's border has at least 3:1 contrast, the hint and error at least 4.5:1.
+- **R-33 Phones.** Controls are at least `--sf-touch-target` (44px) tall with text of at least 16px, whatever `--sf-field-font-size` says (iOS Safari zooms in on smaller text), and nothing is wider than a 320px screen.
+- **R-34 One caret.** Always in Select, opt-in (`caret`) on Popover and Menu, hidden from assistive technology. It turns while open: a button's by `aria-expanded` (needs the script), a select's by `:open` (without it the caret stays still). No animation under reduced motion.
 
 ## Data and trust boundaries
 
@@ -110,8 +122,11 @@ No data is stored and nothing runs on a server. The packages run in the consumin
 - D-05 Record [0004](decisions/0004-native-popover-and-anchor-positioning.md): native popover and CSS anchor positioning for panels and menus. Scope approved by the owner, 2026-11-27.
 - D-07 Record [0006](decisions/0006-base-css-and-per-component-css.md): base CSS once, component CSS brought by each component. Agreed with the owner, 2026-11-28.
 - D-06 Record [0005](decisions/0005-toast-in-the-top-layer-inside-the-open-modal.md): toast in the top layer, inside the open modal dialog. Scope approved by the owner, 2026-11-28.
+- D-08 Record [0007](decisions/0007-native-select-styled-where-supported.md): native select, its open list styled where supported. Scope approved by the owner, 2026-11-29.
 
 ## Known limitations and risks
+
+- Select: the open list is the browser's own in Firefox, on phones and wherever `appearance: base-select` is missing (R-30). Support was probed in Playwright's builds (2026-11-29), not in the released Safari.
 
 - Firefox: after a modal's last control, Tab moves focus to the document itself (the body) before it wraps back into the dialog, where Chromium and WebKit pass through the browser's own UI. No control behind the dialog gets focus, so R-07 holds (decision 0003). Firefox on macOS has overlay scrollbars, so R-02 is skipped there as in macOS WebKit.
 - WebKit (Safari) ignores `scroll-padding` when Tab moves focus to a control: it scrolls the control only to the viewport edge, under a fixed bar. With the script, `keepFocusClear()` corrects it a frame later, or by a timer (100 and 300 ms) where no frame comes, as in headless WebKit on Linux (R-15, SUB-6), so a WebKit user may see a second short scroll. Without JavaScript the gap remains in WebKit. Safari's Tab reaches only form fields unless the user turns on full keyboard access.

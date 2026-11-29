@@ -98,13 +98,14 @@ main {
   color: var(--sf-color-surface);
 }
 
-label {
+/* Only the playground's own labels and inputs: unlayered, these would win over the kit's fields. */
+label:not(.sf-field__label) {
   display: grid;
   gap: 0.25rem;
   margin-block: 0.75rem;
 }
 
-input {
+input:not(.sf-field__control) {
   min-height: 44px;
   padding: 0 0.75rem;
   border: 1px solid var(--sf-color-border);
@@ -163,4 +164,16 @@ pre {
 
 .skip-link:focus {
   transform: none;
+}
+
+/* A column of form fields, as narrow as the screen. */
+.demo.fields .actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.demo.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 24rem);
+  justify-items: stretch;
 }

@@ -1,0 +1,44 @@
+---
+/**
+ * A native `<textarea>` in the kit's field. Native attributes go to the `<textarea>`.
+ */
+import type { ComponentProps, HTMLAttributes } from 'astro/types'
+import Field from './Field.astro'
+
+type FieldProps = ComponentProps<typeof Field>
+
+export type Props = FieldProps &
+  Omit<HTMLAttributes<'textarea'>, keyof FieldProps | 'value'> & {
+    /** The text at first. */
+    value?: string | undefined
+  }
+
+const {
+  id,
+  label,
+  hint,
+  error,
+  fieldClass,
+  value = '',
+  rows = 4,
+  class: className,
+  'aria-describedby': describedBy,
+  'aria-invalid': invalid,
+  ...rest
+} = Astro.props
+const described = [hint && `${id}-hint`, error && `${id}-error`, describedBy]
+  .filter(Boolean)
+  .join(' ')
+---
+
+<Field id={id} label={label} hint={hint} error={error} fieldClass={fieldClass}>
+  <textarea
+    {...rest}
+    rows={rows}
+    id={id}
+    class:list={['sf-field__control', className]}
+    aria-describedby={described || undefined}
+    aria-invalid={error ? 'true' : invalid}
+    set:text={value}
+  />
+</Field>

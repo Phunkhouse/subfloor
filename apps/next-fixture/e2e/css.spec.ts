@@ -54,14 +54,28 @@ test('the components are styled by their own CSS, with only base.css imported', 
 })
 
 // Which components' styles each page may load: exactly those of what it renders.
-const all = ['sf-dialog', 'sf-mobile-nav', 'sf-popover', 'sf-menu', 'sf-toast']
+const all = [
+  'sf-dialog',
+  'sf-mobile-nav',
+  'sf-popover',
+  'sf-menu',
+  'sf-toast',
+  'sf-caret',
+  'sf-field',
+  'sf-select',
+]
 const pages = [
   { path: '/plain', what: 'no component', styles: [] },
   { path: '/toast-only', what: 'a client page', styles: ['sf-toast'] },
   {
     path: '/menu-only',
     what: 'a server component',
-    styles: ['sf-popover', 'sf-menu'],
+    styles: ['sf-popover', 'sf-menu', 'sf-caret'],
+  },
+  {
+    path: '/select-only',
+    what: 'a server component',
+    styles: ['sf-caret', 'sf-field', 'sf-select'],
   },
 ]
 for (const { path, what, styles } of pages) {

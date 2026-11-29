@@ -89,7 +89,16 @@ describe('eject', () => {
     expect(menu + popover).not.toMatch(/from '@subfloor\/core'/)
   })
 
-  it.each(['dialog', 'mobile-nav', 'popover', 'menu', 'toast'])(
+  it.each([
+    'dialog',
+    'mobile-nav',
+    'popover',
+    'menu',
+    'toast',
+    'select',
+    'text-field',
+    'text-area',
+  ])(
     'the ejected %s loads the copied CSS, not the package CSS',
     async (component) => {
       for (const adapter of ['react', 'astro']) {
@@ -107,6 +116,13 @@ describe('eject', () => {
           expect(text, file).not.toMatch(/(from|import) '@subfloor\/core/)
           for (const [, css] of text.matchAll(/import '\.\/([\w-]+\.css)'/g))
             expect(names, `${file} imports ${css}`).toContain(css)
+          for (const [, sibling] of text.matchAll(
+            /from '\.\/([A-Z]\w+(?:\.astro)?)'/g,
+          ))
+            expect(
+              names.map((name) => name.replace(/\.tsx$/, '')),
+              `${file} imports ${sibling}`,
+            ).toContain(sibling)
         }
         await rm(cwd, { recursive: true, force: true })
       }

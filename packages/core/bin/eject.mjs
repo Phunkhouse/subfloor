@@ -51,6 +51,7 @@ export const COMPONENTS = {
       'src/transitions.ts',
       'src/scroll-lock.ts',
       'src/styles/popover.css',
+      'src/styles/caret.css',
     ],
     react: ['src/Popover.tsx'],
     astro: ['src/Popover.astro'],
@@ -66,6 +67,7 @@ export const COMPONENTS = {
       'src/scroll-lock.ts',
       'src/styles/popover.css',
       'src/styles/menu.css',
+      'src/styles/caret.css',
     ],
     react: ['src/Menu.tsx', 'src/Popover.tsx'],
     astro: ['src/Menu.astro'],
@@ -75,6 +77,26 @@ export const COMPONENTS = {
     core: ['src/toast.ts', 'src/transitions.ts', 'src/styles/toast.css'],
     react: ['src/Toast.tsx'],
     astro: ['src/Toast.astro'],
+  },
+  // Form fields are markup and CSS only: no core module, so no `entry`.
+  select: {
+    core: [
+      'src/styles/field.css',
+      'src/styles/select.css',
+      'src/styles/caret.css',
+    ],
+    react: ['src/Field.tsx', 'src/Select.tsx'],
+    astro: ['src/Field.astro', 'src/Select.astro'],
+  },
+  'text-field': {
+    core: ['src/styles/field.css'],
+    react: ['src/Field.tsx', 'src/TextField.tsx'],
+    astro: ['src/Field.astro', 'src/TextField.astro'],
+  },
+  'text-area': {
+    core: ['src/styles/field.css'],
+    react: ['src/Field.tsx', 'src/TextArea.tsx'],
+    astro: ['src/Field.astro', 'src/TextArea.astro'],
   },
 }
 const ALIASES = {
