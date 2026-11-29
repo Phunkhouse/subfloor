@@ -85,6 +85,13 @@
     --sf-ease-exit: cubic-bezier(0.4, 0, 1, 1);
   }
 
+  /* Dark. The colours follow the page's `color-scheme`, so a project's own light or dark choice
+     counts, also for one section of a page (R-41, decision 0010): `light-dark()` in the second
+     list. A browser without it (Safari before 17.5) uses the first list, which follows the device.
+     Keep both lists the same (test/tokens.test.ts).
+
+     `@supports` also keeps Next.js's CSS build from replacing `light-dark()` with variables of its
+     own, which are missing on a page whose CSS sets no `color-scheme`. */
   @media (prefers-color-scheme: dark) {
     :root {
       --sf-color-surface: #18181b;
@@ -100,6 +107,27 @@
       --sf-field-border-color: #a1a1aa;
       --sf-snackbar-bg: #fafafa;
       --sf-snackbar-color: #18181b;
+    }
+  }
+
+  @supports (color: light-dark(#fff, #000)) {
+    :root {
+      --sf-color-surface: light-dark(#fff, #18181b);
+      --sf-color-text: light-dark(#18181b, #fafafa);
+      --sf-color-muted: light-dark(#52525b, #a1a1aa);
+      --sf-color-border: light-dark(#e4e4e7, #3f3f46);
+      --sf-color-backdrop: light-dark(rgb(9 9 11 / 50%), rgb(0 0 0 / 65%));
+      --sf-color-focus: light-dark(#2563eb, #60a5fa);
+      --sf-color-hover: light-dark(rgb(9 9 11 / 6%), rgb(255 255 255 / 8%));
+      --sf-color-current: light-dark(
+        rgb(37 99 235 / 10%),
+        rgb(96 165 250 / 16%)
+      );
+      --sf-color-danger: light-dark(#b91c1c, #f87171);
+      --sf-color-success: light-dark(#15803d, #4ade80);
+      --sf-field-border-color: light-dark(#71717a, #a1a1aa);
+      --sf-snackbar-bg: light-dark(#18181b, #fafafa);
+      --sf-snackbar-color: light-dark(#fafafa, #18181b);
     }
   }
 }

@@ -19,6 +19,11 @@ const tailwind = `/* With Tailwind v4: the mapping first, so its layer order app
 @import '@subfloor/core/tailwind.css';
 @import 'tailwindcss';
 @import '@subfloor/core/base.css';`
+const scheme = `:root { color-scheme: light dark; } /* follow the device */
+
+/* The user's choice, if your project has one. */
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }`
 ---
 
 <Docs
@@ -55,9 +60,18 @@ const tailwind = `/* With Tailwind v4: the mapping first, so its layer order app
 
   <h2>Tokens</h2>
   <p>
-    Defaults below; dark values apply under{' '}
-    <code>prefers-color-scheme: dark</code>. Override any of them on{' '}
-    <code>:root</code>, a wrapper or one component.
+    Light defaults below. Override any of them on <code>:root</code>, a wrapper
+    or one component.
   </p>
+
+  <h3>Light and dark</h3>
+  <p>
+    The colours follow the page's <code>color-scheme</code>, so set it to match
+    what the page shows. Without it they stay light, also on a dark device.
+    Subfloor does not set it. A section can have its own. A browser without{' '}
+    <code>light-dark()</code> follows the device instead.
+  </p>
+  <Code code={scheme} lang="css" />
+  <h3>All tokens</h3>
   <TokenTable />
 </Docs>

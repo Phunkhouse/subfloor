@@ -11,7 +11,7 @@ Subfloor is the layer under each project's design: it fixes behaviour and gives 
 
 ## Visual system
 
-Tokens and their defaults: `packages/core/src/styles/tokens.css`, shown on the playground's Overview page. Neutral greys with a blue focus colour, light and dark by `prefers-color-scheme`. Proposal: projects set their own colours, radius and fonts; the defaults only need to look acceptable.
+Tokens and their defaults: `packages/core/src/styles/tokens.css`, shown on the playground's Overview page. Neutral greys with a blue focus colour, light and dark by the page's `color-scheme` (R-41). Proposal: projects set their own colours, radius and fonts; the defaults only need to look acceptable.
 
 ## Manual check on a phone
 

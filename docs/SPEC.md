@@ -14,7 +14,7 @@ Users: the owner and the agents working in the owner's projects. Public on npm u
 
 - Monorepo: `@subfloor/core` (tokens, CSS, behaviour), `@subfloor/react`, `@subfloor/astro`, the playground (docs, demos, test target), Changesets, an `eject` command.
 - Tokens; **Modal** and **Sidepanel/Sheet** with core, React and Astro adapters and a playground page each.
-- Playwright on Chromium and WebKit, desktop and phone, proving R-01 to R-10 (R-11 to R-15 in Phase 2, R-16 to R-21 in Phase 3, R-22 to R-27 in Phase 4, R-28 to R-34 in Phase 5, R-35 to R-40 in Phase 6). Desktop Firefox added 2026-11-27 (SUB-14).
+- Playwright on Chromium and WebKit, desktop and phone, proving R-01 to R-10 (R-11 to R-15 in Phase 2, R-16 to R-21 in Phase 3, R-22 to R-27 in Phase 4, R-28 to R-34 in Phase 5, R-35 to R-40 in Phase 6, R-41 for the colours). Desktop Firefox added 2026-11-27 (SUB-14).
 - `AGENTS.md` / `CLAUDE.md`, and a rules snippet for consuming projects ([consumer-rules.md](consumer-rules.md)).
 
 **Confirmed** (owner, 2026-11-27; plan approved the same day).
@@ -40,6 +40,10 @@ Scope approved by the owner on 2026-11-29. **Decided** (owner, 2026-11-29; [0007
 ### Phase 6: Segmented (SUB-11, built, in review)
 
 Scope approved by the owner on 2026-11-29, in place of Tabs. **Decided** (owner, 2026-11-29; [0008](decisions/0008-segmented-as-radio-buttons-or-links.md)). `Segmented` (native radio buttons) and `SegmentedLinks` (links) in React and Astro with one look, a small core script, a playground page, a Next.js fixture page and Playwright tests on all five projects. Requirements R-35 to R-40 below. Not included: real tabs, Kultomat's sliding pill and loading state, Systerna's shorter phone labels, multiple selection.
+
+### Light and dark colours (SUB-22, built, in review)
+
+Approach and scope proposed to the owner, who answered "yes SUB-22 first" on 2026-11-29. **Decided** ([0010](decisions/0010-colours-follow-color-scheme.md)). The default colours follow the page's `color-scheme`. Requirement R-41 below. Not included: a theme switcher, storing the choice, changes to the projects.
 
 ### Names
 
@@ -67,6 +71,7 @@ Read on 2026-11-27, read-only: Kultomat, Systerna, eucal, david-krapka, job-assi
 | A native select keeps the browser's own arrow, which looks different in each browser. | santana (owner, 2026-11-28). | R-29, R-30, R-34 |
 | A row of tabs on a phone hides its current one until it is scrolled, and scrolling that one into view also moved the page; a focus ring around a choice is cut off by its scrolling row. | Kultomat `admin-tabs.tsx` (#221) and `view-tabs.module.scss`. | R-37, R-39 |
 | A row that scrolls sideways does not show that it has more. | Santana `ScrollRow`. | R-40 |
+| Subfloor's dark colours followed the device, not the project: wrong where the user chooses (Kultomat, Santana, Moneyverse), in an always dark app (Systerna) and on a light-only site (portfolio), unless the project sets every colour itself. | Survey of the projects, 2026-11-29. | R-41 |
 | jsdom has no `showModal`, so unit tests of dialogs test a fallback, not the browser. | Systerna `Dialog.tsx`. | D-03 |
 
 Components rebuilt in almost every project: dialog or sheet, phone menu, dropdown or menu, select, snackbar, theme menu. They match the later phases.
@@ -115,6 +120,7 @@ Each is tested in `apps/playground/e2e/` (test names start with the id) on Chrom
 - **R-38 Narrow screens.** Choices are at least `--sf-touch-target` (44px) high and wide, with labels on one line. A row that does not fit scrolls sideways; it widens neither a flex, grid or block parent nor a 320px page.
 - **R-39 Starts at its current choice.** When the page loads, a row scrolls so that its current choice is whole in view, and the page does not move, also in right-to-left rows. A row that shows it already, or has been scrolled before the script starts, stays where it is. When the current choice changes later, also from outside (a router, React state), the row follows it, even once scrolled; rendering again without a change does not scroll it. Plain script calls `enhanceSegmented` again after such a change. Without the script, only where `scroll-initial-target` is supported.
 - **R-40 More to see.** A row fades (`--sf-segmented-fade`) only on a side that has more, by CSS scroll-driven animation; without support it scrolls without a fade. The fade works in the playground's and Next.js's minified CSS. Choosing animates nothing.
+- **R-41 The project's light or dark.** Every default colour that is different in dark follows the page's `color-scheme`: the project's or user's choice wins over the device, `light dark` follows the device, and a dark section of a light page is dark (also tokens whose value is another token). So do an open dialog and its backdrop. A page that does not set `color-scheme` gets the light colours, and Subfloor never sets it. A project's own colours win. Browsers without `light-dark()` follow the device. Tested on all five projects and in a Next.js production build (Chromium); no browser here lacks `light-dark()`, so a unit test compares that list of colours instead.
 
 ## Data and trust boundaries
 
@@ -141,9 +147,11 @@ No data is stored and nothing runs on a server. The packages run in the consumin
 - D-08 Record [0007](decisions/0007-native-select-styled-where-supported.md): native select, its open list styled where supported. Scope approved by the owner, 2026-11-29.
 - D-09 Record [0008](decisions/0008-segmented-as-radio-buttons-or-links.md): Segmented as native radio buttons or links, instead of Tabs. Scope approved by the owner, 2026-11-29.
 - D-10 Record [0009](decisions/0009-sidepanel-and-snackbar-names.md): Drawer renamed to Sidepanel, Toast to Snackbar. Owner, 2026-11-29.
+- D-11 Record [0010](decisions/0010-colours-follow-color-scheme.md): the colours follow the page's `color-scheme`. Proposed to the owner, who answered "yes SUB-22 first", 2026-11-29.
 
 ## Known limitations and risks
 
+- Light and dark: a project with a dark theme that does not set `color-scheme` gets light colours (R-41). In a browser without `light-dark()` (Safari before 17.5; from memory, not checked), the colours follow the device, not the project's choice; that list has not been tried in such a browser.
 - Segmented: without JavaScript, WebKit shows no focus ring after an arrow key, and a long row starts at its beginning except where `scroll-initial-target` is supported. WebKit does not wrap at the ends of a radio group. Support was probed in Playwright's builds (2026-11-29), not in released browsers.
 - A React dialog opened before hydration makes React log a hydration mismatch in development: the browser added `open` to the `<dialog>`. React leaves the attribute as it is, and the dialog works (seen in `next dev`, SUB-21). `suppressHydrationWarning` would hide it, but also real mismatches on that element, so it is not set. **Decided** (owner, 2026-11-29).
 - Select: the open list is the browser's own in Firefox, on phones and wherever `appearance: base-select` is missing (R-30). Support was probed in Playwright's builds (2026-11-29), not in the released Safari.
