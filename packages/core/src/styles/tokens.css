@@ -37,7 +37,7 @@
     --sf-touch-target: 44px;
     --sf-overlay-gutter: var(--sf-space-4);
     --sf-dialog-width: 32rem;
-    --sf-drawer-width: 24rem;
+    --sf-sidepanel-width: 24rem;
     --sf-sheet-max-height: 90dvh;
     --sf-mobile-nav-width: 20rem;
     --sf-popover-min-width: 12rem;
@@ -48,11 +48,11 @@
     --sf-shadow-popover: 0 8px 24px rgb(0 0 0 / 16%);
     --sf-color-danger: #b91c1c;
     --sf-color-success: #15803d;
-    --sf-toast-max-width: min(28rem, 100vw - 2 * var(--sf-overlay-gutter));
-    --sf-toast-offset: var(--sf-space-4);
-    --sf-toast-bg: #18181b;
-    --sf-toast-color: #fafafa;
-    --sf-radius-toast: var(--sf-radius-control);
+    --sf-snackbar-max-width: min(28rem, 100vw - 2 * var(--sf-overlay-gutter));
+    --sf-snackbar-offset: var(--sf-space-4);
+    --sf-snackbar-bg: #18181b;
+    --sf-snackbar-color: #fafafa;
+    --sf-radius-snackbar: var(--sf-radius-control);
 
     /* Form fields. The border is darker than `--sf-color-border`: the edge of a control needs a
        contrast of 3:1 (R-32). Text is never smaller than 16px, whatever the size here (R-33). */
@@ -98,8 +98,8 @@
       --sf-color-danger: #f87171;
       --sf-color-success: #4ade80;
       --sf-field-border-color: #a1a1aa;
-      --sf-toast-bg: #fafafa;
-      --sf-toast-color: #18181b;
+      --sf-snackbar-bg: #fafafa;
+      --sf-snackbar-color: #18181b;
     }
   }
 }

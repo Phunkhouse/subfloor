@@ -33,7 +33,7 @@ export interface DialogProps extends Omit<
    * a `commandfor` button), never for a change you made through `open`. Set `open` here.
    */
   onOpenChange?: (open: boolean, reason?: DialogCloseReason) => void
-  /** `center` is a modal; `start` and `end` are drawers; `bottom` is a sheet. */
+  /** `center` is a modal; `start` and `end` are sidepanels; `bottom` is a sheet. */
   placement?: DialogPlacement
   footer?: ReactNode
   /** Accessible name of the close button. */
@@ -167,8 +167,8 @@ export function Modal(props: Omit<DialogProps, 'placement'>) {
   return <Dialog {...props} placement="center" />
 }
 
-/** A drawer along an edge (`end` by default), or a bottom sheet with `placement="bottom"`. */
-export function Drawer({
+/** A sidepanel along an edge (`end` by default), or a bottom sheet with `placement="bottom"`. */
+export function Sidepanel({
   placement = 'end',
   ...props
 }: Omit<DialogProps, 'placement'> & {

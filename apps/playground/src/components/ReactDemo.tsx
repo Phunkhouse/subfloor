@@ -1,4 +1,4 @@
-import { Drawer, Modal, type DialogCloseReason } from '@subfloor/react'
+import { Sidepanel, Modal, type DialogCloseReason } from '@subfloor/react'
 import { useState } from 'react'
 
 /** Demo and test target: the log shows every onOpenChange call. */
@@ -53,9 +53,9 @@ export default function ReactDemo() {
         </label>
       </Modal>
 
-      <Drawer id="react-sheet" title="React sheet" placement="bottom">
+      <Sidepanel id="react-sheet" title="React sheet" placement="bottom">
         <p>Uncontrolled, opened by a commandfor button.</p>
-      </Drawer>
+      </Sidepanel>
     </>
   )
 }

@@ -2,17 +2,17 @@
 
 A native-first UI foundation for the owner's projects (Next.js and Astro today). Like a subfloor, it is the layer under the visible design: overlays that do not let the page scroll behind them, keep focus where it belongs and work before JavaScript arrives. A fix made here reaches every project.
 
-It has **Modal**, **Drawer/Sheet**, **Mobile nav**, **Popover**, **Menu**, **Toast**, form fields (**Select**, **TextField**, **TextArea**) and **Segmented** (radio buttons or links). Later work is in the [backlog](docs/BACKLOG.md), in Vikunja.
+It has **Modal**, **Sidepanel/Sheet**, **Mobile nav**, **Popover**, **Menu**, **Snackbar**, form fields (**Select**, **TextField**, **TextArea**) and **Segmented** (radio buttons or links). Later work is in the [backlog](docs/BACKLOG.md), in Vikunja.
 
 ## Packages
 
-| Package             | What it is                                                                                                                                                                                                                                                                                                      |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@subfloor/core`    | `base.css`, per-component `styles/*.css`, `components.css`, `tokens.css`, optional `tailwind.css`, and the behaviour (`createDialog`, `initDialogs`, `createMobileNav`, `createPopover`, `createMenu`, `showToast`, `initSegmented`, `lockScroll`). No runtime dependencies. Also the `subfloor eject` command. |
-| `@subfloor/react`   | `Dialog`, `Modal`, `Drawer`, `MobileNav`, `Popover`, `Menu`, `Toast`, `Select`, `TextField`, `TextArea`, `Segmented`, `SegmentedLinks` for React 19; works in the Next.js App Router.                                                                                                                           |
-| `@subfloor/astro`   | `Dialog.astro`, `Modal.astro`, `Drawer.astro`, `MobileNav.astro`, `Popover.astro`, `Menu.astro`, `Toast.astro`, `Select.astro`, `TextField.astro`, `TextArea.astro`, `Segmented.astro`, `SegmentedLinks.astro`, shipped as source.                                                                              |
-| `apps/playground`   | Docs and live demos of every component, and the Playwright test target.                                                                                                                                                                                                                                         |
-| `apps/next-fixture` | A minimal Next.js App Router app proving the React components bring their own CSS (`pnpm test:next`).                                                                                                                                                                                                           |
+| Package             | What it is                                                                                                                                                                                                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@subfloor/core`    | `base.css`, per-component `styles/*.css`, `components.css`, `tokens.css`, optional `tailwind.css`, and the behaviour (`createDialog`, `initDialogs`, `createMobileNav`, `createPopover`, `createMenu`, `showSnackbar`, `initSegmented`, `lockScroll`). No runtime dependencies. Also the `subfloor eject` command. |
+| `@subfloor/react`   | `Dialog`, `Modal`, `Sidepanel`, `MobileNav`, `Popover`, `Menu`, `Snackbar`, `Select`, `TextField`, `TextArea`, `Segmented`, `SegmentedLinks` for React 19; works in the Next.js App Router.                                                                                                                        |
+| `@subfloor/astro`   | `Dialog.astro`, `Modal.astro`, `Sidepanel.astro`, `MobileNav.astro`, `Popover.astro`, `Menu.astro`, `Snackbar.astro`, `Select.astro`, `TextField.astro`, `TextArea.astro`, `Segmented.astro`, `SegmentedLinks.astro`, shipped as source.                                                                           |
+| `apps/playground`   | Docs and live demos of every component, and the Playwright test target.                                                                                                                                                                                                                                            |
+| `apps/next-fixture` | A minimal Next.js App Router app proving the React components bring their own CSS (`pnpm test:next`).                                                                                                                                                                                                              |
 
 **Live playground: https://phunkhouse.github.io/subfloor/**. Usage, markup, tokens and customisation for each component are there, starting with a visual overview of the components. GitHub Pages publishes it from `main` (`.github/workflows/pages.yml`). The packages are not on npm yet.
 
@@ -22,7 +22,7 @@ It has **Modal**, **Drawer/Sheet**, **Mobile nav**, **Popover**, **Menu**, **Toa
 @import '@subfloor/core/base.css';
 ```
 
-Plain script without the React or Astro components (`showToast`, `createDialog`, …): import the component styles you use (`@subfloor/core/styles/toast.css`) or everything at once (`@subfloor/core/components.css`).
+Plain script without the React or Astro components (`showSnackbar`, `createDialog`, …): import the component styles you use (`@subfloor/core/styles/snackbar.css`) or everything at once (`@subfloor/core/components.css`).
 
 ```astro
 ---
@@ -54,7 +54,7 @@ All commands are listed in [AGENTS.md](AGENTS.md#commands).
 ## How it works
 
 - **Native first.** A modal `<dialog>` gives the top layer, the inert page, Escape and focus containment. Invoker Commands (`command="show-modal"`) open it without script, `<form method="dialog">` closes it, and CSS (`:root:has(:modal)`) locks the page. About 200 lines of TypeScript add what the platform lacks: body pinning for iOS touch scrolling, a backdrop click that ignores drags, one `sf:open-change` event per change, `data-state` with a real closing transition, and focus back on the opener in Safari.
-- **One core, thin adapters.** Modal, Drawer and Sheet are one dialog with `data-placement`; the mobile nav is that dialog plus `createMobileNav` (links close it, in-page links land, `closeAt`). React and Astro only render the markup and call the core.
+- **One core, thin adapters.** Modal, Sidepanel and Sheet are one dialog with `data-placement`; the mobile nav is that dialog plus `createMobileNav` (links close it, in-page links land, `closeAt`). React and Astro only render the markup and call the core.
 - **Customise without forking.** Every value is a `--sf-*` token; all kit CSS is in `@layer subfloor`, so project CSS and Tailwind utilities win without `!important`. `subfloor eject dialog --adapter react` copies the source when a project truly must diverge.
 
 The requirements (R-01 to R-40) came mostly from pitfalls found in Kultomat, Systerna and the other projects; they and their tests are in the [specification](docs/SPEC.md).

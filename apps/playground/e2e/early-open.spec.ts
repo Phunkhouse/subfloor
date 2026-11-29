@@ -51,7 +51,7 @@ const cases: { id: string; name: string; mode: Mode }[] = [
     // Its parent keeps passing open=false: it stays open all the same.
     { id: 'early-held', name: 'R-20: a popover held closed', mode },
   ]),
-  { id: 'early-drawer', name: 'R-04: a drawer', mode: 'core first' },
+  { id: 'early-sidepanel', name: 'R-04: a sidepanel', mode: 'core first' },
   { id: 'early-modal', name: 'R-04: a controlled modal', mode: 'core first' },
   { id: 'early-nav', name: 'R-04: a mobile nav', mode: 'core first' },
 ]
@@ -100,7 +100,7 @@ for (const { id, name, mode } of cases.filter(({ id }) =>
 }
 
 for (const { id, name, mode } of cases.filter(({ id }) =>
-  ['early-popover', 'early-drawer'].includes(id),
+  ['early-popover', 'early-sidepanel'].includes(id),
 )) {
   test(`${name} opened and closed before React is not reported (${mode})`, async ({
     page,
@@ -140,7 +140,7 @@ test('R-19: a menu opened before React does not take focus from where the user m
   const hydrate = await holdReact(page, 'browser alone')
   await press(page, 'early-menu')
   await expect(page.locator('#early-menu')).toBeVisible()
-  const elsewhere = page.locator('#early-drawer-trigger')
+  const elsewhere = page.locator('#early-sidepanel-trigger')
   await elsewhere.focus()
   await hydrate()
   await expect(elsewhere).toBeFocused()

@@ -7,11 +7,11 @@
   "exports": {
     "./Dialog.astro": "./src/Dialog.astro",
     "./Modal.astro": "./src/Modal.astro",
-    "./Drawer.astro": "./src/Drawer.astro",
+    "./Sidepanel.astro": "./src/Sidepanel.astro",
     "./MobileNav.astro": "./src/MobileNav.astro",
     "./Popover.astro": "./src/Popover.astro",
     "./Menu.astro": "./src/Menu.astro",
-    "./Toast.astro": "./src/Toast.astro",
+    "./Snackbar.astro": "./src/Snackbar.astro",
     "./Select.astro": "./src/Select.astro",
     "./TextField.astro": "./src/TextField.astro",
     "./TextArea.astro": "./src/TextArea.astro",

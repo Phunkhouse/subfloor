@@ -10,7 +10,7 @@ export default defineConfig({
     'src/MobileNav.tsx',
     'src/Popover.tsx',
     'src/Menu.tsx',
-    'src/Toast.tsx',
+    'src/Snackbar.tsx',
     'src/Select.tsx',
     'src/TextField.tsx',
     'src/TextArea.tsx',

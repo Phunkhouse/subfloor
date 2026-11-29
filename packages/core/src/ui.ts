@@ -39,15 +39,15 @@ export {
 } from './menu'
 export { enhanceSegmented, initSegmented } from './segmented'
 export {
-  showToast,
-  createToast,
-  initToasts,
-  toastElement,
-  TOAST_TIMEOUT,
-  type ToastController,
-  type ToastOptions,
-  type ToastAction,
-  type ToastTone,
-  type ToastCloseReason,
-  type ToastCloseDetail,
-} from './toast'
+  showSnackbar,
+  createSnackbar,
+  initSnackbars,
+  snackbarElement,
+  SNACKBAR_TIMEOUT,
+  type SnackbarController,
+  type SnackbarOptions,
+  type SnackbarAction,
+  type SnackbarTone,
+  type SnackbarCloseReason,
+  type SnackbarCloseDetail,
+} from './snackbar'

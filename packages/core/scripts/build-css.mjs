@@ -16,7 +16,7 @@ const components = [
   'mobile-nav.css',
   'popover.css',
   'menu.css',
-  'toast.css',
+  'snackbar.css',
   'caret.css',
   'field.css',
   'select.css',

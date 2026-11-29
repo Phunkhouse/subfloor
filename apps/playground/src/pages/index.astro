@@ -10,9 +10,9 @@ pnpm add @subfloor/core @subfloor/react   # React / Next.js`
 const css = `/* Once, in the global stylesheet or layout. Each component brings its own styles. */
 @import '@subfloor/core/base.css';
 
-/* Plain script without the React or Astro components (showToast, createDialog...):
+/* Plain script without the React or Astro components (showSnackbar, createDialog...):
    import what you use, or everything at once */
-@import '@subfloor/core/styles/toast.css';
+@import '@subfloor/core/styles/snackbar.css';
 @import '@subfloor/core/components.css';`
 
 const tailwind = `/* With Tailwind v4: the mapping first, so its layer order applies */

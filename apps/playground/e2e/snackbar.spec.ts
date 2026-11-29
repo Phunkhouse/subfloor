@@ -1,14 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// Toast: requirements R-22 to R-27 in docs/SPEC.md.
+// Snackbar: requirements R-22 to R-27 in docs/SPEC.md.
 
-const toast = (page: Page) => page.locator('.sf-toast[data-state="open"]')
+const snackbar = (page: Page) => page.locator('.sf-snackbar[data-state="open"]')
 
-async function load(page: Page, path = '/toast/') {
+async function load(page: Page, path = '/snackbar/') {
   await page.goto(path)
   // The demo's script is loaded once the modal has its behaviour.
   await page.waitForFunction(
-    () => !!document.querySelector('#toast-modal[data-state]'),
+    () => !!document.querySelector('#snackbar-modal[data-state]'),
   )
 }
 
@@ -16,8 +16,8 @@ test('R-22: it shows above a fixed bottom bar and the page, at the bottom centre
   page,
 }) => {
   await load(page)
-  await page.locator('#toast-done').click()
-  const t = toast(page)
+  await page.locator('#snackbar-done').click()
+  const t = snackbar(page)
   await expect(t).toBeVisible()
   const r = await t.evaluate((el) => {
     const b = el.getBoundingClientRect()
@@ -46,17 +46,17 @@ test('R-23: inside an open modal its action can be pressed, and it moves back wh
   page,
 }) => {
   await load(page)
-  await page.locator('#open-toast-modal').click()
-  const modal = page.locator('#toast-modal')
+  await page.locator('#open-snackbar-modal').click()
+  const modal = page.locator('#snackbar-modal')
   await expect(modal).toHaveAttribute('data-state', 'open')
-  await page.locator('#toast-in-modal').click()
-  const t = toast(page)
+  await page.locator('#snackbar-in-modal').click()
+  const t = snackbar(page)
   await expect(t).toBeVisible()
-  expect(await t.evaluate((el) => el.parentElement?.id)).toBe('toast-modal')
-  await t.locator('.sf-toast__action').click()
+  expect(await t.evaluate((el) => el.parentElement?.id)).toBe('snackbar-modal')
+  await t.locator('.sf-snackbar__action').click()
   await expect(page.locator('#undo-log')).toHaveText('1')
 
-  // Focus may be on the action now (Escape would close the toast, R-26): close the modal itself.
+  // Focus may be on the action now (Escape would close the snackbar, R-26): close the modal itself.
   await modal.locator('.sf-dialog__close').click()
   await expect(modal).toHaveAttribute('data-state', 'closed')
   await expect(t).toBeVisible()
@@ -69,25 +69,25 @@ test('R-23: it leaves a closing modal at once, so it never vanishes with it', as
   page,
 }) => {
   await load(page)
-  await page.locator('#open-toast-modal').click()
-  await expect(page.locator('#toast-modal')).toHaveAttribute(
+  await page.locator('#open-snackbar-modal').click()
+  await expect(page.locator('#snackbar-modal')).toHaveAttribute(
     'data-state',
     'open',
   )
-  await page.locator('#toast-in-modal').click()
-  await expect(toast(page)).toBeVisible()
+  await page.locator('#snackbar-in-modal').click()
+  await expect(snackbar(page)).toBeVisible()
   // Checked as soon as the modal says it closes (right after its sf:open-change), whether it
-  // then takes a transition or not: the toast must already be out of it and shown.
+  // then takes a transition or not: the snackbar must already be out of it and shown.
   const during = await page.evaluate(
     () =>
       new Promise<{ inBody: boolean; shown: boolean }>((resolve) => {
-        const modal = document.getElementById('toast-modal')!
+        const modal = document.getElementById('snackbar-modal')!
         modal.addEventListener(
           'sf:open-change',
           () =>
             queueMicrotask(() =>
               queueMicrotask(() => {
-                const t = document.querySelector<HTMLElement>('.sf-toast')!
+                const t = document.querySelector<HTMLElement>('.sf-snackbar')!
                 resolve({
                   inBody: t.parentElement === document.body,
                   shown: t.matches(':popover-open'),
@@ -102,22 +102,22 @@ test('R-23: it leaves a closing modal at once, so it never vanishes with it', as
   expect(during).toEqual({ inBody: true, shown: true })
 })
 
-test('R-23: a toast already shown moves into a modal that opens after it', async ({
+test('R-23: a snackbar already shown moves into a modal that opens after it', async ({
   page,
 }) => {
   await load(page)
-  await page.locator('#toast-undo').click()
-  const t = toast(page)
+  await page.locator('#snackbar-undo').click()
+  const t = snackbar(page)
   await expect(t).toBeVisible()
-  await page.locator('#open-toast-modal').click()
-  await expect(page.locator('#toast-modal')).toHaveAttribute(
+  await page.locator('#open-snackbar-modal').click()
+  await expect(page.locator('#snackbar-modal')).toHaveAttribute(
     'data-state',
     'open',
   )
   await expect
     .poll(() => t.evaluate((el) => el.parentElement?.id))
-    .toBe('toast-modal')
-  await t.locator('.sf-toast__action').click()
+    .toBe('snackbar-modal')
+  await t.locator('.sf-snackbar__action').click()
   await expect(page.locator('#undo-log')).toHaveText('1')
 })
 
@@ -125,29 +125,30 @@ test('R-24: announced with the right role, the words just after, and focus never
   page,
 }) => {
   await load(page)
-  const button = page.locator('#toast-done')
+  const button = page.locator('#snackbar-done')
   await button.focus()
   const early = await page.evaluate(() => {
-    document.getElementById('toast-done')!.click()
-    const el = document.querySelector<HTMLElement>('.sf-toast')!
+    document.getElementById('snackbar-done')!.click()
+    const el = document.querySelector<HTMLElement>('.sf-snackbar')!
     return {
       role: el.getAttribute('role'),
-      announced: el.querySelector('.sf-toast__announce')!.textContent,
+      announced: el.querySelector('.sf-snackbar__announce')!.textContent,
       heardTwice:
-        el.querySelector('.sf-toast__message')!.getAttribute('aria-hidden') !==
-        'true',
+        el
+          .querySelector('.sf-snackbar__message')!
+          .getAttribute('aria-hidden') !== 'true',
     }
   })
   // The words are seen at once but heard only from the copy, filled in just after.
   expect(early).toEqual({ role: 'status', announced: '', heardTwice: false })
-  await expect(toast(page).locator('.sf-toast__message')).toBeVisible()
-  await expect(toast(page).locator('.sf-toast__announce')).toHaveText(
+  await expect(snackbar(page).locator('.sf-snackbar__message')).toBeVisible()
+  await expect(snackbar(page).locator('.sf-snackbar__announce')).toHaveText(
     'Changes saved',
   )
   await expect(button).toBeFocused()
 
-  await page.locator('#toast-problem').click()
-  await expect(toast(page)).toHaveAttribute('role', 'alert')
+  await page.locator('#snackbar-problem').click()
+  await expect(snackbar(page)).toHaveAttribute('role', 'alert')
 })
 
 test('R-24: it appears at its final size: the words do not arrive after the box', async ({
@@ -158,8 +159,8 @@ test('R-24: it appears at its final size: the words do not arrive after the box'
   const sizes = await page.evaluate(
     () =>
       new Promise<{ first: number[]; later: number[] }>((resolve) => {
-        document.getElementById('toast-done')!.click()
-        const t = document.querySelector<HTMLElement>('.sf-toast')!
+        document.getElementById('snackbar-done')!.click()
+        const t = document.querySelector<HTMLElement>('.sf-snackbar')!
         const size = () => {
           const r = t.getBoundingClientRect()
           return [Math.round(r.width), Math.round(r.height)]
@@ -175,35 +176,35 @@ test('R-25: it closes after its time, but not while hovered', async ({
   page,
 }) => {
   await load(page)
-  await page.locator('#toast-short').click()
-  const t = toast(page)
+  await page.locator('#snackbar-short').click()
+  const t = snackbar(page)
   await expect(t).toBeVisible()
   await t.hover()
   await page.waitForTimeout(2600)
   await expect(t).toBeVisible()
   await page.mouse.move(5, 5)
-  await expect(page.locator('#toast-log')).toHaveText('timeout', {
+  await expect(page.locator('#snackbar-log')).toHaveText('timeout', {
     timeout: 3000,
   })
-  await expect(page.locator('.sf-toast')).toHaveCount(0)
+  await expect(page.locator('.sf-snackbar')).toHaveCount(0)
 })
 
 test('R-25: a pause keeps the time left instead of starting over', async ({
   page,
 }) => {
   await load(page)
-  // Timed inside the page, so the test runner's delays do not count. A 2 s toast: 1.5 s pass,
+  // Timed inside the page, so the test runner's delays do not count. A 2 s snackbar: 1.5 s pass,
   // a 1 s pause, then about 0.5 s are left; the old code started 2 s over.
   const afterPause = await page.evaluate(
     () =>
       new Promise<number>((resolve) => {
-        document.getElementById('toast-short')!.click()
-        const t = document.querySelector<HTMLElement>('.sf-toast')!
+        document.getElementById('snackbar-short')!.click()
+        const t = document.querySelector<HTMLElement>('.sf-snackbar')!
         setTimeout(() => {
           t.dispatchEvent(new PointerEvent('pointerenter'))
           setTimeout(() => {
             const left = Date.now()
-            t.addEventListener('sf:toast-close', () =>
+            t.addEventListener('sf:snackbar-close', () =>
               resolve(Date.now() - left),
             )
             t.dispatchEvent(new PointerEvent('pointerleave'))
@@ -216,85 +217,88 @@ test('R-25: a pause keeps the time left instead of starting over', async ({
 
 test('R-25: a problem stays until closed', async ({ page }) => {
   await load(page)
-  await page.locator('#toast-problem').click()
-  const t = toast(page)
+  await page.locator('#snackbar-problem').click()
+  const t = snackbar(page)
   await expect(t).toBeVisible()
   await page.waitForTimeout(7000)
   await expect(t).toBeVisible()
-  await t.locator('.sf-toast__close').click()
-  await expect(page.locator('#toast-log')).toHaveText('button')
+  await t.locator('.sf-snackbar__close').click()
+  await expect(page.locator('#snackbar-log')).toHaveText('button')
 })
 
-test('R-26: Escape in the toast closes it, not the modal around it, and focus goes back', async ({
+test('R-26: Escape in the snackbar closes it, not the modal around it, and focus goes back', async ({
   page,
 }) => {
   await load(page)
-  await page.locator('#open-toast-modal').click()
-  const modal = page.locator('#toast-modal')
+  await page.locator('#open-snackbar-modal').click()
+  const modal = page.locator('#snackbar-modal')
   await expect(modal).toHaveAttribute('data-state', 'open')
-  const opener = page.locator('#toast-in-modal')
+  const opener = page.locator('#snackbar-in-modal')
   await opener.click()
-  const t = toast(page)
+  const t = snackbar(page)
   await expect(t).toBeVisible()
   await opener.focus()
-  await t.locator('.sf-toast__action').focus()
+  await t.locator('.sf-snackbar__action').focus()
   await page.keyboard.press('Escape')
-  await expect(page.locator('#toast-log')).toHaveText('escape')
+  await expect(page.locator('#snackbar-log')).toHaveText('escape')
   await expect(modal).toHaveAttribute('data-state', 'open')
   await expect(opener).toBeFocused()
 })
 
-test('R-27: a new toast replaces the current one', async ({ page }) => {
+test('R-27: a new snackbar replaces the current one', async ({ page }) => {
   await load(page)
-  await page.locator('#toast-done').click()
-  await expect(toast(page)).toHaveText(/Changes saved/)
+  await page.locator('#snackbar-done').click()
+  await expect(snackbar(page)).toHaveText(/Changes saved/)
   // The replaced one leaves at once: never two in the page (no overlapping fade).
   const count = await page.evaluate(() => {
-    document.getElementById('toast-info')!.click()
-    return document.querySelectorAll('.sf-toast').length
+    document.getElementById('snackbar-info')!.click()
+    return document.querySelectorAll('.sf-snackbar').length
   })
   expect(count).toBe(1)
-  await expect(toast(page)).toHaveCount(1)
-  await expect(toast(page)).toHaveText(/Already being collected/)
-  await expect(page.locator('#toast-log')).toHaveText('replaced')
+  await expect(snackbar(page)).toHaveCount(1)
+  await expect(snackbar(page)).toHaveText(/Already being collected/)
+  await expect(page.locator('#snackbar-log')).toHaveText('replaced')
 })
 
 test('R-27: under reduced motion there is no transition', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await load(page)
-  await page.locator('#toast-done').click()
-  const duration = await toast(page).evaluate(
+  await page.locator('#snackbar-done').click()
+  const duration = await snackbar(page).evaluate(
     (el) => getComputedStyle(el).transitionDuration,
   )
   expect(duration.split(',').every((d) => parseFloat(d) === 0)).toBe(true)
 })
 
-test('a server-rendered toast is shown with its behaviour', async ({
+test('a server-rendered snackbar is shown with its behaviour', async ({
   page,
 }) => {
-  await page.goto('/toast/sent/')
-  const t = page.locator('#sent-toast')
+  await page.goto('/snackbar/sent/')
+  const t = page.locator('#sent-snackbar')
   await expect(t).toHaveAttribute('data-state', 'open')
   expect(await t.evaluate((el) => el.matches(':popover-open'))).toBe(true)
-  await expect(t.locator('.sf-toast__close')).toBeVisible()
-  await t.locator('.sf-toast__close').click()
-  await expect(page.locator('.sf-toast')).toHaveCount(0)
+  await expect(t.locator('.sf-snackbar__close')).toBeVisible()
+  await t.locator('.sf-snackbar__close').click()
+  await expect(page.locator('.sf-snackbar')).toHaveCount(0)
 })
 
 test('React: onClose reports the user and the timeout, not its own unmount', async ({
   page,
 }) => {
   await load(page)
-  await page.locator('#react-toast').click()
-  await expect(toast(page)).toHaveText(/Saved from React/)
+  await page.locator('#react-snackbar').click()
+  await expect(snackbar(page)).toHaveText(/Saved from React/)
   // A new key replaces it from React: no onClose for the old one.
-  await page.locator('#react-toast-again').click()
-  await expect(toast(page)).toHaveText(/Saved again/)
-  await expect(toast(page)).toHaveCount(1)
-  await toast(page).locator('.sf-toast__close').click()
-  await expect(page.locator('#react-toast-log')).toHaveText('button')
-  await page.locator('#react-toast').click()
-  await expect(page.locator('#react-toast-log')).toHaveText('button, timeout', {
-    timeout: 4000,
-  })
+  await page.locator('#react-snackbar-again').click()
+  await expect(snackbar(page)).toHaveText(/Saved again/)
+  await expect(snackbar(page)).toHaveCount(1)
+  await snackbar(page).locator('.sf-snackbar__close').click()
+  await expect(page.locator('#react-snackbar-log')).toHaveText('button')
+  await page.locator('#react-snackbar').click()
+  await expect(page.locator('#react-snackbar-log')).toHaveText(
+    'button, timeout',
+    {
+      timeout: 4000,
+    },
+  )
 })

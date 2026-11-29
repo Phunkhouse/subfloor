@@ -45,10 +45,10 @@ test('the components are styled by their own CSS, with only base.css imported', 
   expect(await menu.evaluate((el) => getComputedStyle(el).display)).toBe('flex')
   await page.keyboard.press('Escape')
 
-  await page.locator('#show-toast').click()
-  const toast = page.locator('.sf-toast[data-state="open"]')
-  await expect(toast).toBeVisible()
-  expect(await toast.evaluate((el) => getComputedStyle(el).position)).toBe(
+  await page.locator('#show-snackbar').click()
+  const snackbar = page.locator('.sf-snackbar[data-state="open"]')
+  await expect(snackbar).toBeVisible()
+  expect(await snackbar.evaluate((el) => getComputedStyle(el).position)).toBe(
     'fixed',
   )
 })
@@ -59,7 +59,7 @@ const all = [
   'sf-mobile-nav',
   'sf-popover',
   'sf-menu',
-  'sf-toast',
+  'sf-snackbar',
   'sf-caret',
   'sf-field',
   'sf-select',
@@ -67,7 +67,7 @@ const all = [
 ]
 const pages = [
   { path: '/plain', what: 'no component', styles: [] },
-  { path: '/toast-only', what: 'a client page', styles: ['sf-toast'] },
+  { path: '/snackbar-only', what: 'a client page', styles: ['sf-snackbar'] },
   {
     path: '/menu-only',
     what: 'a server component',

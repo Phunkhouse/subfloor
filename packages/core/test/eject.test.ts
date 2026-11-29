@@ -30,7 +30,7 @@ describe('eject', () => {
   it("points the adapter's import of @subfloor/core at the copied behaviour", async () => {
     cwd = await mkdtemp(join(tmpdir(), 'subfloor-eject-'))
     await eject({
-      component: 'drawer',
+      component: 'sidepanel',
       adapter: 'react',
       out: 'ui',
       cwd,
@@ -94,7 +94,7 @@ describe('eject', () => {
     'mobile-nav',
     'popover',
     'menu',
-    'toast',
+    'snackbar',
     'select',
     'text-field',
     'text-area',

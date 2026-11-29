@@ -3,7 +3,7 @@ import { lockScroll } from './scroll-lock'
 import { transitionsDone } from './transitions'
 
 /**
- * Behaviour for a native modal `<dialog>`: Modal, Drawer and Sheet are this one dialog in
+ * Behaviour for a native modal `<dialog>`: Modal, Sidepanel and Sheet are this one dialog in
  * different placements (`data-placement`).
  *
  * The platform already gives the focus trap, the inert background, Escape and the top layer. This

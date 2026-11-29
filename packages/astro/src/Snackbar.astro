@@ -1,21 +1,21 @@
 ---
 /**
- * A toast rendered on the server, for a message that belongs to the page as it arrives (after a
- * form redirected here, for example). The core's `initToasts`, loaded below, shows it in the top
- * layer and adds the timing and closing. Client scripts show toasts with `showToast` from
+ * A snackbar rendered on the server, for a message that belongs to the page as it arrives (after a
+ * form redirected here, for example). The core's `initSnackbars`, loaded below, shows it in the top
+ * layer and adds the timing and closing. Client scripts show snackbars with `showSnackbar` from
  * `@subfloor/core` instead.
  *
  * Without JavaScript it still shows, fixed at the bottom; the close button and the timeout need
  * the script.
  */
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
-import '@subfloor/core/styles/toast.css'
+import '@subfloor/core/styles/snackbar.css'
 import type { HTMLAttributes } from 'astro/types'
 
 export interface Props extends HTMLAttributes<'div'> {
   /** `done` (default), `info` or `problem` (stays until closed). */
   tone?: 'done' | 'info' | 'problem'
-  /** Milliseconds before a `done` or `info` toast closes itself. Default 6000. */
+  /** Milliseconds before a `done` or `info` snackbar closes itself. Default 6000. */
   timeout?: number
   /** Accessible name of the close button. */
   closeLabel?: string
@@ -32,16 +32,21 @@ const {
 
 <div
   {...rest}
-  class:list={['sf-toast', className]}
-  data-sf-toast=""
+  class:list={['sf-snackbar', className]}
+  data-sf-snackbar=""
   data-tone={tone}
   data-timeout={timeout}
   role={tone === 'problem' ? 'alert' : 'status'}
 >
-  <span class="sf-toast__message">
+  <span class="sf-snackbar__message">
     <slot />
   </span>
-  <button type="button" class="sf-toast__close" aria-label={closeLabel} hidden>
+  <button
+    type="button"
+    class="sf-snackbar__close"
+    aria-label={closeLabel}
+    hidden
+  >
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
       <path
         d="M6 6l12 12M18 6 6 18"
@@ -54,8 +59,8 @@ const {
 </div>
 
 <script>
-  import { initToasts } from '@subfloor/core'
+  import { initSnackbars } from '@subfloor/core'
 
-  initToasts()
-  document.addEventListener('astro:page-load', () => initToasts())
+  initSnackbars()
+  document.addEventListener('astro:page-load', () => initSnackbars())
 </script>
