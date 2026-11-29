@@ -1,0 +1,43 @@
+---
+/**
+ * The label, hint and error around a control (R-28): the @subfloor/core field markup that Select,
+ * TextField and TextArea share. They set the matching `aria-describedby` on their control; this
+ * file is not exported from the package.
+ */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/field.css'
+
+export interface Props {
+  /** The control's id; the hint's and error's ids come from it. */
+  id: string
+  label: string
+  /** A quiet line under the label: what to enter, or why. */
+  hint?: string | undefined
+  /**
+   * What is wrong. While set, the control is `aria-invalid`, whatever `aria-invalid` you pass. An
+   * error there at page load may not be announced, but it describes the control.
+   */
+  error?: string | undefined
+  /** Classes for the wrapper (`class` goes to the control). */
+  fieldClass?: string | undefined
+}
+
+const { id, label, hint, error, fieldClass } = Astro.props
+---
+
+<div class:list={['sf-field', fieldClass]}>
+  <label class="sf-field__label" for={id}>
+    {label}
+  </label>
+  {hint && (
+    <p class="sf-field__hint" id={`${id}-hint`}>
+      {hint}
+    </p>
+  )}
+  <slot />
+  {error && (
+    <p class="sf-field__error" id={`${id}-error`} role="alert">
+      {error}
+    </p>
+  )}
+</div>

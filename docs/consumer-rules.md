@@ -6,9 +6,9 @@ Paste this section into a project's `AGENTS.md` (or `CLAUDE.md`).
 
 ## UI foundation: Subfloor
 
-- Overlays and menus come from Subfloor (`@subfloor/core` with `@subfloor/react` or `@subfloor/astro`): Modal, Drawer, Sheet, Mobile nav, Popover, Menu and Toast today; tabs as they arrive. Never hand-roll a modal, drawer, sheet, phone menu, dropdown or toast, and never add a scroll lock, focus trap or `inert` handling of your own.
+- Overlays, menus and form fields come from Subfloor (`@subfloor/core` with `@subfloor/react` or `@subfloor/astro`): Modal, Drawer, Sheet, Mobile nav, Popover, Menu, Toast, Select, TextField and TextArea today; tabs as they arrive. Never hand-roll a modal, drawer, sheet, phone menu, dropdown, toast, or a label with its hint and error, never style a bare `<select>` or draw your own caret (use Select, or `caret` on Popover and Menu), and never add a scroll lock, focus trap or `inert` handling of your own.
 - Import `@subfloor/core/base.css` once (root layout or global stylesheet). The React and Astro components bring their own styles; do not also import `components.css` unless you use the plain-script API (`showToast`, `createDialog`) without them.
-- Customise with `--sf-*` tokens, the `sf-*__*` part classes and `data-*` attributes, in your own CSS. Subfloor's CSS is in `@layer subfloor`, so your CSS wins without `!important`. Keep global element rules (`button { … }`) scoped, or they restyle the kit's parts too.
+- Customise with `--sf-*` tokens, the `sf-*__*` part classes and `data-*` attributes, in your own CSS. Subfloor's CSS is in `@layer subfloor`, so your CSS wins without `!important`. Keep global element rules (`button { … }`, `input { … }`, `label { … }`) scoped, or they restyle the kit's parts too.
 - If Subfloor lacks something or has a bug, fix it in Subfloor (or ask for it there), not in this project. `subfloor eject` is the last resort and the copy stops getting fixes; record why in a decision.
 - Fixed header or bottom bar: set `--sf-fixed-top` / `--sf-fixed-bottom` to their heights instead of your own `scroll-padding`.
 - Keep a dialog component mounted and drive it with `open`; unmounting skips its closing transition. Set `open` in `onOpenChange`.

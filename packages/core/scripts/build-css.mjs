@@ -17,6 +17,9 @@ const components = [
   'popover.css',
   'menu.css',
   'toast.css',
+  'caret.css',
+  'field.css',
+  'select.css',
 ]
 
 await mkdir(new URL('styles/', dist), { recursive: true })

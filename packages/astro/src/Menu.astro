@@ -5,6 +5,7 @@
  * below. A choice dispatches `sf:select` on the menu with the item's `value`.
  */
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/caret.css'
 import '@subfloor/core/styles/popover.css'
 import '@subfloor/core/styles/menu.css'
 import type { HTMLAttributes } from 'astro/types'
@@ -30,6 +31,8 @@ export interface Props extends Omit<HTMLAttributes<'div'>, 'popover'> {
   menuLabel?: string
   items: MenuItem[]
   placement?: 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end'
+  /** Adds the kit's caret after the button's content; it turns while open (needs the script). */
+  caret?: boolean
   /** Classes for the button. */
   triggerClass?: string
   /** The button's accessible name, for a button with an icon only. */
@@ -42,6 +45,7 @@ const {
   menuLabel,
   items,
   placement = 'bottom-start',
+  caret = false,
   triggerClass,
   triggerLabel,
   class: className,
@@ -61,6 +65,7 @@ const anchor = `--sf-anchor-${id}`
   style={`anchor-name: ${anchor}`}
 >
   <slot name="trigger">{label}</slot>
+  {caret && <span class="sf-caret" aria-hidden="true" />}
 </button>
 <div
   {...rest}

@@ -1,0 +1,119 @@
+/*
+ * Select: a native `<select>` with the kit's closed box and caret; the open list too, where the
+ * browser can style it. Requirements: docs/SPEC.md (R-29 to R-34), decision 0007.
+ *
+ * Every component brings its own stylesheet, so these rules may load before or after field.css
+ * and caret.css: they are more specific than what they override there, not just later.
+ */
+@layer subfloor {
+  /* The select and its caret share one cell. */
+  .sf-select {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .sf-select > * {
+    grid-area: 1 / 1;
+  }
+
+  .sf-select > .sf-caret {
+    align-self: center;
+    justify-self: end;
+    margin-inline: 0 var(--sf-field-padding);
+  }
+
+  .sf-field__control.sf-select__control {
+    appearance: none;
+    /* Room for the caret: the text never runs under it (R-29). */
+    padding-inline-end: calc(
+      var(--sf-field-padding) + var(--sf-caret-size) + var(--sf-caret-gap)
+    );
+    text-overflow: ellipsis;
+  }
+
+  /* The browser's own list, where it takes page colours (it would mix them with dark text). */
+  .sf-select__control :is(option, optgroup) {
+    background-color: var(--sf-color-surface);
+    color: var(--sf-color-text);
+  }
+
+  /* Its own rule: a browser without `:open` drops only this, and the caret stays still (R-34). */
+  .sf-select__control:open + .sf-caret {
+    rotate: 180deg;
+  }
+
+  .sf-select__control:disabled + .sf-caret {
+    opacity: 0.6;
+  }
+
+  @media (forced-colors: active) {
+    .sf-select__control:disabled + .sf-caret {
+      background-color: GrayText;
+      opacity: 1;
+    }
+  }
+
+  /* The open list in the kit's look (R-30). Only with a mouse or trackpad: a phone keeps its own
+     picker. Elsewhere the rules above stand. */
+  @supports (appearance: base-select) {
+    @media (hover: hover) and (pointer: fine) {
+      .sf-field__control.sf-select__control,
+      .sf-select__control::picker(select) {
+        appearance: base-select;
+      }
+
+      /* This select lays its value out as a flex item, which `text-overflow` does not cut: a long
+         value wraps and the box grows instead, still clear of the caret. */
+      .sf-field__control.sf-select__control {
+        align-items: center;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      .sf-select__control::picker-icon {
+        display: none;
+      }
+
+      .sf-select__control::picker(select) {
+        box-sizing: border-box;
+        /* Below when it fits, like a Popover (R-17), not on the side with more room. */
+        position-try-order: normal;
+        max-height: var(--sf-popover-max-height);
+        margin-block: var(--sf-popover-offset);
+        padding: var(--sf-space-1);
+        border: var(--sf-border-width) solid var(--sf-color-border);
+        border-radius: var(--sf-radius-popover);
+        background: var(--sf-color-surface);
+        box-shadow: var(--sf-shadow-popover);
+        color: var(--sf-color-text);
+      }
+
+      .sf-select__control option {
+        box-sizing: border-box;
+        min-height: var(--sf-touch-target);
+        padding: var(--sf-space-2) var(--sf-space-3);
+        border-radius: calc(var(--sf-radius-popover) - var(--sf-space-1) / 2);
+      }
+
+      .sf-select__control option:checked {
+        background-color: var(--sf-color-current);
+        font-weight: var(--sf-title-weight);
+      }
+
+      .sf-select__control option:not(:disabled):is(:hover, :focus-visible) {
+        background-color: var(--sf-color-hover);
+      }
+
+      .sf-select__control option:focus-visible {
+        outline: 2px solid var(--sf-color-focus);
+        outline-offset: -2px;
+      }
+
+      .sf-select__control option:disabled {
+        color: var(--sf-color-muted);
+        opacity: 0.6;
+      }
+    }
+  }
+}

@@ -113,4 +113,4 @@ Vikunja at https://tasks.david-krapka.eu is the owner's planning queue and the b
 - **Every component** has a playground page (`apps/playground/src/pages/`) with a live demo, the markup, its tokens (`TokenTable`) and how to customise it, and Playwright tests for its requirements on all five projects. A pitfall found in a consuming project becomes a numbered requirement in `docs/SPEC.md` and a test before the fix.
 - **Public API:** exports of `@subfloor/core` (`src/ui.ts`), `@subfloor/react` (`src/index.ts`), the Astro component props, the markup classes, data attributes, events (`sf:open-change`) and tokens. Changing any of them needs a changeset; removing or renaming one is a breaking change and needs the owner's word.
 - **Eject** (`packages/core/bin/eject.mjs`): when a component gains a file, add it to `COMPONENTS` there.
-- **Later phases** (popover/dropdown, toast, tabs, form fields) are tasks in the Vikunja queue. Keep the current API open for them; do not build them unasked.
+- **Later phases** (tabs) are tasks in the Vikunja queue. Keep the current API open for them; do not build them unasked.

@@ -155,3 +155,19 @@ test('toast: a server-rendered toast shows at the bottom, without the close butt
   const b = (await t.boundingBox())!
   expect(b.y + b.height).toBeGreaterThan(page.viewportSize()!.height / 2)
 })
+
+test('form fields: the form sends the values, and an error is tied to its field', async ({
+  page,
+}) => {
+  await page.goto('/form-fields/')
+  await expect(page.locator('#invalid-select')).toHaveAccessibleDescription(
+    /Choose a price group\.$/,
+  )
+  await expect(page.locator('#group')).toHaveValue('restaurants')
+  await page.locator('#name').fill('Jana')
+  await page.locator('#group').selectOption('public')
+  await page.locator('#submit').click()
+  await expect(page).toHaveURL(
+    /\?name=Jana&group=public&plan=free&message=Hello$/,
+  )
+})

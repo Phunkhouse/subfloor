@@ -7,6 +7,7 @@ import Drawer from '@subfloor/astro/Drawer.astro'
 import Menu from '@subfloor/astro/Menu.astro'
 import MobileNav from '@subfloor/astro/MobileNav.astro'
 import Modal from '@subfloor/astro/Modal.astro'
+import Select from '@subfloor/astro/Select.astro'
 import { url } from '../lib/url'
 // The toast card uses plain script (showToast), not the component: its styles come from here.
 import '@subfloor/core/styles/toast.css'
@@ -48,8 +49,14 @@ const built = [
     text: 'A short message above everything, read out without taking focus.',
     page: '/toast/',
   },
+  {
+    id: 'form-fields',
+    name: 'Form fields',
+    text: 'Select, text field and text area in one look.',
+    page: '/form-fields/',
+  },
 ]
-const planned = ['Tabs', 'Form fields']
+const planned = ['Tabs']
 ---
 
 <section class="gallery" aria-labelledby="gallery-title">
@@ -71,7 +78,16 @@ const planned = ['Tabs', 'Form fields']
           <a href={url(c.page)}>{c.name}</a>
         </h3>
         <p>{c.text}</p>
-        {c.id === 'toast' ? (
+        {c.id === 'form-fields' ? (
+          <Select
+            id="gallery-select"
+            label="Try it"
+            options={[
+              { value: 's', label: 'Small' },
+              { value: 'l', label: 'Large' },
+            ]}
+          />
+        ) : c.id === 'toast' ? (
           <button type="button" id="gallery-open-toast">
             Try it
           </button>
@@ -255,6 +271,11 @@ const planned = ['Tabs', 'Form fields']
   [data-kind='toast'] .panel {
     inset: auto 20% 10% 20%;
     height: 22%;
+    border-radius: 6px;
+  }
+
+  [data-kind='form-fields'] .panel {
+    inset: 34% 18%;
     border-radius: 6px;
   }
 

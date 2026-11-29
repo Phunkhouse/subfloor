@@ -1,6 +1,7 @@
 'use client'
 
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/caret.css'
 import '@subfloor/core/styles/popover.css'
 import '@subfloor/core/styles/menu.css'
 import { createMenu } from '@subfloor/core'
@@ -45,6 +46,8 @@ export interface MenuProps extends Omit<
   /** The menu's accessible name (and the button's, when `label` is an icon). */
   menuLabel: string
   items: MenuItem[]
+  /** Adds the kit's caret after the button's content; it turns while open. */
+  caret?: boolean
   /** Where it opens; it flips at a screen edge. */
   placement?: PopoverPlacement
   /** Props for the button. */
@@ -61,6 +64,7 @@ export function Menu({
   label,
   menuLabel,
   items,
+  caret = false,
   placement = 'bottom-start',
   triggerProps,
   renderLink = (props) => <a {...props} />,
@@ -93,6 +97,7 @@ export function Menu({
         style={{ anchorName: anchor, ...triggerProps?.style }}
       >
         {label}
+        {caret ? <span className="sf-caret" aria-hidden="true" /> : null}
       </button>
       <div
         {...rest}

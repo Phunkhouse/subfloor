@@ -2,15 +2,15 @@
 
 A native-first UI foundation for the owner's projects (Next.js and Astro today). Like a subfloor, it is the layer under the visible design: overlays that do not let the page scroll behind them, keep focus where it belongs and work before JavaScript arrives. A fix made here reaches every project.
 
-It has **Modal**, **Drawer/Sheet**, **Mobile nav**, **Popover**, **Menu** and **Toast**. Tabs and form fields come later (the [backlog](docs/BACKLOG.md) is in Vikunja).
+It has **Modal**, **Drawer/Sheet**, **Mobile nav**, **Popover**, **Menu**, **Toast** and form fields (**Select**, **TextField**, **TextArea**). Tabs come later (the [backlog](docs/BACKLOG.md) is in Vikunja).
 
 ## Packages
 
 | Package             | What it is                                                                                                                                                                                                                                                                                     |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@subfloor/core`    | `base.css`, per-component `styles/*.css`, `components.css`, `tokens.css`, optional `tailwind.css`, and the behaviour (`createDialog`, `initDialogs`, `createMobileNav`, `createPopover`, `createMenu`, `showToast`, `lockScroll`). No runtime dependencies. Also the `subfloor eject` command. |
-| `@subfloor/react`   | `Dialog`, `Modal`, `Drawer`, `MobileNav`, `Popover`, `Menu`, `Toast` for React 19; works in the Next.js App Router.                                                                                                                                                                            |
-| `@subfloor/astro`   | `Dialog.astro`, `Modal.astro`, `Drawer.astro`, `MobileNav.astro`, `Popover.astro`, `Menu.astro`, `Toast.astro`, shipped as source.                                                                                                                                                             |
+| `@subfloor/react`   | `Dialog`, `Modal`, `Drawer`, `MobileNav`, `Popover`, `Menu`, `Toast`, `Select`, `TextField`, `TextArea` for React 19; works in the Next.js App Router.                                                                                                                                         |
+| `@subfloor/astro`   | `Dialog.astro`, `Modal.astro`, `Drawer.astro`, `MobileNav.astro`, `Popover.astro`, `Menu.astro`, `Toast.astro`, `Select.astro`, `TextField.astro`, `TextArea.astro`, shipped as source.                                                                                                        |
 | `apps/playground`   | Docs and live demos of every component, and the Playwright test target.                                                                                                                                                                                                                        |
 | `apps/next-fixture` | A minimal Next.js App Router app proving the React components bring their own CSS (`pnpm test:next`).                                                                                                                                                                                          |
 
@@ -57,7 +57,7 @@ All commands are listed in [AGENTS.md](AGENTS.md#commands).
 - **One core, thin adapters.** Modal, Drawer and Sheet are one dialog with `data-placement`; the mobile nav is that dialog plus `createMobileNav` (links close it, in-page links land, `closeAt`). React and Astro only render the markup and call the core.
 - **Customise without forking.** Every value is a `--sf-*` token; all kit CSS is in `@layer subfloor`, so project CSS and Tailwind utilities win without `!important`. `subfloor eject dialog --adapter react` copies the source when a project truly must diverge.
 
-The requirements (R-01 to R-27) came from pitfalls found in Kultomat, Systerna and the other projects; they and their tests are in the [specification](docs/SPEC.md).
+The requirements (R-01 to R-34) came mostly from pitfalls found in Kultomat, Systerna and the other projects; they and their tests are in the [specification](docs/SPEC.md).
 
 ## Decisions and trade-offs
 
@@ -70,7 +70,7 @@ The requirements (R-01 to R-27) came from pitfalls found in Kultomat, Systerna a
 
 - Playwright WebKit is not iOS Safari: the real-finger check on an iPhone is manual ([design](docs/design/README.md#manual-check-on-a-phone)).
 - Without JavaScript: no closing transition, no touch scroll lock in iOS Safari, and WebKit does not return focus. Opening needs Invoker Commands.
-- No Firefox test project yet.
+- Select's open list has the kit's look only where the browser supports `appearance: base-select`, and never on phones ([0007](docs/decisions/0007-native-select-styled-where-supported.md)).
 
 ## Documentation
 

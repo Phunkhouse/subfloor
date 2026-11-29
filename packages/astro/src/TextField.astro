@@ -1,0 +1,41 @@
+---
+/**
+ * A native text `<input>` in the kit's field. Native attributes go to the `<input>`.
+ */
+import type { ComponentProps, HTMLAttributes } from 'astro/types'
+import Field from './Field.astro'
+
+type FieldProps = ComponentProps<typeof Field>
+
+export type Props = FieldProps &
+  Omit<HTMLAttributes<'input'>, keyof FieldProps | 'type'> & {
+    type?: 'text' | 'email' | 'password' | 'tel' | 'url' | undefined
+  }
+
+const {
+  id,
+  label,
+  hint,
+  error,
+  fieldClass,
+  type = 'text',
+  class: className,
+  'aria-describedby': describedBy,
+  'aria-invalid': invalid,
+  ...rest
+} = Astro.props
+const described = [hint && `${id}-hint`, error && `${id}-error`, describedBy]
+  .filter(Boolean)
+  .join(' ')
+---
+
+<Field id={id} label={label} hint={hint} error={error} fieldClass={fieldClass}>
+  <input
+    {...rest}
+    type={type}
+    id={id}
+    class:list={['sf-field__control', className]}
+    aria-describedby={described || undefined}
+    aria-invalid={error ? 'true' : invalid}
+  />
+</Field>

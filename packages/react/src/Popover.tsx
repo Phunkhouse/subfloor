@@ -1,6 +1,7 @@
 'use client'
 
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/caret.css'
 import '@subfloor/core/styles/popover.css'
 import {
   createPopover,
@@ -36,6 +37,8 @@ export interface PopoverProps extends Omit<
    * the user closed it leaves it closed until `open` changes, as with `Dialog`.
    */
   onOpenChange?: (open: boolean, reason?: PopoverCloseReason) => void
+  /** Adds the kit's caret after the button's content; it turns while open. */
+  caret?: boolean
   /** Where it opens; it flips at a screen edge. */
   placement?: PopoverPlacement
   /** Props for the button. */
@@ -51,6 +54,7 @@ export function Popover({
   open,
   defaultOpen = false,
   onOpenChange,
+  caret = false,
   placement = 'bottom-start',
   triggerProps,
   className,
@@ -116,6 +120,7 @@ export function Popover({
         style={{ anchorName: anchor, ...triggerProps?.style }}
       >
         {label}
+        {caret ? <span className="sf-caret" aria-hidden="true" /> : null}
       </button>
       <div
         {...rest}

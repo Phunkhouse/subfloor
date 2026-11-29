@@ -1,0 +1,72 @@
+---
+/**
+ * A native `<select>` in the kit's look (decision 0007). Native attributes go to the `<select>`, so
+ * forms, validation and autofill work as usual, with or without JavaScript.
+ */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/caret.css'
+import '@subfloor/core/styles/select.css'
+import type { ComponentProps, HTMLAttributes } from 'astro/types'
+import Field from './Field.astro'
+
+type FieldProps = ComponentProps<typeof Field>
+
+export interface SelectOption {
+  value: string
+  label: string
+  disabled?: boolean | undefined
+}
+
+/** `multiple` and `size` draw a list box, not a closed box with a caret. */
+export type Props = FieldProps &
+  Omit<
+    HTMLAttributes<'select'>,
+    keyof FieldProps | 'multiple' | 'size' | 'value'
+  > & {
+    /** The options; or put `<option>` and `<optgroup>` in the slot (after these, if both). */
+    options?: readonly SelectOption[] | undefined
+    /** The value selected at first, among `options`. */
+    value?: string | undefined
+  }
+
+const {
+  id,
+  label,
+  hint,
+  error,
+  fieldClass,
+  options = [],
+  value,
+  class: className,
+  'aria-describedby': describedBy,
+  'aria-invalid': invalid,
+  ...rest
+} = Astro.props
+const described = [hint && `${id}-hint`, error && `${id}-error`, describedBy]
+  .filter(Boolean)
+  .join(' ')
+---
+
+<Field id={id} label={label} hint={hint} error={error} fieldClass={fieldClass}>
+  <div class="sf-select">
+    <select
+      {...rest}
+      id={id}
+      class:list={['sf-field__control', 'sf-select__control', className]}
+      aria-describedby={described || undefined}
+      aria-invalid={error ? 'true' : invalid}
+    >
+      {options.map((option) => (
+        <option
+          value={option.value}
+          disabled={option.disabled}
+          selected={option.value === value}
+        >
+          {option.label}
+        </option>
+      ))}
+      <slot />
+    </select>
+    <span class="sf-caret" aria-hidden="true"></span>
+  </div>
+</Field>

@@ -16,6 +16,9 @@ export {
 export { Popover, type PopoverProps, type PopoverPlacement } from './Popover'
 export { Menu, type MenuProps, type MenuItem, type MenuLinkProps } from './Menu'
 export { Toast, type ToastProps } from './Toast'
+export { Select, type SelectProps, type SelectOption } from './Select'
+export { TextField, type TextFieldProps } from './TextField'
+export { TextArea, type TextAreaProps } from './TextArea'
 export type {
   DialogCloseReason,
   PopoverCloseReason,

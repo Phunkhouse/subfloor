@@ -54,6 +54,16 @@
     --sf-toast-color: #fafafa;
     --sf-radius-toast: var(--sf-radius-control);
 
+    /* Form fields. The border is darker than `--sf-color-border`: the edge of a control needs a
+       contrast of 3:1 (R-32). Text is never smaller than 16px, whatever the size here (R-33). */
+    --sf-field-border-color: #71717a;
+    --sf-field-font-size: 1rem;
+    --sf-field-gap: var(--sf-space-1);
+    --sf-field-padding: var(--sf-space-3);
+    --sf-caret-size: 1rem;
+    --sf-caret-gap: var(--sf-space-2);
+    --sf-caret-color: currentcolor;
+
     /* Fixed bars: set these to the heights of your fixed header and bottom bar, so Tab and
        in-page links keep focused controls and targets clear of them (R-15). */
     --sf-fixed-top: 0px;
@@ -78,6 +88,7 @@
       --sf-color-current: rgb(96 165 250 / 16%);
       --sf-color-danger: #f87171;
       --sf-color-success: #4ade80;
+      --sf-field-border-color: #a1a1aa;
       --sf-toast-bg: #fafafa;
       --sf-toast-color: #18181b;
     }
