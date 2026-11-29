@@ -207,7 +207,10 @@ const custom = `:root {
     <li>
       The label names the control; the hint, the error and your own{' '}
       <code>aria-describedby</code> describe it. An error marks it{' '}
-      <code>aria-invalid</code> and is announced when it appears.
+      <code>aria-invalid</code> (even if you pass another value) and is an
+      alert, for an error that appears later. One already there when the page
+      loads, as after a server-side check, may not be announced on its own; it
+      is still read with its field.
     </li>
     <li>
       The closed select looks the same everywhere. The open list has the kit's

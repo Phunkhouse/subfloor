@@ -13,7 +13,10 @@ export interface Props {
   label: string
   /** A quiet line under the label: what to enter, or why. */
   hint?: string | undefined
-  /** What is wrong. While set, the control is `aria-invalid`. */
+  /**
+   * What is wrong. While set, the control is `aria-invalid`, whatever `aria-invalid` you pass. An
+   * error there at page load may not be announced, but it describes the control.
+   */
   error?: string | undefined
   /** Classes for the wrapper (`class` goes to the control). */
   fieldClass?: string | undefined

@@ -15,7 +15,7 @@ Only the owner releases, and only with an explicit go-ahead for that release.
 
 1. Every PR that changes a package carries a changeset (`pnpm changeset`).
 2. On `main`, with CI green: `pnpm changeset version`, review the version bumps and changelogs, commit `chore: release vX.Y.Z`.
-3. `pnpm verify && pnpm test:e2e` on that commit.
+3. `pnpm verify && pnpm test:e2e && pnpm test:next` on that commit. Also check the Form fields page in the released Safari, on a Mac and an iPhone: Playwright's WebKit can be ahead of it (decision 0007). The closed select has the kit's box and one caret; on a Mac its list may be Safari's own, on an iPhone it must be the phone's picker. Not done yet.
 4. `pnpm changeset publish` (needs npm login with 2FA and the `@subfloor` organisation), then push the tags.
 5. In one consuming project, upgrade and run its checks.
 

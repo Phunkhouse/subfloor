@@ -10,7 +10,11 @@ export interface FieldProps {
   label: ReactNode
   /** A quiet line under the label: what to enter, or why. */
   hint?: ReactNode
-  /** What is wrong. While set, the control is `aria-invalid`; it is announced when it appears. */
+  /**
+   * What is wrong. While set, the control is `aria-invalid`, whatever `aria-invalid` you pass. It
+   * is an alert, for an error that appears later; one there at page load may not be announced,
+   * but still describes the control.
+   */
   error?: ReactNode
   /** Classes for the wrapper, for its place in a layout (`className` goes to the control). */
   fieldClassName?: string | undefined
