@@ -1,0 +1,205 @@
+/*
+ * Segmented: a short row of choices, as native radio buttons (Segmented) or links (SegmentedLinks).
+ * Markup: see the playground's Segmented page. Requirements: docs/SPEC.md (R-35 to R-40), decision
+ * 0008.
+ */
+@layer subfloor {
+  /* How far each end of the row fades (R-40); registered, so a scroll timeline can animate them. */
+  @property --sf-segmented-fade-start {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --sf-segmented-fade-end {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  /* The well around the row. It is never wider than its place: the row scrolls instead (R-38). */
+  .sf-segmented {
+    box-sizing: border-box;
+    display: grid;
+    /* As wide as its choices, but its column may shrink to nothing: the row then adds nothing to
+       the least width of a grid or flex parent, and cannot widen it. */
+    grid-template-columns: minmax(0, max-content);
+    width: fit-content;
+    min-width: 0;
+    max-width: 100%;
+    padding: var(--sf-segmented-gap);
+    border: var(--sf-border-width) solid var(--sf-color-border);
+    border-radius: calc(var(--sf-radius-segmented) + var(--sf-segmented-gap));
+    background: var(--sf-segmented-bg);
+    color: var(--sf-color-text);
+  }
+
+  .sf-segmented__row {
+    display: flex;
+    min-width: 0;
+    gap: var(--sf-segmented-gap);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    /* A choice scrolled into view stops clear of the fade. */
+    scroll-padding-inline: var(--sf-segmented-fade);
+    scrollbar-width: thin;
+  }
+
+  .sf-segmented__item {
+    box-sizing: border-box;
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--sf-touch-target);
+    min-height: var(--sf-touch-target);
+    padding: var(--sf-space-1) var(--sf-segmented-padding);
+    /* Always there, so the current one's outline moves nothing. */
+    border: var(--sf-border-width) solid transparent;
+    border-radius: var(--sf-radius-segmented);
+    color: var(--sf-color-muted);
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  /* The radio button covers its choice: all of it can be pressed, and it keeps focus and its name. */
+  .sf-segmented__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: inherit;
+    opacity: 0;
+  }
+
+  .sf-segmented__item:hover {
+    background: var(--sf-color-hover);
+    color: var(--sf-color-text);
+  }
+
+  /* Current: not by colour alone, but by an edge that no other choice has (R-37). */
+  .sf-segmented__item:is(
+    :has(:checked),
+    [aria-current]:not([aria-current='false'])
+  ) {
+    border-color: var(--sf-segmented-current-border);
+    background: var(--sf-segmented-current-bg);
+    color: var(--sf-color-text);
+    /* Where supported, the row starts here without the script (R-39). */
+    scroll-initial-target: nearest;
+  }
+
+  /* Inside the choice: the row scrolls, and would cut a ring around it. */
+  .sf-segmented__item:is(
+    :focus-visible,
+    :has(:focus-visible, [data-sf-focus])
+  ) {
+    outline: 2px solid var(--sf-color-focus);
+    outline-offset: -3px;
+  }
+
+  .sf-segmented__item:has(:disabled) {
+    background: none;
+    color: var(--sf-color-muted);
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  @media (forced-colors: active) {
+    .sf-segmented__item {
+      border-color: Canvas;
+    }
+
+    .sf-segmented__item:is(
+      :has(:checked),
+      [aria-current]:not([aria-current='false'])
+    ) {
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+      outline-color: HighlightText;
+    }
+
+    .sf-segmented__item:has(:disabled) {
+      color: GrayText;
+      opacity: 1;
+    }
+
+    .sf-segmented__item:has(:disabled:checked) {
+      border-color: GrayText;
+      background: Canvas;
+    }
+  }
+
+  /* A fade on each side that has more (R-40), driven by the row's own scroll position: none at the
+     ends or when everything fits. A touch row then needs no scrollbar; a mouse keeps one. */
+  @supports (animation-timeline: scroll(self inline)) {
+    .sf-segmented__row {
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 var(--sf-segmented-fade-start),
+        #000 calc(100% - var(--sf-segmented-fade-end)),
+        transparent
+      );
+      animation:
+        sf-segmented-fade-start linear both,
+        sf-segmented-fade-end linear both;
+    }
+
+    /* Its own rule, more specific than the one above: in one rule, CSS minifiers fold the timeline
+       into `animation`, which browsers do not accept, and the fade is lost. */
+    .sf-segmented > .sf-segmented__row {
+      animation-timeline: scroll(self inline), scroll(self inline);
+      animation-range:
+        0 var(--sf-segmented-fade),
+        calc(100% - var(--sf-segmented-fade)) 100%;
+    }
+
+    .sf-segmented__row:dir(rtl) {
+      mask-image: linear-gradient(
+        to left,
+        transparent,
+        #000 var(--sf-segmented-fade-start),
+        #000 calc(100% - var(--sf-segmented-fade-end)),
+        transparent
+      );
+    }
+
+    @media (pointer: coarse) {
+      .sf-segmented__row {
+        scrollbar-width: none;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .sf-segmented__row {
+        mask-image: none;
+      }
+    }
+  }
+
+  @keyframes sf-segmented-fade-start {
+    from {
+      --sf-segmented-fade-start: 0px;
+    }
+
+    to {
+      --sf-segmented-fade-start: var(--sf-segmented-fade);
+    }
+  }
+
+  @keyframes sf-segmented-fade-end {
+    from {
+      --sf-segmented-fade-end: var(--sf-segmented-fade);
+    }
+
+    to {
+      --sf-segmented-fade-end: 0px;
+    }
+  }
+}

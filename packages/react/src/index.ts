@@ -19,6 +19,17 @@ export { Toast, type ToastProps } from './Toast'
 export { Select, type SelectProps, type SelectOption } from './Select'
 export { TextField, type TextFieldProps } from './TextField'
 export { TextArea, type TextAreaProps } from './TextArea'
+export {
+  Segmented,
+  type SegmentedProps,
+  type SegmentedOption,
+} from './Segmented'
+export {
+  SegmentedLinks,
+  type SegmentedLinksProps,
+  type SegmentedLink,
+  type SegmentedLinkProps,
+} from './SegmentedLinks'
 export type {
   DialogCloseReason,
   PopoverCloseReason,

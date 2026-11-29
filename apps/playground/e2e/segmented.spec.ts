@@ -1,0 +1,548 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+
+// Segmented and SegmentedLinks: requirements R-35 to R-40 in docs/SPEC.md (no-JS in no-js.spec.ts,
+// next/link in apps/next-fixture).
+
+async function load(page: Page) {
+  await page.goto('/segmented/')
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+}
+
+const style = (locator: Locator, property: string) =>
+  locator.evaluate(
+    (el, name) => getComputedStyle(el).getPropertyValue(name),
+    property,
+  )
+
+const row = (page: Page, id: string) =>
+  page.locator(`#${id} > .sf-segmented__row`)
+const input = (page: Page, id: string, value: string) =>
+  page.locator(`#${id} input[value="${value}"]`)
+/** The visible choice around a radio button. */
+const choice = (page: Page, id: string, value: string) =>
+  page.locator(`#${id} label:has(input[value="${value}"])`)
+
+const scroll = (page: Page, id: string) =>
+  row(page, id).evaluate((el) => ({
+    left: Math.abs(el.scrollLeft),
+    max: el.scrollWidth - el.clientWidth,
+  }))
+
+/** Whether `item` is whole inside its row. */
+const inView = (item: Locator) =>
+  item.evaluate((el) => {
+    const outer = el.closest('.sf-segmented__row')!.getBoundingClientRect()
+    const inner = el.getBoundingClientRect()
+    return inner.left >= outer.left - 1 && inner.right <= outer.right + 1
+  })
+
+test('R-35: Segmented is a named group of native radio buttons', async ({
+  page,
+}) => {
+  await load(page)
+  for (const name of ['Period', 'Group by']) {
+    const group = page.getByRole('radiogroup', { name, exact: true })
+    await expect(group).toHaveCount(1)
+    expect(await group.getByRole('radio').count()).toBeGreaterThan(1)
+  }
+  await expect(
+    page
+      .getByRole('radiogroup', { name: 'Period' })
+      .getByRole('radio', { name: '30 days' }),
+  ).toBeChecked()
+})
+
+test('R-35: links between pages are a nav, views of one page a group', async ({
+  page,
+}) => {
+  await load(page)
+  const pages = page.getByRole('navigation', {
+    name: 'Demo pages',
+    exact: true,
+  })
+  await expect(pages.getByRole('link', { name: 'Segmented' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  await expect(
+    pages.getByRole('link', { name: 'Form fields' }),
+  ).not.toHaveAttribute('aria-current')
+  for (const name of ['Order', 'View']) {
+    const views = page.getByRole('group', { name, exact: true })
+    await expect(views.locator('[aria-current="true"]')).toHaveCount(1)
+  }
+})
+
+test('R-36: the arrow keys choose and never reach a disabled choice', async ({
+  page,
+}, info) => {
+  await load(page)
+  await input(page, 'period', '30').focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(input(page, 'period', '90')).toBeChecked()
+  await expect(input(page, 'period', '90')).toBeFocused()
+  // "All time" is disabled. Past the end, Chromium and Firefox wrap; WebKit stays, as with any
+  // radio buttons.
+  await page.keyboard.press('ArrowRight')
+  await expect(
+    input(page, 'period', info.project.name.includes('webkit') ? '90' : '7'),
+  ).toBeChecked()
+})
+
+test('R-36: the group is one Tab stop, and so is nothing around it', async ({
+  page,
+}, info) => {
+  test.skip(
+    info.project.name.includes('webkit'),
+    "WebKit's Tab does not reach radio buttons here",
+  )
+  await load(page)
+  // A row that scrolls: a browser may make the scroll container itself a stop.
+  await input(page, 'days', 'Sat').focus()
+  await page.keyboard.press('Tab')
+  await expect(input(page, 'first-day', 'Mon')).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(input(page, 'days', 'Sat')).toBeFocused()
+})
+
+test('R-36: all of a choice can be pressed; a disabled one cannot', async ({
+  page,
+}) => {
+  await load(page)
+  const seven = choice(page, 'period', '7')
+  const box = (await seven.boundingBox())!
+  // Near its corner, away from the words.
+  await seven.click({ position: { x: box.width - 5, y: box.height - 5 } })
+  await expect(input(page, 'period', '7')).toBeChecked()
+  await choice(page, 'period', 'all').click({ force: true })
+  await expect(input(page, 'period', '7')).toBeChecked()
+  for (const value of ['a', 'b'])
+    await expect(input(page, 'disabled', value)).toBeDisabled()
+})
+
+test('R-36: the form gets the value, and a reset brings the first one back', async ({
+  page,
+}) => {
+  await load(page)
+  const value = () =>
+    page
+      .locator('#demo-form')
+      .evaluate((el) => new FormData(el as HTMLFormElement).get('period'))
+  expect(await value()).toBe('30')
+  await choice(page, 'period', '90').click()
+  expect(await value()).toBe('90')
+  await page.locator('#reset').click()
+  expect(await value()).toBe('30')
+})
+
+test('R-36: React reports each change once and follows its value', async ({
+  page,
+}) => {
+  await load(page)
+  await choice(page, 'react-group', 'service').click()
+  await expect(page.locator('#react-group-value')).toHaveText('service')
+  await expect(page.locator('#react-group-calls')).toHaveText('1')
+  // The choice already made: nothing to report.
+  await choice(page, 'react-group', 'service').click()
+  await expect(page.locator('#react-group-calls')).toHaveText('1')
+  await page.locator('#react-group-reset').click()
+  await expect(input(page, 'react-group', 'account')).toBeChecked()
+  await expect(page.locator('#react-group-calls')).toHaveText('1')
+})
+
+test('R-36: a choice made before React hydrates is kept and reported once', async ({
+  page,
+}) => {
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => (release = resolve))
+  await page.route(/ReactSegmentedDemo.*\.js/, async (route) => {
+    await gate
+    await route.continue()
+  })
+  await page.goto('/segmented/', { waitUntil: 'commit' })
+  await expect(page.locator('#react-days')).toBeAttached()
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(1)
+  // In the page itself: a Playwright click can wait for the held-back script.
+  for (const [id, value] of [
+    ['react-group', 'service'],
+    ['react-held', 'b'],
+    ['react-density', 'compact'],
+  ] as const)
+    await input(page, id, value).evaluate((el: HTMLInputElement) => el.click())
+  release()
+
+  // Controlled: the parent hears of it and follows.
+  await expect(page.locator('#react-group-value')).toHaveText('service')
+  await expect(page.locator('#react-group-calls')).toHaveText('1')
+  await expect(input(page, 'react-group', 'service')).toBeChecked()
+  // Uncontrolled: reported too.
+  await expect(page.locator('#react-density-log')).toHaveText('compact')
+  await expect(input(page, 'react-density', 'compact')).toBeChecked()
+  // A parent that keeps its value gets it back, as after any change.
+  await expect(page.locator('#react-held-log')).toHaveText('b')
+  await expect(input(page, 'react-held', 'a')).toBeChecked()
+
+  await choice(page, 'react-held', 'b').click()
+  await expect(page.locator('#react-held-log')).toHaveText('b, b')
+  await expect(input(page, 'react-held', 'a')).toBeChecked()
+})
+
+test('R-36: in React, only a choice with a name is part of the form', async ({
+  page,
+}) => {
+  await load(page)
+  await choice(page, 'react-unnamed', 'b').click()
+  // Still one group: the first choice is off.
+  await expect(input(page, 'react-unnamed', 'a')).not.toBeChecked()
+  await choice(page, 'react-named', 'expense').click()
+  await page.locator('#react-submit').click()
+  await expect(page.locator('#react-sent')).toHaveText('[["kind","expense"]]')
+  await page.locator('#react-reset').click()
+  await expect(input(page, 'react-named', 'income')).toBeChecked()
+})
+
+test("R-36: renderLink's links work with a client-side router", async ({
+  page,
+}) => {
+  await load(page)
+  const views = page.locator('#react-views')
+  await views.getByRole('link', { name: 'Board' }).click()
+  await expect(page).toHaveURL(/\?react=board$/)
+  await expect(views.getByRole('link', { name: 'Board' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  )
+  await expect(views.getByRole('link', { name: 'List' })).not.toHaveAttribute(
+    'aria-current',
+  )
+})
+
+/** WCAG contrast of two opaque `rgb()` colours. */
+function contrast(a: number[], b: number[]): number {
+  const luminance = (colour: number[]) => {
+    const [r, g, bl] = colour.map((part) => {
+      const c = part / 255
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * bl!
+  }
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (light! + 0.05) / (dark! + 0.05)
+}
+const parse = (colour: string) => colour.match(/[\d.]+/g)!.map(Number)
+/** `over` painted on the opaque `under`. */
+function blend(over: string, under: number[]): number[] {
+  const [r, g, b, alpha = 1] = parse(over)
+  return [r!, g!, b!].map((c, i) => c * alpha + under[i]! * (1 - alpha))
+}
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`R-37: the edge and the words have enough contrast (${colorScheme})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme })
+    await load(page)
+    const surface = parse(
+      await style(page.locator('#period'), '--sf-color-surface').then((hex) =>
+        page.evaluate((value) => {
+          const probe = document.createElement('i')
+          probe.style.color = value
+          document.body.append(probe)
+          const { color } = getComputedStyle(probe)
+          probe.remove()
+          return color
+        }, hex),
+      ),
+    ).slice(0, 3)
+    const well = blend(
+      await style(page.locator('#period'), 'background-color'),
+      surface,
+    )
+    const current = choice(page, 'period', '30')
+    const other = choice(page, 'period', '7')
+    const edge = blend(await style(current, 'border-top-color'), well)
+    expect(contrast(edge, well), 'edge').toBeGreaterThanOrEqual(3)
+    const fill = blend(await style(current, 'background-color'), well)
+    expect(
+      contrast(blend(await style(current, 'color'), fill), fill),
+      'current words',
+    ).toBeGreaterThanOrEqual(4.5)
+    expect(
+      contrast(blend(await style(other, 'color'), well), well),
+      'other words',
+    ).toBeGreaterThanOrEqual(4.5)
+  })
+}
+
+test('R-37: the current choice has an edge, which moves nothing', async ({
+  page,
+}) => {
+  await load(page)
+  for (const [current, other] of [
+    [choice(page, 'period', '30'), choice(page, 'period', '7')],
+    [
+      page.locator('#pages [aria-current]'),
+      page.locator('#pages a:not([aria-current])'),
+    ],
+  ] as const) {
+    expect(await style(other, 'border-top-color')).toBe('rgba(0, 0, 0, 0)')
+    expect(await style(current, 'border-top-color')).not.toBe(
+      'rgba(0, 0, 0, 0)',
+    )
+    expect(await style(current, 'font-weight')).toBe(
+      await style(other, 'font-weight'),
+    )
+  }
+  const widths = () =>
+    page
+      .locator('#period label')
+      .evaluateAll((all) => all.map((el) => el.getBoundingClientRect().width))
+  const before = await widths()
+  await choice(page, 'period', '90').click()
+  expect(await widths()).toEqual(before)
+})
+
+test('R-37: the keyboard focus ring is inside the choice, where a scrolling row cannot cut it', async ({
+  page,
+}) => {
+  await load(page)
+  const expectRing = async (item: Locator) => {
+    await expect(item).toHaveCSS('outline-style', 'solid')
+    await expect(item).toHaveCSS('outline-width', '2px')
+    expect(parseFloat(await style(item, 'outline-offset'))).toBeLessThanOrEqual(
+      -2,
+    )
+  }
+  // Every arrow key: WebKit drops :focus-visible after the first.
+  await input(page, 'days', 'Sat').focus()
+  for (const value of ['Fri', 'Thu']) {
+    await page.keyboard.press('ArrowLeft')
+    await expect(input(page, 'days', value)).toBeFocused()
+    await expectRing(choice(page, 'days', value))
+  }
+  await expect(choice(page, 'days', 'Fri')).toHaveCSS('outline-style', 'none')
+
+  await page.locator('#pages a').first().focus()
+  await page.keyboard.press('Shift')
+  await expectRing(page.locator('#pages a').first())
+})
+
+test('R-37: a press shows no focus ring, also after arrow keys', async ({
+  page,
+}) => {
+  await load(page)
+  await input(page, 'period', '30').focus()
+  await page.keyboard.press('ArrowRight')
+  await choice(page, 'period', '7').click()
+  await expect(input(page, 'period', '7')).toBeChecked()
+  for (const value of ['7', '30', '90'])
+    await expect(input(page, 'period', value)).not.toHaveAttribute(
+      'data-sf-focus',
+    )
+  await expect(choice(page, 'period', '7')).toHaveCSS('outline-style', 'none')
+})
+
+test('R-37: in forced colours the current choice still stands out', async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await load(page)
+  test.skip(
+    !(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)),
+    'this engine has no forced colours',
+  )
+  const current = await style(choice(page, 'period', '30'), 'background-color')
+  const other = await style(choice(page, 'period', '7'), 'background-color')
+  expect(current).not.toBe(other)
+})
+
+test('R-38: 44px choices on one line, and nothing wider than a 320px screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await load(page)
+  for (const item of await page.locator('.sf-segmented__item').all()) {
+    const box = (await item.boundingBox())!
+    expect(box.height).toBe(44)
+    expect(box.width).toBeGreaterThanOrEqual(44)
+  }
+  const wide = await page.evaluate(() =>
+    [...document.querySelectorAll('.sf-segmented')]
+      .filter(
+        (el) =>
+          el.getBoundingClientRect().right >
+          document.documentElement.clientWidth,
+      )
+      .map((el) => el.id),
+  )
+  expect(wide).toEqual([])
+  const period = await scroll(page, 'period')
+  expect(period.max).toBeGreaterThan(0)
+})
+
+for (const display of ['flex', 'inline-flex', 'grid', 'block']) {
+  test(`R-38: it does not widen a ${display} parent`, async ({ page }) => {
+    await load(page)
+    const widths = await page.locator('#days').evaluate((el, value) => {
+      const parent = document.createElement('div')
+      parent.style.cssText = `display:${value};width:200px`
+      el.parentElement!.append(parent)
+      parent.append(el)
+      return [parent.scrollWidth, el.getBoundingClientRect().width]
+    }, display)
+    expect(widths[0]).toBe(200)
+    expect(widths[1]).toBeLessThanOrEqual(200)
+  })
+}
+
+for (const id of ['days', 'rtl-days', 'react-days', 'far-links']) {
+  test(`R-39: ${id} starts at its current choice, and the page does not move`, async ({
+    page,
+  }) => {
+    await load(page)
+    const current = row(page, id).locator(
+      '.sf-segmented__item:is(:has(:checked), [aria-current])',
+    )
+    await expect.poll(() => inView(current)).toBe(true)
+    expect((await scroll(page, id)).left).toBeGreaterThan(0)
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  })
+}
+
+test('R-39: a row that shows its current choice stays at the start', async ({
+  page,
+}) => {
+  await load(page)
+  await page.waitForTimeout(200)
+  expect((await scroll(page, 'first-day')).left).toBe(0)
+})
+
+test('R-39: the script leaves a row that has been scrolled where it is', async ({
+  page,
+}) => {
+  await load(page)
+  await row(page, 'days').evaluate((el) => {
+    el.scrollLeft = 10
+  })
+  // As when Astro's view transitions run the script again.
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event('astro:page-load')),
+  )
+  await page.waitForTimeout(100)
+  expect((await scroll(page, 'days')).left).toBe(10)
+})
+
+for (const id of ['react-far', 'react-far-links']) {
+  test(`R-39: ${id} follows a current choice changed from outside, also once scrolled`, async ({
+    page,
+  }) => {
+    await load(page)
+    const current = row(page, id).locator(
+      '.sf-segmented__item:is(:has(:checked), [aria-current])',
+    )
+    // In the page itself: a Playwright click could scroll the page.
+    const set = (button: string) =>
+      page.locator(`#${button}`).evaluate((el: HTMLButtonElement) => el.click())
+    expect((await scroll(page, id)).left).toBe(0)
+    await set('react-far-sun')
+    await expect(current).toHaveText('Sun')
+    await expect.poll(() => inView(current)).toBe(true)
+
+    // Scrolled now: it follows a new current choice all the same.
+    await set('react-far-mon')
+    await expect(current).toHaveText('Mon')
+    await expect.poll(() => inView(current)).toBe(true)
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  })
+}
+
+test('R-39: a row the user scrolled does not jump back when React renders again', async ({
+  page,
+}) => {
+  await load(page)
+  const ids = ['react-days', 'react-far', 'react-far-links']
+  // A choice of the user's own in the uncontrolled row: React does not render for it.
+  await input(page, 'react-days', 'Sat').evaluate((el: HTMLInputElement) =>
+    el.click(),
+  )
+  for (const id of ids)
+    await row(page, id).evaluate((el) => {
+      // Away from the current choice: Sat in the first row, Mon in the others.
+      el.scrollLeft = el.closest('#react-days') ? 0 : 150
+    })
+  const before = await Promise.all(ids.map((id) => scroll(page, id)))
+  await page
+    .locator('#react-render')
+    .evaluate((el: HTMLButtonElement) => el.click())
+  await expect(page.locator('#react-renders')).toHaveText('1')
+  await page.waitForTimeout(100)
+  expect(await Promise.all(ids.map((id) => scroll(page, id)))).toEqual(before)
+})
+
+test('R-36: React links may have the same address', async ({ page }) => {
+  await load(page)
+  const links = page.locator('#react-far-links a')
+  await expect(links).toHaveCount(7)
+  expect(
+    await links.evaluateAll((all) => all.map((el) => el.textContent)),
+  ).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])
+})
+
+test('R-39: choosing with the keyboard brings the choice into view', async ({
+  page,
+}) => {
+  await load(page)
+  await input(page, 'first-day', 'Mon').focus()
+  for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight')
+  await expect(input(page, 'first-day', 'Sat')).toBeChecked()
+  await expect.poll(() => inView(choice(page, 'first-day', 'Sat'))).toBe(true)
+})
+
+test('R-39: choosing by pressing does not jump the row', async ({ page }) => {
+  await load(page)
+  // The second choice, whole in view.
+  await choice(page, 'first-day', 'Tue').click()
+  await expect(input(page, 'first-day', 'Tue')).toBeChecked()
+  await page.waitForTimeout(200)
+  expect((await scroll(page, 'first-day')).left).toBe(0)
+})
+
+test('R-40: the row fades only on the side that has more', async ({ page }) => {
+  await load(page)
+  test.skip(
+    !(await page.evaluate(() =>
+      CSS.supports('animation-timeline: scroll(self inline)'),
+    )),
+    'no scroll-driven animations: the row scrolls without a fade',
+  )
+  const fades = async (id: string) => [
+    parseFloat(await style(row(page, id), '--sf-segmented-fade-start')),
+    parseFloat(await style(row(page, id), '--sf-segmented-fade-end')),
+  ]
+  const to = (id: string, part: number) =>
+    row(page, id).evaluate((el, at) => {
+      const direction = getComputedStyle(el).direction === 'rtl' ? -1 : 1
+      el.scrollLeft = direction * at * (el.scrollWidth - el.clientWidth)
+    }, part)
+
+  for (const id of ['days', 'rtl-days']) {
+    await to(id, 0)
+    await expect.poll(() => fades(id)).toEqual([0, 32])
+    await to(id, 0.5)
+    await expect.poll(() => fades(id)).toEqual([32, 32])
+    await to(id, 1)
+    await expect.poll(() => fades(id)).toEqual([32, 0])
+  }
+  // Fits: no fade.
+  expect(await fades('pages')).toEqual([0, 0])
+
+  // The start is on the right in a right-to-left row.
+  expect(await style(row(page, 'days'), 'mask-image')).toContain('to right')
+  expect(await style(row(page, 'rtl-days'), 'mask-image')).toContain('to left')
+})
+
+test('gallery: the Segmented card has a live one', async ({ page }) => {
+  await page.goto('/')
+  await choice(page, 'gallery-segmented', 'board').click()
+  await expect(input(page, 'gallery-segmented', 'board')).toBeChecked()
+})

@@ -78,6 +78,12 @@ export const COMPONENTS = {
     react: ['src/Toast.tsx'],
     astro: ['src/Toast.astro'],
   },
+  segmented: {
+    entry: './segmented',
+    core: ['src/segmented.ts', 'src/styles/segmented.css'],
+    react: ['src/Segmented.tsx', 'src/SegmentedLinks.tsx'],
+    astro: ['src/Segmented.astro', 'src/SegmentedLinks.astro'],
+  },
   // Form fields are markup and CSS only: no core module, so no `entry`.
   select: {
     core: [
@@ -106,6 +112,7 @@ const ALIASES = {
   nav: 'mobile-nav',
   dropdown: 'menu',
   snackbar: 'toast',
+  'segmented-links': 'segmented',
 }
 
 /** The entry of the first component that lists a file: Dialog.tsx belongs to the dialog. */

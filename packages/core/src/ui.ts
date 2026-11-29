@@ -37,6 +37,7 @@ export {
   type MenuController,
   type MenuSelectDetail,
 } from './menu'
+export { enhanceSegmented, initSegmented } from './segmented'
 export {
   showToast,
   createToast,

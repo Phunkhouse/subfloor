@@ -1,0 +1,63 @@
+---
+/**
+ * Choices that change the address: links in the look of Segmented (decision 0008). It works without
+ * JavaScript; the script only shows the current link of a row too long for its place.
+ */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/segmented.css'
+import type { HTMLAttributes } from 'astro/types'
+
+export interface SegmentedLink {
+  href: string
+  label: string
+  /** The page or view now shown. */
+  current?: boolean | undefined
+}
+
+export type Props = Omit<
+  HTMLAttributes<'div'>,
+  'role' | 'aria-label' | 'data-sf-segmented'
+> & {
+  /** The row's accessible name, such as "Analytics". An `aria-labelledby` you pass wins. */
+  label: string
+  links: readonly SegmentedLink[]
+  /**
+   * `page` (default): links between pages, in a `<nav>`, with `aria-current="page"`. `view`: views
+   * of the same page, in a group, with `aria-current="true"`.
+   */
+  kind?: 'page' | 'view' | undefined
+}
+
+const { label, links, kind = 'page', class: className, ...rest } = Astro.props
+const Row = kind === 'page' ? 'nav' : 'div'
+---
+
+<Row
+  {...rest}
+  role={kind === 'page' ? undefined : 'group'}
+  aria-label={label}
+  class:list={['sf-segmented', className]}
+  data-sf-segmented=""
+>
+  {/* Not a Tab stop of its own: Firefox makes a row that scrolls one. */}
+  <div class="sf-segmented__row" tabindex="-1">
+    {links.map((link) => (
+      <a
+        class="sf-segmented__item"
+        href={link.href}
+        aria-current={
+          link.current ? (kind === 'page' ? 'page' : 'true') : undefined
+        }
+      >
+        {link.label}
+      </a>
+    ))}
+  </div>
+</Row>
+
+<script>
+  import { initSegmented } from '@subfloor/core'
+
+  initSegmented()
+  document.addEventListener('astro:page-load', () => initSegmented())
+</script>

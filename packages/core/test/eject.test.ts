@@ -98,6 +98,7 @@ describe('eject', () => {
     'select',
     'text-field',
     'text-area',
+    'segmented',
   ])(
     'the ejected %s loads the copied CSS, not the package CSS',
     async (component) => {

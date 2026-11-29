@@ -6,20 +6,21 @@ Updated: 2026-11-29 by Claude (agent)
 
 ## Goal
 
-SUB-21: a React component opened before hydration stays open and is reported. Behaviour and scope approved by the owner on 2026-11-29.
+SUB-11: `Segmented` and `SegmentedLinks` (R-35 to R-40, decision 0008), in place of Tabs. Scope approved by the owner on 2026-11-29: no project of theirs uses ARIA tabs.
 
 ## State
 
-- Built on branch `fix/sub-21-open-before-hydration`, PR open for the owner's review. Patch changeset for all three packages (they share a version; the Astro source is unchanged).
-  - Cause: React assumed the component was closed, so it ignored the later close, and a controlled parent could not close it.
-  - React `Dialog` (so Modal, Drawer and MobileNav) and `Popover`: opened early, they stay open and report it once, also with `open={false}`. Core `createMenu` focuses the first item of an already open menu, unless the user has moved focus away. Toast is not affected, from reading the code.
-  - Strict Mode closed components opened early. The React components now remove their behaviour in a microtask after unmounting, and only if they are still unmounted.
-  - Tests: `early-open.spec.ts` in the playground (five projects) and in the Next.js fixture (production, and Strict Mode with `next dev`). The R-20 React test no longer depends on hydration timing.
-- On `main`: Modal, Drawer/Sheet, Mobile nav, Popover and Menu, Toast, form fields and the caret, `keepFocusClear`, base and per-component CSS. SUB-17 (flaky menu clicks) is done ([#24](https://github.com/Phunkhouse/subfloor/pull/24)). Live at https://phunkhouse.github.io/subfloor/. Not on npm. Backlog in Vikunja (`SUB`); SUB-19 (flaky sheet test) open; Done policy `verified`.
+- Built on branch `feat/sub-11-segmented`, PR [#26](https://github.com/Phunkhouse/subfloor/pull/26) open for the owner's review. Claude's review is followed up: a row now also follows a current choice changed from outside (found in Firefox and WebKit), React links may share an address, and the prop docs say that `aria-labelledby` wins over `label`. Minor changeset for all three packages.
+  - `Segmented` is native radio buttons, `SegmentedLinks` is links; React and Astro, one stylesheet (`segmented.css`), `--sf-segmented-*` and `--sf-radius-segmented` tokens.
+  - Core `enhanceSegmented` / `initSegmented`: scroll a long row to its current choice without moving the page, and keep the focus ring where WebKit loses it after an arrow key.
+  - The fade is CSS only. Its timeline is in its own rule: the playground's minifier folded it into `animation`, which browsers rejected.
+  - React: a choice made before hydration is kept and reported once (the SUB-21 rule). Without a `name`, the choice is not part of a form.
+  - Playground page and gallery card, `/segmented` in the Next.js fixture, eject (`segmented`), SPEC, README, consumer rules, runbook.
+- On `main`: Modal, Drawer/Sheet, Mobile nav, Popover and Menu, Toast, form fields and the caret, `keepFocusClear`, base and per-component CSS, components opened before hydration (SUB-21, [#25](https://github.com/Phunkhouse/subfloor/pull/25)). Live at https://phunkhouse.github.io/subfloor/. Not on npm. Backlog in Vikunja (`SUB`); SUB-19 (flaky sheet test) open; Done policy `verified`.
 
 ## Next step
 
-Owner reviews the SUB-21 PR. React's development warning for a dialog opened early stays visible (owner, 2026-11-29; SPEC Known limitations). The next task is the owner's choice.
+Owner reviews the SUB-11 PR. The next task is the owner's choice. Real tabs wait until a project needs them.
 
 ## Blockers and open questions
 
@@ -30,8 +31,8 @@ Owner reviews the SUB-21 PR. React's development warning for a dialog opened ear
 
 ## Last verified
 
-- Commands: `pnpm verify`, `pnpm test:e2e` and `pnpm test:next` on macOS. In CI's image: `pnpm test:e2e` and `pnpm test:next`, then the early-open and React popover tests 10 times each with 12 workers. The new tests before the fix; five single edits that undo parts of the fix.
-- Revision: `679aa05` plus this branch's changes, before they were committed. After the runs, only this file and `docs/SPEC.md` changed. The macOS `test:next` run came before the last docs and playground changes, which do not affect it.
+- Commands, on the review follow-up: `pnpm verify`, `pnpm test:e2e` and `pnpm test:next` on macOS; `segmented.spec.ts` 3 times with 12 workers in CI's image; three single edits that each break the follow-up. On `932045e`'s code, before the follow-up: also `pnpm test:e2e` and `pnpm test:next` in CI's image, and twelve such edits.
+- Revision: `932045e` plus the follow-up, before it was committed; only this file changed after the runs.
 - Working tree: clean after the commit.
-- Result: verify passed (exit 0, 19 unit tests). E2E: 670 passed, 70 skipped, on macOS and in CI's image. `pnpm test:next`: 27 passed in both. Repeated tests: 950 passed. Before the fix, the 13 playground tests for the bug failed on all five projects (65 failures), and 5 of 8 Next.js tests failed. Each of the five edits made at least one test fail. With React 2.5 s late, the old R-20 test failed 6 of 15 runs; the new one passed all 15.
-- Not run: Strict Mode outside Chromium; released Safari or a real phone; `next/link` in `MobileNav` (SUB-5).
+- Result: verify passed (exit 0, 20 unit tests). E2E on macOS: 849 passed, 76 skipped. `pnpm test:next`: 32 passed. Repeated spec: 519 passed, 6 skipped. The two new tests for a choice changed from outside failed on Firefox and both WebKit projects before the fix. All fifteen edits made at least one test fail. On `932045e`'s code in CI's image: E2E 829 passed, 76 skipped; `test:next` 32 passed.
+- Not run: the full suite in CI's image on the follow-up (GitHub CI runs it); released Safari, a real phone, a real screen reader.

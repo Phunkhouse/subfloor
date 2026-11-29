@@ -20,6 +20,7 @@ const components = [
   'caret.css',
   'field.css',
   'select.css',
+  'segmented.css',
 ]
 
 await mkdir(new URL('styles/', dist), { recursive: true })
