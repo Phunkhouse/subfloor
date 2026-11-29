@@ -168,6 +168,11 @@ const custom = `.compact-menu {
       <code>escape</code>, <code>outside</code>, <code>toggle</code>,{' '}
       <code>select</code>, <code>tab</code> or <code>api</code>.
     </li>
+    <li>
+      A React popover opened before React hydrates stays open and is reported
+      once. A menu opened before its script runs gets focus on its first item,
+      unless you have moved focus away from its button.
+    </li>
   </ul>
 
   <h2>Without JavaScript</h2>

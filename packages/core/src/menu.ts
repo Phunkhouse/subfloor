@@ -190,6 +190,18 @@ export function createMenu(element: HTMLElement): MenuController {
     on,
   )
 
+  // Opened by the browser before this script ran: its toggle event has passed. Move focus to the
+  // first item now, unless the user has moved it on from the button.
+  if (element.matches(':popover-open')) {
+    const focused = document.activeElement
+    if (
+      !focused ||
+      focused === document.body ||
+      popover.invokers().some((button) => button.contains(focused))
+    )
+      focusAt(0)
+  }
+
   const menu: MenuController = {
     popover,
     destroy() {
