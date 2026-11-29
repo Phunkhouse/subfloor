@@ -24,8 +24,10 @@ for (const path of pages) {
       const inline = 'code, a, strong, em, kbd, b, i, abbr'
       const found: string[] = []
       for (const el of document.querySelectorAll(inline)) {
-        // Code samples keep their own whitespace; the header's links are a spaced list.
-        if (!el.closest('main') || el.closest('pre')) continue
+        // Code samples keep their own whitespace; the header's links and a Segmented row are
+        // spaced by their layout.
+        if (!el.closest('main') || el.closest('pre, .sf-segmented__row'))
+          continue
         const before = el.previousSibling
         const after = el.nextSibling
         const start = before?.textContent?.slice(-25) ?? ''

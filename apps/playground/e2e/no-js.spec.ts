@@ -171,3 +171,21 @@ test('form fields: the form sends the values, and an error is tied to its field'
     /\?name=Jana&group=public&plan=free&message=Hello$/,
   )
 })
+
+test('segmented: choices, the form and links work; the row scrolls', async ({
+  page,
+}) => {
+  await page.goto('/segmented/')
+  await expect(page.getByRole('radio', { name: '30 days' })).toBeChecked()
+  await page.locator('#period label', { hasText: '90 days' }).click()
+  await page.locator('#submit').click()
+  await expect(page).toHaveURL(/\?period=90$/)
+
+  await page.locator('#views a', { hasText: 'By attention' }).click()
+  await expect(page).toHaveURL(/\?sort=attention$/)
+
+  // The last choice of a long row can still be reached.
+  const last = page.locator('#first-day label', { hasText: 'Sun' })
+  await last.click()
+  await expect(last.locator('input')).toBeChecked()
+})

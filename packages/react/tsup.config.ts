@@ -14,6 +14,8 @@ export default defineConfig({
     'src/Select.tsx',
     'src/TextField.tsx',
     'src/TextArea.tsx',
+    'src/Segmented.tsx',
+    'src/SegmentedLinks.tsx',
   ],
   format: ['esm'],
   splitting: true,

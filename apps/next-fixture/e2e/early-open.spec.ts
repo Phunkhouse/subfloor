@@ -111,3 +111,14 @@ for (const when of ['before', 'after']) {
     await expect(page.locator('#elsewhere')).toBeFocused()
   })
 }
+
+test('R-36: a Segmented choice made before React is reported once', async ({
+  page,
+}) => {
+  const hydrate = await holdScripts(page)
+  const compact = page.locator('#segmented input[value="compact"]')
+  await compact.evaluate((input: HTMLInputElement) => input.click())
+  await hydrate()
+  await expect(page.locator('#log')).toHaveText('compact')
+  await expect(compact).toBeChecked()
+})

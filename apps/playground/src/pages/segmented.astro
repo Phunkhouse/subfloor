@@ -1,0 +1,245 @@
+---
+import { Code } from 'astro:components'
+import Segmented from '@subfloor/astro/Segmented.astro'
+import SegmentedLinks from '@subfloor/astro/SegmentedLinks.astro'
+import Docs from '../layouts/Docs.astro'
+import Filler from '../components/Filler.astro'
+import ReactSegmentedDemo from '../components/ReactSegmentedDemo'
+import TokenTable from '../components/TokenTable.astro'
+import { url } from '../lib/url'
+
+const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => ({
+  value: day,
+  label: day,
+}))
+const sections = ['Films', 'Cinemas', 'Texts', 'Matches', 'Keys', 'Data'].map(
+  (label) => ({ href: `#${label}`, label, current: label === 'Keys' }),
+)
+
+const astro = `---
+import Segmented from '@subfloor/astro/Segmented.astro'
+import SegmentedLinks from '@subfloor/astro/SegmentedLinks.astro'
+---
+<Segmented label="Period" name="period" value="30" options={[
+  { value: '7', label: '7 days' },
+  { value: '30', label: '30 days' },
+]} />
+
+<SegmentedLinks label="Analytics" links={[
+  { href: '/sites/', label: 'Websites', current: true },
+  { href: '/social/', label: 'Social' },
+]} />`
+
+const react = `import { Segmented, SegmentedLinks } from '@subfloor/react'
+
+<Segmented
+  label="Group by"
+  value={groupBy}
+  onValueChange={setGroupBy}
+  options={[
+    { value: 'account', label: 'By account' },
+    { value: 'service', label: 'By service' },
+  ]}
+/>
+
+// Views of the same page. renderLink needs a client component ('use client').
+<SegmentedLinks
+  label="Order"
+  kind="view"
+  links={[
+    { href: '?sort=service', label: 'By service', current: true },
+    { href: '?sort=attention', label: 'By attention' },
+  ]}
+  renderLink={(props) => <Link {...props} scroll={false} />}
+/>`
+
+const markup = `<div class="sf-segmented" role="radiogroup" aria-label="Period" data-sf-segmented>
+  <div class="sf-segmented__row" tabindex="-1">
+    <label class="sf-segmented__item">
+      <input class="sf-segmented__input" type="radio" name="period" value="7">
+      <span>7 days</span>
+    </label>
+    …
+  </div>
+</div>
+
+<nav class="sf-segmented" aria-label="Analytics" data-sf-segmented>
+  <div class="sf-segmented__row" tabindex="-1">
+    <a class="sf-segmented__item" href="/sites/" aria-current="page">Websites</a>
+    …
+  </div>
+</nav>
+
+<script type="module">
+  import { initSegmented } from '@subfloor/core'
+  // Shows the current choice of a row too long for its place; keeps the focus ring in WebKit.
+  initSegmented()
+</script>`
+
+const custom = `:root {
+  --sf-radius-segmented: 999px;
+  --sf-segmented-current-bg: var(--brand);
+}
+
+/* The current choice, and one row only. */
+.sf-segmented__item:has(:checked) { color: white; }
+.toolbar .sf-segmented { width: 100%; }`
+---
+
+<Docs
+  title="Segmented"
+  description="A short row of choices: radio buttons that change the page in place, or links that change the address."
+>
+  <form id="demo-form" class="demo stack" action={url('/segmented/')}>
+    <Segmented
+      id="period"
+      label="Period"
+      name="period"
+      value="30"
+      options={[
+        { value: '7', label: '7 days' },
+        { value: '30', label: '30 days' },
+        { value: '90', label: '90 days' },
+        { value: 'all', label: 'All time', disabled: true },
+      ]}
+    />
+    <div class="actions">
+      <button id="submit" class="primary">
+        Send
+      </button>
+      <button id="reset" type="reset">
+        Reset
+      </button>
+    </div>
+  </form>
+
+  <section class="demo stack" aria-label="Links">
+    <SegmentedLinks
+      id="pages"
+      label="Demo pages"
+      links={[
+        { href: url('/segmented/'), label: 'Segmented', current: true },
+        { href: url('/form-fields/'), label: 'Form fields' },
+      ]}
+    />
+    <SegmentedLinks
+      id="views"
+      label="Order"
+      kind="view"
+      links={[
+        { href: '?sort=service', label: 'By service', current: true },
+        { href: '?sort=attention', label: 'By attention' },
+      ]}
+    />
+  </section>
+
+  <section class="demo stack" aria-label="States and long rows">
+    <Segmented
+      id="disabled"
+      label="Disabled"
+      name="disabled"
+      value="a"
+      disabled
+      options={[
+        { value: 'a', label: 'Chosen' },
+        { value: 'b', label: 'Other' },
+      ]}
+    />
+    <div class="narrow">
+      <Segmented id="days" label="Day" name="day" value="Sat" options={days} />
+    </div>
+    <div class="narrow">
+      <Segmented
+        id="first-day"
+        label="First day"
+        name="first-day"
+        value="Mon"
+        options={days}
+      />
+    </div>
+    <div class="narrow" dir="rtl">
+      <Segmented
+        id="rtl-days"
+        label="Day, right to left"
+        name="rtl-day"
+        value="Sat"
+        options={days}
+      />
+    </div>
+  </section>
+
+  <h2>React</h2>
+  <ReactSegmentedDemo client:load />
+
+  <h2>Usage</h2>
+  <p>Astro:</p>
+  <Code code={astro} lang="astro" />
+  <p>React:</p>
+  <Code code={react} lang="tsx" />
+
+  <h2>Which one</h2>
+  <ul>
+    <li>
+      <strong>Segmented</strong>: a filter, a view or a form value that changes
+      in place. It is a group of native radio buttons.
+    </li>
+    <li>
+      <strong>SegmentedLinks</strong>: choices with their own address, so a
+      reload or a shared link opens the same one. Links between pages are in a{' '}
+      <code>&lt;nav&gt;</code>; views of the same page (<code>kind="view"</code>
+      ) are in a group.
+    </li>
+    <li>
+      Keep it to two to five short labels. For more, use a{' '}
+      <a href={url('/form-fields/')}>Select</a>.
+    </li>
+  </ul>
+
+  <h2>Markup</h2>
+  <Code code={markup} lang="html" />
+
+  <h2>Behaviour</h2>
+  <ul>
+    <li>
+      Radio buttons choose as soon as an arrow key reaches them. If each choice
+      loads data, each arrow press does too.
+    </li>
+    <li>
+      In React, Segmented is part of a form only if it has a <code>name</code>.
+      In Astro, <code>name</code> is required.
+    </li>
+    <li>
+      In React, a choice made before React hydrates is kept, and{' '}
+      <code>onValueChange</code> is called once when React takes over.
+    </li>
+    <li>
+      A row that does not fit scrolls sideways, starting at its current choice,
+      and fades on the side that has more. The fade needs scroll-driven
+      animations; without them, the row still scrolls.
+    </li>
+    <li>
+      The current choice has an edge, not only a colour, and choosing another
+      moves nothing.
+    </li>
+  </ul>
+
+  <h2>Without JavaScript</h2>
+  <p>
+    Choosing, links and forms work. A long row starts at its current choice only
+    where the browser supports <code>scroll-initial-target</code>; elsewhere it
+    starts at the beginning. WebKit also loses the focus ring after an arrow
+    key.
+  </p>
+
+  <h2>Customisation</h2>
+  <Code code={custom} lang="css" />
+  <TokenTable only={['segmented', 'color-border', 'color-focus']} />
+
+  <h2>Background</h2>
+  <Filler />
+  <section class="demo stack" aria-label="Far down the page">
+    <div class="narrow">
+      <SegmentedLinks id="far-links" label="Sections" links={sections} />
+    </div>
+  </section>
+</Docs>

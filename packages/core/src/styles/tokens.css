@@ -64,6 +64,15 @@
     --sf-caret-gap: var(--sf-space-2);
     --sf-caret-color: currentcolor;
 
+    /* Segmented. The edge of the current choice needs a contrast of 3:1 (R-37). */
+    --sf-segmented-bg: var(--sf-color-hover);
+    --sf-segmented-current-bg: var(--sf-color-surface);
+    --sf-segmented-current-border: var(--sf-field-border-color);
+    --sf-segmented-gap: 3px;
+    --sf-segmented-padding: var(--sf-space-3);
+    --sf-segmented-fade: 2rem;
+    --sf-radius-segmented: var(--sf-radius-control);
+
     /* Fixed bars: set these to the heights of your fixed header and bottom bar, so Tab and
        in-page links keep focused controls and targets clear of them (R-15). */
     --sf-fixed-top: 0px;

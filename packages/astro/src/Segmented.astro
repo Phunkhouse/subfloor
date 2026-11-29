@@ -1,0 +1,74 @@
+---
+/**
+ * A choice that changes the page in place, or a form value: native radio buttons in a row
+ * (decision 0008). It works without JavaScript; the script only shows the current choice of a row
+ * too long for its place, and keeps the focus ring in WebKit. For choices that change the address, use SegmentedLinks.
+ */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/segmented.css'
+import type { HTMLAttributes } from 'astro/types'
+
+export interface SegmentedOption {
+  value: string
+  label: string
+  disabled?: boolean | undefined
+}
+
+export type Props = Omit<
+  HTMLAttributes<'div'>,
+  'role' | 'aria-label' | 'data-sf-segmented'
+> & {
+  /** The group's accessible name, such as "Group by". */
+  label: string
+  /** The form field's name; it also makes the choices one group. */
+  name: string
+  /** Two to five short choices; for more, use a Select. */
+  options: readonly SegmentedOption[]
+  /** The value chosen at first. */
+  value?: string | undefined
+  /** Disables every choice. */
+  disabled?: boolean | undefined
+}
+
+const {
+  label,
+  name,
+  options,
+  value,
+  disabled = false,
+  class: className,
+  ...rest
+} = Astro.props
+---
+
+<div
+  {...rest}
+  role="radiogroup"
+  aria-label={label}
+  class:list={['sf-segmented', className]}
+  data-sf-segmented=""
+>
+  {/* Not a Tab stop of its own: Firefox makes a row that scrolls one. */}
+  <div class="sf-segmented__row" tabindex="-1">
+    {options.map((option) => (
+      <label class="sf-segmented__item">
+        <input
+          class="sf-segmented__input"
+          type="radio"
+          name={name}
+          value={option.value}
+          checked={option.value === value}
+          disabled={disabled || option.disabled}
+        />
+        <span>{option.label}</span>
+      </label>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { initSegmented } from '@subfloor/core'
+
+  initSegmented()
+  document.addEventListener('astro:page-load', () => initSegmented())
+</script>

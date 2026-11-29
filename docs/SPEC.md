@@ -14,7 +14,7 @@ Users: the owner and the agents working in the owner's projects. Public on npm u
 
 - Monorepo: `@subfloor/core` (tokens, CSS, behaviour), `@subfloor/react`, `@subfloor/astro`, the playground (docs, demos, test target), Changesets, an `eject` command.
 - Tokens; **Modal** and **Drawer/Sheet** with core, React and Astro adapters and a playground page each.
-- Playwright on Chromium and WebKit, desktop and phone, proving R-01 to R-10 (R-11 to R-15 in Phase 2, R-16 to R-21 in Phase 3, R-22 to R-27 in Phase 4, R-28 to R-34 in Phase 5). Desktop Firefox added 2026-11-27 (SUB-14).
+- Playwright on Chromium and WebKit, desktop and phone, proving R-01 to R-10 (R-11 to R-15 in Phase 2, R-16 to R-21 in Phase 3, R-22 to R-27 in Phase 4, R-28 to R-34 in Phase 5, R-35 to R-40 in Phase 6). Desktop Firefox added 2026-11-27 (SUB-14).
 - `AGENTS.md` / `CLAUDE.md`, and a rules snippet for consuming projects ([consumer-rules.md](consumer-rules.md)).
 
 **Confirmed** (owner, 2026-11-27; plan approved the same day).
@@ -37,9 +37,13 @@ Scope approved by the owner on 2026-11-28. **Decided** (owner, 2026-11-28; [0005
 
 Scope approved by the owner on 2026-11-29. **Decided** (owner, 2026-11-29; [0007](decisions/0007-native-select-styled-where-supported.md)). `Select`, `TextField` and `TextArea` (React and Astro) on one internal field with a label, hint and error, and one caret, also opt-in on Popover and Menu. CSS and markup only, no new core script; a playground page, a Next.js fixture page and Playwright tests on all five projects. Requirements R-28 to R-34 below. Not included: checkboxes, radios and switches, search, number and percent fields, validation logic, a custom rich or multi-select listbox (Systerna's Select and MultiSelect would need it).
 
+### Phase 6: Segmented (SUB-11, built, in review)
+
+Scope approved by the owner on 2026-11-29, in place of Tabs. **Decided** (owner, 2026-11-29; [0008](decisions/0008-segmented-as-radio-buttons-or-links.md)). `Segmented` (native radio buttons) and `SegmentedLinks` (links) in React and Astro with one look, a small core script, a playground page, a Next.js fixture page and Playwright tests on all five projects. Requirements R-35 to R-40 below. Not included: real tabs, Kultomat's sliding pill and loading state, Systerna's shorter phone labels, multiple selection.
+
 ### Out of scope now
 
-Tabs are a later phase (SUB-11 in the [Vikunja backlog](BACKLOG.md)); the API must leave room for them. Publishing to npm, creating the npm organisation and pushing to a remote happen only on the owner's word. **Confirmed** (owner, 2026-11-27).
+Real tabs (panels on one page) wait until a project needs them (owner, 2026-11-29); the API must leave room for them. Publishing to npm, creating the npm organisation and pushing to a remote happen only on the owner's word. **Confirmed** (owner, 2026-11-27).
 
 ## Research: pitfalls found in the owner's projects
 
@@ -57,6 +61,8 @@ Read on 2026-11-27, read-only: Kultomat, Systerna, eucal, david-krapka, job-assi
 | A fixed bottom bar hides the focused control. | Systerna WEB-001. | R-15 |
 | Dropdowns inside a panel are clipped by its `overflow`; a snackbar must sit above the bottom bar. | Systerna `clipEdges`, `Snackbar` with `popover="manual"`. | R-16, R-17; R-22, R-23 |
 | A native select keeps the browser's own arrow, which looks different in each browser. | santana (owner, 2026-11-28). | R-29, R-30, R-34 |
+| A row of tabs on a phone hides its current one until it is scrolled, and scrolling that one into view also moved the page; a focus ring around a choice is cut off by its scrolling row. | Kultomat `admin-tabs.tsx` (#221) and `view-tabs.module.scss`. | R-37, R-39 |
+| A row that scrolls sideways does not show that it has more. | Santana `ScrollRow`. | R-40 |
 | jsdom has no `showModal`, so unit tests of dialogs test a fallback, not the browser. | Systerna `Dialog.tsx`. | D-03 |
 
 Components rebuilt in almost every project: dialog or sheet, phone menu, dropdown or menu, select, toast or snackbar, theme menu. They match the later phases.
@@ -99,6 +105,12 @@ Each is tested in `apps/playground/e2e/` (test names start with the id) on Chrom
 - **R-32 Clear states.** Hover, keyboard focus, invalid and disabled are visible in light, dark and forced colours; an error never relies on colour alone (a mark before it, a thicker border). The control's border has at least 3:1 contrast, the hint and error at least 4.5:1.
 - **R-33 Phones.** Controls are at least `--sf-touch-target` (44px) tall with text of at least 16px, whatever `--sf-field-font-size` says (iOS Safari zooms in on smaller text), and nothing is wider than a 320px screen.
 - **R-34 One caret.** Always in Select, opt-in (`caret`) on Popover and Menu, hidden from assistive technology. It turns while open: a button's by `aria-expanded` (needs the script), a select's by `:open` (without it the caret stays still). No animation under reduced motion.
+- **R-35 The right control (Segmented).** `Segmented` is a named group (`role="radiogroup"`) of native radio buttons, for a choice that changes the page in place or a form value. `SegmentedLinks` is a named row of links for choices that change the address: between pages in a `<nav>` with `aria-current="page"`, views of one page in a group with `aria-current="true"`. No tab roles.
+- **R-36 Still native.** Arrow keys, form submission and reset, and disabled choices are the browser's own, with or without JavaScript. All of a choice can be pressed. The row adds no Tab stop of its own (Firefox makes one of a row that scrolls). In React, `Segmented` is part of a form only if it has a `name`; `renderLink` supports a router's link (tested with `next/link`). A choice made before React hydrates is kept and reported once, as for dialogs and popovers (R-04, R-20; also in Strict Mode); a controlled parent that keeps its value gets it back, as after any change.
+- **R-37 Clear states.** Hover, keyboard focus, current and disabled are visible in light, dark and forced colours. The current choice has an edge with at least 3:1 contrast, not only a colour, and choosing another changes no widths. The focus ring is inside the choice, where a scrolling row cannot cut it, and stays after arrow keys in WebKit (with the script); a press shows none.
+- **R-38 Narrow screens.** Choices are at least `--sf-touch-target` (44px) high and wide, with labels on one line. A row that does not fit scrolls sideways; it widens neither a flex, grid or block parent nor a 320px page.
+- **R-39 Starts at its current choice.** When the page loads, a row scrolls so that its current choice is whole in view, and the page does not move, also in right-to-left rows. A row that shows it already, or has been scrolled, stays where it is. Without the script, only where `scroll-initial-target` is supported.
+- **R-40 More to see.** A row fades (`--sf-segmented-fade`) only on a side that has more, by CSS scroll-driven animation; without support it scrolls without a fade. The fade works in the playground's and Next.js's minified CSS. Choosing animates nothing.
 
 ## Data and trust boundaries
 
@@ -123,9 +135,11 @@ No data is stored and nothing runs on a server. The packages run in the consumin
 - D-07 Record [0006](decisions/0006-base-css-and-per-component-css.md): base CSS once, component CSS brought by each component. Agreed with the owner, 2026-11-28.
 - D-06 Record [0005](decisions/0005-toast-in-the-top-layer-inside-the-open-modal.md): toast in the top layer, inside the open modal dialog. Scope approved by the owner, 2026-11-28.
 - D-08 Record [0007](decisions/0007-native-select-styled-where-supported.md): native select, its open list styled where supported. Scope approved by the owner, 2026-11-29.
+- D-09 Record [0008](decisions/0008-segmented-as-radio-buttons-or-links.md): Segmented as native radio buttons or links, instead of Tabs. Scope approved by the owner, 2026-11-29.
 
 ## Known limitations and risks
 
+- Segmented: without JavaScript, WebKit shows no focus ring after an arrow key, and a long row starts at its beginning except where `scroll-initial-target` is supported. WebKit does not wrap at the ends of a radio group. Support was probed in Playwright's builds (2026-11-29), not in released browsers.
 - A React dialog opened before hydration makes React log a hydration mismatch in development: the browser added `open` to the `<dialog>`. React leaves the attribute as it is, and the dialog works (seen in `next dev`, SUB-21). `suppressHydrationWarning` would hide it, but also real mismatches on that element, so it is not set. **Decided** (owner, 2026-11-29).
 - Select: the open list is the browser's own in Firefox, on phones and wherever `appearance: base-select` is missing (R-30). Support was probed in Playwright's builds (2026-11-29), not in the released Safari.
 

@@ -63,6 +63,7 @@ const all = [
   'sf-caret',
   'sf-field',
   'sf-select',
+  'sf-segmented',
 ]
 const pages = [
   { path: '/plain', what: 'no component', styles: [] },
@@ -76,6 +77,11 @@ const pages = [
     path: '/select-only',
     what: 'a server component',
     styles: ['sf-caret', 'sf-field', 'sf-select'],
+  },
+  {
+    path: '/segmented',
+    what: 'a server component and a client one',
+    styles: ['sf-segmented'],
   },
 ]
 for (const { path, what, styles } of pages) {

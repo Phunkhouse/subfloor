@@ -48,11 +48,11 @@ body {
   font-weight: 700;
 }
 
-a {
+a:not(.sf-segmented__item) {
   color: inherit;
 }
 
-a[aria-current='page'] {
+a[aria-current='page']:not(.sf-segmented__item) {
   font-weight: 600;
 }
 
@@ -99,13 +99,13 @@ main {
 }
 
 /* Only the playground's own labels and inputs: unlayered, these would win over the kit's fields. */
-label:not(.sf-field__label) {
+label:not(.sf-field__label, .sf-segmented__item) {
   display: grid;
   gap: 0.25rem;
   margin-block: 0.75rem;
 }
 
-input:not(.sf-field__control) {
+input:not(.sf-field__control, .sf-segmented__input) {
   min-height: 44px;
   padding: 0 0.75rem;
   border: 1px solid var(--sf-color-border);
@@ -167,7 +167,18 @@ pre {
 }
 
 /* A column of form fields, as narrow as the screen. */
-.demo.fields .actions {
+.demo.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+}
+
+.demo.stack .narrow {
+  width: 14rem;
+  max-width: 100%;
+}
+
+:is(.demo.fields, .demo.stack) .actions {
   display: flex;
   gap: 0.5rem;
 }

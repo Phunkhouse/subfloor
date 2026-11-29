@@ -1,6 +1,6 @@
 'use client'
 
-import { Menu, MobileNav, Modal, Popover } from '@subfloor/react'
+import { Menu, MobileNav, Modal, Popover, Segmented } from '@subfloor/react'
 import { useState } from 'react'
 
 /** Can all be opened before React hydrates; `startOpen` renders them already open in React. */
@@ -58,6 +58,16 @@ export function EarlyDemo({ startOpen }: { startOpen: boolean }) {
       >
         Modal
       </button>
+      <Segmented
+        id="segmented"
+        label="Density"
+        defaultValue="cosy"
+        onValueChange={(value) => setLog((all) => [...all, value])}
+        options={[
+          { value: 'cosy', label: 'Cosy' },
+          { value: 'compact', label: 'Compact' },
+        ]}
+      />
       <button
         id="nav-trigger"
         type="button"

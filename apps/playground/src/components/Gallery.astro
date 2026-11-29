@@ -1,12 +1,13 @@
 ---
 /**
  * The visual overview: a card per component with a small drawing of it and a button that opens
- * the real one on this page. Later phases are shown as planned.
+ * the real one on this page.
  */
 import Drawer from '@subfloor/astro/Drawer.astro'
 import Menu from '@subfloor/astro/Menu.astro'
 import MobileNav from '@subfloor/astro/MobileNav.astro'
 import Modal from '@subfloor/astro/Modal.astro'
+import Segmented from '@subfloor/astro/Segmented.astro'
 import Select from '@subfloor/astro/Select.astro'
 import { url } from '../lib/url'
 // The toast card uses plain script (showToast), not the component: its styles come from here.
@@ -55,8 +56,13 @@ const built = [
     text: 'Select, text field and text area in one look.',
     page: '/form-fields/',
   },
+  {
+    id: 'segmented',
+    name: 'Segmented',
+    text: 'A short row of choices, as radio buttons or links.',
+    page: '/segmented/',
+  },
 ]
-const planned = ['Tabs']
 ---
 
 <section class="gallery" aria-labelledby="gallery-title">
@@ -78,7 +84,18 @@ const planned = ['Tabs']
           <a href={url(c.page)}>{c.name}</a>
         </h3>
         <p>{c.text}</p>
-        {c.id === 'form-fields' ? (
+        {c.id === 'segmented' ? (
+          <Segmented
+            id="gallery-segmented"
+            label="Try it"
+            name="gallery-segmented"
+            value="list"
+            options={[
+              { value: 'list', label: 'List' },
+              { value: 'board', label: 'Board' },
+            ]}
+          />
+        ) : c.id === 'form-fields' ? (
           <Select
             id="gallery-select"
             label="Try it"
@@ -113,13 +130,6 @@ const planned = ['Tabs']
             Try it
           </button>
         )}
-      </li>
-    ))}
-    {planned.map((name) => (
-      <li class="card planned">
-        <div class="preview" aria-hidden="true" />
-        <h3>{name}</h3>
-        <p>Planned</p>
       </li>
     ))}
   </ul>
@@ -184,10 +194,6 @@ const planned = ['Tabs']
   .card button {
     margin-top: auto;
     align-self: start;
-  }
-
-  .planned {
-    border-style: dashed;
   }
 
   /* A miniature page with the overlay drawn over it. */
@@ -271,6 +277,11 @@ const planned = ['Tabs']
   [data-kind='toast'] .panel {
     inset: auto 20% 10% 20%;
     height: 22%;
+    border-radius: 6px;
+  }
+
+  [data-kind='segmented'] .panel {
+    inset: 40% 14%;
     border-radius: 6px;
   }
 
