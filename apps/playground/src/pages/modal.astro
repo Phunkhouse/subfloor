@@ -109,10 +109,9 @@ dialog.addEventListener('sf:open-change', (event) => {
   <p>
     The trigger is a plain button with <code>command</code> and{' '}
     <code>commandfor</code>; it needs no script in browsers with Invoker
-    Commands, and the core runs it in the others. Any
+    Commands, and the core runs it in the others. Any{' '}
     <code>&lt;form method="dialog"&gt;</code> inside closes the dialog and sets
-    its
-    <code>returnValue</code>.
+    its <code>returnValue</code>.
   </p>
 
   <h2>Markup</h2>
@@ -135,8 +134,8 @@ dialog.addEventListener('sf:open-change', (event) => {
     </li>
     <li>
       Everything behind it is inert. <code>data-state</code> is{' '}
-      <code>open</code>,<code>closing</code> or <code>closed</code>; the closing
-      transition plays before it leaves.
+      <code>open</code>, <code>closing</code> or <code>closed</code>; the
+      closing transition plays before it leaves.
     </li>
     <li>
       <strong>Without JavaScript</strong>, in browsers with Invoker Commands: it

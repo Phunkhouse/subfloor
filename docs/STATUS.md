@@ -6,20 +6,19 @@ Updated: 2026-11-29 by Claude (agent)
 
 ## Goal
 
-SUB-12: form fields (Select, TextField, TextArea) and the shared caret, R-28 to R-34, decision 0007. Scope approved by the owner on 2026-11-29.
+SUB-20: put back the missing spaces before inline code on the playground pages, and add a check that catches new ones. Chosen by the owner on 2026-11-29.
 
 ## State
 
-- Built on branch `feat/sub-12-form-fields`, PR #22 open for the owner's review. Claude's review (no blocking issues) is followed up: what `error` announces and sets is documented, and a Safari check is in the release steps.
-  - Core: `field.css`, `select.css`, `caret.css` and the `--sf-field-*` / `--sf-caret-*` tokens; no new script.
-  - React and Astro: `Select`, `TextField`, `TextArea` on one internal `Field`; `caret` on Popover and Menu (off by default).
-  - The open list has the kit's look only with `appearance: base-select` and a mouse or trackpad; elsewhere, and on phones, it is the browser's own.
-  - Playground page and gallery card, `/select-only` in the Next.js fixture, eject (`select`, `text-field`, `text-area`; `caret.css` added to popover and menu), SPEC, README, consumer rules, changeset (minor, all three packages).
-- On `main`: Modal, Drawer/Sheet, Mobile nav, Popover and Menu, Toast, `keepFocusClear`, base and per-component CSS. Live at https://phunkhouse.github.io/subfloor/. Not on npm. Backlog in Vikunja (`SUB`); SUB-17 open; Done policy `verified`.
+- Built on branch `fix/sub-20-inline-spaces`, PR open for the owner's review. Only the playground changes, so no changeset.
+  - Cause: since version 7, Astro drops whitespace at line breaks by default (`compressHTML: 'jsx'`), and some text was wrapped as ordinary HTML. Prettier follows the same rules, so the default stays: `compressHTML: true` would restore 21 of the 23 spaces but add 3 unwanted ones.
+  - 23 spaces are back on 8 pages (21 at line breaks, 2 missing from the source).
+  - `apps/playground/e2e/inline-spaces.spec.ts` checks inline elements in the main content of every page under `src/pages` (Chromium only: the HTML is the same everywhere).
+- On `main`: Modal, Drawer/Sheet, Mobile nav, Popover and Menu, Toast, form fields and the caret (SUB-12, [#22](https://github.com/Phunkhouse/subfloor/pull/22)), `keepFocusClear`, base and per-component CSS. Live at https://phunkhouse.github.io/subfloor/. Not on npm. Backlog in Vikunja (`SUB`); SUB-17 and SUB-19 (flaky tests) open; Done policy `verified`.
 
 ## Next step
 
-Owner reviews the SUB-12 PR. The next task is the owner's choice.
+Owner reviews the SUB-20 PR. The next task is the owner's choice.
 
 ## Blockers and open questions
 
@@ -30,8 +29,8 @@ Owner reviews the SUB-12 PR. The next task is the owner's choice.
 
 ## Last verified
 
-- Commands: `pnpm verify`; `pnpm test:e2e` and `pnpm test:next`, on macOS and in CI's image; the form fields spec five times each with 8 workers in CI's image; 11 single-rule CSS mutations of the new styles.
-- Revision: the runs above are on the code in `e9581ff`. The review follow-up changes only docs, prop comments and the playground page's text; for it, `pnpm verify` and the form fields and no-JS specs on macOS were run again.
+- Commands: `pnpm verify`; `pnpm test:e2e` on macOS; the new spec before and after the fixes; a comparison of every built page's visible text before and after.
+- Revision: `8b357be` plus this branch's changes, before they were committed; only this file changed after the runs.
 - Working tree: clean after the commit.
-- Result: verify passed (exit 0, 19 unit tests). E2E on macOS: 565 passed, 30 skipped. In CI's image: 564 passed, 1 flaky (above), 30 skipped. `pnpm test:next`: 5 passed in both. Repeated spec: 470 passed, 30 skipped. The load-order test first missed its mutation and was rewritten; each mutation now fails at least one test.
-- Not run: released Safari, a real phone, a real screen reader, autofill, bundlers other than Next.js 16 and Astro.
+- Result: verify passed (exit 0, 19 unit tests). E2E: 579 passed, 66 skipped. Before the fixes, the new spec failed on 8 pages and listed 23 places; now it passes. The visible text differs only by 23 added spaces.
+- Not run: CI's image and `pnpm test:next` (no package or fixture changes).

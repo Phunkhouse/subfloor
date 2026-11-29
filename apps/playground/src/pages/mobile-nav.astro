@@ -104,8 +104,8 @@ const links = [
   </section>
   <p>
     The toggle stays visible here so you can try it at any width. On a real site
-    you hide it where the desktop links show, and
-    <code>closeAt</code> closes the menu when the window grows to that width.
+    you hide it where the desktop links show, and <code>closeAt</code> closes
+    the menu when the window grows to that width.
   </p>
 
   <MobileNav id="site-nav" links={links} closeAt="(min-width: 768px)">
@@ -117,7 +117,7 @@ const links = [
 
   <h2>React and Next.js</h2>
   <p>
-    <code>renderLink</code> renders each link with your router's
+    <code>renderLink</code> renders each link with your router's{' '}
     <code>Link</code>. The demo below uses a stand-in router that changes the
     URL with <code>history.pushState</code>.
   </p>
@@ -149,7 +149,7 @@ const links = [
       media query starts to match. An invalid query never matches.
     </li>
     <li>
-      Links opened in a new tab (modifier keys, <code>target="_blank"</code>,
+      Links opened in a new tab (modifier keys, <code>target="_blank"</code>,{' '}
       <code>download</code>) leave the menu open.
     </li>
   </ul>
@@ -165,7 +165,7 @@ const links = [
   <h2 id="customisation">Customisation</h2>
   <p>
     Set <code>--sf-fixed-top</code> and <code>--sf-fixed-bottom</code> to the
-    heights of your fixed bars. They become the root's
+    heights of your fixed bars. They become the root's{' '}
     <code>scroll-padding</code>, so Tab and in-page links keep focused controls
     and targets clear of the bars. Your own <code>scroll-padding</code>{' '}
     overrides them, so set the tokens instead. This page has a fixed bar at the
@@ -174,7 +174,7 @@ const links = [
   <p>
     Safari ignores <code>scroll-padding</code> when Tab scrolls, so the script
     scrolls a focused control that still sits under a bar once more. Every
-    mobile nav turns this on; on a page without one, call
+    mobile nav turns this on; on a page without one, call{' '}
     <code>keepFocusClear()</code> from <code>@subfloor/core</code>.
   </p>
   <Code code={custom} lang="css" />
