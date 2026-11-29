@@ -126,7 +126,7 @@ No data is stored and nothing runs on a server. The packages run in the consumin
 
 ## Known limitations and risks
 
-- A React dialog opened before hydration makes React log a hydration mismatch in development: the browser added `open` to the `<dialog>`. React leaves the attribute as it is, and the dialog works (seen in `next dev`, SUB-21). `suppressHydrationWarning` would hide it, but also real mismatches on that element, so it is not set.
+- A React dialog opened before hydration makes React log a hydration mismatch in development: the browser added `open` to the `<dialog>`. React leaves the attribute as it is, and the dialog works (seen in `next dev`, SUB-21). `suppressHydrationWarning` would hide it, but also real mismatches on that element, so it is not set. **Decided** (owner, 2026-11-29).
 - Select: the open list is the browser's own in Firefox, on phones and wherever `appearance: base-select` is missing (R-30). Support was probed in Playwright's builds (2026-11-29), not in the released Safari.
 
 - Firefox: after a modal's last control, Tab moves focus to the document itself (the body) before it wraps back into the dialog, where Chromium and WebKit pass through the browser's own UI. No control behind the dialog gets focus, so R-07 holds (decision 0003). Firefox on macOS has overlay scrollbars, so R-02 is skipped there as in macOS WebKit.

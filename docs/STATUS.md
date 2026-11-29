@@ -19,7 +19,7 @@ SUB-21: a React component opened before hydration stays open and is reported. Be
 
 ## Next step
 
-Owner reviews the SUB-21 PR, and decides whether to hide React's development warning (below). The next task is the owner's choice.
+Owner reviews the SUB-21 PR. React's development warning for a dialog opened early stays visible (owner, 2026-11-29; SPEC Known limitations). The next task is the owner's choice.
 
 ## Blockers and open questions
 
@@ -27,7 +27,6 @@ Owner reviews the SUB-21 PR, and decides whether to hide React's development war
 - Manual iPhone check of the scroll lock not done yet (O-01, O-02; SUB-3).
 - O-07: `MobileNav` with `next/link` not yet tried in a Next.js app (SUB-5).
 - Flaky, cause not known: `dialog.spec.ts` R-03 "Astro sheet" on WebKit failed once and passed on retry in CI's image (2026-11-29). It was found on the SUB-12 branch, which did not change dialog code. Captured as SUB-19.
-- Owner: hide React's hydration warning for a dialog opened early (development only, SPEC Known limitations)? `suppressHydrationWarning` would also hide real mismatches on that element.
 
 ## Last verified
 
