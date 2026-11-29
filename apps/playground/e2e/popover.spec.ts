@@ -36,6 +36,19 @@ const box = async (locator: Locator) => {
 const focusedText = (page: Page) =>
   page.evaluate(() => document.activeElement?.textContent?.trim() ?? '')
 
+/**
+ * Open and done moving: call it before a click inside a panel. `data-state` says `open` while the
+ * panel still animates in. A click then is "not stable", and Playwright's retries scroll the page
+ * even when the item is on screen. If the click then lands outside the panel, the browser closes
+ * it and the click times out (SUB-17).
+ */
+async function expectSettled(panel: Locator) {
+  await expect(panel).toHaveAttribute('data-state', 'open')
+  await expect
+    .poll(() => panel.evaluate((el) => el.getAnimations().length))
+    .toBe(0)
+}
+
 test('R-16: a popover inside a box that clips is shown whole', async ({
   page,
 }) => {
@@ -249,7 +262,7 @@ test('R-19: choosing an item closes the menu, reports it and gives focus back to
 
   // A disabled item cannot be chosen, by click either.
   await trigger.click()
-  await expect(menu).toHaveAttribute('data-state', 'open')
+  await expectSettled(menu)
   // force: Playwright waits for an aria-disabled item to become enabled.
   await menu.getByRole('menuitem', { name: 'Archive' }).click({ force: true })
   await expect(menu).toHaveAttribute('data-state', 'open')
@@ -302,8 +315,14 @@ test('R-19: a link item navigates', async ({ page }) => {
   await load(page)
   await page.locator('#actions-menu-trigger').click()
   const menu = page.locator('#actions-menu')
-  await expect(menu).toHaveAttribute('data-state', 'open')
-  await menu.getByRole('menuitem', { name: 'Open the Modal page' }).click()
+  await expectSettled(menu)
+  const link = menu.getByRole('menuitem', { name: 'Open the Modal page' })
+  // Settled, so Playwright does not retry the click, which would scroll the page (SUB-17).
+  const scrollY = () => page.evaluate(() => window.scrollY)
+  const before = await scrollY()
+  await link.click({ trial: true })
+  expect(await scrollY()).toBe(before)
+  await link.click()
   await expect(page).toHaveURL(/\/modal\/$/)
 })
 
@@ -392,8 +411,7 @@ test('R-20: React reports each user change once, and menu choices', async ({
   const menuTrigger = page.locator('#react-menu-trigger')
   const menu = page.locator('#react-menu')
   await menuTrigger.click()
-  // Open (and done moving) before clicking items, as in the other tests.
-  await expect(menu).toHaveAttribute('data-state', 'open')
+  await expectSettled(menu)
   await menu.getByRole('menuitem', { name: 'Locked' }).click({ force: true })
   await expect(menu).toHaveAttribute('data-state', 'open')
   await menu.getByRole('menuitem', { name: 'Move', exact: true }).click()
