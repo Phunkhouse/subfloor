@@ -20,7 +20,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsup",
+    "build": "tsup && node scripts/server-index.mjs",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {

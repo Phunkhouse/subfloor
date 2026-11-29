@@ -226,3 +226,19 @@ test('R-15: Tab keeps a focused control clear of a fixed bottom bar', async ({
   })
   expect(hit).toBe(true)
 })
+
+test('its width does not depend on the order the stylesheets load in', async ({
+  page,
+}) => {
+  // Each component brings its own CSS (decision 0006), so a bundler may put the dialog's after the
+  // mobile nav's. Loaded last here on purpose.
+  await page.setViewportSize({ width: 700, height: 800 })
+  await load(page)
+  await page.addStyleTag({
+    path: '../../packages/core/dist/styles/dialog.css',
+  })
+  const dialog = await openNav(page)
+  expect(await dialog.evaluate((el) => getComputedStyle(el).width)).toBe(
+    '320px',
+  )
+})
