@@ -432,6 +432,62 @@ test('R-39: the script leaves a row that has been scrolled where it is', async (
   expect((await scroll(page, 'days')).left).toBe(10)
 })
 
+for (const id of ['react-far', 'react-far-links']) {
+  test(`R-39: ${id} follows a current choice changed from outside, also once scrolled`, async ({
+    page,
+  }) => {
+    await load(page)
+    const current = row(page, id).locator(
+      '.sf-segmented__item:is(:has(:checked), [aria-current])',
+    )
+    // In the page itself: a Playwright click could scroll the page.
+    const set = (button: string) =>
+      page.locator(`#${button}`).evaluate((el: HTMLButtonElement) => el.click())
+    expect((await scroll(page, id)).left).toBe(0)
+    await set('react-far-sun')
+    await expect(current).toHaveText('Sun')
+    await expect.poll(() => inView(current)).toBe(true)
+
+    // Scrolled now: it follows a new current choice all the same.
+    await set('react-far-mon')
+    await expect(current).toHaveText('Mon')
+    await expect.poll(() => inView(current)).toBe(true)
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  })
+}
+
+test('R-39: a row the user scrolled does not jump back when React renders again', async ({
+  page,
+}) => {
+  await load(page)
+  const ids = ['react-days', 'react-far', 'react-far-links']
+  // A choice of the user's own in the uncontrolled row: React does not render for it.
+  await input(page, 'react-days', 'Sat').evaluate((el: HTMLInputElement) =>
+    el.click(),
+  )
+  for (const id of ids)
+    await row(page, id).evaluate((el) => {
+      // Away from the current choice: Sat in the first row, Mon in the others.
+      el.scrollLeft = el.closest('#react-days') ? 0 : 150
+    })
+  const before = await Promise.all(ids.map((id) => scroll(page, id)))
+  await page
+    .locator('#react-render')
+    .evaluate((el: HTMLButtonElement) => el.click())
+  await expect(page.locator('#react-renders')).toHaveText('1')
+  await page.waitForTimeout(100)
+  expect(await Promise.all(ids.map((id) => scroll(page, id)))).toEqual(before)
+})
+
+test('R-36: React links may have the same address', async ({ page }) => {
+  await load(page)
+  const links = page.locator('#react-far-links a')
+  await expect(links).toHaveCount(7)
+  expect(
+    await links.evaluateAll((all) => all.map((el) => el.textContent)),
+  ).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])
+})
+
 test('R-39: choosing with the keyboard brings the choice into view', async ({
   page,
 }) => {

@@ -21,7 +21,7 @@ export interface SegmentedProps<V extends string = string> extends Omit<
   ComponentPropsWithoutRef<'div'>,
   'children' | 'defaultValue' | 'role' | 'aria-label'
 > {
-  /** The group's accessible name, such as "Group by". */
+  /** The group's accessible name, such as "Group by". An `aria-labelledby` you pass wins. */
   label: string
   /** Two to five short choices; for more, use a Select. */
   options: readonly SegmentedOption<V>[]
@@ -54,6 +54,11 @@ export function Segmented<V extends string = string>({
 }: SegmentedProps<V>) {
   const autoName = useId()
   const ref = useRef<HTMLDivElement>(null)
+  // After every render: `value` may have changed from outside. Otherwise it does nothing.
+  useLayoutEffect(() => {
+    if (ref.current) enhanceSegmented(ref.current)
+  })
+
   const latest = useRef({ value, onValueChange })
   const reportedEarly = useRef(false)
   useLayoutEffect(() => {
@@ -63,8 +68,6 @@ export function Segmented<V extends string = string>({
   useLayoutEffect(() => {
     const element = ref.current
     if (!element) return
-    enhanceSegmented(element)
-
     // A choice made before React hydrated: the user's change, reported now (R-36), as with a dialog
     // or popover opened early. Once: Strict Mode runs this twice.
     const inputs = [...element.querySelectorAll('input')]

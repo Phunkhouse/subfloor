@@ -10,7 +10,7 @@ SUB-11: `Segmented` and `SegmentedLinks` (R-35 to R-40, decision 0008), in place
 
 ## State
 
-- Built on branch `feat/sub-11-segmented`, PR open for the owner's review. Minor changeset for all three packages.
+- Built on branch `feat/sub-11-segmented`, PR [#26](https://github.com/Phunkhouse/subfloor/pull/26) open for the owner's review. Claude's review is followed up: a row now also follows a current choice changed from outside (found in Firefox and WebKit), React links may share an address, and the prop docs say that `aria-labelledby` wins over `label`. Minor changeset for all three packages.
   - `Segmented` is native radio buttons, `SegmentedLinks` is links; React and Astro, one stylesheet (`segmented.css`), `--sf-segmented-*` and `--sf-radius-segmented` tokens.
   - Core `enhanceSegmented` / `initSegmented`: scroll a long row to its current choice without moving the page, and keep the focus ring where WebKit loses it after an arrow key.
   - The fade is CSS only. Its timeline is in its own rule: the playground's minifier folded it into `animation`, which browsers rejected.
@@ -31,8 +31,8 @@ Owner reviews the SUB-11 PR. The next task is the owner's choice. Real tabs wait
 
 ## Last verified
 
-- Commands: `pnpm verify`, `pnpm test:e2e` and `pnpm test:next` on macOS; `pnpm test:e2e` and `pnpm test:next` in CI's image, then `segmented.spec.ts` 5 times with 12 workers. Twelve single edits that each break one part. The hydration test before its fix.
-- Revision: `88245c4` plus this branch's changes, before they were committed; after the runs, only this file and `docs/runbook.md` changed. The twelve edits were made before the hydration fix, which does not change what they test.
+- Commands, on the review follow-up: `pnpm verify`, `pnpm test:e2e` and `pnpm test:next` on macOS; `segmented.spec.ts` 3 times with 12 workers in CI's image; three single edits that each break the follow-up. On `932045e`'s code, before the follow-up: also `pnpm test:e2e` and `pnpm test:next` in CI's image, and twelve such edits.
+- Revision: `932045e` plus the follow-up, before it was committed; only this file changed after the runs.
 - Working tree: clean after the commit.
-- Result: verify passed (exit 0, 20 unit tests). E2E: 829 passed, 76 skipped, on macOS and in CI's image. `pnpm test:next`: 32 passed in both. Repeated spec: 765 passed, 10 skipped. Each of the twelve edits made at least one test fail. Before its fix, the hydration test failed on all five projects.
-- Not run: released Safari, a real phone, a real screen reader.
+- Result: verify passed (exit 0, 20 unit tests). E2E on macOS: 849 passed, 76 skipped. `pnpm test:next`: 32 passed. Repeated spec: 519 passed, 6 skipped. The two new tests for a choice changed from outside failed on Firefox and both WebKit projects before the fix. All fifteen edits made at least one test fail. On `932045e`'s code in CI's image: E2E 829 passed, 76 skipped; `test:next` 32 passed.
+- Not run: the full suite in CI's image on the follow-up (GitHub CI runs it); released Safari, a real phone, a real screen reader.

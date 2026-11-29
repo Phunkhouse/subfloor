@@ -6,6 +6,8 @@ import { enhanceSegmented } from '@subfloor/core'
 import {
   Fragment,
   useCallback,
+  useLayoutEffect,
+  useRef,
   type AnchorHTMLAttributes,
   type ComponentPropsWithoutRef,
   type ReactNode,
@@ -27,7 +29,7 @@ export interface SegmentedLinksProps extends Omit<
   ComponentPropsWithoutRef<'div'>,
   'children' | 'role' | 'aria-label'
 > {
-  /** The accessible name of the row, such as "Analytics". */
+  /** The row's accessible name, such as "Analytics". An `aria-labelledby` you pass wins. */
   label: string
   links: readonly SegmentedLink[]
   /**
@@ -48,10 +50,15 @@ export function SegmentedLinks({
   className,
   ...rest
 }: SegmentedLinksProps) {
-  // Runs when the element mounts, before the page is painted.
-  const ref = useCallback((element: HTMLElement | null) => {
-    if (element) enhanceSegmented(element)
+  // A nav or a div: a ref callback takes either.
+  const element = useRef<HTMLElement | null>(null)
+  const ref = useCallback((node: HTMLElement | null) => {
+    element.current = node
   }, [])
+  // After every render: a router may have changed the current link. Otherwise it does nothing.
+  useLayoutEffect(() => {
+    if (element.current) enhanceSegmented(element.current)
+  })
   const Row = kind === 'page' ? 'nav' : 'div'
 
   return (
@@ -65,8 +72,9 @@ export function SegmentedLinks({
     >
       {/* Not a Tab stop of its own: Firefox makes a row that scrolls one. */}
       <div className="sf-segmented__row" tabIndex={-1}>
-        {links.map((link) => (
-          <Fragment key={link.href}>
+        {links.map((link, index) => (
+          // Two links may have the same address.
+          <Fragment key={index}>
             {renderLink({
               href: link.href,
               className: 'sf-segmented__item',

@@ -18,7 +18,7 @@ export type Props = Omit<
   HTMLAttributes<'div'>,
   'role' | 'aria-label' | 'data-sf-segmented'
 > & {
-  /** The accessible name of the row, such as "Analytics". */
+  /** The row's accessible name, such as "Analytics". An `aria-labelledby` you pass wins. */
   label: string
   links: readonly SegmentedLink[]
   /**

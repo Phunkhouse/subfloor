@@ -14,8 +14,11 @@ const CURRENT =
 
 let listening = false
 
-/** Marks a radio button that an arrow key focused with `data-sf-focus`, until it loses focus. */
-function markArrowFocus() {
+/**
+ * One set of listeners for every row: they mark a radio button that an arrow key focused with
+ * `data-sf-focus` until it loses focus, and follow the user's own choices.
+ */
+function listen() {
   if (listening) return
   listening = true
   let arrow = false
@@ -39,16 +42,30 @@ function markArrowFocus() {
   document.addEventListener('focusout', (event) => {
     if (isInput(event.target)) delete event.target.dataset.sfFocus
   })
+  // The choice is no longer new: a later call must not scroll back to it.
+  document.addEventListener('change', (event) => {
+    if (!isInput(event.target)) return
+    const element = event.target.closest<HTMLElement>('[data-sf-segmented]')
+    if (element) showCurrent(element)
+  })
 }
 
+/** Each row's current choice when it was last looked at. */
+const shown = new WeakMap<HTMLElement, HTMLElement>()
+
 /**
- * Scrolls a row to its current choice, and never the page. A row that has already been scrolled,
- * by the user or by the browser, stays as it is; so does one that shows its current choice whole.
+ * Scrolls a row to its current choice, and never the page, when that choice is new: the first time,
+ * or once another one became current. Otherwise it stays where the user scrolled it. So does a row
+ * that shows its current choice whole, or that was scrolled before the first time.
  */
 function showCurrent(element: HTMLElement) {
   const row = element.querySelector<HTMLElement>('.sf-segmented__row')
   const current = row?.querySelector<HTMLElement>(CURRENT)
-  if (!row || !current || row.scrollLeft !== 0) return
+  if (!row || !current) return
+  const last = shown.get(element)
+  if (last === current) return
+  shown.set(element, current)
+  if (!last && row.scrollLeft !== 0) return
   const outer = row.getBoundingClientRect()
   const inner = current.getBoundingClientRect()
   // Half a pixel of room: positions can be fractional.
@@ -60,9 +77,12 @@ function showCurrent(element: HTMLElement) {
   })
 }
 
-/** Shows a row's current choice, and keeps the focus ring after arrow keys. Safe to call again. */
+/**
+ * Shows a row's current choice, and keeps the focus ring after arrow keys. Call it again after the
+ * current choice changed from outside, such as by a router; otherwise another call does nothing.
+ */
 export function enhanceSegmented(element: HTMLElement): void {
-  markArrowFocus()
+  listen()
   showCurrent(element)
 }
 

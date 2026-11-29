@@ -12,6 +12,8 @@ export default function ReactSegmentedDemo() {
   const [sent, setSent] = useState('nothing')
   const [asked, setAsked] = useState<string[]>([])
   const [density, setDensity] = useState<string[]>([])
+  const [day, setDay] = useState<Day>('Mon')
+  const [renders, setRenders] = useState(0)
 
   return (
     <section className="demo stack" aria-label="React demo">
@@ -73,6 +75,44 @@ export default function ReactSegmentedDemo() {
           defaultValue="Sun"
           options={days.map((day) => ({ value: day, label: day }))}
         />
+      </div>
+
+      <div className="narrow">
+        <Segmented<Day>
+          id="react-far"
+          label="Day, set from outside"
+          value={day}
+          onValueChange={setDay}
+          options={days.map((name) => ({ value: name, label: name }))}
+        />
+      </div>
+      <div className="narrow">
+        <SegmentedLinks
+          id="react-far-links"
+          label="Day links, set from outside"
+          kind="view"
+          // Two links may have the same address.
+          links={days.map((name) => ({
+            href: name === 'Tue' ? '#Mon' : `#${name}`,
+            label: name,
+            current: name === day,
+          }))}
+        />
+      </div>
+      <div className="actions">
+        <button id="react-far-sun" type="button" onClick={() => setDay('Sun')}>
+          Sunday
+        </button>
+        <button id="react-far-mon" type="button" onClick={() => setDay('Mon')}>
+          Monday
+        </button>
+        <button
+          id="react-render"
+          type="button"
+          onClick={() => setRenders((n) => n + 1)}
+        >
+          Render again (<output id="react-renders">{renders}</output>)
+        </button>
       </div>
 
       <form
