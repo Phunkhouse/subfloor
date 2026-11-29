@@ -403,6 +403,9 @@ test('R-20: React reports each user change once, and menu choices', async ({
     'data-state',
     'open',
   )
+  // `load` does not wait for React: the Astro script can set the core up first. React reports the
+  // opening once it has hydrated, also if it came earlier (early-open.spec.ts).
+  await expect(page.locator('#react-popover-log')).toHaveText('true')
   await page.keyboard.press('Escape')
   await expect(page.locator('#react-popover-log')).toHaveText(
     'true, false escape',

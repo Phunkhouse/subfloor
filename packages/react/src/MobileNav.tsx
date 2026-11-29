@@ -6,6 +6,7 @@ import { createMobileNav } from '@subfloor/core'
 import {
   useEffect,
   useId,
+  useRef,
   type AnchorHTMLAttributes,
   type ReactNode,
 } from 'react'
@@ -56,13 +57,21 @@ export function MobileNav({
 }: MobileNavProps) {
   const autoId = useId()
   const dialogId = id ?? `sf${autoId.replaceAll(':', '')}`
+  const mounted = useRef(false)
 
   // Runs after the Dialog's own effect has created the dialog behaviour.
   useEffect(() => {
     const element = document.getElementById(dialogId)
     if (!(element instanceof HTMLDialogElement)) return
+    mounted.current = true
     const nav = createMobileNav(element)
-    return () => nav.destroy()
+    return () => {
+      mounted.current = false
+      // As in Dialog: Strict Mode sets up again at once, and must not close an open menu.
+      queueMicrotask(() => {
+        if (!mounted.current) nav.destroy()
+      })
+    }
   }, [dialogId])
 
   return (

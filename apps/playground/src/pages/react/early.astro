@@ -1,0 +1,27 @@
+---
+import Docs from '../../layouts/Docs.astro'
+import ReactEarlyDemo from '../../components/ReactEarlyDemo'
+import { url } from '../../lib/url'
+---
+
+<Docs
+  title="Opened before React"
+  description="The markup opens without script, so a visitor can open a component before React hydrates. React then takes over the open component and reports it."
+>
+  <p>
+    <a href={url('/react/')}>Back to the React adapter page</a>
+  </p>
+  <ReactEarlyDemo client:load />
+</Docs>
+
+<script>
+  import { initMenus, initPopovers } from '@subfloor/core'
+
+  // As on a page that also has Astro popovers: their script sets the core up before React. With
+  // `?native` only the browser has opened a popover or menu by then, as in a React-only app. The
+  // dialogs always have the core first: the header's mobile nav brings it.
+  if (!new URLSearchParams(location.search).has('native')) {
+    initPopovers()
+    initMenus()
+  }
+</script>

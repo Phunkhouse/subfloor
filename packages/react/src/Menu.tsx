@@ -77,12 +77,20 @@ export function Menu({
   const menuId = id ?? `sf${autoId.replaceAll(':', '')}`
   const anchor = `--sf-anchor-${menuId}`
   const ref = useRef<HTMLDivElement>(null)
+  const mounted = useRef(false)
 
   useLayoutEffect(() => {
     const element = ref.current
     if (!element) return
+    mounted.current = true
     const menu = createMenu(element)
-    return () => menu.destroy()
+    return () => {
+      mounted.current = false
+      // As in Popover: Strict Mode sets up again at once, and must not close an open menu.
+      queueMicrotask(() => {
+        if (!mounted.current) menu.destroy()
+      })
+    }
   }, [])
 
   return (

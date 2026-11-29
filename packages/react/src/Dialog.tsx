@@ -66,6 +66,8 @@ export function Dialog({
   const isOpen = open ?? uncontrolled
   // The state this component last asked the core for: its echo is not the user's change.
   const wanted = useRef(false)
+  const mounted = useRef(false)
+  const reportedEarly = useRef(false)
   const latestOnOpenChange = useRef(onOpenChange)
   // Layout effects, not effects: they run in the same commit as the render. A passive effect runs
   // later, so a dialog the user opened and closed in between got an effect for the old state,
@@ -77,6 +79,7 @@ export function Dialog({
   useLayoutEffect(() => {
     const element = ref.current
     if (!element) return
+    mounted.current = true
     const created = createDialog(element)
     controller.current = created
     const onChange = (
@@ -90,9 +93,16 @@ export function Dialog({
     element.addEventListener('sf:open-change', onChange)
     return () => {
       element.removeEventListener('sf:open-change', onChange)
-      created.destroy()
       controller.current = null
       wanted.current = false
+      mounted.current = false
+      // Strict Mode cleans up and sets up again at once; destroying in between would close what
+      // the user opened before React hydrated. Destroy only if it stays unmounted.
+      queueMicrotask(() => {
+        if (mounted.current) return
+        created.destroy()
+        reportedEarly.current = false
+      })
     }
   }, [])
 
@@ -103,6 +113,17 @@ export function Dialog({
     if (isOpen) current.open()
     else void current.close('api')
   }, [isOpen])
+
+  // Opened before React hydrated, by the browser or the core's script: the user's change, reported
+  // now (R-04). After the effect above, which would take `open={false}` for a wish to close it.
+  useLayoutEffect(() => {
+    if (controller.current?.state !== 'open' || wanted.current) return
+    wanted.current = true
+    if (reportedEarly.current) return // Strict Mode runs this twice.
+    reportedEarly.current = true
+    setUncontrolled(true)
+    latestOnOpenChange.current?.(true)
+  }, [])
 
   return (
     <dialog

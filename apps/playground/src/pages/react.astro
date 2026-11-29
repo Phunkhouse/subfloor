@@ -3,6 +3,7 @@ import { Code } from 'astro:components'
 import Docs from '../layouts/Docs.astro'
 import Filler from '../components/Filler.astro'
 import ReactDemo from '../components/ReactDemo'
+import { url } from '../lib/url'
 
 const usage = `'use client' // only in the component that holds the state
 import { Drawer, Modal } from '@subfloor/react'
@@ -43,6 +44,13 @@ export function DeleteProject() {
       <code>onOpenChange</code> is called once for each change the user makes
       (Escape, backdrop, close button, a <code>commandfor</code> button), never
       for a change you made through <code>open</code>.
+    </li>
+    <li>
+      A visitor can open a dialog or popover before React hydrates. It stays
+      open, and <code>onOpenChange(true)</code> is called once when React takes
+      over, unless React already wanted it open. Try it on{' '}
+      <a href={url('/react/early/')}>its own page</a>. Clicks on your own React
+      buttons and menu items still need React.
     </li>
     <li>
       Without <code>open</code> it is uncontrolled: open it with{' '}

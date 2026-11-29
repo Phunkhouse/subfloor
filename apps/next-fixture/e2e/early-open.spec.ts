@@ -1,0 +1,113 @@
+import { expect, test, type Page } from '@playwright/test'
+
+// A component opened before React hydrates (SUB-21), where nothing has set the core up yet: the
+// browser alone opened it. The playground's early-open.spec.ts covers the other browsers.
+
+/** Opens the page with all its scripts held back; returns what lets them load. */
+async function holdScripts(page: Page, path = '/early') {
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => (release = resolve))
+  await page.route(/\/_next\/static\/.*\.js/, async (route) => {
+    await gate
+    await route.continue()
+  })
+  await page.goto(path, { waitUntil: 'commit' })
+  await expect(page.locator('#modal-trigger')).toBeVisible()
+  await expect(page.locator('#popover')).not.toHaveAttribute('data-state')
+  return async () => {
+    release()
+    await expect(page.locator('#menu')).toHaveAttribute('data-state')
+    await page.waitForTimeout(300)
+  }
+}
+
+const press = (page: Page, id: string) =>
+  page.locator(`#${id}-trigger`).evaluate((button: HTMLButtonElement) => {
+    button.focus()
+    button.click()
+  })
+
+for (const id of ['popover', 'controlled', 'held', 'modal', 'nav']) {
+  test(`${id}: opened before React, it stays open and is reported, like its close`, async ({
+    page,
+  }) => {
+    const hydrate = await holdScripts(page)
+    const panel = page.locator(`#${id}`)
+    await press(page, id)
+    await expect(panel).toBeVisible()
+    await hydrate()
+    await expect(page.locator('#log')).toHaveText(`${id} true`)
+    await expect(panel).toHaveAttribute('data-state', 'open')
+    await page.keyboard.press('Escape')
+    await expect(panel).toBeHidden()
+    await expect(page.locator('#log')).toHaveText(
+      `${id} true, ${id} false escape`,
+    )
+  })
+}
+
+test('opened before React and wanted open by React, it is not reported', async ({
+  page,
+}) => {
+  const hydrate = await holdScripts(page, '/early/start-open')
+  await press(page, 'popover')
+  await expect(page.locator('#popover')).toBeVisible()
+  await hydrate()
+  await expect(page.locator('#popover')).toHaveAttribute('data-state', 'open')
+  await expect(page.locator('#log')).toHaveText('none')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#log')).toHaveText('popover false escape')
+})
+
+test('opened and closed before React, it is not reported', async ({ page }) => {
+  const hydrate = await holdScripts(page)
+  await press(page, 'popover')
+  await expect(page.locator('#popover')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#popover')).toBeHidden()
+  await hydrate()
+  await expect(page.locator('#log')).toHaveText('none')
+})
+
+test('R-19: a menu opened before React gets focus on its first item', async ({
+  page,
+}) => {
+  const hydrate = await holdScripts(page)
+  await press(page, 'menu')
+  await expect(page.locator('#menu')).toBeVisible()
+  await expect(page.locator('#menu-trigger')).toBeFocused()
+  await hydrate()
+  await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeFocused()
+})
+
+test('R-19: a menu opened before React does not take focus from where the user moved it', async ({
+  page,
+}) => {
+  const hydrate = await holdScripts(page)
+  await press(page, 'menu')
+  await expect(page.locator('#menu')).toBeVisible()
+  await page.locator('#elsewhere').focus()
+  await hydrate()
+  await expect(page.locator('#elsewhere')).toBeFocused()
+})
+
+for (const when of ['before', 'after']) {
+  test(`a modal opened ${when} React and then removed lets the page scroll again`, async ({
+    page,
+  }) => {
+    const hydrate = await holdScripts(page)
+    if (when === 'before') await press(page, 'modal')
+    await hydrate()
+    if (when === 'after') await press(page, 'modal')
+    await expect(page.locator('#modal')).toHaveAttribute('data-state', 'open')
+    const bodyPosition = () =>
+      page.evaluate(() => getComputedStyle(document.body).position)
+    expect(await bodyPosition()).toBe('fixed')
+    await page.locator('#remove').click()
+    await expect(page.locator('#modal')).toHaveCount(0)
+    await expect.poll(bodyPosition).toBe('static')
+    // The rest of the page works again.
+    await page.locator('#elsewhere').click()
+    await expect(page.locator('#elsewhere')).toBeFocused()
+  })
+}

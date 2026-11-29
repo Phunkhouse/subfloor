@@ -72,6 +72,8 @@ export function Popover({
   const isOpen = open ?? uncontrolled
   // The state this component last asked the core for: its echo is not the user's change.
   const wanted = useRef(false)
+  const mounted = useRef(false)
+  const reportedEarly = useRef(false)
   const latestOnOpenChange = useRef(onOpenChange)
   // Layout effects, as in Dialog: a passive effect for an old state could reopen it (R-04, R-20).
   useLayoutEffect(() => {
@@ -81,6 +83,7 @@ export function Popover({
   useLayoutEffect(() => {
     const element = ref.current
     if (!element) return
+    mounted.current = true
     const created = createPopover(element)
     controller.current = created
     const onChange = (event: Event) => {
@@ -95,9 +98,16 @@ export function Popover({
     element.addEventListener('sf:open-change', onChange)
     return () => {
       element.removeEventListener('sf:open-change', onChange)
-      created.destroy()
       controller.current = null
       wanted.current = false
+      mounted.current = false
+      // Strict Mode cleans up and sets up again at once; destroying in between would close what
+      // the user opened before React hydrated. Destroy only if it stays unmounted.
+      queueMicrotask(() => {
+        if (mounted.current) return
+        created.destroy()
+        reportedEarly.current = false
+      })
     }
   }, [])
 
@@ -108,6 +118,17 @@ export function Popover({
     if (isOpen) current.show()
     else current.hide('api')
   }, [isOpen])
+
+  // Opened before React hydrated, by the browser or the core's script: the user's change, reported
+  // now (R-20). After the effect above, which would take `open={false}` for a wish to close it.
+  useLayoutEffect(() => {
+    if (controller.current?.state !== 'open' || wanted.current) return
+    wanted.current = true
+    if (reportedEarly.current) return // Strict Mode runs this twice.
+    reportedEarly.current = true
+    setUncontrolled(true)
+    latestOnOpenChange.current?.(true)
+  }, [])
 
   return (
     <>
