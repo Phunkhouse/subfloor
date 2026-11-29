@@ -3,7 +3,7 @@ import './invokers'
 export {
   Dialog,
   Modal,
-  Drawer,
+  Sidepanel,
   type DialogProps,
   type DialogPlacement,
 } from './Dialog'
@@ -15,7 +15,7 @@ export {
 } from './MobileNav'
 export { Popover, type PopoverProps, type PopoverPlacement } from './Popover'
 export { Menu, type MenuProps, type MenuItem, type MenuLinkProps } from './Menu'
-export { Toast, type ToastProps } from './Toast'
+export { Snackbar, type SnackbarProps } from './Snackbar'
 export { Select, type SelectProps, type SelectOption } from './Select'
 export { TextField, type TextFieldProps } from './TextField'
 export { TextArea, type TextAreaProps } from './TextArea'
@@ -33,7 +33,7 @@ export {
 export type {
   DialogCloseReason,
   PopoverCloseReason,
-  ToastCloseReason,
-  ToastTone,
-  ToastAction,
+  SnackbarCloseReason,
+  SnackbarTone,
+  SnackbarAction,
 } from '@subfloor/core'

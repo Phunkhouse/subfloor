@@ -1,4 +1,4 @@
-import { Drawer, Menu, MobileNav, Modal, Popover } from '@subfloor/react'
+import { Sidepanel, Menu, MobileNav, Modal, Popover } from '@subfloor/react'
 import { useState } from 'react'
 
 /** Every onOpenChange call of one component, shown in `<output id="<id>-log">`. */
@@ -14,7 +14,7 @@ export default function ReactEarlyDemo() {
   const [popoverLog, popoverChange] = useLog()
   const [controlledLog, controlledChange] = useLog()
   const [heldLog, heldChange] = useLog()
-  const [drawerLog, drawerChange] = useLog()
+  const [sidepanelLog, sidepanelChange] = useLog()
   const [modalLog, modalChange] = useLog()
   const [navLog, navChange] = useLog()
   const [popoverOpen, setPopoverOpen] = useState(false)
@@ -62,12 +62,12 @@ export default function ReactEarlyDemo() {
           items={[{ label: 'Edit' }, { label: 'Delete' }]}
         />
         <button
-          id="early-drawer-trigger"
+          id="early-sidepanel-trigger"
           type="button"
           command="show-modal"
-          commandfor="early-drawer"
+          commandfor="early-sidepanel"
         >
-          Drawer
+          Sidepanel
         </button>
         <button
           id="early-modal-trigger"
@@ -99,7 +99,7 @@ export default function ReactEarlyDemo() {
           Popover held closed: <output id="early-held-log">{heldLog}</output>
         </li>
         <li>
-          Drawer: <output id="early-drawer-log">{drawerLog}</output>
+          Sidepanel: <output id="early-sidepanel-log">{sidepanelLog}</output>
         </li>
         <li>
           Controlled modal: <output id="early-modal-log">{modalLog}</output>
@@ -109,9 +109,13 @@ export default function ReactEarlyDemo() {
         </li>
       </ul>
 
-      <Drawer id="early-drawer" title="Drawer" onOpenChange={drawerChange}>
+      <Sidepanel
+        id="early-sidepanel"
+        title="Sidepanel"
+        onOpenChange={sidepanelChange}
+      >
         <p>Uncontrolled.</p>
-      </Drawer>
+      </Sidepanel>
       <Modal
         id="early-modal"
         title="Controlled modal"

@@ -1,74 +1,74 @@
 import { transitionsDone } from './transitions'
 
 /**
- * Toast: a short floating message (`.sf-toast[data-sf-toast]`) that takes no space in the layout.
+ * Snackbar: a short floating message (`.sf-snackbar[data-sf-snackbar]`) that takes no space in the layout.
  * The platform gives the top layer (`popover="manual"`) and live regions; this adds what it does
  * not (requirements in docs/SPEC.md, after Systerna's Snackbar):
  *
- * - its place: inside the topmost open modal dialog, because outside it the dialog makes the toast
+ * - its place: inside the topmost open modal dialog, because outside it the dialog makes the snackbar
  *   inert even though it is drawn on top (checked in Chromium, WebKit and Firefox), and back out
  *   when that dialog closes (R-22, R-23);
  * - the announcement: `role="status"` (or `alert` for a problem). The visible words are there from
- *   the first frame (so the toast appears at its final size) but hidden from screen readers; a
+ *   the first frame (so the snackbar appears at its final size) but hidden from screen readers; a
  *   visually hidden copy inside the live region gets them just after, so screen readers that ignore
  *   a region inserted with its text still read them. Focus never moves to it (R-24);
  * - time to read: `done` and `info` close after a timeout, paused while the pointer is over it or
  *   focus is in it; a `problem` stays (R-25);
  * - closing: the × button, Escape while focus is in it (not the dialog around it), focus back to
- *   where it came from, and one `sf:toast-close` with the reason (R-26);
- * - one at a time: a new toast replaces the current one (R-27).
+ *   where it came from, and one `sf:snackbar-close` with the reason (R-26);
+ * - one at a time: a new snackbar replaces the current one (R-27).
  */
 
-export type ToastTone = 'done' | 'info' | 'problem'
-export type ToastCloseReason =
+export type SnackbarTone = 'done' | 'info' | 'problem'
+export type SnackbarCloseReason =
   'timeout' | 'button' | 'escape' | 'replaced' | 'api'
 
-export interface ToastCloseDetail {
-  reason: ToastCloseReason
+export interface SnackbarCloseDetail {
+  reason: SnackbarCloseReason
 }
 
 declare global {
   interface HTMLElementEventMap {
-    'sf:toast-close': CustomEvent<ToastCloseDetail>
+    'sf:snackbar-close': CustomEvent<SnackbarCloseDetail>
   }
 }
 
-export interface ToastAction {
+export interface SnackbarAction {
   label: string
   onClick: () => void
 }
 
-export interface ToastOptions {
+export interface SnackbarOptions {
   /** `done` (default), `info` or `problem`. */
-  tone?: ToastTone
-  /** Milliseconds before a `done` or `info` toast closes itself. Default 6000. */
+  tone?: SnackbarTone
+  /** Milliseconds before a `done` or `info` snackbar closes itself. Default 6000. */
   timeout?: number
   /** One text button beside the message, such as Undo. */
-  action?: ToastAction
+  action?: SnackbarAction
   /** Accessible name of the close button. Default "Dismiss". */
   closeLabel?: string
 }
 
-export interface ToastController {
+export interface SnackbarController {
   readonly element: HTMLElement
   /** Where the message goes (the React adapter renders into it). */
   readonly message: HTMLElement
   /** Closes it, if still open. */
-  close(reason?: ToastCloseReason): Promise<void>
+  close(reason?: SnackbarCloseReason): Promise<void>
 }
 
-export const TOAST_TIMEOUT = 6000
-/** The words arrive this long after the toast (shorter than its fade). */
+export const SNACKBAR_TIMEOUT = 6000
+/** The words arrive this long after the snackbar (shorter than its fade). */
 const ANNOUNCE_DELAY = 100
 
-let current: ToastController | null = null
+let current: SnackbarController | null = null
 let listening = false
 
-/** Every toast that is shown: the place follows the open modal dialogs. */
+/** Every snackbar that is shown: the place follows the open modal dialogs. */
 const shown = new Set<HTMLElement>()
 
 /** The topmost open modal dialog, or the body. A dialog already closing does not count: the
- * toast leaves it when it starts to close, not after, so it never vanishes with it. */
+ * snackbar leaves it when it starts to close, not after, so it never vanishes with it. */
 function host(): HTMLElement {
   const modals = [
     ...document.querySelectorAll<HTMLDialogElement>('dialog'),
@@ -78,7 +78,7 @@ function host(): HTMLElement {
   return modals.at(-1) ?? document.body
 }
 
-/** Puts a shown toast where it can be used, and keeps it in the top layer. */
+/** Puts a shown snackbar where it can be used, and keeps it in the top layer. */
 function place(element: HTMLElement) {
   const target = host()
   if (element.parentElement !== target) target.append(element)
@@ -97,7 +97,7 @@ function supportsPopover(): boolean {
   )
 }
 
-/** Dialogs open and close: move the toasts after them (once their state has settled). */
+/** Dialogs open and close: move the snackbars after them (once their state has settled). */
 function listen() {
   if (listening || typeof document === 'undefined') return
   listening = true
@@ -116,25 +116,25 @@ function listen() {
 const CLOSE_ICON =
   '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2"></path></svg>'
 
-/** The toast markup, as the adapters render it. */
-export function toastElement(options: ToastOptions = {}): HTMLElement {
+/** The snackbar markup, as the adapters render it. */
+export function snackbarElement(options: SnackbarOptions = {}): HTMLElement {
   const element = document.createElement('div')
-  element.className = 'sf-toast'
-  element.dataset.sfToast = ''
+  element.className = 'sf-snackbar'
+  element.dataset.sfSnackbar = ''
   element.dataset.tone = options.tone ?? 'done'
   const message = document.createElement('span')
-  message.className = 'sf-toast__message'
+  message.className = 'sf-snackbar__message'
   element.append(message)
   if (options.action) {
     const action = document.createElement('button')
     action.type = 'button'
-    action.className = 'sf-toast__action'
+    action.className = 'sf-snackbar__action'
     action.textContent = options.action.label
     element.append(action)
   }
   const close = document.createElement('button')
   close.type = 'button'
-  close.className = 'sf-toast__close'
+  close.className = 'sf-snackbar__close'
   close.setAttribute('aria-label', options.closeLabel ?? 'Dismiss')
   close.innerHTML = CLOSE_ICON
   element.append(close)
@@ -142,23 +142,25 @@ export function toastElement(options: ToastOptions = {}): HTMLElement {
 }
 
 /**
- * Shows an existing toast element (rendered by a server, an adapter or `toastElement`) and adds
- * the behaviour. The current toast, if any, is closed as `replaced`.
+ * Shows an existing snackbar element (rendered by a server, an adapter or `snackbarElement`) and adds
+ * the behaviour. The current snackbar, if any, is closed as `replaced`.
  */
-export function createToast(
+export function createSnackbar(
   element: HTMLElement,
-  options: ToastOptions = {},
-): ToastController {
+  options: SnackbarOptions = {},
+): SnackbarController {
   listen()
-  const tone: ToastTone =
-    options.tone ?? (element.dataset.tone as ToastTone | undefined) ?? 'done'
+  const tone: SnackbarTone =
+    options.tone ?? (element.dataset.tone as SnackbarTone | undefined) ?? 'done'
   element.dataset.tone = tone
   const timeout =
-    options.timeout ?? Number(element.dataset.timeout || TOAST_TIMEOUT)
+    options.timeout ?? Number(element.dataset.timeout || SNACKBAR_TIMEOUT)
   const message =
-    element.querySelector<HTMLElement>('.sf-toast__message') ?? element
-  const closeButton = element.querySelector<HTMLElement>('.sf-toast__close')
-  const actionButton = element.querySelector<HTMLElement>('.sf-toast__action')
+    element.querySelector<HTMLElement>('.sf-snackbar__message') ?? element
+  const closeButton = element.querySelector<HTMLElement>('.sf-snackbar__close')
+  const actionButton = element.querySelector<HTMLElement>(
+    '.sf-snackbar__action',
+  )
   const lasts = tone === 'problem'
   const abort = new AbortController()
   const on = { signal: abort.signal }
@@ -180,7 +182,7 @@ export function createToast(
     // Seen at once, heard once: the visible words stay put (no growing box), the copy is announced.
     message.setAttribute('aria-hidden', 'true')
     const copy = document.createElement('span')
-    copy.className = 'sf-toast__announce'
+    copy.className = 'sf-snackbar__announce'
     element.append(copy)
     announce = window.setTimeout(
       () => (copy.textContent = message.textContent),
@@ -249,7 +251,7 @@ export function createToast(
     'keydown',
     (event) => {
       if (event.key !== 'Escape') return
-      // Escape closes the toast, not the dialog it sits in.
+      // Escape closes the snackbar, not the dialog it sits in.
       event.preventDefault()
       event.stopPropagation()
       void controller.close('escape')
@@ -264,7 +266,7 @@ export function createToast(
   if (options.action && actionButton)
     actionButton.addEventListener('click', () => options.action?.onClick(), on)
 
-  const controller: ToastController = {
+  const controller: SnackbarController = {
     element,
     message,
     async close(reason = 'api') {
@@ -277,10 +279,10 @@ export function createToast(
       const hadFocus = element.contains(document.activeElement)
       element.dataset.state = 'closing'
       element.dispatchEvent(
-        new CustomEvent('sf:toast-close', { detail: { reason } }),
+        new CustomEvent('sf:snackbar-close', { detail: { reason } }),
       )
       if (hadFocus && cameFrom?.isConnected) cameFrom.focus()
-      // A replaced toast leaves at once: two must not overlap at the same place (R-27).
+      // A replaced snackbar leaves at once: two must not overlap at the same place (R-27).
       if (reason !== 'replaced') await transitionsDone(element)
       shown.delete(element)
       element.dataset.state = 'closed'
@@ -295,20 +297,24 @@ export function createToast(
   return controller
 }
 
-/** Builds and shows a toast with `message` as its text. */
-export function showToast(
+/** Builds and shows a snackbar with `message` as its text. */
+export function showSnackbar(
   message: string,
-  options: ToastOptions = {},
-): ToastController {
-  const element = toastElement(options)
-  const text = element.querySelector<HTMLElement>('.sf-toast__message')!
+  options: SnackbarOptions = {},
+): SnackbarController {
+  const element = snackbarElement(options)
+  const text = element.querySelector<HTMLElement>('.sf-snackbar__message')!
   text.textContent = message
-  return createToast(element, options)
+  return createSnackbar(element, options)
 }
 
-/** Shows every server-rendered `[data-sf-toast]` under `root` that has no behaviour yet. */
-export function initToasts(root: ParentNode = document): ToastController[] {
+/** Shows every server-rendered `[data-sf-snackbar]` under `root` that has no behaviour yet. */
+export function initSnackbars(
+  root: ParentNode = document,
+): SnackbarController[] {
   return [
-    ...root.querySelectorAll<HTMLElement>('[data-sf-toast]:not([data-state])'),
-  ].map((element) => createToast(element))
+    ...root.querySelectorAll<HTMLElement>(
+      '[data-sf-snackbar]:not([data-state])',
+    ),
+  ].map((element) => createSnackbar(element))
 }

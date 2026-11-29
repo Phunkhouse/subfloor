@@ -6,7 +6,7 @@
 
 Base CSS once, component CSS brought by each component (decision 0006).
 
-- Core: new `@subfloor/core/base.css` (tokens and page-level rules, such as the R-15 `scroll-padding`) and `@subfloor/core/styles/<component>.css` (`dialog`, `mobile-nav`, `popover`, `menu`, `toast`). `components.css` and `tokens.css` are unchanged.
+- Core: new `@subfloor/core/base.css` (tokens and page-level rules, such as the R-15 `scroll-padding`) and `@subfloor/core/styles/<component>.css` (`dialog`, `mobile-nav`, `popover`, `menu`, `snackbar`). `components.css` and `tokens.css` are unchanged.
 - React and Astro: each component now imports its own stylesheet, so a page gets only the styles of the components it uses. `@subfloor/react` is built as one module per component for this; its exports are the same.
 - `subfloor eject`: the copied component loads its copied stylesheet.
 

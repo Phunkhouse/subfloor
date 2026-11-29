@@ -20,12 +20,17 @@ const placements = [
     dialog: '#demo-modal',
   },
   {
-    name: 'drawer',
-    path: '/drawer/',
-    trigger: '#open-drawer-end',
-    dialog: '#drawer-end',
+    name: 'sidepanel',
+    path: '/sidepanel/',
+    trigger: '#open-sidepanel-end',
+    dialog: '#sidepanel-end',
   },
-  { name: 'sheet', path: '/drawer/', trigger: '#open-sheet', dialog: '#sheet' },
+  {
+    name: 'sheet',
+    path: '/sidepanel/',
+    trigger: '#open-sheet',
+    dialog: '#sheet',
+  },
   {
     name: 'mobile nav',
     path: '/mobile-nav/',
@@ -65,7 +70,7 @@ for (const c of placements) {
       expect(Math.abs(box.x + box.width / 2 - viewport.width / 2)).toBeLessThan(
         10,
       )
-    } else if (c.name === 'drawer' || c.name === 'mobile nav') {
+    } else if (c.name === 'sidepanel' || c.name === 'mobile nav') {
       expect(Math.round(box.x + box.width)).toBeGreaterThanOrEqual(
         viewport.width - 20,
       )
@@ -144,14 +149,14 @@ test('popover: the button opens it below itself, Escape and an outside press clo
   await expect(panel).toBeHidden()
 })
 
-test('toast: a server-rendered toast shows at the bottom, without the close button', async ({
+test('snackbar: a server-rendered snackbar shows at the bottom, without the close button', async ({
   page,
 }) => {
-  await page.goto('/toast/sent/')
-  const t = page.locator('#sent-toast')
+  await page.goto('/snackbar/sent/')
+  const t = page.locator('#sent-snackbar')
   await expect(t).toBeVisible()
   await expect(t).toHaveAttribute('role', 'status')
-  await expect(t.locator('.sf-toast__close')).toBeHidden()
+  await expect(t.locator('.sf-snackbar__close')).toBeHidden()
   const b = (await t.boundingBox())!
   expect(b.y + b.height).toBeGreaterThan(page.viewportSize()!.height / 2)
 })

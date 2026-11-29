@@ -13,7 +13,7 @@ Users: the owner and the agents working in the owner's projects. Public on npm u
 ### Phase 1 (current)
 
 - Monorepo: `@subfloor/core` (tokens, CSS, behaviour), `@subfloor/react`, `@subfloor/astro`, the playground (docs, demos, test target), Changesets, an `eject` command.
-- Tokens; **Modal** and **Drawer/Sheet** with core, React and Astro adapters and a playground page each.
+- Tokens; **Modal** and **Sidepanel/Sheet** with core, React and Astro adapters and a playground page each.
 - Playwright on Chromium and WebKit, desktop and phone, proving R-01 to R-10 (R-11 to R-15 in Phase 2, R-16 to R-21 in Phase 3, R-22 to R-27 in Phase 4, R-28 to R-34 in Phase 5, R-35 to R-40 in Phase 6). Desktop Firefox added 2026-11-27 (SUB-14).
 - `AGENTS.md` / `CLAUDE.md`, and a rules snippet for consuming projects ([consumer-rules.md](consumer-rules.md)).
 
@@ -29,9 +29,9 @@ Not included: a top sheet under the bar and submenus (SUB-7), drag-to-close (SUB
 
 Scope approved by the owner on 2026-11-27. **Decided** (owner, 2026-11-27; [0004](decisions/0004-native-popover-and-anchor-positioning.md)). A non-modal panel (`[popover][data-sf-popover]`, `createPopover`) and the action menu on it (`[data-sf-menu]`, `role="menu"`, `createMenu`), with React `Popover` and `Menu` and Astro `Popover.astro` and `Menu.astro`, a playground page and Playwright tests on all five projects. Requirements R-16 to R-21 below. Not included: select (SUB-12), listbox and combobox, submenus, opening on hover, a phone bottom-sheet variant.
 
-### Phase 4: Toast (SUB-10, built, in review)
+### Phase 4: Snackbar (SUB-10, built, in review)
 
-Scope approved by the owner on 2026-11-28. **Decided** (owner, 2026-11-28; [0005](decisions/0005-toast-in-the-top-layer-inside-the-open-modal.md)). A short floating message after Systerna's Snackbar: core `showToast` / `createToast` / `initToasts`, React `Toast`, Astro `Toast.astro` (server-rendered), a playground page and Playwright tests on all five projects. Requirements R-22 to R-27 below. Not included: stacked toasts or a queue, swipe to dismiss, other positions, promise toasts.
+Scope approved by the owner on 2026-11-28. **Decided** (owner, 2026-11-28; [0005](decisions/0005-toast-in-the-top-layer-inside-the-open-modal.md)). A short floating message after Systerna's Snackbar: core `showSnackbar` / `createSnackbar` / `initSnackbars`, React `Snackbar`, Astro `Snackbar.astro` (server-rendered), a playground page and Playwright tests on all five projects. Requirements R-22 to R-27 below. Not included: stacked snackbars or a queue, swipe to dismiss, other positions, promise snackbars.
 
 ### Phase 5: form fields and the caret (SUB-12, built, in review)
 
@@ -40,6 +40,10 @@ Scope approved by the owner on 2026-11-29. **Decided** (owner, 2026-11-29; [0007
 ### Phase 6: Segmented (SUB-11, built, in review)
 
 Scope approved by the owner on 2026-11-29, in place of Tabs. **Decided** (owner, 2026-11-29; [0008](decisions/0008-segmented-as-radio-buttons-or-links.md)). `Segmented` (native radio buttons) and `SegmentedLinks` (links) in React and Astro with one look, a small core script, a playground page, a Next.js fixture page and Playwright tests on all five projects. Requirements R-35 to R-40 below. Not included: real tabs, Kultomat's sliding pill and loading state, Systerna's shorter phone labels, multiple selection.
+
+### Names
+
+Sidepanel and Snackbar were called Drawer and Toast until 2026-11-29; earlier decision records and Git history use the old names. **Decided** (owner, 2026-11-29; [0009](decisions/0009-sidepanel-and-snackbar-names.md)).
 
 ### Out of scope now
 
@@ -65,7 +69,7 @@ Read on 2026-11-27, read-only: Kultomat, Systerna, eucal, david-krapka, job-assi
 | A row that scrolls sideways does not show that it has more. | Santana `ScrollRow`. | R-40 |
 | jsdom has no `showModal`, so unit tests of dialogs test a fallback, not the browser. | Systerna `Dialog.tsx`. | D-03 |
 
-Components rebuilt in almost every project: dialog or sheet, phone menu, dropdown or menu, select, toast or snackbar, theme menu. They match the later phases.
+Components rebuilt in almost every project: dialog or sheet, phone menu, dropdown or menu, select, snackbar, theme menu. They match the later phases.
 
 ## Requirements
 
@@ -92,12 +96,12 @@ Each is tested in `apps/playground/e2e/` (test names start with the id) on Chrom
 - **R-19 Menu keyboard (WAI-ARIA menu button).** Enter, Space, ↓ or a click open it with focus on the first item, ↑ on the last; ↓ ↑ wrap, Home End jump, typed letters move to the next matching item (a repeated letter cycles); Enter or Space choose; Escape closes and returns to the button; Tab closes and moves on. Disabled items (`aria-disabled="true"`) are skipped and cannot be chosen. A choice closes the menu (reason `select`), dispatches `sf:select` with the item's `data-value`, and links navigate. A menu opened before its script runs gets focus on its first item when the script starts, unless the user has moved focus away from the button (SUB-21).
 - **R-20 State.** The button's `aria-expanded` follows the panel; `sf:open-change` fires once per change with a reason (`escape`, `outside`, `toggle`, `select`, `tab`, `api`); `data-state` is `open`, `closing` or `closed`; closing is recorded at the moment the panel closes (`beforetoggle`), not when the browser's queued `toggle` event arrives (SUB-15). Opening animates from `@starting-style`, closing with `allow-discrete` transitions; none under reduced motion. The React adapter reports only the user's changes, including opening it before React hydrates, as for dialogs (R-04, SUB-21).
 - **R-21 Without JavaScript (popover).** The button opens and closes it (`popovertarget`), an outside press and Escape close it, and CSS places it beside the button. The menu's arrow keys, typeahead and `aria-expanded` need the script.
-- **R-22 Toast on top, clear of bars.** It is in the top layer (`popover="manual"`) at the bottom centre, above fixed bars, the page and open dialogs, and keeps clear of `--sf-fixed-bottom` and `env(safe-area-inset-bottom)`.
-- **R-23 Usable over a modal.** While a modal dialog is open, the core places the toast inside the topmost one (outside, the dialog makes it inert though it is drawn on top: Chromium, WebKit, Firefox, 2026-11-28) and moves it back as the dialog starts to close (so it never vanishes with it), also when a dialog opens or closes while the toast is shown.
-- **R-24 Announced, never focused.** `role="status"` for `done` and `info`, `role="alert"` for `problem`; the visible words are there from the first frame (the toast appears at its final size) but hidden from screen readers, and a visually hidden copy in the live region gets them 100 ms later, so screen readers that ignore a region inserted with its text still read them (an alert is read at once). Focus never moves to the toast.
-- **R-25 Time to read (WCAG 2.2.1).** `done` and `info` close after `timeout` (6 s by default), paused while the pointer is over the toast or focus is in it (a pause keeps the time left); a `problem` stays until closed.
-- **R-26 Closing.** The × button closes it; Escape closes it while focus is in it and does not close the dialog around it; focus that was in it goes back to where it came from. One `sf:toast-close` per toast with the reason (`timeout`, `button`, `escape`, `replaced`, `api`); the React adapter's `onClose` gets all but `api`.
-- **R-27 One at a time.** A new toast replaces the current one (`replaced`, removed at once, no overlapping fade) and starts its own time; one optional action button beside the message. No motion under reduced motion. Without JavaScript a server-rendered toast still shows, fixed at the bottom, without its close button.
+- **R-22 Snackbar on top, clear of bars.** It is in the top layer (`popover="manual"`) at the bottom centre, above fixed bars, the page and open dialogs, and keeps clear of `--sf-fixed-bottom` and `env(safe-area-inset-bottom)`.
+- **R-23 Usable over a modal.** While a modal dialog is open, the core places the snackbar inside the topmost one (outside, the dialog makes it inert though it is drawn on top: Chromium, WebKit, Firefox, 2026-11-28) and moves it back as the dialog starts to close (so it never vanishes with it), also when a dialog opens or closes while the snackbar is shown.
+- **R-24 Announced, never focused.** `role="status"` for `done` and `info`, `role="alert"` for `problem`; the visible words are there from the first frame (the snackbar appears at its final size) but hidden from screen readers, and a visually hidden copy in the live region gets them 100 ms later, so screen readers that ignore a region inserted with its text still read them (an alert is read at once). Focus never moves to the snackbar.
+- **R-25 Time to read (WCAG 2.2.1).** `done` and `info` close after `timeout` (6 s by default), paused while the pointer is over the snackbar or focus is in it (a pause keeps the time left); a `problem` stays until closed.
+- **R-26 Closing.** The × button closes it; Escape closes it while focus is in it and does not close the dialog around it; focus that was in it goes back to where it came from. One `sf:snackbar-close` per snackbar with the reason (`timeout`, `button`, `escape`, `replaced`, `api`); the React adapter's `onClose` gets all but `api`.
+- **R-27 One at a time.** A new snackbar replaces the current one (`replaced`, removed at once, no overlapping fade) and starts its own time; one optional action button beside the message. No motion under reduced motion. Without JavaScript a server-rendered snackbar still shows, fixed at the bottom, without its close button.
 - **R-28 Label, hint and error (form fields).** The label names the control; the hint, the error and the caller's own `aria-describedby` describe it. An error sets `aria-invalid="true"` and is `role="alert"`; in React it can appear later without a reload. An error already there when the page loads may not be announced on its own, but it still describes its control. Tested through roles and accessible descriptions, not with a real screen reader.
 - **R-29 The same closed look (select).** The kit's box and caret in every browser, no browser arrow. A long value never runs under the caret: it wraps where `base-select` applies and is cut with an ellipsis elsewhere. The look does not depend on the order the stylesheets load in.
 - **R-30 The open list.** In the kit's look where `appearance: base-select` is supported and the pointer is a mouse or trackpad (`(hover: hover) and (pointer: fine)`): below the select when it fits, options at least `--sf-touch-target` tall. Otherwise the browser's own list, or the phone's picker.
@@ -119,7 +123,7 @@ No data is stored and nothing runs on a server. The packages run in the consumin
 ## Technical approach
 
 - pnpm workspaces; TypeScript 6.0.x; tsup builds `@subfloor/core` and `@subfloor/react` to ESM with types; `@subfloor/astro` ships `.astro` source. Changesets with the three packages versioned together (`fixed`). **Decided** (owner's brief, 2026-11-27).
-- One behaviour for Modal, Drawer and Sheet: a native modal `<dialog>` with `data-placement` = `center`, `start`, `end` or `bottom`. **Decided** ([0001](decisions/0001-one-native-dialog.md)).
+- One behaviour for Modal, Sidepanel and Sheet: a native modal `<dialog>` with `data-placement` = `center`, `start`, `end` or `bottom`. **Decided** ([0001](decisions/0001-one-native-dialog.md)).
 - The React package is one client module (`'use client'` banner) so it works in the Next.js App Router; the dialog renders closed on the server. Invoker Commands attributes are typed for React by `src/invokers.ts`.
 - CSS: a project imports `base.css` (tokens and page-level rules) once; each React and Astro component imports its own `styles/<component>.css`, so a page gets only the styles it uses. `components.css` (everything) and `tokens.css` stay for plain-script use. Optional `tailwind.css` (`@theme inline` mapping and the layer order `theme, base, subfloor, components, utilities`). **Decided** ([0006](decisions/0006-base-css-and-per-component-css.md), owner, 2026-11-28); verified in the Next.js App Router by `apps/next-fixture`.
 - Browser support: Safari/iOS 17.4+, last two versions of Chromium and Firefox. **Assumption** (owner accepted it as a default, 2026-11-27; not checked against the consuming projects' audiences).
@@ -133,9 +137,10 @@ No data is stored and nothing runs on a server. The packages run in the consumin
 - D-04 Records [0001](decisions/0001-one-native-dialog.md), [0002](decisions/0002-scroll-lock.md), [0003](decisions/0003-native-focus-containment.md). Agent, 2026-11-27; for the owner's review.
 - D-05 Record [0004](decisions/0004-native-popover-and-anchor-positioning.md): native popover and CSS anchor positioning for panels and menus. Scope approved by the owner, 2026-11-27.
 - D-07 Record [0006](decisions/0006-base-css-and-per-component-css.md): base CSS once, component CSS brought by each component. Agreed with the owner, 2026-11-28.
-- D-06 Record [0005](decisions/0005-toast-in-the-top-layer-inside-the-open-modal.md): toast in the top layer, inside the open modal dialog. Scope approved by the owner, 2026-11-28.
+- D-06 Record [0005](decisions/0005-toast-in-the-top-layer-inside-the-open-modal.md): snackbar in the top layer, inside the open modal dialog. Scope approved by the owner, 2026-11-28.
 - D-08 Record [0007](decisions/0007-native-select-styled-where-supported.md): native select, its open list styled where supported. Scope approved by the owner, 2026-11-29.
 - D-09 Record [0008](decisions/0008-segmented-as-radio-buttons-or-links.md): Segmented as native radio buttons or links, instead of Tabs. Scope approved by the owner, 2026-11-29.
+- D-10 Record [0009](decisions/0009-sidepanel-and-snackbar-names.md): Drawer renamed to Sidepanel, Toast to Snackbar. Owner, 2026-11-29.
 
 ## Known limitations and risks
 

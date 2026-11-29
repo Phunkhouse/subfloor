@@ -3,15 +3,15 @@
  * The visual overview: a card per component with a small drawing of it and a button that opens
  * the real one on this page.
  */
-import Drawer from '@subfloor/astro/Drawer.astro'
+import Sidepanel from '@subfloor/astro/Sidepanel.astro'
 import Menu from '@subfloor/astro/Menu.astro'
 import MobileNav from '@subfloor/astro/MobileNav.astro'
 import Modal from '@subfloor/astro/Modal.astro'
 import Segmented from '@subfloor/astro/Segmented.astro'
 import Select from '@subfloor/astro/Select.astro'
 import { url } from '../lib/url'
-// The toast card uses plain script (showToast), not the component: its styles come from here.
-import '@subfloor/core/styles/toast.css'
+// The snackbar card uses plain script (showSnackbar), not the component: its styles come from here.
+import '@subfloor/core/styles/snackbar.css'
 
 const built = [
   {
@@ -21,16 +21,16 @@ const built = [
     page: '/modal/',
   },
   {
-    id: 'drawer',
-    name: 'Drawer',
+    id: 'sidepanel',
+    name: 'Sidepanel',
     text: 'The dialog along the start or end edge.',
-    page: '/drawer/',
+    page: '/sidepanel/',
   },
   {
     id: 'sheet',
     name: 'Sheet',
     text: 'From the bottom, for choices on a phone.',
-    page: '/drawer/',
+    page: '/sidepanel/',
   },
   {
     id: 'mobile-nav',
@@ -45,10 +45,10 @@ const built = [
     page: '/popover/',
   },
   {
-    id: 'toast',
-    name: 'Toast',
+    id: 'snackbar',
+    name: 'Snackbar',
     text: 'A short message above everything, read out without taking focus.',
-    page: '/toast/',
+    page: '/snackbar/',
   },
   {
     id: 'form-fields',
@@ -104,8 +104,8 @@ const built = [
               { value: 'l', label: 'Large' },
             ]}
           />
-        ) : c.id === 'toast' ? (
-          <button type="button" id="gallery-open-toast">
+        ) : c.id === 'snackbar' ? (
+          <button type="button" id="gallery-open-snackbar">
             Try it
           </button>
         ) : c.id === 'menu' ? (
@@ -144,23 +144,23 @@ const built = [
     <button value="ok">OK</button>
   </form>
 </Modal>
-<Drawer id="gallery-drawer" title="Drawer">
+<Sidepanel id="gallery-sidepanel" title="Sidepanel">
   <p>
     The same dialog along the end edge, full height in <code>dvh</code>.
   </p>
-</Drawer>
+</Sidepanel>
 <MobileNav
   id="gallery-mobile-nav"
   links={[
     { href: url('/'), label: 'Overview', current: true },
     { href: url('/modal/'), label: 'Modal' },
-    { href: url('/drawer/'), label: 'Drawer and Sheet' },
+    { href: url('/sidepanel/'), label: 'Sidepanel and Sheet' },
     { href: url('/mobile-nav/'), label: 'Mobile nav' },
   ]}
 />
-<Drawer id="gallery-sheet" title="Sheet" placement="bottom">
+<Sidepanel id="gallery-sheet" title="Sheet" placement="bottom">
   <p>The same dialog from the bottom. Long content scrolls inside it.</p>
-</Drawer>
+</Sidepanel>
 
 <style>
   .cards {
@@ -259,7 +259,7 @@ const built = [
     border-radius: 6px;
   }
 
-  [data-kind='drawer'] .panel {
+  [data-kind='sidepanel'] .panel {
     inset: 0 0 0 55%;
   }
 
@@ -274,7 +274,7 @@ const built = [
     border-radius: 6px;
   }
 
-  [data-kind='toast'] .panel {
+  [data-kind='snackbar'] .panel {
     inset: auto 20% 10% 20%;
     height: 22%;
     border-radius: 6px;
@@ -297,9 +297,9 @@ const built = [
 </style>
 
 <script>
-  import { showToast } from '@subfloor/core'
+  import { showSnackbar } from '@subfloor/core'
 
   document
-    .getElementById('gallery-open-toast')
-    ?.addEventListener('click', () => showToast('Changes saved'))
+    .getElementById('gallery-open-snackbar')
+    ?.addEventListener('click', () => showSnackbar('Changes saved'))
 </script>

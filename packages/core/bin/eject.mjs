@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 const coreDir = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 /**
- * What each component consists of, per package. Modal, Drawer and Sheet are one dialog; the mobile
+ * What each component consists of, per package. Modal, Sidepanel and Sheet are one dialog; the mobile
  * nav is the dialog plus its own files. `entry` is the core module an adapter file of that
  * component imports instead of `@subfloor/core` once copied.
  */
@@ -24,7 +24,7 @@ export const COMPONENTS = {
       'src/styles/dialog.css',
     ],
     react: ['src/Dialog.tsx'],
-    astro: ['src/Dialog.astro', 'src/Modal.astro', 'src/Drawer.astro'],
+    astro: ['src/Dialog.astro', 'src/Modal.astro', 'src/Sidepanel.astro'],
   },
   'mobile-nav': {
     entry: './mobile-nav',
@@ -72,11 +72,11 @@ export const COMPONENTS = {
     react: ['src/Menu.tsx', 'src/Popover.tsx'],
     astro: ['src/Menu.astro'],
   },
-  toast: {
-    entry: './toast',
-    core: ['src/toast.ts', 'src/transitions.ts', 'src/styles/toast.css'],
-    react: ['src/Toast.tsx'],
-    astro: ['src/Toast.astro'],
+  snackbar: {
+    entry: './snackbar',
+    core: ['src/snackbar.ts', 'src/transitions.ts', 'src/styles/snackbar.css'],
+    react: ['src/Snackbar.tsx'],
+    astro: ['src/Snackbar.astro'],
   },
   segmented: {
     entry: './segmented',
@@ -107,11 +107,10 @@ export const COMPONENTS = {
 }
 const ALIASES = {
   modal: 'dialog',
-  drawer: 'dialog',
+  sidepanel: 'dialog',
   sheet: 'dialog',
   nav: 'mobile-nav',
   dropdown: 'menu',
-  snackbar: 'toast',
   'segmented-links': 'segmented',
 }
 

@@ -18,7 +18,7 @@ Tokens and their defaults: `packages/core/src/styles/tokens.css`, shown on the p
 Playwright WebKit is not iOS Safari. Before a release that changes the scroll lock, on a real iPhone (and an Android phone):
 
 1. Open the playground (`pnpm --filter playground exec astro dev --host`), scroll the Modal page half way.
-2. Open the modal, the drawer and the sheet in turn. Drag the backdrop up and down with a finger: the page must not move.
+2. Open the modal, the sidepanel and the sheet in turn. Drag the backdrop up and down with a finger: the page must not move.
 3. In the sheet, scroll the list to its end and keep dragging: the page must not move.
 4. Close each one: the page is where it was, and nothing jumped.
 5. Rotate the phone with the sheet open: it stays within the screen.

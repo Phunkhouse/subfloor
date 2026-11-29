@@ -22,9 +22,9 @@ test.describe('phone width', () => {
     await expect(
       dialog.getByRole('link', { name: 'Modal', exact: true }),
     ).toHaveAttribute('aria-current', 'page')
-    await dialog.getByRole('link', { name: 'Drawer and Sheet' }).click()
-    await expect(page).toHaveURL(/\/drawer\/$/)
-    await expect(page.locator('main h1')).toHaveText('Drawer and Sheet')
+    await dialog.getByRole('link', { name: 'Sidepanel and Sheet' }).click()
+    await expect(page).toHaveURL(/\/sidepanel\/$/)
+    await expect(page.locator('main h1')).toHaveText('Sidepanel and Sheet')
   })
 
   test('growing the window past 768px closes the menu', async ({ page }) => {

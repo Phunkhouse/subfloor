@@ -1,0 +1,17 @@
+---
+import Snackbar from '@subfloor/astro/Snackbar.astro'
+import Docs from '../../layouts/Docs.astro'
+import { url } from '../../lib/url'
+---
+
+<Docs
+  title="Message sent"
+  description="Where a form would send you: the snackbar comes with the page, rendered on the server."
+>
+  <p>
+    <a href={url('/snackbar/')}>Back to the Snackbar page</a>
+  </p>
+  <Snackbar id="sent-snackbar" timeout={4000}>
+    Message sent.
+  </Snackbar>
+</Docs>

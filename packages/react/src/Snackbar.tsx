@@ -1,50 +1,50 @@
 'use client'
 
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
-import '@subfloor/core/styles/toast.css'
+import '@subfloor/core/styles/snackbar.css'
 import {
-  createToast,
-  toastElement,
-  type ToastAction,
-  type ToastCloseReason,
-  type ToastOptions,
-  type ToastTone,
+  createSnackbar,
+  snackbarElement,
+  type SnackbarAction,
+  type SnackbarCloseReason,
+  type SnackbarOptions,
+  type SnackbarTone,
 } from '@subfloor/core'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
-export interface ToastProps {
+export interface SnackbarProps {
   /** `done` (default), `info` or `problem` (stays until closed). */
-  tone?: ToastTone
-  /** Milliseconds before a `done` or `info` toast closes itself. Default 6000. */
+  tone?: SnackbarTone
+  /** Milliseconds before a `done` or `info` snackbar closes itself. Default 6000. */
   timeout?: number
   /** One text button beside the message, such as Undo. */
-  action?: ToastAction
+  action?: SnackbarAction
   /**
-   * Called when the toast closed by itself or by the user (`timeout`, `button`, `escape`) or was
-   * replaced by a toast shown elsewhere (`replaced`); not when you unmount it or render a new
+   * Called when the snackbar closed by itself or by the user (`timeout`, `button`, `escape`) or was
+   * replaced by a snackbar shown elsewhere (`replaced`); not when you unmount it or render a new
    * `key` here (that unmounts the old one first). Stop rendering it here.
    */
-  onClose?: (reason: ToastCloseReason) => void
+  onClose?: (reason: SnackbarCloseReason) => void
   /** Accessible name of the close button. */
   closeLabel?: string
   children: ReactNode
 }
 
 /**
- * A toast: render at most one; a new `key` replaces it. The core builds the element, places it
+ * A snackbar: render at most one; a new `key` replaces it. The core builds the element, places it
  * (inside an open modal dialog when there is one) and owns the timing and closing; this renders
  * the children into its message through a portal, so the core can move it without React noticing.
  * Options are read when it mounts.
  */
-export function Toast({
+export function Snackbar({
   tone = 'done',
   timeout,
   action,
   onClose,
   closeLabel,
   children,
-}: ToastProps) {
+}: SnackbarProps) {
   const [message, setMessage] = useState<HTMLElement | null>(null)
   const latestOnClose = useRef(onClose)
   const latestAction = useRef(action)
@@ -60,25 +60,25 @@ export function Toast({
           onClick: () => latestAction.current?.onClick(),
         }
       : undefined
-    const options: ToastOptions = { tone }
+    const options: SnackbarOptions = { tone }
     if (forward) options.action = forward
     if (closeLabel !== undefined) options.closeLabel = closeLabel
     if (timeout !== undefined) options.timeout = timeout
-    const element = toastElement(options)
-    const toast = createToast(element, options)
-    const onToastClose = (event: Event) => {
-      const { reason } = (event as CustomEvent<{ reason: ToastCloseReason }>)
+    const element = snackbarElement(options)
+    const snackbar = createSnackbar(element, options)
+    const onSnackbarClose = (event: Event) => {
+      const { reason } = (event as CustomEvent<{ reason: SnackbarCloseReason }>)
         .detail
       if (reason !== 'api') latestOnClose.current?.(reason)
     }
-    element.addEventListener('sf:toast-close', onToastClose)
+    element.addEventListener('sf:snackbar-close', onSnackbarClose)
     // The element exists only now, created by the core outside React (it moves it into an open
     // dialog): keep its message node so the children can be portalled into it.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMessage(toast.message)
+    setMessage(snackbar.message)
     return () => {
-      element.removeEventListener('sf:toast-close', onToastClose)
-      void toast.close('api')
+      element.removeEventListener('sf:snackbar-close', onSnackbarClose)
+      void snackbar.close('api')
       setMessage(null)
     }
     // Options are read once; render a new `key` to change them.

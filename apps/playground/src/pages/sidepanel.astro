@@ -1,23 +1,23 @@
 ---
 import { Code } from 'astro:components'
-import Drawer from '@subfloor/astro/Drawer.astro'
+import Sidepanel from '@subfloor/astro/Sidepanel.astro'
 import Docs from '../layouts/Docs.astro'
 import Filler from '../components/Filler.astro'
 import TokenTable from '../components/TokenTable.astro'
 import { url } from '../lib/url'
 
 const usage = `---
-import Drawer from '@subfloor/astro/Drawer.astro'
+import Sidepanel from '@subfloor/astro/Sidepanel.astro'
 ---
 <button command="show-modal" commandfor="filters">Filters</button>
 
 <!-- placement: "end" (default) | "start" | "bottom" (a sheet) -->
-<Drawer id="filters" title="Filters" placement="end">
+<Sidepanel id="filters" title="Filters" placement="end">
   …
-</Drawer>`
+</Sidepanel>`
 
-const custom = `.wide-drawer {
-  --sf-drawer-width: 32rem;
+const custom = `.wide-sidepanel {
+  --sf-sidepanel-width: 32rem;
 }
 .short-sheet {
   --sf-sheet-max-height: 60dvh;
@@ -27,24 +27,24 @@ const items = Array.from({ length: 30 }, (_, i) => `Option ${i + 1}`)
 ---
 
 <Docs
-  title="Drawer and Sheet"
+  title="Sidepanel and Sheet"
   description="The modal dialog along an edge, or from the bottom on a phone. Same behaviour, different placement."
 >
   <section class="demo" aria-label="Demo">
     <button
-      id="open-drawer-end"
+      id="open-sidepanel-end"
       class="primary"
       command="show-modal"
-      commandfor="drawer-end"
+      commandfor="sidepanel-end"
     >
-      Open drawer (end)
+      Open sidepanel (end)
     </button>
     <button
-      id="open-drawer-start"
+      id="open-sidepanel-start"
       command="show-modal"
-      commandfor="drawer-start"
+      commandfor="sidepanel-start"
     >
-      Open drawer (start)
+      Open sidepanel (start)
     </button>
     <button id="open-sheet" command="show-modal" commandfor="sheet">
       Open sheet
@@ -54,14 +54,14 @@ const items = Array.from({ length: 30 }, (_, i) => `Option ${i + 1}`)
     </button>
   </section>
 
-  <Drawer id="drawer-end" title="Filters">
+  <Sidepanel id="sidepanel-end" title="Filters">
     <label>
-      Search <input id="drawer-input" />
+      Search <input id="sidepanel-input" />
     </label>
     <Filler paragraphs={14} label="Filter" />
-  </Drawer>
+  </Sidepanel>
 
-  <Drawer id="drawer-start" title="Menu" placement="start">
+  <Sidepanel id="sidepanel-start" title="Menu" placement="start">
     <nav aria-label="Example">
       <ul>
         <li>
@@ -75,21 +75,22 @@ const items = Array.from({ length: 30 }, (_, i) => `Option ${i + 1}`)
         </li>
       </ul>
     </nav>
-  </Drawer>
+  </Sidepanel>
 
-  <Drawer id="sheet" title="Choose one" placement="bottom">
+  <Sidepanel id="sheet" title="Choose one" placement="bottom">
     <ul id="sheet-list">
       {items.map((item) => (
         <li>{item}</li>
       ))}
     </ul>
-  </Drawer>
+  </Sidepanel>
 
   <h2>Astro</h2>
   <Code code={usage} lang="astro" />
   <p>
-    React has the same component: <code>&lt;Drawer placement="bottom"&gt;</code>{' '}
-    from <code>@subfloor/react</code>. The markup is the Modal's with another{' '}
+    React has the same component:{' '}
+    <code>&lt;Sidepanel placement="bottom"&gt;</code> from{' '}
+    <code>@subfloor/react</code>. The markup is the Modal's with another{' '}
     <code>data-placement</code>.
   </p>
 
@@ -100,8 +101,8 @@ const items = Array.from({ length: 30 }, (_, i) => `Option ${i + 1}`)
       focus, Escape, backdrop, inert page.
     </li>
     <li>
-      A drawer is the full dynamic viewport height (<code>100dvh</code>), so the
-      mobile address bar does not cut it off.
+      A sidepanel is the full dynamic viewport height (<code>100dvh</code>), so
+      the mobile address bar does not cut it off.
     </li>
     <li>
       A sheet is as tall as its content up to <code>--sf-sheet-max-height</code>
@@ -117,7 +118,7 @@ const items = Array.from({ length: 30 }, (_, i) => `Option ${i + 1}`)
   <h2>Customisation</h2>
   <Code code={custom} lang="css" />
   <TokenTable
-    only={['drawer', 'sheet', 'overlay', 'backdrop', 'duration', 'ease']}
+    only={['sidepanel', 'sheet', 'overlay', 'backdrop', 'duration', 'ease']}
   />
 
   <h2>Background</h2>

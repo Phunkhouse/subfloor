@@ -17,14 +17,14 @@ const cases: Case[] = [
     dialog: '#demo-modal',
   },
   {
-    name: 'Astro drawer',
-    path: '/drawer/',
-    trigger: '#open-drawer-end',
-    dialog: '#drawer-end',
+    name: 'Astro sidepanel',
+    path: '/sidepanel/',
+    trigger: '#open-sidepanel-end',
+    dialog: '#sidepanel-end',
   },
   {
     name: 'Astro sheet',
-    path: '/drawer/',
+    path: '/sidepanel/',
     trigger: '#open-sheet',
     dialog: '#sheet',
   },
@@ -75,16 +75,24 @@ const top = (page: Page, selector: string) =>
   page.locator(selector).evaluate((el) => el.getBoundingClientRect().top)
 
 /**
+ * Waits until the dialog has stopped moving: call it before measuring anything in it. `data-state`
+ * says `open` while it still slides in, and WebKit under load can even draw it further out than
+ * when it was measured, so a press meant for its title lands on the backdrop (SUB-16, SUB-19).
+ */
+const settled = (dialog: Locator) =>
+  dialog.evaluate(async (el) => {
+    await Promise.allSettled(el.getAnimations().map((a) => a.finished))
+  })
+
+/**
  * A point on the backdrop: the middle of the widest strip of screen outside the dialog's box,
- * measured once the dialog has stopped moving. A drawer still sliding in used to give a point that
+ * measured once the dialog has stopped moving. A sidepanel still sliding in used to give a point that
  * ended up inside it: on a phone it leaves only 9 px of backdrop (SUB-16).
  */
 async function backdropPoint(
   dialog: Locator,
 ): Promise<{ x: number; y: number }> {
-  await dialog.evaluate((el) =>
-    Promise.allSettled(el.getAnimations().map((a) => a.finished)),
-  )
+  await settled(dialog)
   const box = await dialog.boundingBox()
   if (!box) throw new Error('dialog has no box')
   const { width, height } = dialog.page().viewportSize()!
@@ -263,6 +271,7 @@ for (const c of cases) {
 
       if (!isMobile(info.project.name)) {
         dialog = await open(page, c)
+        await settled(dialog)
         const title = await dialog.locator('.sf-dialog__title').boundingBox()
         await page.mouse.move(title!.x + 5, title!.y + 5)
         await page.mouse.down()
@@ -391,7 +400,7 @@ test.describe('Behaviour details', () => {
   })
 
   test('R-05: a sheet stays within its maximum height', async ({ page }) => {
-    await load(page, '/drawer/')
+    await load(page, '/sidepanel/')
     const dialog = await open(page, cases[2]!)
     const height = (await dialog.boundingBox())!.height
     const viewport = page.viewportSize()!.height

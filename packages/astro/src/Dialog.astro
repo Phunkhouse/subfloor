@@ -12,7 +12,7 @@ import type { HTMLAttributes } from 'astro/types'
 export interface Props extends Omit<HTMLAttributes<'dialog'>, 'title'> {
   id: string
   title: string
-  /** `center` is a modal; `start` and `end` are drawers; `bottom` is a sheet. */
+  /** `center` is a modal; `start` and `end` are sidepanels; `bottom` is a sheet. */
   placement?: 'center' | 'start' | 'end' | 'bottom'
   /** Accessible name of the close button. */
   closeLabel?: string
@@ -27,7 +27,7 @@ const {
   ...rest
 } = Astro.props
 const titleId = `${id}-title`
-// Rendered first, so a footer slot forwarded empty by Modal or Drawer leaves no empty footer.
+// Rendered first, so a footer slot forwarded empty by Modal or Sidepanel leaves no empty footer.
 const footer = Astro.slots.has('footer')
   ? (await Astro.slots.render('footer')).trim()
   : ''

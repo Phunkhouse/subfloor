@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 // The visual overview on the home page (and on GitHub Pages): each built component opens for real.
-for (const id of ['modal', 'drawer', 'sheet', 'mobile-nav']) {
+for (const id of ['modal', 'sidepanel', 'sheet', 'mobile-nav']) {
   test(`overview: "Try it" opens the ${id}`, async ({ page }) => {
     await page.goto('/')
     await page.waitForFunction(
@@ -27,11 +27,11 @@ test('overview: "Try it" opens the menu', async ({ page }) => {
   await expect(menu).toBeHidden()
 })
 
-test('overview: "Try it" shows a toast', async ({ page }) => {
+test('overview: "Try it" shows a snackbar', async ({ page }) => {
   await page.goto('/')
   await page.waitForFunction(
     () => !!document.querySelector('#gallery-menu[data-state]'),
   )
-  await page.locator('#gallery-open-toast').click()
-  await expect(page.locator('.sf-toast[data-state="open"]')).toBeVisible()
+  await page.locator('#gallery-open-snackbar').click()
+  await expect(page.locator('.sf-snackbar[data-state="open"]')).toBeVisible()
 })
