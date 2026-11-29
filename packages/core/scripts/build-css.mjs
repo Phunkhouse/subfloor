@@ -11,7 +11,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
 const src = new URL('../src/styles/', import.meta.url)
 const dist = new URL('../dist/', import.meta.url)
-export const components = [
+const components = [
   'dialog.css',
   'mobile-nav.css',
   'popover.css',

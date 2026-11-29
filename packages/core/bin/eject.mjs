@@ -147,6 +147,8 @@ export async function eject({
     let text = await readFile(from, 'utf8')
     if (entry)
       text = text.replaceAll(/from '@subfloor\/core'/g, `from '${entry}'`)
+    // The copied stylesheet, not the package's: otherwise editing the copy changes nothing.
+    text = text.replaceAll("import '@subfloor/core/styles/", "import './")
     const to = join(target, file.split('/').at(-1))
     await writeFile(to, text)
     written.push(relative(cwd, to))

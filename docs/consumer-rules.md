@@ -32,6 +32,6 @@ Before it is done, check each of these (Subfloor's own tests cover them for its 
 - `@subfloor/core`, `@subfloor/react` and `@subfloor/astro` share one version; bump them together (`pnpm up @subfloor/core @subfloor/react`) and run this project's checks.
 - Patch: fixes only. Minor: new components, options, tokens or events; existing ones keep working. Major: something public removed or renamed; follow the migration notes in the package's `CHANGELOG.md`.
 - Read the changelog for behaviour changes your own tests may notice (timing, focus), new peer dependencies, and CSS notes.
-- Ejected components do not update; re-eject or port the fix by hand.
+- Ejected components do not update, and they use their own copy of the CSS; re-eject or port the fix by hand.
 - When Subfloor adds a component, refresh this rules section from Subfloor's `docs/consumer-rules.md`.
 

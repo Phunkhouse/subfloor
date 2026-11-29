@@ -53,13 +53,22 @@ test('the components are styled by their own CSS, with only base.css imported', 
   )
 })
 
-test('a page without components carries none of their styles', async ({
-  page,
-}) => {
-  await page.goto('/plain')
-  const css = await loadedCss(page)
-  expect(css).toContain('--sf-color-surface')
-  expect(css).not.toContain('.sf-dialog')
-  expect(css).not.toContain('.sf-toast')
-  expect(css).not.toContain('.sf-menu')
-})
+// Which components' styles each page may load: exactly those of what it renders.
+const all = ['sf-dialog', 'sf-mobile-nav', 'sf-popover', 'sf-menu', 'sf-toast']
+const pages = [
+  { path: '/plain', what: 'no component', styles: [] },
+  { path: '/toast-only', what: 'a client page', styles: ['sf-toast'] },
+  {
+    path: '/menu-only',
+    what: 'a server component',
+    styles: ['sf-popover', 'sf-menu'],
+  },
+]
+for (const { path, what, styles } of pages) {
+  test(`${path} (${what}) loads only the styles it uses`, async ({ page }) => {
+    await page.goto(path)
+    const css = await loadedCss(page)
+    expect(css).toContain('--sf-color-surface')
+    expect(all.filter((name) => css.includes(`.${name}`))).toEqual(styles)
+  })
+}

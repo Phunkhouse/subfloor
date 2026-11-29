@@ -1,6 +1,6 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 // @ts-expect-error: plain JavaScript CLI module without types
 import { eject } from '../bin/eject.mjs'
@@ -88,6 +88,30 @@ describe('eject', () => {
     expect(popover).toContain("from './popover'")
     expect(menu + popover).not.toMatch(/from '@subfloor\/core'/)
   })
+
+  it.each(['dialog', 'mobile-nav', 'popover', 'menu', 'toast'])(
+    'the ejected %s loads the copied CSS, not the package CSS',
+    async (component) => {
+      for (const adapter of ['react', 'astro']) {
+        cwd = await mkdtemp(join(tmpdir(), 'subfloor-eject-'))
+        const written: string[] = await eject({
+          component,
+          adapter,
+          cwd,
+          adapterDir: join(import.meta.dirname, '../..', adapter),
+        })
+        const names = written.map((file) => basename(file))
+        for (const file of written.filter((f) => /\.(tsx|astro)$/.test(f))) {
+          const text = await readFile(join(cwd, file), 'utf8')
+          // Imports only: comments may name the package.
+          expect(text, file).not.toMatch(/(from|import) '@subfloor\/core/)
+          for (const [, css] of text.matchAll(/import '\.\/([\w-]+\.css)'/g))
+            expect(names, `${file} imports ${css}`).toContain(css)
+        }
+        await rm(cwd, { recursive: true, force: true })
+      }
+    },
+  )
 
   it('refuses an unknown component or adapter', async () => {
     cwd = await mkdtemp(join(tmpdir(), 'subfloor-eject-'))

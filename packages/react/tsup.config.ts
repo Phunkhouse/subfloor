@@ -1,13 +1,24 @@
 import { defineConfig } from 'tsup'
 
-// The components use effects and refs, so the whole entry is a client module for the Next.js
-// App Router. Server components can still render them; only the dialog's behaviour runs on the client.
+// One module per component, so a bundler can leave out the components a page does not use, and
+// with them the stylesheets they import (decision 0006). One bundled file would carry every
+// component's CSS into every page.
 export default defineConfig({
-  entry: ['src/index.ts'],
+  entry: [
+    'src/index.ts',
+    'src/Dialog.tsx',
+    'src/MobileNav.tsx',
+    'src/Popover.tsx',
+    'src/Menu.tsx',
+    'src/Toast.tsx',
+  ],
   format: ['esm'],
-  dts: true,
+  splitting: true,
+  dts: { entry: 'src/index.ts' },
   clean: true,
   target: 'es2022',
   external: ['react', 'react-dom', '@subfloor/core'],
+  // The components use effects and refs: each is a client module for the Next.js App Router.
   banner: { js: "'use client'" },
+  // scripts/server-index.mjs then takes it off the index.
 })
