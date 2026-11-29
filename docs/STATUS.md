@@ -26,7 +26,7 @@ Owner reviews the SUB-21 PR, and decides whether to hide React's development war
 - Owner: is the `@subfloor` npm scope free (O-04)? Confirm the browser support floor (O-03): anchor positioning needs Safari 26. (SUB-2)
 - Manual iPhone check of the scroll lock not done yet (O-01, O-02; SUB-3).
 - O-07: `MobileNav` with `next/link` not yet tried in a Next.js app (SUB-5).
-- Flaky, cause not known: `dialog.spec.ts` R-03 "Astro sheet" on WebKit failed once and passed on retry in CI's image (2026-11-29). The branch does not change dialog code. Captured as SUB-19.
+- Flaky, cause not known: `dialog.spec.ts` R-03 "Astro sheet" on WebKit failed once and passed on retry in CI's image (2026-11-29). It was found on the SUB-12 branch, which did not change dialog code. Captured as SUB-19.
 - Owner: hide React's hydration warning for a dialog opened early (development only, SPEC Known limitations)? `suppressHydrationWarning` would also hide real mismatches on that element.
 
 ## Last verified
