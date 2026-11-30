@@ -1,41 +1,89 @@
 ---
 /**
- * A native text `<input>` in the kit's field. Native attributes go to the `<input>`.
+ * A native `<input>` in the kit's field. Native attributes go to the `<input>`. Only a search field
+ * has a script, for its clear button; without it, the browser's own button stays, if it has one.
  */
 import type { ComponentProps, HTMLAttributes } from 'astro/types'
+import ClearButton from './ClearButton.astro'
 import Field from './Field.astro'
 
 type FieldProps = ComponentProps<typeof Field>
 
 export type Props = FieldProps &
   Omit<HTMLAttributes<'input'>, keyof FieldProps | 'type'> & {
-    type?: 'text' | 'email' | 'password' | 'tel' | 'url' | undefined
+    /**
+     * `search` has a clear button. `date` and `time` are the browser's own: it decides their
+     * format, icon and picker, and in WebKit an empty date shows today's in grey. Leave them
+     * enough room.
+     */
+    type?:
+      | 'text'
+      | 'email'
+      | 'password'
+      | 'tel'
+      | 'url'
+      | 'search'
+      | 'date'
+      | 'time'
+      | undefined
+    /** Accessible name of a search field's clear button. */
+    clearLabel?: string | undefined
   }
 
 const {
   id,
   label,
+  hideLabel,
   hint,
   error,
   fieldClass,
+  suffix,
+  short,
   type = 'text',
+  clearLabel = 'Clear',
+  placeholder,
   class: className,
   'aria-describedby': describedBy,
   'aria-invalid': invalid,
   ...rest
 } = Astro.props
-const described = [hint && `${id}-hint`, error && `${id}-error`, describedBy]
+const search = type === 'search'
+// In the order they are shown.
+const described = [
+  hint && `${id}-hint`,
+  suffix && `${id}-suffix`,
+  error && `${id}-error`,
+  describedBy,
+]
   .filter(Boolean)
   .join(' ')
+const attributes = {
+  ...rest,
+  type,
+  id,
+  // CSS knows that a field is empty only by its placeholder.
+  placeholder: search ? placeholder || ' ' : placeholder,
+  'aria-describedby': described || undefined,
+  'aria-invalid': error ? 'true' : invalid,
+} as const
 ---
 
-<Field id={id} label={label} hint={hint} error={error} fieldClass={fieldClass}>
-  <input
-    {...rest}
-    type={type}
-    id={id}
-    class:list={['sf-field__control', className]}
-    aria-describedby={described || undefined}
-    aria-invalid={error ? 'true' : invalid}
-  />
+<Field
+  id={id}
+  label={label}
+  hideLabel={hideLabel}
+  hint={hint}
+  error={error}
+  fieldClass={fieldClass}
+  suffix={suffix}
+  short={short}
+>
+  {search ? (
+    <div class="sf-field__search">
+      <input {...attributes} class:list={['sf-field__control', className]} />
+      <ClearButton label={clearLabel} />
+    </div>
+  ) : (
+    <input {...attributes} class:list={['sf-field__control', className]} />
+  )}
 </Field>

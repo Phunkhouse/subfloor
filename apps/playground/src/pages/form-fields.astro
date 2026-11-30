@@ -42,7 +42,12 @@ import TextField from '@subfloor/astro/TextField.astro'
 </Select>
 
 <TextField id="email" name="email" type="email" label="E-mail"
-  hint="We only use it to reply." error={errors.email} required />`
+  hint="We only use it to reply." error={errors.email} required />
+
+<TextField id="q" name="q" type="search" label="Find a service" hideLabel
+  placeholder="Find a service" clearLabel="Clear the search" />
+<TextField id="until" name="until" type="date" label="Valid until" />
+<TextField id="budget" name="budget" label="Budget" suffix="Kč" short />`
 
 const react = `import { Select, TextArea, TextField } from '@subfloor/react'
 
@@ -54,6 +59,10 @@ const react = `import { Select, TextArea, TextField } from '@subfloor/react'
 />
 <TextField label="E-mail" type="email" autoComplete="email" />
 <TextArea label="Message" rows={6} />
+
+// Controlled: onValueChange also gets what was entered before React hydrated.
+<TextField type="search" label="Find a service" hideLabel
+  placeholder="Find a service" value={query} onValueChange={setQuery} />
 
 // The same caret on a button
 <Menu label="Actions" menuLabel="Actions" caret items={items} />`
@@ -67,10 +76,35 @@ const markup = `<div class="sf-field">
     <span class="sf-caret" aria-hidden="true"></span>
   </div>
   <p class="sf-field__error" id="group-error" role="alert">Choose a group.</p>
-</div>`
+</div>
+
+<!-- Search. The label is hidden on screen. Without a placeholder of your own, use a space. -->
+<div class="sf-field">
+  <label class="sf-field__label" for="q" data-hidden>Find a service</label>
+  <div class="sf-field__search">
+    <input class="sf-field__control" type="search" id="q" placeholder=" ">
+    <button type="button" class="sf-field__clear" aria-label="Clear">×</button>
+  </div>
+</div>
+
+<!-- A short field (data-short) with a suffix. -->
+<div class="sf-field" data-short>
+  <label class="sf-field__label" for="budget">Budget</label>
+  <div class="sf-field__row">
+    <input class="sf-field__control" id="budget" aria-describedby="budget-suffix">
+    <span class="sf-field__suffix" id="budget-suffix">Kč</span>
+  </div>
+</div>
+
+<script type="module">
+  import { initClearButtons } from '@subfloor/core'
+  // Makes the clear buttons work, and shows them in place of the browser's.
+  initClearButtons()
+</script>`
 
 const custom = `:root {
   --sf-field-border-color: #64748b; /* keep 3:1 against the background */
+  --sf-field-short-width: 8rem;
   --sf-caret-size: 1.25rem;
   --sf-caret-color: var(--brand);
 }`
@@ -162,6 +196,106 @@ const custom = `:root {
     </div>
   </section>
 
+  <h2>Search, date and time, suffix</h2>
+  <form
+    class="demo fields"
+    id="kinds"
+    aria-label="Kinds"
+    action={url('/form-fields/')}
+  >
+    <TextField
+      id="search"
+      name="q"
+      type="search"
+      label="Find a service"
+      hideLabel
+      placeholder="Find a service"
+      clearLabel="Clear the search"
+    />
+    <TextField
+      id="search-plain"
+      type="search"
+      label="Search, without a placeholder"
+      value="carrots"
+      hint="Press × to clear it."
+    />
+    <TextField
+      id="search-disabled"
+      type="search"
+      label="Disabled search"
+      value="carrots"
+      disabled
+    />
+    <TextField
+      id="search-readonly"
+      type="search"
+      label="Read-only search"
+      value="carrots"
+      readonly
+    />
+    <TextField id="date" name="date" type="date" label="Date" />
+    <TextField
+      id="date-filled"
+      type="date"
+      label="Date, filled in"
+      value="2026-11-30"
+    />
+    <TextField id="time" name="time" type="time" label="Time" value="14:30" />
+    <TextField
+      id="budget"
+      name="budget"
+      label="Monthly budget"
+      hint="Reported costs only."
+      error="Enter a number."
+      suffix="Kč"
+      short
+      inputmode="numeric"
+      aria-describedby="budget-extra"
+      value="12O0"
+    />
+    <p id="budget-extra">You can change it later.</p>
+    <TextField id="short" label="Day of the month" short value="1" />
+    <TextField
+      id="full-suffix"
+      label="Address"
+      suffix=".example.com"
+      value="shop"
+    />
+    <Select
+      id="hidden-select"
+      label="Delivery day"
+      hideLabel
+      options={groups}
+    />
+    <TextArea id="hidden-area" label="Message" hideLabel rows={2} />
+    <div class="narrow">
+      <TextField
+        id="narrow-suffix"
+        label="Narrow"
+        short
+        suffix="of each month, 00:00 UTC"
+        value="31"
+      />
+      <TextField
+        id="narrow-search"
+        type="search"
+        label="Narrow search"
+        value="a long search that does not fit"
+      />
+      <TextField
+        id="narrow-date"
+        type="date"
+        label="Narrow date"
+        value="2026-11-30"
+      />
+    </div>
+    <div class="actions">
+      <button id="kinds-submit" class="primary">
+        Send
+      </button>
+    </div>
+  </form>
+
   <h2>One caret</h2>
   <p>
     The Select's chevron, also on a Popover's or Menu's button with{' '}
@@ -213,6 +347,33 @@ const custom = `:root {
       is still read with its field.
     </li>
     <li>
+      In React, <code>onValueChange</code> gets each new value, and once one
+      entered before React hydrated. <code>onChange</code> misses that one, and
+      a controlled field then loses it at its next render. A parent that keeps
+      its value gets it back.
+    </li>
+    <li>
+      A search field has a clear button while it has text that can be changed.
+      It empties the field, sends <code>input</code> and <code>change</code>,
+      and gives focus back. Name it with <code>clearLabel</code>. It replaces
+      the browser’s own button, which only some browsers have. Escape stays the
+      browser’s: some clear the field with it.
+    </li>
+    <li>
+      Date and time fields are the browser’s own: it decides their format, icon
+      and picker. In WebKit (Safari), an empty date shows today’s in grey, so it
+      can look filled in. Leave them enough room, or the date is cut off.
+    </li>
+    <li>
+      <code>suffix</code> is beside the field, below it where there is no room,
+      and also describes it. <code>short</code> is for a few characters.
+    </li>
+    <li>
+      <code>hideLabel</code> hides the label on screen only; it is still the
+      name. A placeholder does not replace a label: it goes once there is text.
+      Use it only where the purpose is clear without the label.
+    </li>
+    <li>
       The closed select looks the same everywhere. The open list has the kit's
       look where the browser supports it (<code>appearance: base-select</code>),
       with a mouse or trackpad. Elsewhere it is the browser's own list, and
@@ -232,7 +393,9 @@ const custom = `:root {
   <h2>Without JavaScript</h2>
   <p>
     Everything on this page works except the turning caret on Popover and Menu
-    buttons, which needs the script. React fields need React to render them.
+    buttons and the clear button of search fields, which need the script. There
+    the browser’s own clear button stays, if it has one. React fields need React
+    to render them.
   </p>
 
   <h2>Customisation</h2>

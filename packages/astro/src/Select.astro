@@ -9,7 +9,7 @@ import '@subfloor/core/styles/select.css'
 import type { ComponentProps, HTMLAttributes } from 'astro/types'
 import Field from './Field.astro'
 
-type FieldProps = ComponentProps<typeof Field>
+type FieldProps = Omit<ComponentProps<typeof Field>, 'suffix' | 'short'>
 
 export interface SelectOption {
   value: string
@@ -32,6 +32,7 @@ export type Props = FieldProps &
 const {
   id,
   label,
+  hideLabel,
   hint,
   error,
   fieldClass,
@@ -47,7 +48,14 @@ const described = [hint && `${id}-hint`, error && `${id}-error`, describedBy]
   .join(' ')
 ---
 
-<Field id={id} label={label} hint={hint} error={error} fieldClass={fieldClass}>
+<Field
+  id={id}
+  label={label}
+  hideLabel={hideLabel}
+  hint={hint}
+  error={error}
+  fieldClass={fieldClass}
+>
   <div class="sf-select">
     <select
       {...rest}

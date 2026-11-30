@@ -140,3 +140,25 @@ for (const [id, line, kept] of [
     await expect(input).toBeChecked({ checked: kept })
   })
 }
+
+for (const [id, entered, shown] of [
+  ['query', 'hi', 'hi'],
+  ['kept', 'hi', ''],
+  ['note', 'hi', 'hi'],
+  ['unit', 'pcs', 'pcs'],
+] as const) {
+  test(`R-59: ${id}: a value entered before React is reported once, and shows what the parent wants`, async ({
+    page,
+  }) => {
+    const hydrate = await holdScripts(page)
+    const control = page.locator(`#${id}`)
+    await control.evaluate((el, value) => {
+      ;(el as HTMLInputElement).value = value
+      for (const type of ['input', 'change'])
+        el.dispatchEvent(new Event(type, { bubbles: true }))
+    }, entered)
+    await hydrate()
+    await expect(page.locator('#log')).toHaveText(`${id} ${entered}`)
+    await expect(control).toHaveValue(shown)
+  })
+}

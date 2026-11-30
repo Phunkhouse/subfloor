@@ -6,6 +6,12 @@ import { useLayoutEffect, useRef } from 'react'
  * A change made before React hydrated: the user's change, reported now, once (R-36, R-56), as with
  * a dialog or popover opened early. React itself does not report it, and a controlled input shows
  * it only until its next render.
+ *
+ * A change made while React hydrates makes it finish inside that change's event, and then send the
+ * event on. So the early report comes first, and the event could report the change again. The
+ * returned function gives the value just reported, for telling such a repeat, only until that event
+ * is over (a select sends two, `input` and `change`, in one task). After that it gives `undefined`:
+ * the same value can be a new change.
  */
 export function useEarlyChange<T>(options: {
   /** What the page shows, or `undefined` for nothing to report. */
@@ -17,9 +23,10 @@ export function useEarlyChange<T>(options: {
   /** The value at first when uncontrolled. */
   defaultValue: T | undefined
   report: ((value: T) => void) | undefined
-}): void {
+}): () => T | undefined {
   const latest = useRef(options)
   const reported = useRef(false)
+  const justReported = useRef<{ value: T } | null>(null)
   useLayoutEffect(() => {
     latest.current = options
   })
@@ -35,6 +42,8 @@ export function useEarlyChange<T>(options: {
     )
       return
     reported.current = true
+    justReported.current = { value: early }
+    setTimeout(() => (justReported.current = null))
     report?.(early)
     // By then React has rendered the parent's answer. A parent that kept its value gets it back.
     queueMicrotask(() => {
@@ -42,4 +51,6 @@ export function useEarlyChange<T>(options: {
       if (kept !== undefined && kept !== early) write(kept)
     })
   }, [])
+
+  return () => justReported.current?.value
 }

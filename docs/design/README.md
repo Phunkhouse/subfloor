@@ -28,7 +28,7 @@ Mockups: [Subfloor mockups](https://claude.ai/artifact/GsKhMp6jTMyRjYkkXRyrgm) (
 
 ## Manual check on a phone
 
-Playwright WebKit is not iOS Safari. Before a release that changes the scroll lock or the swipe, on a real iPhone (and an Android phone):
+Playwright WebKit is not iOS Safari. Before a release that changes the scroll lock, the swipe or the text fields, on a real iPhone (and an Android phone):
 
 1. Open the playground (`pnpm --filter playground exec astro dev --host`), scroll the Modal page half way.
 2. Open the modal, the sidepanel and the sheet in turn. Drag the backdrop up and down with a finger: the page must not move.
@@ -42,8 +42,12 @@ Playwright WebKit is not iOS Safari. Before a release that changes the scroll lo
    - Scroll the list, also at its top: the sheet does not move.
    - Open "Open sheet (no swipe)": no bar, and it cannot be swiped.
    - With Reduce Motion on, it follows the finger and does not animate after it.
+7. On the Form fields page, under "Search, date and time, suffix" (R-60, R-61):
+   - Date, "Date, filled in" and Time: each stays inside the card, is as tall as the other fields, and has its text at the start. Do the same with "Narrow date". Tap each: the phone's picker opens, and the value you choose is shown.
+   - Type in the first search field: one × appears, and it is easy to tap. Tap it: the text goes, the × too, and the keyboard stays or comes back, so that you can type again.
+   - Type a long text: it never runs under the ×. The page does not zoom in.
 
-Last done: step 6 by the owner on a real iPhone, 2026-11-30 (all of it worked; model and iOS version not recorded). Steps 1 to 5, and an Android phone: not yet.
+Last done: step 6 by the owner on a real iPhone, 2026-11-30 (all of it worked; model and iOS version not recorded). Steps 1 to 5, step 7, and an Android phone: not yet.
 
 ## Open design questions
 
