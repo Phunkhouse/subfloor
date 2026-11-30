@@ -27,4 +27,4 @@ Last done: not yet.
 
 ## Open design questions
 
-- Drag-to-close for sheets (Kultomat `SheetGrab`): deferred (D-02).
+- Drag-to-close for sheets (Kultomat `SheetGrab`): the owner wants it by touch, on by default on mobile (2026-11-30); the scope is not agreed yet (SUB-13).

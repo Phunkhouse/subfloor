@@ -1,0 +1,68 @@
+---
+/**
+ * A native `<button>`, prepared for work in progress (decision 0011). Never a link: ButtonLink.
+ * Make it busy from script with the core's `setButtonBusy(button, true)`, or with `busyOnSubmit`
+ * while its form is sent the normal way. Both need the script; without it, it is a plain button.
+ */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/button.css'
+import type { HTMLAttributes } from 'astro/types'
+import ButtonContent from './ButtonContent.astro'
+
+type Base = HTMLAttributes<'button'> & {
+  /** `secondary` by default. One `primary` per screen or panel. */
+  variant?: 'primary' | 'secondary' | 'quiet' | 'danger' | undefined
+  /**
+   * Busy once its form is sent by the browser, not by your script. Usable again when the visitor
+   * comes back to the page, or after 10 seconds (for a download), or the number of milliseconds
+   * given here. Makes it a submit button, unless you set `type`.
+   */
+  busyOnSubmit?: boolean | number | undefined
+}
+
+/** A square button with only an icon needs a name of its own. */
+export type Props = Base &
+  (
+    | {
+        iconOnly?: false | undefined
+        /** What is happening, such as "Saving…": shown while busy, without changing the width. */
+        busyLabel?: string | undefined
+      }
+    | { iconOnly: true; 'aria-label': string; busyLabel?: undefined }
+  )
+
+const {
+  variant = 'secondary',
+  busyLabel,
+  busyOnSubmit = false,
+  iconOnly = false,
+  type = busyOnSubmit ? 'submit' : 'button',
+  class: className,
+  ...rest
+} = Astro.props
+---
+
+<button
+  {...rest}
+  type={type}
+  class:list={['sf-button', className]}
+  data-variant={variant}
+  data-icon-only={iconOnly ? '' : undefined}
+  data-sf-busy-on-submit={
+    busyOnSubmit === true
+      ? ''
+      : busyOnSubmit === false
+        ? undefined
+        : String(busyOnSubmit)
+  }
+>
+  <ButtonContent busyLabel={busyLabel}>
+    <slot />
+  </ButtonContent>
+</button>
+
+<script>
+  import { initButtons } from '@subfloor/core'
+
+  initButtons()
+</script>

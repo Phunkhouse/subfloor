@@ -2,24 +2,23 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page; history lives in Git.
 
-Updated: 2026-11-29 by Claude (agent)
+Updated: 2026-11-30 by Claude (agent)
 
 ## Goal
 
-SUB-22: the default colours follow the page's `color-scheme` (R-41, decision 0010). The agent proposed the approach and scope; the owner answered "yes SUB-22 first" on 2026-11-29, which the agent took as approval and said so.
+SUB-23: `Button` and `ButtonLink`, prepared for work in progress (R-42 to R-47, decision 0011). Scope approved by the owner on 2026-11-30.
 
 ## State
 
-- Built on branch `feat/sub-22-color-scheme`, PR [#28](https://github.com/Phunkhouse/subfloor/pull/28) open for the owner's review. Claude's review (nothing blocking) is followed up: the changeset starts with the upgrade note, the `light-dark()` versions are confirmed (C-07), and the unit test's parser limits are noted. Minor changeset for all three packages (they share a version; only the core's CSS changed).
-  - `tokens.css`: after the light and device-dark values, all 13 colours that change in dark use `light-dark()` inside `@supports`. Browsers without it keep following the device. A bare `light-dark()` became transparent in a Next.js 16.4.6 build on a page whose CSS sets no `color-scheme`.
-  - Subfloor never sets `color-scheme`. Where `light-dark()` is supported, a page without it gets light colours, also on a dark device (a change to SUB-22's "Done when"). A project with a dark theme must set it; Kultomat, Santana, Moneyverse, Systerna and Job Assistant do.
-  - Tests: `theme.spec.ts` in the playground (five projects) and in the Next.js fixture (production build, Chromium), and `tokens.test.ts`, which compares the two lists of dark colours.
-- On `main`: Modal, Sidepanel/Sheet, Mobile nav, Popover and Menu, Snackbar, form fields and the caret, Segmented, `keepFocusClear`, base and per-component CSS, components opened before hydration. SUB-19 and the renames are done ([#27](https://github.com/Phunkhouse/subfloor/pull/27)). Live at https://phunkhouse.github.io/subfloor/. Not on npm. Done policy `verified`.
-- Backlog in Vikunja (`SUB`): SUB-23 to SUB-27 come from a survey of the owner's projects (2026-11-29). SUB-23 (busy Button) also has the owner's Button and Link idea; its details are not decided.
+- Built on branch `feat/sub-23-button`; its PR is for the owner's review. Minor changeset for all three packages.
+  - A busy button keeps focus. The core blocks its presses and its form's submits (not `form.submit()`), in React, Astro and plain HTML. `busyOnSubmit` is for forms the browser sends. A loading link is never blocked.
+  - The label layout keeps short labels whole in tight rows and grids and breaks a word that is too long. Known limit: in a parent grid with an automatic column, such a word can make the button wider than the parent.
+- The owner confirmed on 2026-11-30 that a page without `color-scheme` stays light, also on a dark device (SUB-22; R-41, decision 0010).
+- On `main`: Modal, Sidepanel/Sheet, Mobile nav, Popover and Menu, Snackbar, form fields and the caret, Segmented, `keepFocusClear`, base and per-component CSS, components opened before hydration, colours by `color-scheme` (SUB-22, [#28](https://github.com/Phunkhouse/subfloor/pull/28)). Live at https://phunkhouse.github.io/subfloor/. Not on npm. Done policy `verified`.
 
 ## Next step
 
-Owner reviews the PR. The next task is the owner's choice. The agent suggests SUB-23 or SUB-24 (checkbox, radio and switch). Real tabs wait until a project needs them.
+Owner reviews the PR. The owner also asked on 2026-11-30 for a sheet that closes by swiping it down, on by default on mobile (SUB-13, in Backlog). Subfloor does not have it; its scope needs the owner's approval before it is built, in its own PR.
 
 ## Blockers and open questions
 
@@ -29,8 +28,10 @@ Owner reviews the PR. The next task is the owner's choice. The agent suggests SU
 
 ## Last verified
 
-- Commands: `pnpm verify`, `pnpm test:e2e` and `pnpm test:next` on macOS. In CI's image: `pnpm test:e2e` and `pnpm test:next`, then the playground's `theme.spec.ts` 5 times with 12 workers. The new tests before the change; five single mistakes made on purpose in `tokens.css`.
-- Revision: the runs above are on the code in `c15eb5d`. The review follow-up (2026-11-30) changes only docs, the changeset and a comment in `tokens.test.ts`; for it, only `pnpm verify` was run again (exit 0, 21 unit tests), before this file was updated.
+- Commands, on macOS: `pnpm verify`, `pnpm test:e2e`, `pnpm test:next`. In CI's image: `pnpm test:e2e` and `pnpm test:next`; before those, the playground's `button.spec.ts` 5 times with 4 and with 12 workers.
+- Revision: the code of the commit that adds this file's SUB-23 text. Only this file changed after the runs.
 - Working tree: clean after the commit.
-- Result: verify passed (exit 0, 21 unit tests). E2E: 884 passed, 76 skipped, on macOS and in CI's image. `pnpm test:next`: 35 passed in both. Repeated theme tests: 175 passed. Before the change, 5 of the 7 playground theme tests failed on all five projects (25 failures), and the unit test and all 3 Next.js theme tests failed. Each of the five mistakes made at least one test fail. The tests first missed one (Subfloor setting `color-scheme`), so a Next.js test was changed to catch it. Without `@supports`, the playground tests passed; the Next.js and unit tests failed.
-- Not run: a browser without `light-dark()`, released Safari, a real phone, a real screen reader, the owner's projects with the new colours.
+- Result: verify passed (exit 0, 22 unit tests). E2E: 1005 passed, 80 skipped, on macOS and in CI's image. `pnpm test:next`: 40 passed in both. Repeated Button tests: 575 passed with 4 workers and with 12.
+- 34 single mistakes made on purpose. Seven first got past the playground tests (Chromium and Firefox). After stronger tests, those catch 33 and the Next.js tests catch the other one (React not starting the core). The timing fix below changed some tests, so the 17 mistakes they cover were run again: all caught.
+- Earlier runs on a busy machine (another project's tests ran for part of that time): many Button tests failed, mostly by timeouts, and the quick-press test counted 2. Its work took only 600 ms, so a late press could start it again. The tests now hold the work until they release it, and no run since counted 2. One of those runs, under heavy load, had 8 timeouts in 50, all in Firefox. In one earlier CI-image run, a mobile WebKit Snackbar test (`snackbar.spec.ts:285`) failed once and passed on retry; its cause was not looked into, and it passed in the last run.
+- Not run: released Safari, a real phone, a real screen reader, forced colours in WebKit, coming back to a page the browser really kept (its event is sent by hand), the owner's projects with Button.

@@ -1,0 +1,660 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+
+// Button and ButtonLink: requirements R-42 to R-47 in docs/SPEC.md (no-JS in no-js.spec.ts;
+// useLinkStatus, production and Strict Mode in apps/next-fixture).
+
+const VARIANTS = ['secondary', 'primary', 'quiet', 'danger'] as const
+
+async function load(page: Page) {
+  await page.goto('/button/')
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  // React has run its effects, too.
+  await page.waitForTimeout(100)
+}
+
+/**
+ * Holds the page's timers of exactly this delay until `release()`; later ones then run at once. So
+ * work never ends before the test says so, however slow the machine. Call it before `load`.
+ * `started()` is how many were held.
+ */
+async function holdTimers(page: Page, delay: number) {
+  await page.addInitScript((held) => {
+    const real = window.setTimeout
+    const runs: (() => void)[] = []
+    const w = window as unknown as { started: number; release: () => void }
+    let open = false
+    w.started = 0
+    w.release = () => {
+      open = true
+      for (const run of runs.splice(0)) run()
+    }
+    window.setTimeout = ((run: () => void, ms?: number, ...rest: unknown[]) => {
+      if (ms !== held) return real(run, ms, ...rest)
+      w.started++
+      if (open) return real(run, 0)
+      runs.push(run)
+      return -1
+    }) as typeof window.setTimeout
+  }, delay)
+  return {
+    started: () =>
+      page.evaluate(() => (window as unknown as { started: number }).started),
+    release: () =>
+      page.evaluate(() =>
+        (window as unknown as { release: () => void }).release(),
+      ),
+  }
+}
+
+const style = (locator: Locator, property: string) =>
+  locator.evaluate(
+    (el, name) => getComputedStyle(el).getPropertyValue(name),
+    property,
+  )
+
+const size = (locator: Locator) =>
+  locator.evaluate((el) => {
+    const { width, height } = el.getBoundingClientRect()
+    return { width, height }
+  })
+
+/** Makes a button busy as a script on the page would, without the core's helper. */
+const setBusy = (page: Page, id: string, busy = true) =>
+  page.locator(`#${id}`).evaluate((button, on) => {
+    for (const name of ['aria-busy', 'aria-disabled'])
+      if (on) button.setAttribute(name, 'true')
+      else button.removeAttribute(name)
+  }, busy)
+
+/** Busy at this moment. Not a retrying `expect`, which the button's own timer would satisfy. */
+const isBusy = (locator: Locator) =>
+  locator.evaluate(
+    (el) => el.hasAttribute('aria-busy') || el.hasAttribute('aria-disabled'),
+  )
+
+test('R-42: Button is a button that submits nothing by itself, ButtonLink a link', async ({
+  page,
+}) => {
+  await load(page)
+  for (const id of ['secondary', 'script', 'react-save'])
+    await expect(page.locator(`button#${id}`)).toHaveAttribute('type', 'button')
+  // `busyOnSubmit` is for a form.
+  await expect(page.locator('button#send')).toHaveAttribute('type', 'submit')
+  for (const name of ['A link', 'Primary link', 'Next page'])
+    await expect(page.getByRole('link', { name })).toHaveAttribute('href', /./)
+  await page.getByRole('link', { name: 'Primary link' }).click()
+  await expect(page).toHaveURL(/\?linked$/)
+})
+
+/** Counts the submits of the demo form, which then stays on the page. */
+async function countSubmits(page: Page) {
+  await page.locator('#demo-form').evaluate((form) => {
+    const w = window as unknown as { submits: string[] }
+    w.submits = []
+    form.addEventListener('submit', (event) => {
+      event.preventDefault()
+      w.submits.push((event as SubmitEvent).submitter?.id ?? 'none')
+    })
+  })
+  return () =>
+    page.evaluate(() => (window as unknown as { submits: string[] }).submits)
+}
+
+test('R-43: no press or submit gets through a busy button, and others still work', async ({
+  page,
+}) => {
+  await load(page)
+  const submits = await countSubmits(page)
+  const send = page.locator('#send')
+  await setBusy(page, 'send')
+
+  // force: Playwright waits for an aria-disabled button to become enabled.
+  await send.click({ force: true })
+  await send.focus()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Space')
+  await expect(send).toBeFocused()
+  await page.locator('#field').focus()
+  await page.keyboard.press('Enter')
+  await page.evaluate(() => {
+    const form = document.querySelector<HTMLFormElement>('#demo-form')!
+    form.requestSubmit()
+    form.requestSubmit(document.querySelector<HTMLButtonElement>('#send'))
+  })
+  expect(await submits()).toEqual([])
+
+  await page.locator('#draft').click()
+  expect(await submits()).toEqual(['draft'])
+  // Not busy any more: all of it works again.
+  await setBusy(page, 'send', false)
+  await send.click()
+  expect(await submits()).toEqual(['draft', 'send'])
+})
+
+test('R-43: a busy submit button outside its form blocks it, one of another form does not', async ({
+  page,
+}) => {
+  await load(page)
+  const submits = await countSubmits(page)
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      `<button id="outside" class="sf-button" form="demo-form" aria-busy="true"></button>
+       <form><button class="sf-button" aria-busy="true"></button></form>`,
+    )
+  })
+  const request = () =>
+    page
+      .locator('#demo-form')
+      .evaluate((form: HTMLFormElement) => form.requestSubmit())
+  await request()
+  expect(await submits()).toEqual([])
+  await page.locator('#outside').evaluate((button) => button.remove())
+  await request()
+  expect(await submits()).toEqual(['none'])
+})
+
+test("R-43: it keeps a busy button's click from the page, React and a popover", async ({
+  page,
+}) => {
+  await load(page)
+  await page.locator('#plain').click()
+  await expect(page.locator('#presses')).toHaveText('1')
+  await setBusy(page, 'plain')
+  await page.locator('#plain').click({ force: true })
+  await page.locator('#plain .sf-button__spinner').click({ force: true })
+  await expect(page.locator('#presses')).toHaveText('1')
+
+  await setBusy(page, 'opens')
+  await page.locator('#opens').click({ force: true })
+  await expect(page.locator('#opened')).toBeHidden()
+
+  await page.locator('#react-held').click()
+  await page.locator('#react-hold').click()
+  const held = page.locator('#react-held')
+  await expect(held).toHaveAttribute('aria-busy', 'true')
+  expect(await held.evaluate((el: HTMLButtonElement) => el.disabled)).toBe(
+    false,
+  )
+  await expect(held).toHaveAttribute('aria-disabled', 'true')
+  await held.click({ force: true })
+  await expect(page.locator('#react-held-presses')).toHaveText('1')
+})
+
+test("R-43: a project's own busy button is left alone", async ({ page }) => {
+  await load(page)
+  await page.evaluate(() => {
+    const own = document.createElement('button')
+    own.id = 'own'
+    own.setAttribute('aria-busy', 'true')
+    own.addEventListener('click', () => (own.textContent = 'pressed'))
+    document.querySelector('main')!.prepend(own)
+    own.click()
+  })
+  await expect(page.locator('#own')).toHaveText('pressed')
+})
+
+test('R-43: quick real presses run the work once, by click and by form action', async ({
+  page,
+}) => {
+  // The work is still running for every press, so a second start is a press that got through.
+  const work = await holdTimers(page, 600)
+  await load(page)
+  const save = page.locator('#react-save')
+  await save.dblclick({ force: true })
+  await expect(save).toHaveAttribute('aria-busy', 'true')
+  await expect(page.locator('#react-saves')).toHaveText('1')
+  expect(await work.started()).toBe(1)
+
+  const send = page.locator('#react-send')
+  await send.dblclick({ force: true })
+  await expect(send).toHaveAttribute('aria-busy', 'true')
+  await page.locator('#react-field').focus()
+  await page.keyboard.press('Enter')
+  // React would start a second send only after the first: let them all end, then count.
+  await work.release()
+  await expect(send).not.toHaveAttribute('aria-busy')
+  await page.waitForTimeout(300)
+  expect(await work.started()).toBe(2)
+  await expect(page.locator('#react-sends')).toHaveText('1')
+  await expect(page.locator('#react-saves')).toHaveText('1')
+})
+
+test('R-43: a React button keeps focus as it becomes busy, and after', async ({
+  page,
+}) => {
+  const work = await holdTimers(page, 600)
+  await load(page)
+  const save = page.locator('#react-save')
+  await save.focus()
+  await page.keyboard.press('Enter')
+  await expect(save).toHaveAttribute('aria-busy', 'true')
+  await expect(save).toBeFocused()
+  await work.release()
+  await expect(save).not.toHaveAttribute('aria-busy')
+  await expect(save).toBeFocused()
+})
+
+test('R-44: a busy label is shown, is the name, and changes no size', async ({
+  page,
+}) => {
+  await holdTimers(page, 600)
+  await load(page)
+  for (const [id, idle, busy] of [
+    ['script', 'Work', 'Working on it…'],
+    ['react-save', 'Save', 'Saving the changes…'],
+  ] as const) {
+    const button = page.locator(`#${id}`)
+    const before = await size(button)
+    await expect(button).toHaveAccessibleName(idle)
+    if (id === 'script') await setBusy(page, id)
+    else await button.click()
+    await expect(button).toHaveAttribute('aria-busy', 'true')
+    await expect(button).toHaveAccessibleName(busy)
+    await expect(button.locator('.sf-button__label')).toBeHidden()
+    const label = button.locator('.sf-button__busy-label')
+    await expect(label).toBeVisible()
+    // Inside the button: the room for it is always there.
+    const [outer, inner] = [
+      await button.boundingBox(),
+      await label.boundingBox(),
+    ]
+    expect(inner!.x).toBeGreaterThanOrEqual(outer!.x)
+    expect(inner!.x + inner!.width).toBeLessThanOrEqual(outer!.x + outer!.width)
+    expect(await size(button)).toEqual(before)
+  }
+})
+
+test('R-44: without a busy label, the name and size stay while the spinner shows', async ({
+  page,
+}) => {
+  await load(page)
+  for (const [id, name] of [
+    ['plain', 'Without a busy label'],
+    ['icon', 'Add'],
+  ] as const) {
+    const button = page.locator(`#${id}`)
+    const spinner = button.locator('.sf-button__spinner')
+    const before = await size(button)
+    await expect(spinner).toBeHidden()
+    await setBusy(page, id)
+    await expect(spinner).toBeVisible()
+    await expect(button).toHaveAccessibleName(name)
+    expect(await style(button.locator('.sf-button__label'), 'opacity')).toBe(
+      '0',
+    )
+    expect(await size(button)).toEqual(before)
+  }
+})
+
+test('R-44: the spinner turns, but not under reduced motion', async ({
+  page,
+}) => {
+  await load(page)
+  const spinner = page.locator('#plain .sf-button__spinner')
+  expect(await style(spinner, 'animation-name')).toBe('sf-button-spin')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  expect(await style(spinner, 'animation-name')).toBe('none')
+  expect(await style(page.locator('#plain'), 'transition-duration')).toBe('0s')
+})
+
+/** Sends the demo form into a frame, so the page stays, as with a download. */
+async function keepPage(page: Page) {
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<iframe name="away"></iframe>',
+    )
+    document.querySelector<HTMLFormElement>('#demo-form')!.target = 'away'
+  })
+}
+
+test('R-45: busyOnSubmit makes the pressed button busy, and its value is sent', async ({
+  page,
+}) => {
+  await holdTimers(page, 3000)
+  await load(page)
+  await keepPage(page)
+  const send = page.locator('#send')
+  const request = page.waitForRequest(/act=/)
+  await send.click()
+  expect((await request).url()).toContain('note=Hello&act=send')
+  await expect(send).toHaveAttribute('aria-busy', 'true')
+  await expect(send).toHaveAttribute('aria-disabled', 'true')
+  await expect(send).toBeEnabled({ enabled: false })
+  expect(await send.evaluate((el: HTMLButtonElement) => el.disabled)).toBe(
+    false,
+  )
+  await expect(page.locator('#draft')).not.toHaveAttribute('aria-busy')
+})
+
+test('R-45: Enter in a field makes the form its default button busy', async ({
+  page,
+}) => {
+  await holdTimers(page, 3000)
+  await load(page)
+  await keepPage(page)
+  await page.locator('#field').focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#send')).toHaveAttribute('aria-busy', 'true')
+})
+
+test('R-45: a page that stays gets its button back after the time it set', async ({
+  page,
+}) => {
+  // Only a timer of exactly the demo's 3 seconds is held.
+  const timer = await holdTimers(page, 3000)
+  await load(page)
+  await keepPage(page)
+  const send = page.locator('#send')
+  await send.click()
+  await expect(send).toHaveAttribute('aria-busy', 'true')
+  expect(await timer.started()).toBe(1)
+  await timer.release()
+  expect(await isBusy(send)).toBe(false)
+})
+
+test('R-45: without a time, or with a wrong one, it is 10 seconds', async ({
+  page,
+}) => {
+  await load(page)
+  await keepPage(page)
+  for (const value of ['', 'soon', '-5']) {
+    const delay = await page.evaluate((time) => {
+      const button = document.querySelector<HTMLButtonElement>('#send')!
+      button.dataset.sfBusyOnSubmit = time
+      for (const name of ['aria-busy', 'aria-disabled'])
+        button.removeAttribute(name)
+      const real = window.setTimeout
+      let found = 0
+      window.setTimeout = ((run: () => void, ms: number) => {
+        found = ms
+        return real(run, ms)
+      }) as typeof window.setTimeout
+      button.form!.requestSubmit(button)
+      window.setTimeout = real
+      return found
+    }, value)
+    expect(delay, `"${value}"`).toBe(10_000)
+  }
+})
+
+test('R-45: a page shown again as it was gets its button back', async ({
+  page,
+}) => {
+  // Headless browsers do not keep pages for Back here, so the event they would send is sent by hand.
+  await holdTimers(page, 3000)
+  await load(page)
+  await keepPage(page)
+  const send = page.locator('#send')
+  await send.click()
+  await expect(send).toHaveAttribute('aria-busy', 'true')
+  const show = (persisted: boolean) =>
+    page.evaluate(
+      (value) =>
+        window.dispatchEvent(
+          new PageTransitionEvent('pageshow', { persisted: value }),
+        ),
+      persisted,
+    )
+  // A page that loads, rather than comes back, has nothing to give back.
+  await show(false)
+  expect(await isBusy(send)).toBe(true)
+  await show(true)
+  expect(await isBusy(send)).toBe(false)
+})
+
+test('R-45: not for a form that script handles, or one that closes its dialog', async ({
+  page,
+}) => {
+  await load(page)
+  await page.evaluate(() => {
+    const form = document.querySelector<HTMLFormElement>('#demo-form')!
+    form.addEventListener('submit', (event) => event.preventDefault(), {
+      once: true,
+    })
+  })
+  const send = page.locator('#send')
+  await send.click()
+  expect(await isBusy(send)).toBe(false)
+
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      `<dialog id="d"><form method="dialog"><button id="done" class="sf-button" data-sf-busy-on-submit>Done</button></form></dialog>`,
+    )
+    document.querySelector<HTMLDialogElement>('#d')!.showModal()
+  })
+  await page.locator('#done').click()
+  await expect(page.locator('#d')).toBeHidden()
+  expect(await isBusy(page.locator('#done'))).toBe(false)
+})
+
+test('R-46: a loading link shows it and is never blocked', async ({ page }) => {
+  await load(page)
+  const link = page.locator('#react-link')
+  const before = await size(link)
+  await link.click()
+  await expect(link).toHaveAttribute('aria-busy', 'true')
+  await expect(link).toHaveAccessibleName('Next page')
+  await expect(link.locator('.sf-button__spinner')).toBeVisible()
+  expect(await size(link)).toEqual(before)
+  await expect(link).not.toHaveAttribute('aria-disabled')
+  // Still a link that works.
+  await page.evaluate(() => history.replaceState(null, '', '/button/'))
+  await link.click()
+  await expect(page).toHaveURL(/#react-link$/)
+
+  // A marker inside does the same, for next/link.
+  const plain = page.locator('#link')
+  await expect(plain.locator('.sf-button__spinner')).toBeHidden()
+  await plain
+    .locator('.sf-button__label')
+    .evaluate((el) =>
+      el.insertAdjacentHTML(
+        'beforeend',
+        '<span data-sf-pending hidden></span>',
+      ),
+    )
+  await expect(plain.locator('.sf-button__spinner')).toBeVisible()
+  await plain.click()
+  await expect(page).toHaveURL(/\?linked$/)
+})
+
+/** The colour as drawn, on the page's own background: [r, g, b]. */
+const drawn = (locator: Locator, property: string) =>
+  locator.evaluate((el, name) => {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1
+    const context = canvas.getContext('2d')!
+    const paint = (colour: string) => {
+      context.fillStyle = colour
+      context.fillRect(0, 0, 1, 1)
+    }
+    const { getPropertyValue } = CSSStyleDeclaration.prototype
+    const read = (target: Element, what: string) =>
+      getPropertyValue.call(getComputedStyle(target), what)
+    paint(read(document.documentElement, 'background-color'))
+    if (name !== 'page') {
+      paint(read(el, 'background-color'))
+      if (name !== 'background-color') paint(read(el, name))
+    }
+    return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
+  }, property)
+
+/** WCAG contrast of two drawn colours. */
+function contrast(a: number[], b: number[]): number {
+  const luminance = (colour: number[]) => {
+    const [r, g, bl] = colour.map((part) => {
+      const c = part / 255
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * bl!
+  }
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (light! + 0.05) / (dark! + 0.05)
+}
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`R-47: words and edges have enough contrast, also hovered and pressed (${colorScheme})`, async ({
+    page,
+  }, info) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+    await load(page)
+    for (const variant of VARIANTS) {
+      const button = page.locator(`#${variant}`)
+      const rest = await drawn(button, 'background-color')
+      const check = async (state: string) => {
+        const background = await drawn(button, 'background-color')
+        expect(
+          contrast(await drawn(button, 'color'), background),
+          `${variant}, ${state}: words`,
+        ).toBeGreaterThanOrEqual(4.5)
+        return background
+      }
+      await check('at rest')
+      if (variant !== 'quiet')
+        expect(
+          contrast(
+            await drawn(button, 'border-top-color'),
+            await drawn(button, 'page'),
+          ),
+          `${variant}: edge`,
+        ).toBeGreaterThanOrEqual(3)
+
+      // Phones have no pointer to hover with.
+      if (info.project.name.startsWith('mobile-')) continue
+      await button.hover()
+      const hovered = await check('hovered')
+      expect(hovered, `${variant}: hover shows`).not.toEqual(rest)
+      await page.mouse.down()
+      const pressed = await check('pressed')
+      expect(pressed, `${variant}: a press shows`).not.toEqual(hovered)
+      await page.mouse.up()
+      await page.mouse.move(0, 0)
+    }
+  })
+}
+
+test('R-47: focus and disabled are visible, at least 44px, and nothing too wide on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await load(page)
+  for (const button of await page.locator('main .sf-button').all()) {
+    const { width, height } = await size(button)
+    expect(height).toBeGreaterThanOrEqual(44)
+    expect(width).toBeGreaterThanOrEqual(44)
+  }
+  const wide = await page.evaluate(() =>
+    [...document.querySelectorAll('main .sf-button')]
+      .filter(
+        (el) =>
+          el.getBoundingClientRect().right >
+          document.documentElement.clientWidth,
+      )
+      .map((el) => el.id),
+  )
+  expect(wide).toEqual([])
+  const icon = await size(page.locator('#icon'))
+  expect(icon.width).toBe(icon.height)
+
+  for (const variant of VARIANTS) {
+    const disabled = page.locator(`#disabled-${variant}`)
+    await expect(disabled).toBeDisabled()
+    expect(await style(disabled, 'border-top-style')).toBe('dashed')
+    expect(await style(disabled, 'opacity')).toBe('0.6')
+  }
+  await page.locator('#secondary').focus()
+  await page.keyboard.press('Shift')
+  await expect(page.locator('#secondary')).toHaveCSS('outline-style', 'solid')
+  await expect(page.locator('#secondary')).toHaveCSS('outline-width', '2px')
+})
+
+test('R-47: a label wraps between words, and breaks one only when it has to', async ({
+  page,
+}) => {
+  await load(page)
+  const result = await page.evaluate(() => {
+    const row = document.createElement('div')
+    // A row that does not wrap, beside something wide.
+    row.style.cssText = 'display:flex;width:300px;align-items:start'
+    row.innerHTML = '<div style="flex:none;width:260px"></div>'
+    const short = document.querySelector('#draft')!.cloneNode(true) as Element
+    row.append(short)
+    // A field beside a button, in a grid with less room than both need.
+    const grid = document.createElement('div')
+    grid.style.cssText =
+      'display:grid;grid-template-columns:1fr auto;width:288px;align-items:start'
+    grid.innerHTML = '<div style="width:260px"></div>'
+    const inGrid = short.cloneNode(true) as Element
+    grid.append(inGrid)
+    const box = document.createElement('div')
+    box.style.width = '120px'
+    const long = short.cloneNode(true) as Element
+    long.querySelector('.sf-button__label')!.textContent =
+      'Nejneobhospodařovávatelnějšími'
+    box.append(long)
+    const letter = short.cloneNode(true) as Element
+    letter.querySelector('.sf-button__label')!.textContent = 'i'
+    letter.querySelector('.sf-button__busy')!.remove()
+    document.querySelector('main')!.append(row, grid, box, letter)
+    const size = (el: Element) => {
+      const { width, height } = el.getBoundingClientRect()
+      return { width, height }
+    }
+    return {
+      short: [size(short), size(inGrid)],
+      long: size(long),
+      letter: size(letter),
+      inside: box.scrollWidth,
+    }
+  })
+  // "Draft" stays whole, on one line.
+  for (const { width, height } of result.short) {
+    expect(height).toBe(44)
+    expect(width).toBeGreaterThan(60)
+  }
+  // Even one letter is a full touch target.
+  expect(result.letter.width).toBeCloseTo(44, 1)
+  // A word too long for its place breaks inside the button.
+  expect(result.long.width).toBeLessThanOrEqual(120)
+  expect(result.long.height).toBeGreaterThan(44)
+  expect(result.inside).toBeLessThanOrEqual(120)
+})
+
+test('R-47: in forced colours, buttons have an edge and primary still stands out', async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await load(page)
+  test.skip(
+    !(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)),
+    'this engine has no forced colours',
+  )
+  const primary = page.locator('#primary')
+  expect(await style(primary, 'background-color')).not.toBe(
+    await style(page.locator('#secondary'), 'background-color'),
+  )
+  expect(
+    contrast(
+      await drawn(primary, 'color'),
+      await drawn(primary, 'background-color'),
+    ),
+  ).toBeGreaterThanOrEqual(4.5)
+  expect(await style(page.locator('#quiet'), 'border-top-color')).not.toBe(
+    'rgba(0, 0, 0, 0)',
+  )
+})
+
+test('gallery: the Button card becomes busy, then usable again', async ({
+  page,
+}) => {
+  const work = await holdTimers(page, 2000)
+  await page.goto('/')
+  const button = page.locator('#gallery-button')
+  await button.click()
+  await expect(button).toHaveAccessibleName('Working…')
+  await work.release()
+  await expect(button).toHaveAccessibleName('Try it')
+})

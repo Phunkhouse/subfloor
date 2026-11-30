@@ -1,0 +1,225 @@
+---
+import { Code } from 'astro:components'
+import Button from '@subfloor/astro/Button.astro'
+import ButtonLink from '@subfloor/astro/ButtonLink.astro'
+import Docs from '../layouts/Docs.astro'
+import Filler from '../components/Filler.astro'
+import ReactButtonDemo from '../components/ReactButtonDemo'
+import TokenTable from '../components/TokenTable.astro'
+import { url } from '../lib/url'
+
+const variants = ['secondary', 'primary', 'quiet', 'danger'] as const
+
+const astro = `---
+import Button from '@subfloor/astro/Button.astro'
+import ButtonLink from '@subfloor/astro/ButtonLink.astro'
+---
+<form action="/export" method="post">
+  <!-- Busy while the browser sends the form; its name and value are sent too. -->
+  <Button variant="primary" busyOnSubmit busyLabel="Exporting…">Export</Button>
+</form>
+
+<ButtonLink href="/projects/">Projects</ButtonLink>`
+
+const react = `import { Button, ButtonLink } from '@subfloor/react'
+
+const [state, action, pending] = useActionState(save, null)
+
+<form action={action}>
+  <Button type="submit" variant="primary" busy={pending} busyLabel="Saving…">
+    Save
+  </Button>
+</form>
+
+<Button iconOnly aria-label="Close"><CloseIcon /></Button>`
+
+const next = `'use client'
+import { ButtonLink } from '@subfloor/react'
+import Link, { useLinkStatus } from 'next/link'
+
+// Inside the link: shows that its page is loading. Clicks still work.
+function Pending() {
+  return useLinkStatus().pending ? <span data-sf-pending="" hidden /> : null
+}
+
+<ButtonLink href="/report" renderLink={(props) => <Link {...props} />}>
+  Report <Pending />
+</ButtonLink>`
+
+const markup = `<button class="sf-button" data-variant="primary" type="submit"
+  data-sf-busy-on-submit>
+  <span class="sf-button__label">Save</span>
+  <span class="sf-button__busy">
+    <span class="sf-button__spinner" aria-hidden="true"></span>
+    <span class="sf-button__busy-label">Saving…</span>
+  </span>
+</button>
+
+<script type="module">
+  import { initButtons, setButtonBusy } from '@subfloor/core'
+  initButtons()
+  setButtonBusy(button, true) // and false when the work is done
+</script>`
+
+const custom = `:root {
+  --sf-radius-button: 999px;
+  --sf-button-primary-bg: var(--brand);
+  --sf-button-primary-color: white;
+}
+
+/* Full width, or larger: your own CSS. */
+.checkout .sf-button { width: 100%; min-height: 56px; }`
+---
+
+<Docs
+  title="Button"
+  description="A thin layer over the native button, prepared for work in progress, and a real link that looks the same."
+>
+  <section class="demo stack" aria-label="Variants">
+    <div class="actions">
+      {variants.map((variant) => (
+        <Button id={variant} variant={variant}>
+          {variant[0]?.toUpperCase() + variant.slice(1)}
+        </Button>
+      ))}
+    </div>
+    <div class="actions">
+      {variants.map((variant) => (
+        <Button id={`disabled-${variant}`} variant={variant} disabled>
+          Disabled
+        </Button>
+      ))}
+    </div>
+    <div class="actions">
+      <ButtonLink id="link" href={url('/button/?linked')}>
+        A link
+      </ButtonLink>
+      <ButtonLink
+        id="primary-link"
+        variant="primary"
+        href={url('/button/?linked')}
+      >
+        Primary link
+      </ButtonLink>
+      <Button id="icon" iconOnly aria-label="Add">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M12 5v14M5 12h14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          ></path>
+        </svg>
+      </Button>
+    </div>
+  </section>
+
+  <h2>Busy</h2>
+  <form id="demo-form" class="demo stack" action={url('/button/')}>
+    <input id="field" name="note" value="Hello" aria-label="Note" />
+    <div class="actions">
+      <Button
+        id="send"
+        name="act"
+        value="send"
+        variant="primary"
+        busyOnSubmit={3000}
+        busyLabel="Sending…"
+      >
+        Send
+      </Button>
+      <Button id="draft" name="act" value="draft" type="submit">
+        Draft
+      </Button>
+    </div>
+  </form>
+  <section class="demo stack" aria-label="From script">
+    <div class="actions">
+      <Button id="script" busyLabel="Working on it…">
+        Work
+      </Button>
+      <Button id="plain">Without a busy label</Button>
+      <Button id="opens" popovertarget="opened">
+        Opens a popover
+      </Button>
+    </div>
+    <div id="opened" popover>
+      Opened.
+    </div>
+    <p>
+      Presses: <output id="presses">0</output>
+    </p>
+  </section>
+
+  <h2>React</h2>
+  <ReactButtonDemo client:load />
+
+  <h2>Usage</h2>
+  <p>Astro:</p>
+  <Code code={astro} lang="astro" />
+  <p>React:</p>
+  <Code code={react} lang="tsx" />
+  <p>Next.js, a link that shows its page is loading:</p>
+  <Code code={next} lang="tsx" />
+
+  <h2>Markup</h2>
+  <Code code={markup} lang="html" />
+
+  <h2>Behaviour</h2>
+  <ul>
+    <li>
+      <strong>Button</strong> is always a <code>&lt;button&gt;</code>, with{' '}
+      <code>type="button"</code> unless you say otherwise.{' '}
+      <strong>ButtonLink</strong> is always a link. Use a link to go somewhere
+      and a button to do something.
+    </li>
+    <li>
+      A busy button keeps focus. The script blocks its presses, and submits that
+      would use it: Enter in a field, or <code>requestSubmit()</code>. Other
+      buttons in the form still work. <code>form.submit()</code> skips the
+      browser's submit event, so it cannot be blocked.
+    </li>
+    <li>
+      Say what is happening with <code>busyLabel</code>. It does not change the
+      button's width when it is shown, as its room is always there: a long one
+      makes the button wider all the time. Without it, the name stays and only
+      the spinner shows; a spinner alone is not enough.
+    </li>
+    <li>
+      <code>busyOnSubmit</code> (Astro; <code>data-sf-busy-on-submit</code>) is
+      for forms the browser sends. The button is usable again when the visitor
+      comes back to the page, or after 10 seconds, because a download does not
+      leave the page. Set another time in milliseconds. If your script handles
+      the form, use <code>setButtonBusy()</code>, or <code>busy</code> in React.
+    </li>
+    <li>
+      A loading link only shows that it is loading. Its clicks still work.
+    </li>
+    <li>
+      This cannot stop every duplicate, such as one from another tab. Make the
+      server safe against repeated orders and payments.
+    </li>
+  </ul>
+
+  <h2>Without JavaScript</h2>
+  <p>
+    Buttons, links and forms work, but nothing becomes busy or blocks a repeated
+    press. Before React hydrates, its own <code>onClick</code> does not run.
+  </p>
+
+  <h2>Customisation</h2>
+  <Code code={custom} lang="css" />
+  <TokenTable only={['button', 'color-danger', 'color-focus']} />
+
+  <h2>Background</h2>
+  <Filler />
+</Docs>
+
+<script>
+  let presses = 0
+  for (const id of ['script', 'plain'])
+    document.getElementById(id)?.addEventListener('click', () => {
+      presses++
+      document.getElementById('presses')!.textContent = String(presses)
+    })
+</script>

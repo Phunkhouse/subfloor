@@ -131,6 +131,8 @@ test('modal: the backdrop closes it where closedby is supported', async ({
 test('popover: the button opens it below itself, Escape and an outside press close it', async ({
   page,
 }) => {
+  // Room for it below the button: without it, it opens above (R-17).
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 900 })
   await page.goto('/popover/')
   const panel = page.locator('#filter-popover')
   const trigger = page.locator('#filter-popover-trigger')
@@ -193,4 +195,16 @@ test('segmented: choices, the form and links work; the row scrolls', async ({
   const last = page.locator('#first-day label', { hasText: 'Sun' })
   await last.click()
   await expect(last.locator('input')).toBeChecked()
+})
+
+test('button: buttons, links and forms work, and nothing looks busy', async ({
+  page,
+}) => {
+  await page.goto('/button/')
+  await expect(page.locator('#primary .sf-button__spinner')).toBeHidden()
+  await page.locator('#send').click()
+  await expect(page).toHaveURL(/\?note=Hello&act=send$/)
+  await expect(page.locator('#send .sf-button__spinner')).toBeHidden()
+  await page.locator('#link').click()
+  await expect(page).toHaveURL(/\?linked$/)
 })
