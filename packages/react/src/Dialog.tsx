@@ -35,6 +35,11 @@ export interface DialogProps extends Omit<
   onOpenChange?: (open: boolean, reason?: DialogCloseReason) => void
   /** `center` is a modal; `start` and `end` are sidepanels; `bottom` is a sheet. */
   placement?: DialogPlacement
+  /**
+   * Sheets only (`bottom`): `false` turns off swiping it down to close, which is on by default on
+   * devices mainly used by touch.
+   */
+  swipeToClose?: boolean
   footer?: ReactNode
   /** Accessible name of the close button. */
   closeLabel?: string
@@ -50,6 +55,7 @@ export function Dialog({
   defaultOpen = false,
   onOpenChange,
   placement = 'center',
+  swipeToClose = true,
   footer,
   closeLabel = 'Close',
   className,
@@ -133,6 +139,7 @@ export function Dialog({
       className={className ? `sf-dialog ${className}` : 'sf-dialog'}
       data-sf-dialog=""
       data-placement={placement}
+      data-swipe={swipeToClose ? undefined : 'off'}
       aria-labelledby={titleId}
     >
       <header className="sf-dialog__header">
@@ -163,7 +170,7 @@ export function Dialog({
 }
 
 /** A centred modal dialog. */
-export function Modal(props: Omit<DialogProps, 'placement'>) {
+export function Modal(props: Omit<DialogProps, 'placement' | 'swipeToClose'>) {
   return <Dialog {...props} placement="center" />
 }
 

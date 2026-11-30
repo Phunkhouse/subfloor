@@ -14,6 +14,11 @@ export interface Props extends Omit<HTMLAttributes<'dialog'>, 'title'> {
   title: string
   /** `center` is a modal; `start` and `end` are sidepanels; `bottom` is a sheet. */
   placement?: 'center' | 'start' | 'end' | 'bottom'
+  /**
+   * Sheets only (`bottom`): `false` turns off swiping it down to close, which is on by default on
+   * devices mainly used by touch.
+   */
+  swipeToClose?: boolean
   /** Accessible name of the close button. */
   closeLabel?: string
 }
@@ -22,6 +27,7 @@ const {
   id,
   title,
   placement = 'center',
+  swipeToClose = true,
   closeLabel = 'Close',
   class: className,
   ...rest
@@ -39,6 +45,7 @@ const footer = Astro.slots.has('footer')
   class:list={['sf-dialog', className]}
   data-sf-dialog=""
   data-placement={placement}
+  data-swipe={swipeToClose ? undefined : 'off'}
   aria-labelledby={titleId}
   closedby="any"
 >

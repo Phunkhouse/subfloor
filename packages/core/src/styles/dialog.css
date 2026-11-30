@@ -111,6 +111,43 @@
     padding-bottom: env(safe-area-inset-bottom, 0);
   }
 
+  /* Swipe down to close (R-49): the header is the touch area, with a bar at its top. Only where
+     the script runs (it sets `data-state`), with the same conditions as sheet-swipe.ts. */
+  @media (pointer: coarse) {
+    .sf-dialog[data-placement='bottom'][data-state]:not([data-swipe='off'])
+      .sf-dialog__header {
+      position: relative;
+      min-height: var(--sf-touch-target);
+      padding-top: calc(
+        var(--sf-sheet-bar-height) + 2 * var(--sf-sheet-bar-offset)
+      );
+      /* The browser neither scrolls nor selects the title with this touch. */
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .sf-dialog[data-placement='bottom'][data-state]:not([data-swipe='off'])
+      .sf-dialog__header::before {
+      position: absolute;
+      top: var(--sf-sheet-bar-offset);
+      left: 50%;
+      width: var(--sf-sheet-bar-width);
+      height: var(--sf-sheet-bar-height);
+      border-radius: var(--sf-sheet-bar-height);
+      background: var(--sf-sheet-bar-color);
+      content: '';
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (pointer: coarse) and (forced-colors: active) {
+    .sf-dialog[data-placement='bottom'][data-state]:not([data-swipe='off'])
+      .sf-dialog__header::before {
+      background: CanvasText;
+    }
+  }
+
   .sf-dialog__header {
     display: flex;
     flex: none;

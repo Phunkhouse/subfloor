@@ -3,7 +3,7 @@
 import type { ComponentProps } from 'astro/types'
 import Dialog from './Dialog.astro'
 
-type Props = Omit<ComponentProps<typeof Dialog>, 'placement'>
+type Props = Omit<ComponentProps<typeof Dialog>, 'placement' | 'swipeToClose'>
 ---
 
 <Dialog {...Astro.props} placement="center">

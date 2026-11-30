@@ -26,7 +26,7 @@ export type MobileNavLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
 
 export interface MobileNavProps extends Omit<
   DialogProps,
-  'placement' | 'title'
+  'placement' | 'title' | 'swipeToClose'
 > {
   /** The heading; it also names the dialog and the `<nav>`. Default "Menu". */
   title?: ReactNode
