@@ -10,7 +10,7 @@ Build the owner's "Subfloor mockups" as the playground's look (GitHub Pages) and
 
 ## State
 
-- Built on branch `feat/playground-redesign` (worktree `../subfloor-playground-redesign`), with `main` merged in up to Button ([#29](https://github.com/Phunkhouse/subfloor/pull/29)). Its PR is for the owner's review. Only the playground, its tests, the lockfile (Geist fonts) and docs change; no package does, so no changeset. No Vikunja task.
+- Built on branch `feat/playground-redesign` (worktree `../subfloor-playground-redesign`), with `main` merged in up to Button ([#29](https://github.com/Phunkhouse/subfloor/pull/29)). PR [#30](https://github.com/Phunkhouse/subfloor/pull/30) is open for the owner's review. Only the playground, its tests, the lockfile (Geist fonts) and docs change; no package does, so no changeset. No Vikunja task.
 - Button has a card in the new style and an entry in `src/lib/pages.ts`, the one list of pages.
 - Tests changed for the new look: the exact name "Menu", the select list's 10px corners, the in-page link's target below the sticky header, and 0.005px of tolerance for 44px (Firefox rounding).
 - A test race from before the redesign is fixed in `dialog.spec.ts`: it could click a React button before React had hydrated. Delaying React's file reproduced it on this build and on the live site; waiting for React fixed both.
@@ -29,8 +29,8 @@ Owner reviews the PR, dark mode in particular: the mockups are light only, so it
 ## Last verified
 
 - Commands, on macOS: `pnpm verify`, `pnpm test:e2e` (4 workers), `pnpm test:next`.
-- Revision: the merge of `main` (`54accc4`) into `feat/playground-redesign`. They ran on its working tree just before the commit; only this file and `docs/design/README.md` changed after they started.
+- Revision: `93a7621`, the merge of `main` (`54accc4`). They ran on its working tree just before the commit; only this file and `docs/design/README.md` changed after they started.
 - Working tree: clean after the commit.
 - Result: verify passed (exit 0, 22 unit tests). E2E: 1070 passed, 80 skipped, none failed. `pnpm test:next`: 40 passed.
-- Seen in screenshots after the merge (Chromium): the gallery and the Button page in light and dark at 1280px, the Button page and card at 390px; not every screenshot was looked at. Before the merge: a build with the GitHub Pages path had the right favicon and font URLs, and nothing came from Google Fonts.
+- Seen in screenshots after the merge (Chromium): the gallery (light, 1280px), the Button page (dark at 1280px, light at 390px) and the Button card (dark, 390px). Before the merge: a build with the GitHub Pages path had the right favicon and font URLs, and nothing came from Google Fonts.
 - Not run locally: CI's image, released Safari, a real phone, a real screen reader.
