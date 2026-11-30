@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 
-// The playground's own header (SUB-8): the inline links on wider screens, the kit's mobile nav on
-// phones, closed by its closeAt when the window grows.
+// The playground's own header (SUB-8): on wider screens one row with a Components button that opens
+// the kit's popover, on phones the kit's mobile nav, closed by its closeAt when the window grows.
 const menu = '#site-menu'
 
 test.describe('phone width', () => {
@@ -55,15 +55,133 @@ test.describe('wide screen', () => {
   })
 })
 
-test.describe('phone width without JavaScript', () => {
-  test.use({ viewport: { width: 390, height: 800 }, javaScriptEnabled: false })
+const panel = (page: Page) => page.locator('#site-components')
+const components = (page: Page) =>
+  page.getByRole('button', { name: 'Components', exact: true })
 
-  test('the inline links show instead of the Menu button', async ({ page }) => {
-    await page.goto('/')
-    await expect(page.locator('.site-links')).toBeVisible()
+/** Where the links inside `selector` go. */
+const hrefs = (page: Page, selector: string) =>
+  page
+    .locator(`${selector} a`)
+    .evaluateAll((all) => all.map((el) => el.getAttribute('href')))
+
+/** Loads the page, with the header's script running. */
+async function loadWide(page: Page, path: string) {
+  await page.setViewportSize({ width: 1024, height: 800 })
+  await page.goto(path)
+  await expect(panel(page)).toHaveAttribute('data-state', 'closed')
+}
+
+test('the Components panel lists the components by kind, with the current one marked', async ({
+  page,
+}) => {
+  await loadWide(page, '/button/')
+  await expect(components(page)).toHaveClass(/current/)
+  await components(page).click()
+  await expect(components(page)).toHaveAttribute('aria-expanded', 'true')
+  const list = (name: string) =>
+    panel(page).getByRole('list', { name, exact: true }).getByRole('link')
+  await expect(list('top layer')).toHaveText([
+    'Modal',
+    'Sidepanel and Sheet',
+    'Mobile nav',
+    'Popover and Menu',
+    'Snackbar',
+  ])
+  await expect(list('in flow')).toHaveText([
+    'Form fields',
+    'Segmented',
+    'Button',
+  ])
+  await expect(panel(page).locator('[aria-current="page"]')).toHaveText(
+    'Button',
+  )
+  await list('top layer').first().click()
+  await expect(page).toHaveURL(/\/modal\/$/)
+  await expect(panel(page)).toBeHidden()
+})
+
+test('every page is in the header, and Components is marked only on their pages', async ({
+  page,
+}) => {
+  for (const path of ['/', '/react/']) {
+    await loadWide(page, path)
+    await expect(components(page)).not.toHaveClass(/current/)
+    await expect(
+      page.locator('.site-links > a[aria-current="page"]'),
+    ).toHaveCount(1)
+    const all = await hrefs(page, menu)
+    expect(all.length).toBeGreaterThan(8)
+    expect((await hrefs(page, '.site-links')).sort()).toEqual(all.sort())
+  }
+})
+
+test('the Components panel works with the keyboard, and Escape gives focus back', async ({
+  page,
+  browserName,
+}) => {
+  await loadWide(page, '/')
+  await components(page).focus()
+  await page.keyboard.press('Enter')
+  await expect(panel(page)).toBeVisible()
+  // WebKit's Tab skips links, as Safari's does by default; Option+Tab reaches them.
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
+  await expect(
+    panel(page).getByRole('link', { name: 'Modal', exact: true }),
+  ).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(panel(page)).toBeHidden()
+  await expect(components(page)).toBeFocused()
+})
+
+test("the Components panel closes when the page is left or the window becomes a phone's", async ({
+  page,
+}) => {
+  await loadWide(page, '/')
+  await components(page).click()
+  await expect(panel(page)).toHaveAttribute('data-state', 'open')
+  // Sent by hand: the browser may not keep the page here.
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')))
+  await expect(panel(page)).toHaveAttribute('data-state', 'closed')
+
+  await components(page).click()
+  await expect(panel(page)).toHaveAttribute('data-state', 'open')
+  await page.setViewportSize({ width: 600, height: 800 })
+  await expect(panel(page)).toHaveAttribute('data-state', 'closed')
+  await expect(components(page)).toBeHidden()
+  await page.setViewportSize({ width: 1024, height: 800 })
+  await expect(components(page)).toBeVisible()
+  await expect(panel(page)).toBeHidden()
+})
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('a phone lists every page instead of the Menu button', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 })
+    await page.goto('/button/')
     await expect(
       page.getByRole('button', { name: 'Menu', exact: true }),
     ).toBeHidden()
+    await expect(components(page)).toBeHidden()
+    const links = page
+      .getByRole('navigation', { name: 'All pages' })
+      .getByRole('link')
+    await expect(links).toHaveCount((await hrefs(page, menu)).length)
+    for (const link of await links.all()) await expect(link).toBeVisible()
+    await links.filter({ hasText: 'Snackbar' }).click()
+    await expect(page).toHaveURL(/\/snackbar\/$/)
+  })
+
+  test('a wider screen still opens the Components panel', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 800 })
+    await page.goto('/')
+    await expect(page.locator('.all-links')).toBeHidden()
+    await components(page).click()
+    await panel(page).getByRole('link', { name: 'Segmented' }).click()
+    await expect(page).toHaveURL(/\/segmented\/$/)
   })
 })
 
@@ -107,26 +225,29 @@ const header = (page: Page) =>
 
 for (const text of [16, 24]) {
   for (const width of [390, 768, 900, 1024, 1280]) {
-    // The header's links take too many rows there to stay on the screen.
-    const stays = !(text === 24 && width >= 768 && width <= 1024)
-    test(`${width}px, ${text}px text: the header ${stays ? 'stays at the top, with just enough room kept for it' : 'is too tall to stay, and no room is kept for it'}`, async ({
+    test(`${width}px, ${text}px text: the header stays at the top, with just enough room kept for it, and the Components panel fits`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 800 })
       await loadWithText(page, '/modal/', text)
       await page.evaluate(() => window.scrollTo(0, 600))
-      if (stays) {
-        await expect.poll(async () => (await header(page)).top).toBe(0)
-        const { height, room } = await header(page)
-        expect(height).toBeLessThanOrEqual(200)
-        expect(room).toBeGreaterThanOrEqual(height)
-        expect(room).toBeLessThanOrEqual(height + 24)
-      } else {
-        await expect
-          .poll(async () => (await header(page)).bottom)
-          .toBeLessThanOrEqual(0)
-        expect((await header(page)).room).toBe(0)
-      }
+      await expect.poll(async () => (await header(page)).top).toBe(0)
+      const { height, room } = await header(page)
+      // One row, or with large text on a narrow screen, two.
+      expect(height).toBeLessThanOrEqual(text === 16 ? 72 : 160)
+      expect(room).toBeGreaterThanOrEqual(height)
+      expect(room).toBeLessThanOrEqual(height + 24)
+      if (width < 768) return
+      await components(page).click()
+      await expect(panel(page)).toHaveAttribute('data-state', 'open')
+      const box = (await panel(page).boundingBox())!
+      expect(box.x).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width).toBeLessThanOrEqual(width)
+      expect(box.y + box.height).toBeLessThanOrEqual(800)
+      // Nothing inside is cut off sideways.
+      expect(
+        await panel(page).evaluate((el) => el.scrollWidth - el.clientWidth),
+      ).toBeLessThanOrEqual(0)
     })
   }
 
@@ -185,6 +306,10 @@ test('the room kept for the header follows a change of the text size or the wind
   // Too low for a header that stays.
   await page.setViewportSize({ width: 1280, height: 320 })
   await expect.poll(async () => (await header(page)).room).toBe(0)
+  await page.evaluate(() => window.scrollTo(0, 600))
+  await expect
+    .poll(async () => (await header(page)).bottom)
+    .toBeLessThanOrEqual(0)
   await page.setViewportSize({ width: 1280, height: 800 })
   await expect.poll(extra).toBe(16)
 })
