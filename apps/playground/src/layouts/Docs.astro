@@ -209,6 +209,46 @@ const [overview, ...others] = links.filter((link) => !link.kind)
         <span>Customise with --sf-* tokens</span>
       </div>
     </footer>
+    <!-- A web font that arrives after the browser has scrolled to a link's target moves the target,
+         and WebKit keeps the old scroll position (SUB-29). If the page is still exactly where the
+         target was, it goes to where the target is now; a visitor who has scrolled stays. Inline, at
+         the end: it needs the target's place before the font arrives. -->
+    <script is:inline>
+      {
+        const root = document.documentElement
+        // Where the page has to be scrolled to for the current target.
+        const placeOfTarget = () => {
+          let id = location.hash.slice(1)
+          try {
+            id = decodeURIComponent(id)
+          } catch {
+            // Not encoded properly: use it as it is.
+          }
+          const target = id && document.getElementById(id)
+          if (!target) return null
+          const room = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0
+          const top = target.getBoundingClientRect().top + scrollY - room
+          const end = root.scrollHeight - root.clientHeight
+          return Math.max(0, Math.min(top, end))
+        }
+        let place = placeOfTarget()
+        const follow = () => {
+          // Under an open dialog the page is pinned, so it has no scroll position of its own.
+          if (root.hasAttribute('data-sf-scroll-lock')) return
+          const before = place
+          place = placeOfTarget()
+          if (before === null || place === null) return
+          const wasThere = Math.abs(scrollY - before) < 2
+          if (wasThere && Math.abs(place - before) >= 2)
+            scrollTo(scrollX, place)
+        }
+        // After the header's own observer above, which sets the room kept for it.
+        const layout = new ResizeObserver(follow)
+        layout.observe(document.body)
+        layout.observe(document.querySelector('.site-header'))
+        addEventListener('hashchange', () => (place = placeOfTarget()))
+      }
+    </script>
   </body>
 </html>
 
