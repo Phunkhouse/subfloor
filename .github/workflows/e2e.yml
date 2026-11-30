@@ -3,6 +3,9 @@ name: E2E
 # Playwright on Chromium and WebKit, desktop and phone, and desktop Firefox; the container image
 # includes all three browsers (starter pack playwright-e2e recipe,
 # container variant: WebKit needs system libraries the plain runner lacks).
+#
+# One job per Playwright project, and one for Next.js, side by side. `main` requires only the last
+# job, `playwright`, which passes when all of them did: keep its name.
 
 on:
   pull_request:
@@ -16,10 +19,17 @@ permissions:
   contents: read
 
 jobs:
-  playwright:
+  browsers:
+    name: browser (${{ matrix.project }})
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    # Match this tag exactly to @playwright/test in apps/playground/package.json.
+    strategy:
+      # The others finish too, so one run shows every failure.
+      fail-fast: false
+      matrix:
+        # All projects of apps/playground/playwright.config.ts (ci.spec.ts checks this).
+        project: [chromium, webkit, firefox, mobile-chromium, mobile-webkit]
+    # Match this tag exactly to @playwright/test in apps/playground/package.json, also below.
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --user 1001
@@ -33,16 +43,54 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test:e2e
-      # The React adapter in the Next.js App Router: components bring their own CSS (decision 0006).
+      - run: pnpm test:e2e --project=${{ matrix.project }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report-${{ matrix.project }}
+          path: apps/playground/playwright-report
+          retention-days: 7
+
+  # The React adapter in the Next.js App Router: components bring their own CSS (decision 0006).
+  next:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --user 1001
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - run: pnpm test:next
         env:
           NEXT_TELEMETRY_DISABLED: '1'
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
-          path: |
-            apps/playground/playwright-report
-            apps/next-fixture/playwright-report
+          name: playwright-report-next
+          path: apps/next-fixture/playwright-report
           retention-days: 7
+
+  playwright:
+    # Always: GitHub counts a skipped required job as passed, and without this, one failed job
+    # would skip this one. For the same reason it asks for `success`, not for the lack of a failure:
+    # a job can also be cancelled or skipped.
+    if: always()
+    needs: [browsers, next]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every browser and Next.js passed
+        env:
+          BROWSERS: ${{ needs.browsers.result }}
+          NEXT: ${{ needs.next.result }}
+        run: |
+          echo "browsers: $BROWSERS, next: $NEXT"
+          [ "$BROWSERS" = success ] && [ "$NEXT" = success ]

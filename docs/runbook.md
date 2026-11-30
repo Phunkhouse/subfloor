@@ -5,7 +5,7 @@ Subfloor has no servers. Releasing means publishing the packages to npm; the pla
 ## Environments
 
 - Local: `pnpm dev` (playground on http://localhost:4321).
-- CI: GitHub Actions `ci.yml` and `e2e.yml` on pull requests.
+- CI: GitHub Actions `ci.yml` and `e2e.yml` on pull requests. `e2e.yml` runs each Playwright project and the Next.js tests side by side. Its last job, `playwright`, passes only when all of them did. `main` requires it and `check`.
 - GitHub Pages: the playground at https://phunkhouse.github.io/subfloor/, deployed by `pages.yml` on every push to `main` (enabled 2026-11-27).
 - npm: `@subfloor/core`, `@subfloor/react`, `@subfloor/astro`. **Not published.**
 
