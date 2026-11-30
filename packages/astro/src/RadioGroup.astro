@@ -17,6 +17,7 @@ export interface RadioOption {
 export type Props = GroupProps & {
   /** The form field's name; it also makes the choices one group. */
   name: string
+  /** Each value only once. */
   options: readonly RadioOption[]
   /** The value chosen at first. */
   value?: string | undefined

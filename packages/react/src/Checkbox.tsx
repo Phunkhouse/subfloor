@@ -8,7 +8,8 @@ import { Toggle, type ToggleInputProps, type ToggleRowProps } from './Toggle'
 export type CheckboxProps = ToggleInputProps & {
   /**
    * Partly ticked, such as for "all" when only some are. Only how it looks and what is read out:
-   * `checked` is still what a form sends. Set by script, so not shown without JavaScript.
+   * `checked` is still what a form sends. Set by script, so not shown without JavaScript. The box
+   * stays partly ticked after a press, also when uncontrolled, until you change this.
    */
   indeterminate?: boolean | undefined
 } & (
@@ -40,7 +41,7 @@ export function Checkbox({
       inputRef={input}
       onChange={(event) => {
         onChange?.(event)
-        renderAgain()
+        if (indeterminate) renderAgain()
       }}
     />
   )

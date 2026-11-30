@@ -90,6 +90,19 @@ export default function ReactChoicesDemo() {
         checked={false}
         indeterminate
       />
+      <Checkbox
+        id="react-mixed-free"
+        label="Always partly ticked, uncontrolled"
+        indeterminate
+      />
+      <Checkbox
+        id="react-linked"
+        label={
+          <>
+            I follow <a href="#rules">the rules</a> here
+          </>
+        }
+      />
 
       <RadioGroup<Plan>
         id="react-plan"

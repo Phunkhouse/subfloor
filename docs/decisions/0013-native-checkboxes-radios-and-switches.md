@@ -30,6 +30,7 @@ A prototype on all five Playwright projects (2026-11-30) showed that a hint insi
 ## Consequences
 
 - Text in a row cannot be selected with the mouse.
+- Radio buttons' ids end in their position, not their value: `aria-describedby` is a list separated by spaces, so a value with a space would break the link to its hint.
 - A checkbox on its own has a touch area larger than its box, so it needs room around it.
 - `:indeterminate` also matches radio buttons while none of their group is chosen, so the CSS uses it only on checkboxes. `:where()` keeps that rule no stronger than the error and disabled rules.
 - Forced colours would remove the drawn marks, so the controls set system colours themselves.

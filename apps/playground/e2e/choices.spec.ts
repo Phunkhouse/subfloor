@@ -165,6 +165,22 @@ test('R-54: a link in a hint opens, and does not change the control', async ({
   }
 })
 
+test('R-54: a link in a label opens too, and the words beside it still press', async ({
+  page,
+}) => {
+  await load(page)
+  const linked = page.locator('#react-linked')
+  await expect(linked).toHaveAccessibleName('I follow the rules here')
+  await page.locator('label[for="react-linked"] a').click()
+  await expect(page).toHaveURL(/#rules$/)
+  await expect(linked).not.toBeChecked()
+  // Not its middle, where the link is.
+  await page
+    .locator('label[for="react-linked"]')
+    .click({ position: { x: 4, y: 12 } })
+  await expect(linked).toBeChecked()
+})
+
 test('R-54: a checkbox on its own has a 44px touch area', async ({ page }) => {
   await load(page)
   const lone = page.locator('#lone')
@@ -303,6 +319,11 @@ test('R-55: in React it follows the parent, also after a press', async ({
   await always.click()
   await expect.poll(() => isMixed(always)).toBe(true)
   await expect(always).not.toBeChecked()
+  // Uncontrolled, the press ticks it, and it still looks partly ticked.
+  const free = page.locator('#react-mixed-free')
+  await free.click()
+  await expect(free).toBeChecked()
+  expect(await isMixed(free)).toBe(true)
 })
 
 test('R-56: React reports each change once; a parent that keeps its value gets it back', async ({

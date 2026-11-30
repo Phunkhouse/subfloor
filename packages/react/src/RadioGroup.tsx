@@ -25,6 +25,7 @@ export interface RadioGroupProps<V extends string = string> extends Omit<
 > {
   /** The group's title and name. */
   label: ReactNode
+  /** Each value only once. */
   options: readonly RadioOption<V>[]
   hint?: ReactNode
   /** What is wrong. While set, the group is `aria-invalid`, whatever you pass. */

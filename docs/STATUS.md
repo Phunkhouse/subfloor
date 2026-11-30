@@ -20,18 +20,19 @@ Owner reviews and merges the PR. Then the agent checks SUB-24's "Done when", and
 
 ## Blockers and open questions
 
-- Found, not fixed, not captured yet: `subfloor eject mobile-nav --adapter react` does not compile on macOS. `MobileNav.tsx` imports `./Dialog`, which there means `dialog.ts`, copied into the same folder. Proposed to the owner.
+- Found, not fixed: `subfloor eject mobile-nav --adapter react` does not compile on macOS. `MobileNav.tsx` imports `./Dialog`, which there means `dialog.ts`, copied into the same folder (SUB-30, Backlog).
 - Owner: is the `@subfloor` npm scope free (O-04)? Confirm the browser support floor (O-03): anchor positioning needs Safari 26. (SUB-2)
 - Manual iPhone check of the scroll lock (steps 1 to 5) not done yet (O-01, O-02; SUB-3).
 - O-07: `MobileNav` with `next/link` not yet tried in a Next.js app (SUB-5).
 
 ## Last verified
 
-- Commands: `pnpm verify` (macOS), `pnpm test:e2e` and `pnpm test:next` (macOS and CI's image).
-- Revision: the code of the commit after `7850943`. They ran on its working tree just before the commit; only this file changed after they started.
+- Commands: `pnpm verify` (macOS), `pnpm test:e2e` and `pnpm test:next` (macOS and CI's image), after following up Claude's review.
+- Revision: the code of the commit after `028f7f5`. They ran on its working tree just before the commit; only this file changed after they started.
 - Working tree: clean after the commit.
-- Result: verify passed (exit 0, 23 unit tests). E2E: 1461 passed, 99 skipped, none flaky, in both. `pnpm test:next`: 50 passed in both. The new tests (`choices.spec.ts`) 5 times in CI's image, 4 workers: 755 passed, 20 skipped.
-- 42 mistakes made on purpose, on desktop Chromium and WebKit: 37 caught at first, 4 not, 1 not applied. After stronger tests and two corrected mistakes, all 42 are caught (two of the 37 were run again).
-- Types, with temporary files: 8 wrong uses are errors (no name, a hint without a label, and so on). Ejected React code of `choice`, `segmented` and `menu` compiles on macOS, apart from CSS type declarations missing in the temporary setup for the first two.
-- Seen in screenshots: the states and layouts in light, dark (states only) and forced colours (Chromium), and in light on mobile WebKit; the gallery cards in Chromium.
+- Result: verify passed (exit 0, 23 unit tests). E2E: 1466 passed, 99 skipped, none flaky, in both. `pnpm test:next`: 50 passed in both.
+- Two of the 42 mistakes were run again after the follow-up, and caught: blocked links (also by the new test of a link in a label) and partly ticked in React, whose line had changed.
+- Before the follow-up, on `028f7f5`: the new tests 5 times in CI's image, 4 workers (755 passed, 20 skipped). 42 mistakes made on purpose, on desktop Chromium and WebKit: 37 caught at first, 4 not, 1 not applied; after stronger tests and two corrected mistakes, all 42 (two of the 37 were run again).
+- Before the follow-up, types, with temporary files: 8 wrong uses are errors. Ejected React code of `choice`, `segmented` and `menu` compiles on macOS, apart from CSS type declarations missing in the temporary setup for the first two.
+- Before the follow-up, seen in screenshots: the states and layouts in light, dark (states only) and forced colours (Chromium), and in light on mobile WebKit; the gallery cards in Chromium.
 - Not run: released Safari, a real phone, a real screen reader, paper or PDF printing, `pnpm verify` in CI's image.
