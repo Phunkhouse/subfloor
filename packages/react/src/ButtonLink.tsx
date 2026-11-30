@@ -22,7 +22,10 @@ interface ButtonLinkBaseProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
    * pending, does the same.
    */
   pending?: boolean | undefined
-  /** Renders the link, e.g. `(props) => <Link {...props} />` for the Next.js router. */
+  /**
+   * Renders the link, e.g. `(props) => <Link {...props} />` for the Next.js router. A function, so
+   * pass it from a client component (`'use client'`), not a Server Component.
+   */
   renderLink?: ((props: ButtonLinkRenderProps) => ReactNode) | undefined
 }
 

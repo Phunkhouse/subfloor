@@ -31,5 +31,7 @@ A read-only survey of the owner's projects (2026-11-29) found a Button with `bus
 - Without JavaScript a button is a plain button: nothing blocks repeat presses. A React `onClick` also cannot run before hydration.
 - `form.submit()` sends no `submit` event, so it cannot be blocked. **Servers must still handle duplicates safely**, for example from two tabs.
 - A listener that a project adds to the window in the capture phase before the core starts still sees the events.
+- A busy button's own click listeners and `onClick` do not run.
+- `setButtonBusy()` takes over from `busyOnSubmit`, so nothing but the script ends the state it sets. `setButtonBusy(button, false)` removes `aria-disabled`, also one the project set itself; React's `busy` gives back the `aria-disabled` passed to it.
 - A long `busyLabel` makes the button wider all the time.
 - In a parent grid with an automatic column (`auto`, or no columns set), a word longer than the parent can make the button wider than it. `minmax(0, 1fr)` on the parent should avoid that (not tested).

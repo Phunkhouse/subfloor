@@ -18,9 +18,16 @@ export const BUSY_ON_SUBMIT_TIMEOUT = 10_000
 const sent = new Map<HTMLElement, number>()
 let listening = false
 
-/** Makes a button busy, or not: it keeps focus, and presses on it are blocked meanwhile. */
+/**
+ * Makes a button busy, or not: it keeps focus, and presses on it are blocked meanwhile, so its own
+ * click listeners do not run. From then on only you end it, also after `busyOnSubmit`. Ending it
+ * removes `aria-disabled`, also one you set yourself.
+ */
 export function setButtonBusy(button: HTMLButtonElement, busy: boolean): void {
   initButtons()
+  // A timer from an earlier submit must not end this state (R-45).
+  window.clearTimeout(sent.get(button))
+  sent.delete(button)
   if (busy) {
     button.setAttribute('aria-busy', 'true')
     button.setAttribute('aria-disabled', 'true')
@@ -28,8 +35,6 @@ export function setButtonBusy(button: HTMLButtonElement, busy: boolean): void {
   }
   button.removeAttribute('aria-busy')
   button.removeAttribute('aria-disabled')
-  window.clearTimeout(sent.get(button))
-  sent.delete(button)
 }
 
 function block(event: Event) {

@@ -13,7 +13,7 @@ import { ButtonContent, type ButtonVariant } from './ButtonContent'
 interface ButtonBaseProps extends ComponentPropsWithRef<'button'> {
   /** `secondary` by default. One `primary` per screen or panel. */
   variant?: ButtonVariant | undefined
-  /** Work in progress: the button keeps focus, and presses and submits with it are blocked. */
+  /** Work in progress: the button keeps focus, and presses (also its `onClick`) and submits with it are blocked. */
   busy?: boolean | undefined
 }
 

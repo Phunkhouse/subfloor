@@ -174,10 +174,11 @@ const custom = `:root {
       and a button to do something.
     </li>
     <li>
-      A busy button keeps focus. The script blocks its presses, and submits that
-      would use it: Enter in a field, or <code>requestSubmit()</code>. Other
-      buttons in the form still work. <code>form.submit()</code> skips the
-      browser's submit event, so it cannot be blocked.
+      A busy button keeps focus. The script blocks its presses, so its own click
+      listeners and <code>onClick</code> do not run, and submits that would use
+      it: Enter in a field, or <code>requestSubmit()</code>. Other buttons in
+      the form still work. <code>form.submit()</code> skips the browser's submit
+      event, so it cannot be blocked.
     </li>
     <li>
       Say what is happening with <code>busyLabel</code>. It does not change the
@@ -191,9 +192,14 @@ const custom = `:root {
       comes back to the page, or after 10 seconds, because a download does not
       leave the page. Set another time in milliseconds. If your script handles
       the form, use <code>setButtonBusy()</code>, or <code>busy</code> in React.
+      After you call <code>setButtonBusy(button, true)</code>, only you end the
+      busy state. Ending it removes <code>aria-disabled</code>, also one you set
+      yourself.
     </li>
     <li>
-      A loading link only shows that it is loading. Its clicks still work.
+      A loading link only shows that it is loading. Its clicks still work. In
+      Next.js, pass <code>renderLink</code> from a client component: a Server
+      Component cannot pass a function.
     </li>
     <li>
       This cannot stop every duplicate, such as one from another tab. Make the

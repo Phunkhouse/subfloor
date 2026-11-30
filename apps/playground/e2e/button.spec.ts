@@ -1,3 +1,4 @@
+import { join } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
 // Button and ButtonLink: requirements R-42 to R-47 in docs/SPEC.md (no-JS in no-js.spec.ts;
@@ -402,6 +403,79 @@ test('R-45: a page shown again as it was gets its button back', async ({
   expect(await isBusy(send)).toBe(true)
   await show(true)
   expect(await isBusy(send)).toBe(false)
+})
+
+test('R-45: in plain HTML, an older timer never ends a newer busy state', async ({
+  page,
+}) => {
+  await page.route('**/plain-button.html', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: `<!doctype html><title>Plain</title>
+        <iframe name="away"></iframe>
+        <form target="away" action="/button/">
+          <button id="send" class="sf-button" data-sf-busy-on-submit>Send</button>
+        </form>
+        <script type="module">
+          import * as core from '/core-ui.js'
+          core.initButtons()
+          window.core = core
+        </script>`,
+    }),
+  )
+  await page.route('**/core-ui.js', (route) =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      path: join(import.meta.dirname, '../../../packages/core/dist/ui.js'),
+    }),
+  )
+  // Timers of 10 seconds by id, as the browser keeps them, run by hand.
+  await page.addInitScript(() => {
+    const { setTimeout: set, clearTimeout: clear } = window
+    const timers = new Map<number, () => void>()
+    let id = 1_000_000
+    Object.assign(window, {
+      timers,
+      setTimeout: (run: () => void, ms?: number) =>
+        ms === 10_000 ? (timers.set(++id, run), id) : set(run, ms),
+      clearTimeout: (timer?: number) => {
+        if (!timers.delete(timer ?? 0)) clear(timer)
+      },
+    })
+  })
+  await page.goto('/plain-button.html')
+  await page.waitForFunction(() => 'core' in window)
+  const result = await page.evaluate(() => {
+    const { core, timers } = window as unknown as {
+      core: { setButtonBusy(button: HTMLButtonElement, busy: boolean): void }
+      timers: Map<number, () => void>
+    }
+    const button = document.querySelector<HTMLButtonElement>('#send')!
+    const busy = () => button.getAttribute('aria-busy') === 'true'
+    const submit = () => button.form!.requestSubmit(button)
+
+    // A script takes over after the submit: only the script ends it.
+    submit()
+    const started = busy() && timers.size === 1
+    core.setButtonBusy(button, true)
+    for (const run of [...timers.values()]) run()
+    const keptByScript = busy()
+    core.setButtonBusy(button, false)
+    timers.clear()
+
+    // Sent, made usable without the core, and sent again: only the last timer is left.
+    submit()
+    for (const name of ['aria-busy', 'aria-disabled'])
+      button.removeAttribute(name)
+    submit()
+    return { started, keptByScript, waiting: timers.size, busyAgain: busy() }
+  })
+  expect(result).toEqual({
+    started: true,
+    keptByScript: true,
+    waiting: 1,
+    busyAgain: true,
+  })
 })
 
 test('R-45: not for a form that script handles, or one that closes its dialog', async ({
