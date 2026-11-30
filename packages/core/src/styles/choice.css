@@ -1,0 +1,281 @@
+/*
+ * Choice: checkboxes, radio buttons and switches, and groups of them. Native inputs, drawn by the
+ * kit. Markup: see the playground's Checkbox, radio and switch page. Requirements: docs/SPEC.md
+ * (R-53 to R-58), decision 0013. The hint and error are the field's (field.css).
+ */
+@layer subfloor {
+  .sf-choice-group {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--sf-color-text);
+  }
+
+  .sf-choice-group__label {
+    padding: 0;
+    font-weight: var(--sf-title-weight);
+    overflow-wrap: anywhere;
+  }
+
+  /* The row. All of it can be pressed (R-54): the label's `::before` covers it. Isolated, so the
+     parts above that cover are above nothing else on the page. */
+  .sf-choice {
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--sf-choice-gap);
+    align-content: start;
+    min-width: 0;
+    min-height: var(--sf-touch-target);
+    padding-block: max(0px, (var(--sf-touch-target) - 1lh) / 2);
+    color: var(--sf-color-text);
+    line-height: 1.5;
+  }
+
+  .sf-choice__label {
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+
+  .sf-choice__label::before {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  .sf-choice > :is(.sf-field__hint, .sf-field__error) {
+    grid-column: 2;
+  }
+
+  /* Links in a label or hint are above the cover, and open instead. */
+  .sf-choice :is(a, button) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .sf-choice__input {
+    --_height: var(--sf-choice-size);
+    --_border: var(--sf-choice-border-width);
+    --_edge: var(--sf-choice-border-color);
+    --_bg: var(--sf-choice-bg);
+    --_mark: var(--sf-choice-checked-color);
+    --_error: 0 0 transparent;
+    --_hover: 0 0 transparent;
+
+    position: relative;
+    box-sizing: border-box;
+    display: inline-grid;
+    flex: none;
+    place-content: center;
+    width: var(--sf-choice-size);
+    height: var(--_height);
+    margin: 0;
+    padding: 0;
+    border: var(--_border) solid var(--_edge);
+    border-radius: var(--sf-radius-choice);
+    appearance: none;
+    background: var(--_bg);
+    box-shadow: var(--_error), var(--_hover);
+    cursor: pointer;
+    font: inherit;
+    /* Printed too: without its background, a ticked box would look empty. */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* In a row, level with the first line of its label, whatever their sizes. */
+  .sf-choice > .sf-choice__input {
+    z-index: 1;
+    margin-block: calc((1lh - var(--_height)) / 2);
+    line-height: inherit;
+  }
+
+  /* On its own, the touch area is larger than the box (R-54). */
+  .sf-choice__input::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--sf-touch-target);
+    height: var(--sf-touch-target);
+    content: '';
+    transform: translate(-50%, -50%);
+  }
+
+  .sf-choice > .sf-choice__input::after {
+    content: none;
+  }
+
+  /* The mark: a tick, or a line when partly ticked. */
+  .sf-choice__input::before {
+    width: calc(var(--sf-choice-size) * 0.6);
+    height: calc(var(--sf-choice-size) * 0.6);
+    background: var(--_mark);
+    clip-path: polygon(14% 44%, 0 59%, 40% 100%, 100% 22%, 86% 8%, 40% 70%);
+    content: '';
+    visibility: hidden;
+  }
+
+  /* Only a checkbox: `:indeterminate` also matches radio buttons while none is chosen. `:where()`
+     keeps this no stronger than the error and disabled rules below. */
+  .sf-choice__input:is(:checked, :where([type='checkbox']):indeterminate) {
+    --_edge: var(--sf-choice-checked-bg);
+    --_bg: var(--sf-choice-checked-bg);
+  }
+
+  .sf-choice__input:is(
+      :checked,
+      :where([type='checkbox']):indeterminate
+    )::before {
+    visibility: visible;
+  }
+
+  .sf-choice__input[type='checkbox']:indeterminate::before {
+    clip-path: inset(40% 8%);
+  }
+
+  .sf-choice__input[type='radio'] {
+    --_bg: var(--sf-choice-bg);
+    --_mark: var(--sf-choice-checked-bg);
+
+    border-radius: 50%;
+  }
+
+  .sf-choice__input[type='radio']:checked {
+    --_bg: var(--sf-choice-bg);
+  }
+
+  .sf-choice__input[type='radio']::before {
+    width: calc(var(--sf-choice-size) * 0.5);
+    height: calc(var(--sf-choice-size) * 0.5);
+    border-radius: 50%;
+    clip-path: none;
+  }
+
+  /* Off and on differ by the knob's place, not only by colour (R-58). */
+  .sf-choice__input[role='switch'] {
+    --_height: var(--sf-switch-height);
+    --_travel: calc(var(--sf-switch-width) - var(--sf-switch-height));
+
+    place-content: center start;
+    width: var(--sf-switch-width);
+    padding: 2px;
+    border-radius: calc(var(--sf-switch-height) / 2);
+  }
+
+  .sf-choice__input[role='switch']:not(:checked) {
+    --_mark: var(--_edge);
+  }
+
+  .sf-choice__input[role='switch']::before {
+    width: calc(var(--sf-switch-height) - 2 * var(--_border) - 4px);
+    height: calc(var(--sf-switch-height) - 2 * var(--_border) - 4px);
+    border-radius: 50%;
+    clip-path: none;
+    transition: transform var(--sf-duration-exit) var(--sf-ease-enter);
+    visibility: visible;
+  }
+
+  .sf-choice__input[role='switch']:checked::before {
+    transform: translateX(var(--_travel));
+  }
+
+  .sf-choice__input[role='switch']:checked:dir(rtl)::before {
+    transform: translateX(calc(-1 * var(--_travel)));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sf-choice__input[role='switch']::before {
+      transition: none;
+    }
+  }
+
+  @media (hover: hover) {
+    :is(.sf-choice:hover > .sf-choice__input, .sf-choice__input:hover):not(
+      :disabled
+    ) {
+      --_hover: 0 0 0 4px var(--sf-color-hover);
+    }
+  }
+
+  .sf-choice__input:is(:focus-visible, [data-sf-focus]) {
+    outline: 2px solid var(--sf-color-focus);
+    outline-offset: 2px;
+  }
+
+  /* Never colour alone: a thicker edge too, and the error's words (R-58). A group with an error
+     marks all its controls. */
+  .sf-choice__input[aria-invalid='true'],
+  .sf-choice-group[data-invalid] .sf-choice__input {
+    --_edge: var(--sf-color-danger);
+    --_error: inset 0 0 0 1px var(--sf-color-danger);
+  }
+
+  .sf-choice__input:disabled {
+    border-style: dashed;
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .sf-choice__input:disabled ~ .sf-choice__label {
+    color: var(--sf-color-muted);
+    cursor: not-allowed;
+  }
+
+  /* Forced colours would drop the drawn marks, so they get system colours of their own. */
+  @media (forced-colors: active) {
+    .sf-choice__input {
+      --_edge: CanvasText;
+      --_bg: Canvas;
+      --_mark: HighlightText;
+
+      forced-color-adjust: none;
+    }
+
+    .sf-choice__input:is(:checked, :where([type='checkbox']):indeterminate) {
+      --_edge: Highlight;
+      --_bg: Highlight;
+    }
+
+    .sf-choice__input[type='radio'] {
+      --_bg: Canvas;
+      --_mark: Highlight;
+    }
+
+    .sf-choice__input[type='radio']:checked {
+      --_bg: Canvas;
+    }
+
+    .sf-choice__input:is(:focus-visible, [data-sf-focus]) {
+      outline-color: CanvasText;
+    }
+
+    /* Shadows are still drawn here, but the system has no colour for an error or a hover. */
+    .sf-choice__input[aria-invalid='true'],
+    .sf-choice-group[data-invalid] .sf-choice__input {
+      --_border: 3px;
+      --_edge: CanvasText;
+      --_error: 0 0 transparent;
+    }
+
+    :is(.sf-choice:hover > .sf-choice__input, .sf-choice__input:hover):not(
+      :disabled
+    ) {
+      --_hover: 0 0 0 2px Highlight;
+    }
+
+    .sf-choice__input:disabled {
+      --_edge: GrayText;
+      --_mark: GrayText;
+      --_bg: Canvas;
+
+      opacity: 1;
+    }
+
+    .sf-choice__input:disabled ~ .sf-choice__label {
+      color: GrayText;
+    }
+  }
+}

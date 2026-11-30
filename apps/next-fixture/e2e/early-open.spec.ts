@@ -122,3 +122,21 @@ test('R-36: a Segmented choice made before React is reported once', async ({
   await expect(page.locator('#log')).toHaveText('compact')
   await expect(compact).toBeChecked()
 })
+
+for (const [id, line, kept] of [
+  ['ticked', 'ticked true', true],
+  ['unticked', 'unticked true', false],
+  ['switch', 'switch true', true],
+  ['plan-1', 'plan pro', true],
+] as const) {
+  test(`R-56: ${id}: a change made before React is reported once, and shows what the parent wants`, async ({
+    page,
+  }) => {
+    const hydrate = await holdScripts(page)
+    const input = page.locator(`#${id}`)
+    await input.evaluate((el: HTMLInputElement) => el.click())
+    await hydrate()
+    await expect(page.locator('#log')).toHaveText(line)
+    await expect(input).toBeChecked({ checked: kept })
+  })
+}

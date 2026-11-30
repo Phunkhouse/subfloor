@@ -1,0 +1,87 @@
+---
+/**
+ * The native checkbox of Checkbox and Switch (decision 0013), in a row with its label, hint and
+ * error if it has a label: the @subfloor/core choice markup. Not exported from the package.
+ */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/field.css'
+import '@subfloor/core/styles/choice.css'
+import type { HTMLAttributes } from 'astro/types'
+
+export interface RowProps {
+  id: string
+  /** The control's name. */
+  label: string
+  /** A quiet line under the label: its description. For links, use the `hint` slot instead. */
+  hint?: string | undefined
+  /** What is wrong. While set, the control is `aria-invalid`, whatever you pass. */
+  error?: string | undefined
+  /** Classes for the row (`class` goes to the input). */
+  fieldClass?: string | undefined
+}
+
+export type InputProps = Omit<
+  HTMLAttributes<'input'>,
+  'type' | 'role' | keyof RowProps
+>
+
+export type Props = InputProps &
+  Partial<RowProps> & {
+    role?: 'switch' | undefined
+    'data-sf-indeterminate'?: '' | undefined
+  }
+
+const {
+  id,
+  label,
+  hint,
+  error,
+  fieldClass,
+  role,
+  class: className,
+  'aria-describedby': describedBy,
+  'aria-invalid': invalid,
+  ...rest
+} = Astro.props
+// Rendered first: Checkbox and Switch always pass the slot on, also when it is empty.
+const slot = Astro.slots.has('hint')
+  ? (await Astro.slots.render('hint')).trim()
+  : ''
+const hasHint = Boolean(label && (slot || hint))
+const described = [
+  hasHint && `${id}-hint`,
+  label && error && `${id}-error`,
+  describedBy,
+]
+  .filter(Boolean)
+  .join(' ')
+const attributes = {
+  ...rest,
+  id,
+  type: 'checkbox',
+  role,
+  'aria-describedby': described || undefined,
+  'aria-invalid': error ? 'true' : invalid,
+} as const
+---
+
+{label ? (
+  <div class:list={['sf-choice', fieldClass]}>
+    <input {...attributes} class:list={['sf-choice__input', className]} />
+    <label class="sf-choice__label" for={id}>
+      {label}
+    </label>
+    {hasHint && (
+      <p class="sf-field__hint" id={`${id}-hint`}>
+        {slot ? <Fragment set:html={slot} /> : hint}
+      </p>
+    )}
+    {error && (
+      <p class="sf-field__error" id={`${id}-error`} role="alert">
+        {error}
+      </p>
+    )}
+  </div>
+) : (
+  <input {...attributes} class:list={['sf-choice__input', className]} />
+)}

@@ -1,0 +1,39 @@
+---
+/**
+ * A native checkbox (decision 0013). It works without JavaScript; the script only makes it partly
+ * ticked. Native attributes go to the `<input>`. Slot `hint`: a hint with links.
+ */
+import Choice, { type InputProps, type RowProps } from './Choice.astro'
+
+/** Without a visible label, a checkbox needs a name of its own, and has no hint or error. */
+export type Props = InputProps & {
+  /**
+   * Partly ticked at first, such as for "all" when only some are. Only how it looks and what is
+   * read out: `checked` is still what a form sends. Later, use the core's `setIndeterminate()`.
+   */
+  indeterminate?: boolean | undefined
+} & (
+    | RowProps
+    | {
+        id?: string | undefined
+        label?: undefined
+        'aria-label': string
+        hint?: undefined
+        error?: undefined
+        fieldClass?: undefined
+      }
+  )
+
+const { indeterminate = false, ...rest } = Astro.props
+---
+
+<Choice {...rest} data-sf-indeterminate={indeterminate ? '' : undefined}>
+  <slot name="hint" slot="hint" />
+</Choice>
+
+<script>
+  import { initChoices } from '@subfloor/core'
+
+  initChoices()
+  document.addEventListener('astro:page-load', () => initChoices())
+</script>
