@@ -23,6 +23,7 @@ Approving a plan does not confirm an assumption: it stays open until the owner c
 | O-02 | Body pinning stops touch scrolling in iOS Safari as it did in Kultomat. | R-01 | Same manual check on an iPhone |
 | O-03 | Browser support floor Safari/iOS 17.4+, last two Chromium and Firefox. | `@starting-style`, `:has()`, `dvh`, `:modal` usage | Owner, against the consuming projects' audiences |
 | O-04 | The `@subfloor` npm scope is free. | Package names | Owner, on npmjs.com before the first publish |
+| O-09 | In iOS Safari, the styles of `date` and `time` fields keep them inside their place, as tall as other fields, with the text at the start; the clear button of a search field works, keeps focus in it, and is the only one. | R-60, R-61, decision 0014 | Owner's check on a real iPhone ([design](design/README.md#manual-check-on-a-phone), step 7; SUB-27) |
 | O-07 | `MobileNav` with `renderLink={(p) => <Link {...p} />}` behaves in the Next.js App Router as with the `pushState` stand-in: one `navigate` close, the new page at the top, focus on the toggle. | R-11, R-14 | Adopting it in a Next.js project (Kultomat or Systerna) and checking those three (SUB-5) |
 
 ## Disproved

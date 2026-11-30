@@ -131,24 +131,40 @@ export const COMPONENTS = {
       'src/ButtonLink.astro',
     ],
   },
-  // Form fields are markup and CSS only: no core module, so no `entry`.
+  // Select and TextArea are markup and CSS only: no core module, so no `entry`.
   select: {
     core: [
       'src/styles/field.css',
       'src/styles/select.css',
       'src/styles/caret.css',
     ],
-    react: ['src/Field.tsx', 'src/Select.tsx'],
+    react: [
+      'src/useEarlyChange.ts',
+      'src/useFieldValue.ts',
+      'src/Field.tsx',
+      'src/Select.tsx',
+    ],
     astro: ['src/Field.astro', 'src/Select.astro'],
   },
   'text-field': {
-    core: ['src/styles/field.css'],
-    react: ['src/Field.tsx', 'src/TextField.tsx'],
-    astro: ['src/Field.astro', 'src/TextField.astro'],
+    entry: './clear-button',
+    core: ['src/clear-button.ts', 'src/styles/field.css'],
+    react: [
+      'src/useEarlyChange.ts',
+      'src/useFieldValue.ts',
+      'src/Field.tsx',
+      'src/TextField.tsx',
+    ],
+    astro: ['src/Field.astro', 'src/ClearButton.astro', 'src/TextField.astro'],
   },
   'text-area': {
     core: ['src/styles/field.css'],
-    react: ['src/Field.tsx', 'src/TextArea.tsx'],
+    react: [
+      'src/useEarlyChange.ts',
+      'src/useFieldValue.ts',
+      'src/Field.tsx',
+      'src/TextArea.tsx',
+    ],
     astro: ['src/Field.astro', 'src/TextArea.astro'],
   },
 }

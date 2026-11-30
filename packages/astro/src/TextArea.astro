@@ -5,7 +5,7 @@
 import type { ComponentProps, HTMLAttributes } from 'astro/types'
 import Field from './Field.astro'
 
-type FieldProps = ComponentProps<typeof Field>
+type FieldProps = Omit<ComponentProps<typeof Field>, 'suffix' | 'short'>
 
 export type Props = FieldProps &
   Omit<HTMLAttributes<'textarea'>, keyof FieldProps | 'value'> & {
@@ -16,6 +16,7 @@ export type Props = FieldProps &
 const {
   id,
   label,
+  hideLabel,
   hint,
   error,
   fieldClass,
@@ -31,7 +32,14 @@ const described = [hint && `${id}-hint`, error && `${id}-error`, describedBy]
   .join(' ')
 ---
 
-<Field id={id} label={label} hint={hint} error={error} fieldClass={fieldClass}>
+<Field
+  id={id}
+  label={label}
+  hideLabel={hideLabel}
+  hint={hint}
+  error={error}
+  fieldClass={fieldClass}
+>
   <textarea
     {...rest}
     rows={rows}

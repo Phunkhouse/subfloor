@@ -8,6 +8,11 @@ import { useId, type ReactNode } from 'react'
 export interface FieldProps {
   /** The control's name. */
   label: ReactNode
+  /**
+   * Hides the label on screen; it is still the name. Only where its purpose is clear without it: a
+   * placeholder does not replace a label, as it goes once there is text.
+   */
+  hideLabel?: boolean | undefined
   /** A quiet line under the label: what to enter, or why. */
   hint?: ReactNode
   /**
@@ -34,26 +39,49 @@ interface ControlProps {
  */
 export function Field({
   label,
+  hideLabel = false,
   hint,
   error,
   fieldClassName,
+  suffix,
+  short = false,
   control,
   children,
 }: FieldProps & {
+  /** TextField's own. */
+  suffix?: ReactNode
+  short?: boolean | undefined
   control: ControlProps
   children: (attributes: ControlProps & { id: string }) => ReactNode
 }) {
   const autoId = useId()
   const id = control.id ?? `sf${autoId.replaceAll(':', '')}`
   const hintId = hint ? `${id}-hint` : undefined
+  const suffixId = suffix ? `${id}-suffix` : undefined
   const errorId = error ? `${id}-error` : undefined
-  const describedBy = [hintId, errorId, control['aria-describedby']]
+  // In the order they are shown.
+  const describedBy = [hintId, suffixId, errorId, control['aria-describedby']]
     .filter(Boolean)
     .join(' ')
+  const controlNode = children({
+    id,
+    className: control.className
+      ? `sf-field__control ${control.className}`
+      : 'sf-field__control',
+    'aria-describedby': describedBy || undefined,
+    'aria-invalid': error ? true : control['aria-invalid'],
+  })
 
   return (
-    <div className={fieldClassName ? `sf-field ${fieldClassName}` : 'sf-field'}>
-      <label className="sf-field__label" htmlFor={id}>
+    <div
+      className={fieldClassName ? `sf-field ${fieldClassName}` : 'sf-field'}
+      data-short={short ? '' : undefined}
+    >
+      <label
+        className="sf-field__label"
+        htmlFor={id}
+        data-hidden={hideLabel ? '' : undefined}
+      >
         {label}
       </label>
       {hint ? (
@@ -61,14 +89,16 @@ export function Field({
           {hint}
         </p>
       ) : null}
-      {children({
-        id,
-        className: control.className
-          ? `sf-field__control ${control.className}`
-          : 'sf-field__control',
-        'aria-describedby': describedBy || undefined,
-        'aria-invalid': error ? true : control['aria-invalid'],
-      })}
+      {suffix ? (
+        <div className="sf-field__row">
+          {controlNode}
+          <span className="sf-field__suffix" id={suffixId}>
+            {suffix}
+          </span>
+        </div>
+      ) : (
+        controlNode
+      )}
       {error ? (
         <p className="sf-field__error" id={errorId} role="alert">
           {error}

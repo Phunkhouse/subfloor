@@ -64,6 +64,8 @@
     --sf-field-font-size: 1rem;
     --sf-field-gap: var(--sf-space-1);
     --sf-field-padding: var(--sf-space-3);
+    --sf-field-short-width: 6rem;
+    --sf-field-suffix-gap: var(--sf-space-2);
     --sf-caret-size: 1rem;
     --sf-caret-gap: var(--sf-space-2);
     --sf-caret-color: currentcolor;

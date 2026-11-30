@@ -230,3 +230,17 @@ test('choices: rows, links and the form work; partly ticked shows as not ticked'
   await page.locator('#submit').click()
   await expect(page).toHaveURL(/\?terms=on&days=mon&days=tue&plan=pro$/)
 })
+
+test('text fields: no clear button that does nothing; search, date, time and a suffix are sent', async ({
+  page,
+}) => {
+  await page.goto('/form-fields/')
+  await expect(page.locator('#search-plain + .sf-field__clear')).toBeHidden()
+  await page.locator('#search').fill('carrots')
+  await page.locator('#date').fill('2026-12-24')
+  await expect(page.locator('#budget')).toHaveAccessibleDescription(/Kč/)
+  await page.locator('#kinds-submit').click()
+  await expect(page).toHaveURL(
+    /\?q=carrots&date=2026-12-24&time=14%3A30&budget=12O0$/,
+  )
+})

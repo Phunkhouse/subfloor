@@ -11,6 +11,11 @@ export interface Props {
   /** The control's id; the hint's and error's ids come from it. */
   id: string
   label: string
+  /**
+   * Hides the label on screen; it is still the name. Only where its purpose is clear without it: a
+   * placeholder does not replace a label, as it goes once there is text.
+   */
+  hideLabel?: boolean | undefined
   /** A quiet line under the label: what to enter, or why. */
   hint?: string | undefined
   /**
@@ -20,13 +25,32 @@ export interface Props {
   error?: string | undefined
   /** Classes for the wrapper (`class` goes to the control). */
   fieldClass?: string | undefined
+  /** Text beside the control, such as a unit. It also describes the control. TextField only. */
+  suffix?: string | undefined
+  /**
+   * A short control, `--sf-field-short-width` (6rem) wide, for a few characters. TextField only.
+   */
+  short?: boolean | undefined
 }
 
-const { id, label, hint, error, fieldClass } = Astro.props
+const {
+  id,
+  label,
+  hideLabel = false,
+  hint,
+  error,
+  fieldClass,
+  suffix,
+  short = false,
+} = Astro.props
 ---
 
-<div class:list={['sf-field', fieldClass]}>
-  <label class="sf-field__label" for={id}>
+<div class:list={['sf-field', fieldClass]} data-short={short ? '' : undefined}>
+  <label
+    class="sf-field__label"
+    for={id}
+    data-hidden={hideLabel ? '' : undefined}
+  >
     {label}
   </label>
   {hint && (
@@ -34,7 +58,16 @@ const { id, label, hint, error, fieldClass } = Astro.props
       {hint}
     </p>
   )}
-  <slot />
+  {suffix ? (
+    <div class="sf-field__row">
+      <slot />
+      <span class="sf-field__suffix" id={`${id}-suffix`}>
+        {suffix}
+      </span>
+    </div>
+  ) : (
+    <slot />
+  )}
   {error && (
     <p class="sf-field__error" id={`${id}-error`} role="alert">
       {error}

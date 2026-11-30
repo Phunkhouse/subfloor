@@ -5,6 +5,7 @@ import '@subfloor/core/styles/caret.css'
 import '@subfloor/core/styles/select.css'
 import type { ComponentPropsWithRef } from 'react'
 import { Field, type FieldProps } from './Field'
+import { useFieldValue, type ValueChangeProps } from './useFieldValue'
 
 export interface SelectOption {
   value: string
@@ -16,6 +17,7 @@ export interface SelectOption {
 export interface SelectProps
   extends
     FieldProps,
+    ValueChangeProps,
     Omit<
       ComponentPropsWithRef<'select'>,
       keyof FieldProps | 'multiple' | 'size'
@@ -30,16 +32,26 @@ export interface SelectProps
  */
 export function Select({
   label,
+  hideLabel,
   hint,
   error,
   fieldClassName,
   options = [],
   children,
+  onValueChange,
   ...select
 }: SelectProps) {
+  const changes = useFieldValue<HTMLSelectElement>({
+    ref: select.ref,
+    value: select.value,
+    defaultValue: select.defaultValue,
+    onChange: select.onChange,
+    onValueChange,
+  })
   return (
     <Field
       label={label}
+      hideLabel={hideLabel}
       hint={hint}
       error={error}
       fieldClassName={fieldClassName}
@@ -50,6 +62,7 @@ export function Select({
           <select
             {...select}
             {...attributes}
+            {...changes}
             className={`sf-select__control ${attributes.className}`}
           >
             {options.map((option) => (

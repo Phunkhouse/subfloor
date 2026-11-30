@@ -8,7 +8,10 @@ import {
   Popover,
   RadioGroup,
   Segmented,
+  Select,
   Switch,
+  TextArea,
+  TextField,
 } from '@subfloor/react'
 import { useState } from 'react'
 
@@ -23,6 +26,8 @@ export function EarlyDemo({ startOpen }: { startOpen: boolean }) {
   const [controlled, setControlled] = useState(false)
   const [removed, setRemoved] = useState(false)
   const [ticked, setTicked] = useState(false)
+  const [query, setQuery] = useState('')
+  const [unit, setUnit] = useState('kg')
   const add = (line: string) => setLog((all) => [...all, line])
 
   return (
@@ -131,6 +136,41 @@ export function EarlyDemo({ startOpen }: { startOpen: boolean }) {
         id="nav"
         links={[{ href: '/plain', label: 'Plain' }]}
         onOpenChange={record('nav')}
+      />
+      {/* Last: above `#elsewhere`, they would push it under Next.js's development badge. */}
+      <TextField
+        id="query"
+        type="search"
+        label="Controlled search"
+        value={query}
+        onValueChange={(next) => {
+          add(`query ${next}`)
+          setQuery(next)
+        }}
+      />
+      <TextField
+        id="kept"
+        label="Held by its parent"
+        value=""
+        onValueChange={(next) => add(`kept ${next}`)}
+      />
+      <TextArea
+        id="note"
+        label="Uncontrolled"
+        onValueChange={(next) => add(`note ${next}`)}
+      />
+      <Select
+        id="unit"
+        label="Unit"
+        value={unit}
+        onValueChange={(next) => {
+          add(`unit ${next}`)
+          setUnit(next)
+        }}
+        options={[
+          { value: 'kg', label: 'Kilograms' },
+          { value: 'pcs', label: 'Pieces' },
+        ]}
       />
     </>
   )

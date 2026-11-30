@@ -355,7 +355,7 @@ main .lead {
 /* Scoped to the demos: a global `button` rule would also restyle the kit's close button,
    because unlayered CSS beats @layer subfloor (that is the point of the layer). */
 :where(.demo, .sf-dialog__footer, .clip-box, .edge-row)
-  button:not(.sf-menu__item, .sf-button) {
+  button:not(.sf-menu__item, .sf-button, .sf-field__clear) {
   min-height: 44px;
   padding: 0.5rem 1.125rem;
   border: 1px solid var(--site-edge);
@@ -405,17 +405,23 @@ main .lead {
 }
 
 :where(.demo, .sf-dialog__footer, .clip-box, .edge-row)
-  button:is(.primary, .danger, .accent):not(.sf-menu__item, .sf-button) {
+  button:is(.primary, .danger, .accent):not(
+    .sf-menu__item,
+    .sf-button,
+    .sf-field__clear
+  ) {
   border-color: transparent;
   background: var(--sf-color-text);
   color: var(--sf-color-surface);
 }
 
-.sf-dialog__footer button.danger:not(.sf-menu__item, .sf-button) {
+.sf-dialog__footer
+  button.danger:not(.sf-menu__item, .sf-button, .sf-field__clear) {
   background: var(--sf-color-danger);
 }
 
-.sf-dialog__footer button.accent:not(.sf-menu__item, .sf-button) {
+.sf-dialog__footer
+  button.accent:not(.sf-menu__item, .sf-button, .sf-field__clear) {
   background: var(--site-accent);
 }
 

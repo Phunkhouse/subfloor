@@ -95,6 +95,11 @@ const pages = [
     what: 'a server component',
     styles: ['sf-field', 'sf-choice'],
   },
+  {
+    path: '/fields',
+    what: 'a server component',
+    styles: ['sf-field'],
+  },
 ]
 for (const { path, what, styles } of pages) {
   test(`${path} (${what}) loads only the styles it uses`, async ({ page }) => {
