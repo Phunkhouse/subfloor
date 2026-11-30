@@ -78,7 +78,8 @@ const markup = `<div class="sf-field">
   <p class="sf-field__error" id="group-error" role="alert">Choose a group.</p>
 </div>
 
-<!-- Search. The label is hidden on screen. Without a placeholder of your own, use a space. -->
+<!-- Search. The label is hidden on screen. Keep the placeholder, a space if you have none:
+     without the attribute, the clear button also shows while the field is empty. -->
 <div class="sf-field">
   <label class="sf-field__label" for="q" data-hidden>Find a service</label>
   <div class="sf-field__search">
@@ -356,8 +357,10 @@ const custom = `:root {
       A search field has a clear button while it has text that can be changed.
       It empties the field, sends <code>input</code> and <code>change</code>,
       and gives focus back. Name it with <code>clearLabel</code>. It replaces
-      the browser’s own button, which only some browsers have. Escape stays the
-      browser’s: some clear the field with it.
+      the browser’s own button, which only some browsers have. In plain HTML,
+      give the field a <code>placeholder</code>, a space if you have none, or
+      the button also shows while it is empty. React and Astro do this for you.
+      Escape stays the browser’s: some clear the field with it.
     </li>
     <li>
       Date and time fields are the browser’s own: it decides their format, icon

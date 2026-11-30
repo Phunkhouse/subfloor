@@ -27,8 +27,9 @@ Owner reviews and merges the PR, and checks the date, time and search fields on 
 
 ## Last verified
 
+- **Claude's review followed up** in the commit after `27e5bfb`: only the SPEC, the changeset, this file and text on the Form fields page changed, no component, script, style or test. On that tree, before this file was updated, on macOS: `pnpm verify` passed (34 unit tests), and `text-field`, `form-fields`, `inline-spaces`, `no-js` and `site` specs passed on all five projects (491 passed, 64 skipped). Not run again: everything below, which is for `27e5bfb`.
 - Commands: `pnpm verify` (macOS), `pnpm test:e2e` and `pnpm test:next` (macOS and CI's image).
-- Revision: the code of the commit after `d25a211`. They ran on its working tree just before the commit; only this file changed after they started.
+- Revision: `27e5bfb`, the first commit after `d25a211`. They ran on its working tree just before the commit; only this file changed after they started.
 - Working tree: clean after the commit.
 - Result: verify passed (exit 0, 34 unit tests). E2E: 1618 passed, 102 skipped, none flaky, in both. `pnpm test:next`: 60 passed in both.
 - The new tests (`text-field.spec.ts`) in CI's image, on the same code: 10 times with 4 workers, 1470 passed, 30 skipped; 5 times with 12 workers, 735 passed, 15 skipped. An earlier run with 12 workers, on a busy machine, had 26 failures: timeouts, or the page or React not ready in 5 s, and no wrong value.
