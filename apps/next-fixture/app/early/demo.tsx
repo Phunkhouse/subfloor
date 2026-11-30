@@ -1,6 +1,15 @@
 'use client'
 
-import { Menu, MobileNav, Modal, Popover, Segmented } from '@subfloor/react'
+import {
+  Checkbox,
+  Menu,
+  MobileNav,
+  Modal,
+  Popover,
+  RadioGroup,
+  Segmented,
+  Switch,
+} from '@subfloor/react'
 import { useState } from 'react'
 
 /** Can all be opened before React hydrates; `startOpen` renders them already open in React. */
@@ -13,6 +22,8 @@ export function EarlyDemo({ startOpen }: { startOpen: boolean }) {
     ])
   const [controlled, setControlled] = useState(false)
   const [removed, setRemoved] = useState(false)
+  const [ticked, setTicked] = useState(false)
+  const add = (line: string) => setLog((all) => [...all, line])
 
   return (
     <>
@@ -66,6 +77,36 @@ export function EarlyDemo({ startOpen }: { startOpen: boolean }) {
         options={[
           { value: 'cosy', label: 'Cosy' },
           { value: 'compact', label: 'Compact' },
+        ]}
+      />
+      <Checkbox
+        id="ticked"
+        label="Controlled"
+        checked={ticked}
+        onCheckedChange={(next) => {
+          add(`ticked ${next}`)
+          setTicked(next)
+        }}
+      />
+      <Checkbox
+        id="unticked"
+        label="Held by its parent"
+        checked={false}
+        onCheckedChange={(next) => add(`unticked ${next}`)}
+      />
+      <Switch
+        id="switch"
+        label="Uncontrolled"
+        onCheckedChange={(next) => add(`switch ${next}`)}
+      />
+      <RadioGroup
+        id="plan"
+        label="Plan"
+        defaultValue="free"
+        onValueChange={(value) => add(`plan ${value}`)}
+        options={[
+          { value: 'free', label: 'Free' },
+          { value: 'pro', label: 'Pro' },
         ]}
       />
       <button

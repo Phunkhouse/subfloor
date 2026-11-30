@@ -1,0 +1,13 @@
+---
+/**
+ * Checkboxes that belong together, in a native `<fieldset>` (decision 0013). `disabled` disables
+ * all of them. Browsers cannot require "at least one": your project checks that and sets `error`.
+ */
+import ChoiceGroup, { type GroupProps } from './ChoiceGroup.astro'
+
+export type Props = GroupProps
+---
+
+<ChoiceGroup {...Astro.props}>
+  <slot />
+</ChoiceGroup>

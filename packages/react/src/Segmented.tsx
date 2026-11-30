@@ -10,6 +10,7 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from 'react'
+import { useEarlyChange } from './useEarlyChange'
 
 export interface SegmentedOption<V extends string = string> {
   value: V
@@ -59,33 +60,16 @@ export function Segmented<V extends string = string>({
     if (ref.current) enhanceSegmented(ref.current)
   })
 
-  const latest = useRef({ value, onValueChange })
-  const reportedEarly = useRef(false)
-  useLayoutEffect(() => {
-    latest.current = { value, onValueChange }
+  const inputs = () => [...(ref.current?.querySelectorAll('input') ?? [])]
+  useEarlyChange<V>({
+    read: () => inputs().find((input) => input.checked)?.value as V | undefined,
+    write: (kept) => {
+      for (const input of inputs()) input.checked = input.value === kept
+    },
+    value,
+    defaultValue,
+    report: onValueChange,
   })
-
-  useLayoutEffect(() => {
-    const element = ref.current
-    if (!element) return
-    // A choice made before React hydrated: the user's change, reported now (R-36), as with a dialog
-    // or popover opened early. Once: Strict Mode runs this twice.
-    const inputs = [...element.querySelectorAll('input')]
-    const early = inputs.find((input) => input.checked)?.value as V | undefined
-    const expected = latest.current.value ?? defaultValue
-    if (early === undefined || early === expected || reportedEarly.current)
-      return
-    reportedEarly.current = true
-    latest.current.onValueChange?.(early)
-    // By then React has rendered the parent's answer. A parent that kept its value gets it back.
-    queueMicrotask(() => {
-      const kept = latest.current.value
-      if (kept === undefined || kept === early) return
-      for (const input of inputs) input.checked = input.value === kept
-    })
-    // Only what happened before the first effect is early.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
   return (
     <div

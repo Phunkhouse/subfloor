@@ -1,0 +1,58 @@
+---
+/**
+ * The `<fieldset>` of CheckboxGroup and RadioGroup, with its title, hint and error: the
+ * @subfloor/core choice markup. Not exported from the package.
+ */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/field.css'
+import '@subfloor/core/styles/choice.css'
+import type { HTMLAttributes } from 'astro/types'
+
+export interface GroupProps extends Omit<HTMLAttributes<'fieldset'>, 'role'> {
+  /** The hint's and error's ids come from it. */
+  id: string
+  /** The group's title and name. */
+  label: string
+  hint?: string | undefined
+  /** What is wrong. It describes the group, and its controls get the error look. */
+  error?: string | undefined
+}
+
+export type Props = GroupProps & {
+  role?: 'radiogroup' | undefined
+}
+
+const {
+  id,
+  label,
+  hint,
+  error,
+  class: className,
+  'aria-describedby': describedBy,
+  ...rest
+} = Astro.props
+const described = [hint && `${id}-hint`, error && `${id}-error`, describedBy]
+  .filter(Boolean)
+  .join(' ')
+---
+
+<fieldset
+  {...rest}
+  id={id}
+  class:list={['sf-choice-group', className]}
+  aria-describedby={described || undefined}
+  data-invalid={error ? '' : undefined}
+>
+  <legend class="sf-choice-group__label">{label}</legend>
+  {hint && (
+    <p class="sf-field__hint" id={`${id}-hint`}>
+      {hint}
+    </p>
+  )}
+  <slot />
+  {error && (
+    <p class="sf-field__error" id={`${id}-error`} role="alert">
+      {error}
+    </p>
+  )}
+</fieldset>

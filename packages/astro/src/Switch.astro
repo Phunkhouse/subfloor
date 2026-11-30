@@ -1,0 +1,13 @@
+---
+/**
+ * A setting that is on or off: a native checkbox with `role="switch"` (decision 0013). Saving is
+ * up to you. Native attributes go to the `<input>`. Slot `hint`: a hint with links.
+ */
+import Choice, { type InputProps, type RowProps } from './Choice.astro'
+
+export type Props = InputProps & RowProps
+---
+
+<Choice {...Astro.props} role="switch">
+  <slot name="hint" slot="hint" />
+</Choice>

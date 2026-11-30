@@ -38,6 +38,7 @@ export {
   type MenuSelectDetail,
 } from './menu'
 export { enhanceSegmented, initSegmented } from './segmented'
+export { initChoices, setIndeterminate } from './choice'
 export { initButtons, setButtonBusy, BUSY_ON_SUBMIT_TIMEOUT } from './button'
 export {
   showSnackbar,

@@ -84,9 +84,42 @@ export const COMPONENTS = {
   },
   segmented: {
     entry: './segmented',
-    core: ['src/segmented.ts', 'src/styles/segmented.css'],
-    react: ['src/Segmented.tsx', 'src/SegmentedLinks.tsx'],
+    core: [
+      'src/segmented.ts',
+      'src/arrow-focus.ts',
+      'src/styles/segmented.css',
+    ],
+    react: [
+      'src/useEarlyChange.ts',
+      'src/Segmented.tsx',
+      'src/SegmentedLinks.tsx',
+    ],
     astro: ['src/Segmented.astro', 'src/SegmentedLinks.astro'],
+  },
+  choice: {
+    entry: './choice',
+    core: [
+      'src/choice.ts',
+      'src/arrow-focus.ts',
+      'src/styles/field.css',
+      'src/styles/choice.css',
+    ],
+    react: [
+      'src/useEarlyChange.ts',
+      'src/Toggle.tsx',
+      'src/Checkbox.tsx',
+      'src/CheckboxGroup.tsx',
+      'src/RadioGroup.tsx',
+      'src/Switch.tsx',
+    ],
+    astro: [
+      'src/Choice.astro',
+      'src/ChoiceGroup.astro',
+      'src/Checkbox.astro',
+      'src/CheckboxGroup.astro',
+      'src/RadioGroup.astro',
+      'src/Switch.astro',
+    ],
   },
   button: {
     entry: './button',
@@ -127,6 +160,11 @@ const ALIASES = {
   dropdown: 'menu',
   'segmented-links': 'segmented',
   'button-link': 'button',
+  checkbox: 'choice',
+  'checkbox-group': 'choice',
+  radio: 'choice',
+  'radio-group': 'choice',
+  switch: 'choice',
 }
 
 /** The entry of the first component that lists a file: Dialog.tsx belongs to the dialog. */

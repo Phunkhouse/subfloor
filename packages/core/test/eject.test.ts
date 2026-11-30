@@ -102,6 +102,7 @@ describe('eject', () => {
     'text-area',
     'segmented',
     'button',
+    'choice',
   ])(
     'the ejected %s loads the copied CSS, not the package CSS',
     async (component) => {
@@ -121,10 +122,10 @@ describe('eject', () => {
           for (const [, css] of text.matchAll(/import '\.\/([\w-]+\.css)'/g))
             expect(names, `${file} imports ${css}`).toContain(css)
           for (const [, sibling] of text.matchAll(
-            /from '\.\/([A-Z]\w+(?:\.astro)?)'/g,
+            /from '\.\/([\w-]+(?:\.astro)?)'/g,
           ))
             expect(
-              names.map((name) => name.replace(/\.tsx$/, '')),
+              names.map((name) => name.replace(/\.tsx?$/, '')),
               `${file} imports ${sibling}`,
             ).toContain(sibling)
         }

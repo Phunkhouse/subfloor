@@ -90,6 +90,7 @@ test('the Components panel lists the components by kind, with the current one ma
   ])
   await expect(list('in flow')).toHaveText([
     'Form fields',
+    'Checkbox, radio and switch',
     'Segmented',
     'Button',
   ])

@@ -209,3 +209,24 @@ test('button: buttons, links and forms work, and nothing looks busy', async ({
   await page.locator('#link').click()
   await expect(page).toHaveURL(/\?linked$/)
 })
+
+test('choices: rows, links and the form work; partly ticked shows as not ticked', async ({
+  page,
+}) => {
+  await page.goto('/choices/')
+  const mark = (id: string) =>
+    page
+      .locator(`#${id}`)
+      .evaluate((el) => getComputedStyle(el, '::before').visibility)
+  expect(await mark('on')).toBe('visible')
+  expect(await mark('mixed')).toBe('hidden')
+  // The browser's own check: the terms must be ticked first.
+  await page.locator('#submit').click()
+  await expect(page).toHaveURL(/\/choices\/$/)
+  await page.locator('label[for="terms"]').click()
+  await page.locator('label[for="tue"]').click()
+  await page.locator('label[for="plan-1"]').click()
+  await page.locator('label[for="alerts"]').click()
+  await page.locator('#submit').click()
+  await expect(page).toHaveURL(/\?terms=on&days=mon&days=tue&plan=pro$/)
+})

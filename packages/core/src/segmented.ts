@@ -1,3 +1,5 @@
+import { keepArrowFocus } from './arrow-focus'
+
 /**
  * Segmented rows (`[data-sf-segmented]`) are native radio buttons or links: choosing, the keyboard
  * and forms are the browser's. This fills three gaps (docs/SPEC.md):
@@ -7,8 +9,7 @@
  *   the page as well as the row.
  * - A web font that arrives after that changes the widths, and the current choice can end up cut
  *   off (R-48). Only `scroll-initial-target` follows that by itself.
- * - WebKit drops `:focus-visible` from a radio button that an arrow key focused. The kit draws the
- *   focus ring of its hidden radio buttons itself, so it would be lost (R-37).
+ * - WebKit loses the focus ring of a radio button that an arrow key focused (R-37; arrow-focus.ts).
  */
 
 const CURRENT =
@@ -16,38 +17,20 @@ const CURRENT =
 
 let listening = false
 
-/**
- * One set of listeners for every row: they mark a radio button that an arrow key focused with
- * `data-sf-focus` until it loses focus, and follow the user's own choices.
- */
+/** One listener for every row: it follows the user's own choices. */
 function listen() {
+  keepArrowFocus()
   if (listening) return
   listening = true
-  let arrow = false
-  const isInput = (target: EventTarget | null): target is HTMLInputElement =>
-    target instanceof HTMLInputElement &&
-    target.classList.contains('sf-segmented__input')
-
-  document.addEventListener(
-    'keydown',
-    (event) => {
-      arrow = event.key.startsWith('Arrow') && isInput(event.target)
-    },
-    true,
-  )
-  // Focus that comes later, by a press or from a script, was not moved by that key.
-  for (const type of ['keyup', 'pointerdown'])
-    document.addEventListener(type, () => (arrow = false), true)
-  document.addEventListener('focusin', (event) => {
-    if (arrow && isInput(event.target)) event.target.dataset.sfFocus = ''
-  })
-  document.addEventListener('focusout', (event) => {
-    if (isInput(event.target)) delete event.target.dataset.sfFocus
-  })
   // The choice is no longer new: a later call must not scroll back to it.
   document.addEventListener('change', (event) => {
-    if (!isInput(event.target)) return
-    const element = event.target.closest<HTMLElement>('[data-sf-segmented]')
+    const target = event.target
+    if (
+      !(target instanceof HTMLInputElement) ||
+      !target.classList.contains('sf-segmented__input')
+    )
+      return
+    const element = target.closest<HTMLElement>('[data-sf-segmented]')
     if (element) showCurrent(element)
   })
 }

@@ -1,0 +1,75 @@
+---
+/**
+ * One choice of a few, all in view: native radio buttons in a `<fieldset>` (decision 0013).
+ * `disabled` disables all of them. It works without JavaScript; the script only keeps the focus
+ * ring in WebKit. For two to five short choices in a row, use Segmented.
+ */
+import ChoiceGroup, { type GroupProps } from './ChoiceGroup.astro'
+
+export interface RadioOption {
+  value: string
+  label: string
+  /** A quiet line under the label: the option's description. */
+  hint?: string | undefined
+  disabled?: boolean | undefined
+}
+
+export type Props = GroupProps & {
+  /** The form field's name; it also makes the choices one group. */
+  name: string
+  options: readonly RadioOption[]
+  /** The value chosen at first. */
+  value?: string | undefined
+  /** One has to be chosen. */
+  required?: boolean | undefined
+}
+
+const {
+  id,
+  name,
+  options,
+  value,
+  required = false,
+  'aria-invalid': invalid,
+  ...group
+} = Astro.props
+---
+
+<ChoiceGroup
+  {...group}
+  id={id}
+  role="radiogroup"
+  aria-invalid={group.error ? 'true' : invalid}
+  aria-required={required ? 'true' : undefined}
+>
+  {options.map((option, index) => (
+    <div class="sf-choice">
+      <input
+        class="sf-choice__input"
+        type="radio"
+        id={`${id}-${index}`}
+        name={name}
+        value={option.value}
+        checked={option.value === value}
+        disabled={option.disabled}
+        required={required}
+        aria-describedby={option.hint ? `${id}-${index}-hint` : undefined}
+      />
+      <label class="sf-choice__label" for={`${id}-${index}`}>
+        {option.label}
+      </label>
+      {option.hint && (
+        <p class="sf-field__hint" id={`${id}-${index}-hint`}>
+          {option.hint}
+        </p>
+      )}
+    </div>
+  ))}
+</ChoiceGroup>
+
+<script>
+  import { initChoices } from '@subfloor/core'
+
+  initChoices()
+  document.addEventListener('astro:page-load', () => initChoices())
+</script>

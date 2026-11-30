@@ -90,6 +90,18 @@
     --sf-button-spin-duration: 800ms;
     --sf-radius-button: var(--sf-radius-control);
 
+    /* Checkbox, radio and switch. Edges and marks need a contrast of 3:1 (R-58). */
+    --sf-choice-size: 24px;
+    --sf-choice-gap: var(--sf-space-3);
+    --sf-choice-bg: var(--sf-color-surface);
+    --sf-choice-border-color: var(--sf-field-border-color);
+    --sf-choice-border-width: 1.5px;
+    --sf-choice-checked-bg: var(--sf-button-primary-bg);
+    --sf-choice-checked-color: var(--sf-button-primary-color);
+    --sf-radius-choice: 6px;
+    --sf-switch-width: 44px;
+    --sf-switch-height: 26px;
+
     /* Fixed bars: set these to the heights of your fixed header and bottom bar, so Tab and
        in-page links keep focused controls and targets clear of them (R-15). */
     --sf-fixed-top: 0px;

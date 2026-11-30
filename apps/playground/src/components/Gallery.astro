@@ -5,11 +5,14 @@
  */
 import Sidepanel from '@subfloor/astro/Sidepanel.astro'
 import Button from '@subfloor/astro/Button.astro'
+import Checkbox from '@subfloor/astro/Checkbox.astro'
 import Menu from '@subfloor/astro/Menu.astro'
 import MobileNav from '@subfloor/astro/MobileNav.astro'
 import Modal from '@subfloor/astro/Modal.astro'
 import Segmented from '@subfloor/astro/Segmented.astro'
+import RadioGroup from '@subfloor/astro/RadioGroup.astro'
 import Select from '@subfloor/astro/Select.astro'
+import Switch from '@subfloor/astro/Switch.astro'
 import { pages } from '../lib/pages'
 import { url } from '../lib/url'
 // The snackbar card uses plain script (showSnackbar), not the component: its styles come from here.
@@ -59,6 +62,24 @@ const built = [
     page: '/form-fields/',
   },
   {
+    id: 'checkbox',
+    name: 'Checkbox',
+    text: 'The native checkbox in the kit’s look, also partly ticked and in groups.',
+    page: '/choices/',
+  },
+  {
+    id: 'radio',
+    name: 'Radio',
+    text: 'One choice of a few, all in view, with the browser’s own keyboard.',
+    page: '/choices/#radio',
+  },
+  {
+    id: 'switch',
+    name: 'Switch',
+    text: 'A setting that is on or off; a native checkbox underneath.',
+    page: '/choices/#switch',
+  },
+  {
     id: 'segmented',
     name: 'Segmented',
     text: 'A short row of choices, as radio buttons or links.',
@@ -70,7 +91,10 @@ const built = [
     text: 'The native button, prepared for work in progress; also as a link.',
     page: '/button/',
   },
-].map((c) => ({ ...c, kind: pages.find((p) => p.href === c.page)?.kind }))
+].map((c) => ({
+  ...c,
+  kind: pages.find((p) => p.href === c.page.split('#')[0])?.kind,
+}))
 const count = (kind: string) => built.filter((c) => c.kind === kind).length
 ---
 
@@ -96,6 +120,32 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
                 { value: 'l', label: 'Large' },
               ]}
             />
+          </div>
+        ) : c.id === 'checkbox' ? (
+          <div class="preview live">
+            <Checkbox
+              id="gallery-checkbox"
+              label="Send me a copy"
+              hint="To the address above."
+              checked
+            />
+          </div>
+        ) : c.id === 'radio' ? (
+          <div class="preview live">
+            <RadioGroup
+              id="gallery-radio"
+              name="gallery-radio"
+              label="Delivery"
+              value="home"
+              options={[
+                { value: 'home', label: 'To my address' },
+                { value: 'shop', label: 'I will collect it' },
+              ]}
+            />
+          </div>
+        ) : c.id === 'switch' ? (
+          <div class="preview live">
+            <Switch id="gallery-switch" label="Weekly summary" checked />
           </div>
         ) : c.id === 'segmented' ? (
           <div class="preview live">
@@ -142,7 +192,9 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
           <a class="try" href={url(c.page)}>
             See all fields <span aria-hidden="true">→</span>
           </a>
-        ) : c.id === 'segmented' || c.id === 'button' ? (
+        ) : ['checkbox', 'radio', 'switch', 'segmented', 'button'].includes(
+            c.id,
+          ) ? (
           <a class="try" href={url(c.page)}>
             See the docs <span aria-hidden="true">→</span>
           </a>

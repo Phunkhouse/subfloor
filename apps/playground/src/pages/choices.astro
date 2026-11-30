@@ -1,0 +1,315 @@
+---
+import { Code } from 'astro:components'
+import Checkbox from '@subfloor/astro/Checkbox.astro'
+import CheckboxGroup from '@subfloor/astro/CheckboxGroup.astro'
+import RadioGroup from '@subfloor/astro/RadioGroup.astro'
+import Switch from '@subfloor/astro/Switch.astro'
+import Docs from '../layouts/Docs.astro'
+import Filler from '../components/Filler.astro'
+import ReactChoicesDemo from '../components/ReactChoicesDemo'
+import TokenTable from '../components/TokenTable.astro'
+import { url } from '../lib/url'
+
+const long =
+  'A very long label that has to wrap onto more lines on a narrow screen, with averyveryverylongwordthatdoesnotfitanywhereonitsown'
+
+const astro = `---
+import Checkbox from '@subfloor/astro/Checkbox.astro'
+import CheckboxGroup from '@subfloor/astro/CheckboxGroup.astro'
+import RadioGroup from '@subfloor/astro/RadioGroup.astro'
+import Switch from '@subfloor/astro/Switch.astro'
+---
+<Checkbox id="terms" name="terms" label="I agree to the terms" required>
+  <Fragment slot="hint">Read <a href="/terms/">the terms</a>.</Fragment>
+</Checkbox>
+
+<CheckboxGroup id="days" label="Days" error={errors.days}>
+  <Checkbox id="mon" name="days" value="mon" label="Monday" />
+  <Checkbox id="tue" name="days" value="tue" label="Tuesday" />
+</CheckboxGroup>
+
+<RadioGroup id="plan" name="plan" label="Plan" value="free" options={[
+  { value: 'free', label: 'Free' },
+  { value: 'pro', label: 'Pro', hint: 'With support.' },
+]} />
+
+<Switch id="alerts" name="alerts" label="Alerts" checked />`
+
+const react = `import { Checkbox, RadioGroup, Switch } from '@subfloor/react'
+
+<Checkbox
+  label="All"
+  checked={all}
+  indeterminate={some && !all}
+  onCheckedChange={chooseAll}
+/>
+
+// In a row of your own: without a visible label, aria-label is required.
+<Checkbox aria-label={\`All of \${name}\`} checked={all} onCheckedChange={chooseAll} />
+
+<RadioGroup label="Plan" value={plan} onValueChange={setPlan} options={plans} />
+
+<Switch label="Alerts" checked={on} onCheckedChange={save}
+  hint={<>One e-mail a day. <a href="/example">See an example</a></>} />`
+
+const markup = `<div class="sf-choice">
+  <input class="sf-choice__input" type="checkbox" id="terms" name="terms"
+    aria-describedby="terms-hint">
+  <label class="sf-choice__label" for="terms">I agree to the terms</label>
+  <p class="sf-field__hint" id="terms-hint">You can change this later.</p>
+</div>
+
+<!-- A switch: the same, with role="switch" on the input.
+     Partly ticked at first: data-sf-indeterminate on the checkbox. -->
+
+<fieldset class="sf-choice-group" role="radiogroup" data-invalid
+  aria-invalid="true" aria-describedby="plan-error">
+  <legend class="sf-choice-group__label">Plan</legend>
+  <div class="sf-choice">
+    <input class="sf-choice__input" type="radio" id="free" name="plan" value="free">
+    <label class="sf-choice__label" for="free">Free</label>
+  </div>
+  …
+  <p class="sf-field__error" id="plan-error" role="alert">Choose a plan.</p>
+</fieldset>
+<!-- A group of checkboxes: the same, without the role and aria-invalid. -->
+
+<script type="module">
+  import { initChoices, setIndeterminate } from '@subfloor/core'
+  // data-sf-indeterminate, and the focus ring after arrow keys in WebKit.
+  initChoices()
+  // Later: setIndeterminate(checkbox, true)
+</script>`
+
+const custom = `:root {
+  --sf-choice-checked-bg: var(--brand); /* keep 3:1 against the surface */
+  --sf-choice-checked-color: white;
+  --sf-radius-choice: 4px;
+}`
+---
+
+<Docs
+  title="Checkbox, radio and switch"
+  description="Native checkboxes, radio buttons and switches in the kit's own look. The keyboard, forms and use without JavaScript are the browser's."
+>
+  <form
+    class="demo stack"
+    id="demo-form"
+    aria-label="Demo"
+    action={url('/choices/')}
+  >
+    <Checkbox id="terms" name="terms" label="I agree to the terms" required>
+      <Fragment slot="hint">
+        Read{' '}
+        <a id="terms-link" href="#terms-text">
+          the terms
+        </a>{' '}
+        first.
+      </Fragment>
+    </Checkbox>
+    <CheckboxGroup id="days" label="Days" hint="When we may call you.">
+      <Checkbox id="mon" name="days" value="mon" label="Monday" checked />
+      <Checkbox id="tue" name="days" value="tue" label="Tuesday" />
+    </CheckboxGroup>
+    <div id="radio">
+      <RadioGroup
+        id="plan"
+        name="plan"
+        label="Plan"
+        hint="You can change it later."
+        value="free"
+        required
+        options={[
+          { value: 'free', label: 'Free' },
+          { value: 'pro', label: 'Pro', hint: 'With support.' },
+          { value: 'team', label: 'Team', disabled: true },
+        ]}
+      />
+    </div>
+    <div id="switch">
+      <Switch
+        id="alerts"
+        name="alerts"
+        label="Alerts"
+        hint="At most one e-mail a day."
+        checked
+      />
+    </div>
+    <div class="actions">
+      <button id="submit" class="primary">
+        Send
+      </button>
+      <button id="reset" type="reset">
+        Reset
+      </button>
+    </div>
+  </form>
+
+  <h2>States</h2>
+  <section class="demo stack" aria-label="States">
+    <Checkbox id="off" label="Not ticked" />
+    <Checkbox id="on" label="Ticked" checked />
+    <Checkbox id="mixed" label="Partly ticked" indeterminate />
+    <Checkbox id="off-disabled" label="Disabled" disabled />
+    <Checkbox id="on-disabled" label="Disabled and ticked" checked disabled />
+    <Checkbox
+      id="mixed-disabled"
+      label="Disabled and partly ticked"
+      indeterminate
+      disabled
+    />
+    <Checkbox
+      id="invalid"
+      label="With an error"
+      hint="Needed to go on."
+      error="Tick this first."
+    />
+    <Checkbox
+      id="invalid-on"
+      label="Ticked, with an error"
+      error="This does not fit."
+      checked
+    />
+    <Switch id="switch-off" label="Off" />
+    <Switch id="switch-on" label="On" checked />
+    <Switch id="switch-off-disabled" label="Disabled, off" disabled />
+    <Switch id="switch-disabled" label="Disabled, on" checked disabled />
+    <Switch id="switch-invalid" label="Off, with an error" error="Not saved." />
+    <RadioGroup
+      id="none"
+      name="none"
+      label="None chosen yet"
+      error="Choose one."
+      options={[
+        { value: 'a', label: 'One' },
+        { value: 'b', label: 'Two' },
+      ]}
+    />
+    <CheckboxGroup
+      id="group-error"
+      label="Colours"
+      error="Choose at least one."
+    >
+      <Checkbox id="red" label="Red" />
+      <Checkbox id="blue" label="Blue" />
+    </CheckboxGroup>
+    <RadioGroup
+      id="all-disabled"
+      name="all-disabled"
+      label="All disabled"
+      value="a"
+      disabled
+      options={[
+        { value: 'a', label: 'Chosen' },
+        { value: 'b', label: 'Other' },
+      ]}
+    />
+  </section>
+
+  <h2>Layouts</h2>
+  <section class="demo stack" aria-label="Layouts">
+    <div id="own-row" class="own-row">
+      <Checkbox id="lone" aria-label="All of the account" indeterminate />
+      <span>A row of your own</span>
+    </div>
+    <div dir="rtl">
+      <Switch id="rtl-off" label="Right to left, off" />
+      <Switch id="rtl-on" label="Right to left, on" checked />
+    </div>
+    <div class="narrow">
+      <Checkbox id="long" label={long} hint={long} error={long} />
+    </div>
+  </section>
+
+  <h2>React</h2>
+  <ReactChoicesDemo client:load />
+
+  <h2>Usage</h2>
+  <p>Astro:</p>
+  <Code code={astro} lang="astro" />
+  <p>React:</p>
+  <Code code={react} lang="tsx" />
+
+  <h2>Which one</h2>
+  <ul>
+    <li>
+      <strong>Checkbox</strong>: something to agree to or include. It counts
+      once the form is sent.
+    </li>
+    <li>
+      <strong>CheckboxGroup</strong>: any number of a few. Browsers cannot
+      require “at least one”: check it yourself and set <code>error</code>.
+    </li>
+    <li>
+      <strong>RadioGroup</strong>: one of a few, all in view, with room for a
+      hint each. For two to five short choices in a row, use{' '}
+      <a href={url('/segmented/')}>Segmented</a>; for many, a{' '}
+      <a href={url('/form-fields/')}>Select</a>.
+    </li>
+    <li>
+      <strong>Switch</strong>: a setting that is on or off, often saved at once.
+      Saving, and saying that it is saved, is up to you.
+    </li>
+  </ul>
+
+  <h2>Markup</h2>
+  <Code code={markup} lang="html" />
+
+  <h2>Behaviour</h2>
+  <ul>
+    <li>
+      The whole row can be pressed, at least 44px tall, except links in a label
+      or hint. A checkbox on its own has a touch area of 44px too: leave room
+      for it.
+    </li>
+    <li>
+      Hints and errors are outside the label: they describe the control and are
+      not part of its name.
+    </li>
+    <li>
+      Partly ticked is only how a box looks and what is read out;{' '}
+      <code>checked</code> is what a form sends. A press ends it. In React, it
+      follows <code>indeterminate</code> again after the press. “Select all” is
+      up to your project.
+    </li>
+    <li>
+      In React, a change made before React hydrates is kept and reported once,
+      to <code>onCheckedChange</code> or <code>onValueChange</code> (not to{' '}
+      <code>onChange</code>, as there is no event). A parent that keeps its
+      value gets it back.
+    </li>
+    <li>
+      In React, RadioGroup is part of a form, and <code>required</code> is
+      checked, only if it has a <code>name</code>. In Astro, <code>name</code>{' '}
+      is required. A controlled RadioGroup with nothing chosen yet has the value{' '}
+      <code>''</code>.
+    </li>
+    <li>
+      Off and on, ticked and not, differ by shape, not only by colour. They
+      print with their backgrounds. The switch’s knob does not slide under
+      reduced motion.
+    </li>
+  </ul>
+
+  <h2>Without JavaScript</h2>
+  <p>
+    Everything works, except that a partly ticked box shows as ticked or not,
+    and WebKit loses a radio button’s focus ring after an arrow key.
+  </p>
+
+  <h2>Customisation</h2>
+  <Code code={custom} lang="css" />
+  <TokenTable only={['choice', 'switch', 'color-focus', 'color-danger']} />
+
+  <h2>Background</h2>
+  <Filler />
+</Docs>
+
+<style>
+  .own-row {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+    padding: 0.625rem;
+  }
+</style>

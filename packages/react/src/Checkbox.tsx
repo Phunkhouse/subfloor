@@ -1,0 +1,47 @@
+'use client'
+
+import { setIndeterminate } from '@subfloor/core'
+import { useLayoutEffect, useReducer, useRef } from 'react'
+import { Toggle, type ToggleInputProps, type ToggleRowProps } from './Toggle'
+
+/** Without a visible label, a checkbox needs a name of its own, and has no hint or error. */
+export type CheckboxProps = ToggleInputProps & {
+  /**
+   * Partly ticked, such as for "all" when only some are. Only how it looks and what is read out:
+   * `checked` is still what a form sends. Set by script, so not shown without JavaScript.
+   */
+  indeterminate?: boolean | undefined
+} & (
+    | ToggleRowProps
+    | {
+        label?: undefined
+        'aria-label': string
+        hint?: undefined
+        error?: undefined
+        fieldClassName?: undefined
+      }
+  )
+
+/** A native checkbox (decision 0013). Native props and `ref` go to the `<input>`. */
+export function Checkbox({
+  indeterminate = false,
+  onChange,
+  ...props
+}: CheckboxProps) {
+  const input = useRef<HTMLInputElement>(null)
+  const [, renderAgain] = useReducer((count: number) => count + 1, 0)
+  // After every render: a press ends it in the browser, also when the parent keeps it.
+  useLayoutEffect(() => {
+    if (input.current) setIndeterminate(input.current, indeterminate)
+  })
+  return (
+    <Toggle
+      {...props}
+      inputRef={input}
+      onChange={(event) => {
+        onChange?.(event)
+        renderAgain()
+      }}
+    />
+  )
+}
