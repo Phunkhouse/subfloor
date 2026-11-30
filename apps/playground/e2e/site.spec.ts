@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
 // The playground's own header (SUB-8): the inline links on wider screens, the kit's mobile nav on
 // phones, closed by its closeAt when the window grows.
@@ -75,26 +75,119 @@ test('the logo is the favicon', async ({ page, request }) => {
   expect(response.headers()['content-type']).toContain('image/svg+xml')
 })
 
-for (const width of [390, 768, 1023, 1024, 1280]) {
-  test(`${width}px: the header stays at the top, and --sf-fixed-top covers it`, async ({
+/** Loads the page with the visitor's text size: 16px, or larger. */
+async function loadWithText(page: Page, path: string, text: number) {
+  await page.route(
+    (url) => url.pathname === path.split('#')[0],
+    async (route) => {
+      const response = await route.fetch()
+      const body = (await response.text()).replace(
+        '<html',
+        `<html style="font-size: ${text}px"`,
+      )
+      await route.fulfill({ response, body })
+    },
+  )
+  await page.goto(path)
+  await page.evaluate(() => document.fonts.ready.then(() => true))
+}
+
+/** The header's place on the screen, and the room kept for it (`--sf-fixed-top`). */
+const header = (page: Page) =>
+  page.evaluate(() => {
+    const box = document.querySelector('.site-header')!.getBoundingClientRect()
+    const root = getComputedStyle(document.documentElement)
+    return {
+      top: Math.round(box.top),
+      bottom: box.bottom,
+      height: box.height,
+      room: parseFloat(root.scrollPaddingTop),
+    }
+  })
+
+for (const text of [16, 24]) {
+  for (const width of [390, 768, 900, 1024, 1280]) {
+    // The header's links take too many rows there to stay on the screen.
+    const stays = !(text === 24 && width >= 768 && width <= 1024)
+    test(`${width}px, ${text}px text: the header ${stays ? 'stays at the top, with just enough room kept for it' : 'is too tall to stay, and no room is kept for it'}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await loadWithText(page, '/modal/', text)
+      await page.evaluate(() => window.scrollTo(0, 600))
+      if (stays) {
+        await expect.poll(async () => (await header(page)).top).toBe(0)
+        const { height, room } = await header(page)
+        expect(height).toBeLessThanOrEqual(200)
+        expect(room).toBeGreaterThanOrEqual(height)
+        expect(room).toBeLessThanOrEqual(height + 24)
+      } else {
+        await expect
+          .poll(async () => (await header(page)).bottom)
+          .toBeLessThanOrEqual(0)
+        expect((await header(page)).room).toBe(0)
+      }
+    })
+  }
+
+  test(`${text}px text: the header does not cover the target of a link, also one opened from elsewhere`, async ({
     page,
   }) => {
-    await page.setViewportSize({ width, height: 800 })
-    await page.goto('/modal/')
-    await page.evaluate(async () => {
-      await document.fonts.ready
-      window.scrollTo(0, 600)
+    await page.setViewportSize({ width: 390, height: 800 })
+    await loadWithText(page, '/#gallery-title', text)
+    const gap = async () => {
+      const top = await page
+        .locator('#gallery-title')
+        .evaluate((el) => el.getBoundingClientRect().top)
+      return top - (await header(page)).bottom
+    }
+    const near = async () => {
+      await expect.poll(gap).toBeGreaterThanOrEqual(0)
+      await expect.poll(gap).toBeLessThanOrEqual(24)
+    }
+    await near()
+    await page.evaluate(() => {
+      window.scrollTo(0, 0)
+      location.hash = ''
+      location.hash = 'gallery-title'
     })
-    const header = page.locator('.site-header')
-    await expect
-      .poll(async () => Math.round((await header.boundingBox())!.y))
-      .toBe(0)
-    const room = await page.evaluate(() =>
-      parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop),
-    )
-    expect((await header.boundingBox())!.height).toBeLessThanOrEqual(room)
+    await near()
   })
 }
+
+test('the focused skip link is in front of the header', async ({ page }) => {
+  await page.goto('/modal/')
+  const skip = page.locator('.skip-link')
+  await skip.focus()
+  expect(
+    await skip.evaluate((el) => {
+      const box = el.getBoundingClientRect()
+      const x = box.x + box.width / 2
+      return document.elementFromPoint(x, box.y + box.height / 2) === el
+    }),
+  ).toBe(true)
+})
+
+test('the room kept for the header follows a change of the text size or the window', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/modal/')
+  const extra = async () => {
+    const { height, room } = await header(page)
+    return Math.round(room - height)
+  }
+  await expect.poll(extra).toBe(16)
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '24px'
+  })
+  await expect.poll(extra).toBe(16)
+  // Too low for a header that stays.
+  await page.setViewportSize({ width: 1280, height: 320 })
+  await expect.poll(async () => (await header(page)).room).toBe(0)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect.poll(extra).toBe(16)
+})
 
 for (const path of [
   '/',

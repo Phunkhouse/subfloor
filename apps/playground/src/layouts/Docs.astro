@@ -46,10 +46,6 @@ const kind = pages.find((page) => current === url(page.href))?.kind
         html .site-header .menu-toggle {
           display: none;
         }
-        /* Every link in a phone's header would cover too much of the page. */
-        html .site-header {
-          position: static;
-        }
       </style>
     </noscript>
   </head>
@@ -107,6 +103,28 @@ const kind = pages.find((page) => current === url(page.href))?.kind
         </button>
       </div>
     </header>
+    <!-- The header stays at the top, with room kept for it, unless it would cover more than a
+         quarter of the screen (large text, a low window). Its height depends on the text size and
+         on how its links wrap, so it is measured. Inline: before the browser scrolls to a link's
+         target. Without JavaScript it does not stay: there a phone's header lists every page. -->
+    <script is:inline>
+      {
+        const root = document.documentElement
+        const header = document.querySelector('.site-header')
+        const fit = () => {
+          const height = header.offsetHeight
+          const stays = height <= root.clientHeight / 4
+          header.toggleAttribute('data-stays', stays)
+          root.style.setProperty(
+            '--sf-fixed-top',
+            stays ? `${height + 16}px` : '0px',
+          )
+        }
+        fit()
+        new ResizeObserver(fit).observe(header, { box: 'border-box' })
+        addEventListener('resize', fit)
+      }
+    </script>
     <MobileNav
       id="site-menu"
       title="Pages"

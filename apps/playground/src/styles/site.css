@@ -40,8 +40,6 @@
   --sf-button-weight: 500;
   --sf-title-size: 1.25rem;
   --sf-shadow-overlay: 0 40px 80px -24px rgb(0 0 0 / 45%);
-  /* The header stays at the top: one row on phones, up to three from 768px, two from 1024px. */
-  --sf-fixed-top: 5rem;
 
   color-scheme: light dark;
   background: var(--site-ground);
@@ -56,10 +54,14 @@ body {
   background-size: 24px 24px;
 }
 
-.site-header {
+/* The script in Docs.astro keeps it at the top where it fits, and sets `--sf-fixed-top`. */
+.site-header[data-stays] {
   position: sticky;
   top: 0;
   z-index: 5;
+}
+
+.site-header {
   border-top: 3px solid var(--site-accent);
   border-bottom: 1px solid var(--site-line);
   background: var(--site-ground);
@@ -133,10 +135,6 @@ main,
 }
 
 @media (width >= 768px) {
-  :root {
-    --sf-fixed-top: 10rem;
-  }
-
   .bar,
   main,
   .site-footer > div {
@@ -149,12 +147,6 @@ main,
 
   .site-header .menu-toggle {
     display: none;
-  }
-}
-
-@media (width >= 1024px) {
-  :root {
-    --sf-fixed-top: 8rem;
   }
 }
 
@@ -435,12 +427,12 @@ pre.astro-code {
   color: var(--sf-color-muted);
 }
 
-/* Hidden until focused. */
+/* Hidden until focused, then in front of the header. */
 .skip-link {
   position: absolute;
   top: 0.5rem;
   left: 0.5rem;
-  z-index: 1;
+  z-index: 6;
   padding: 0.5rem 0.75rem;
   border-radius: var(--sf-radius-control);
   background: var(--sf-color-surface);
