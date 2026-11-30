@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Segmented and SegmentedLinks: requirements R-35 to R-40 in docs/SPEC.md (no-JS in no-js.spec.ts,
+// Segmented and SegmentedLinks: requirements R-35 to R-40 and R-48 in docs/SPEC.md (no-JS in no-js.spec.ts,
 // next/link in apps/next-fixture).
 
 async function load(page: Page) {
@@ -478,6 +478,93 @@ test('R-39: a row the user scrolled does not jump back when React renders again'
   await expect(page.locator('#react-renders')).toHaveText('1')
   await page.waitForTimeout(100)
   expect(await Promise.all(ids.map((id) => scroll(page, id)))).toEqual(before)
+})
+
+/**
+ * Loads the page with a web font for the choices that arrives only when `arrive` is called. Its
+ * letters are `size` times as large, so its widths differ from the fallback's on every system.
+ */
+async function loadWithLateFont(page: Page, size: string) {
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route('**/late.woff2', async (route) => {
+    await held
+    await route.fulfill({
+      path: 'node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2',
+    })
+  })
+  await page.route('**/segmented/', async (route) => {
+    const response = await route.fetch()
+    const body = (await response.text()).replace(
+      '</head>',
+      `<style>
+        @font-face {
+          font-family: Late;
+          src: url('/late.woff2');
+          font-display: swap;
+          size-adjust: ${size};
+        }
+        .sf-segmented__item { font-family: Late, sans-serif; }
+      </style></head>`,
+    )
+    await route.fulfill({ response, body })
+  })
+  // Not its `load` event: that can wait for the font.
+  await page.goto('/segmented/', { waitUntil: 'commit' })
+  await expect(page.locator('#far-links')).toBeAttached()
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  return async () => {
+    const item = row(page, 'days').locator('.sf-segmented__item').nth(2)
+    const width = () => item.evaluate((el) => el.getBoundingClientRect().width)
+    const before = await width()
+    release()
+    await expect
+      .poll(async () => Math.abs((await width()) - before))
+      .toBeGreaterThan(5)
+    await page.waitForTimeout(200)
+  }
+}
+
+const currentOf = (page: Page, id: string) =>
+  row(page, id).locator(
+    '.sf-segmented__item:is(:has(:checked), [aria-current])',
+  )
+
+for (const size of ['150%', '70%']) {
+  test(`R-48: rows still show their current choice after a web font arrives late (${size})`, async ({
+    page,
+  }) => {
+    const arrive = await loadWithLateFont(page, size)
+    const ids = ['days', 'rtl-days', 'react-days', 'far-links', 'first-day']
+    // A choice that changed before the font arrived.
+    await page
+      .locator('#react-far-sun')
+      .evaluate((el: HTMLButtonElement) => el.click())
+    ids.push('react-far', 'react-far-links')
+    await expect(currentOf(page, 'react-far')).toHaveText('Sun')
+    for (const id of ids)
+      await expect.poll(() => inView(currentOf(page, id)), id).toBe(true)
+    await arrive()
+    for (const id of ids)
+      await expect.poll(() => inView(currentOf(page, id)), id).toBe(true)
+    expect((await scroll(page, 'first-day')).left).toBe(0)
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  })
+}
+
+test('R-48: a web font that arrives late does not move a row that was scrolled', async ({
+  page,
+}) => {
+  const arrive = await loadWithLateFont(page, '150%')
+  const ids = ['days', 'react-days', 'first-day']
+  for (const id of ids) {
+    await expect.poll(() => inView(currentOf(page, id)), id).toBe(true)
+    await row(page, id).evaluate((el) => {
+      el.scrollLeft = 30
+    })
+  }
+  await arrive()
+  for (const id of ids) expect((await scroll(page, id)).left, id).toBe(30)
 })
 
 test('R-36: React links may have the same address', async ({ page }) => {
