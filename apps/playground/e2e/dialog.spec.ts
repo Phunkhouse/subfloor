@@ -52,6 +52,9 @@ async function load(page: Page, path: string) {
       d.hasAttribute('data-state'),
     ),
   )
+  // The header's script sets `data-state` on React's dialogs too, before React hydrates: until
+  // then, a click on a React button does nothing.
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
   await page.evaluate(() => window.scrollTo(0, 120))
   await expect
     .poll(() => page.evaluate(() => window.scrollY))
@@ -486,7 +489,7 @@ test.describe('Behaviour details', () => {
   }) => {
     await load(page, '/modal/')
     const dialog = await open(page, cases[0]!)
-    await dialog.getByRole('button', { name: 'Delete', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Delete project' }).click()
     await expectClosed(dialog)
     expect(
       await dialog.evaluate((el) => (el as HTMLDialogElement).returnValue),

@@ -78,11 +78,27 @@ const items = Array.from({ length: 30 }, (_, i) => `Option ${i + 1}`)
   </Sidepanel>
 
   <Sidepanel id="sheet" title="Choose one" placement="bottom">
-    <ul id="sheet-list">
+    <p class="picked">
+      <span id="sheet-picked">Option 3</span> selected · {items.length} options
+    </p>
+    <fieldset class="choices" aria-labelledby="sheet-title">
       {items.map((item) => (
-        <li>{item}</li>
+        <label>
+          {item}
+          <input
+            type="radio"
+            name="sheet-choice"
+            value={item}
+            checked={item === 'Option 3'}
+          />
+        </label>
       ))}
-    </ul>
+    </fieldset>
+    <form method="dialog" slot="footer">
+      <button id="sheet-use" class="accent" value="use">
+        Use Option 3
+      </button>
+    </form>
   </Sidepanel>
 
   <h2>Astro</h2>
@@ -124,3 +140,84 @@ const items = Array.from({ length: 30 }, (_, i) => `Option ${i + 1}`)
   <h2>Background</h2>
   <Filler />
 </Docs>
+
+<style>
+  .picked {
+    margin: 0 0 0.5rem;
+    color: var(--site-muted);
+    font-family: var(--site-mono);
+    font-size: 0.75rem;
+  }
+
+  .choices {
+    display: grid;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .choices label {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 52px;
+    margin: 0;
+    padding: 0 0.875rem;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  .choices label:has(:checked) {
+    background: var(--sf-color-current);
+    font-weight: 500;
+  }
+
+  .choices input {
+    box-sizing: border-box;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 1.5px solid var(--sf-field-border-color);
+    border-radius: 50%;
+    appearance: none;
+    background: var(--site-card);
+  }
+
+  .choices input:checked {
+    border: 6px solid var(--site-accent);
+  }
+
+  .choices input:focus-visible {
+    outline: 2px solid var(--sf-color-focus);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    .choices input:checked {
+      border-color: Highlight;
+    }
+  }
+
+  .accent {
+    flex: 1;
+  }
+</style>
+
+<script>
+  // The line above the choices and the button name the choice. Without the script they keep the
+  // first one, and the button still closes the sheet.
+  const picked = document.getElementById('sheet-picked')
+  const use = document.getElementById('sheet-use')
+  document
+    .querySelector('#sheet .choices')
+    ?.addEventListener('change', (event) => {
+      if (!(event.target instanceof HTMLInputElement)) return
+      if (picked) picked.textContent = event.target.value
+      if (use) use.textContent = `Use ${event.target.value}`
+    })
+</script>

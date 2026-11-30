@@ -1,7 +1,7 @@
 ---
 /**
- * The visual overview: a card per component with a small drawing of it and a button that opens
- * the real one on this page.
+ * The visual overview: a card per component. One above the page has a small drawing and a button
+ * that opens the real one here; one in the page's flow is the real one.
  */
 import Sidepanel from '@subfloor/astro/Sidepanel.astro'
 import Menu from '@subfloor/astro/Menu.astro'
@@ -9,6 +9,7 @@ import MobileNav from '@subfloor/astro/MobileNav.astro'
 import Modal from '@subfloor/astro/Modal.astro'
 import Segmented from '@subfloor/astro/Segmented.astro'
 import Select from '@subfloor/astro/Select.astro'
+import { pages } from '../lib/pages'
 import { url } from '../lib/url'
 // The snackbar card uses plain script (showSnackbar), not the component: its styles come from here.
 import '@subfloor/core/styles/snackbar.css'
@@ -62,56 +63,90 @@ const built = [
     text: 'A short row of choices, as radio buttons or links.',
     page: '/segmented/',
   },
-]
+].map((c) => ({ ...c, kind: pages.find((p) => p.href === c.page)?.kind }))
+const count = (kind: string) => built.filter((c) => c.kind === kind).length
 ---
 
 <section class="gallery" aria-labelledby="gallery-title">
-  <h2 id="gallery-title">Components</h2>
+  <div class="heading">
+    <h2 id="gallery-title">Components</h2>
+    <p class="legend">
+      <span class="top-layer">top layer · {count('top layer')}</span>
+      <span class="in-flow">in flow · {count('in flow')}</span>
+    </p>
+  </div>
   <ul class="cards">
     {built.map((c) => (
-      <li class="card">
-        <div class="preview" data-kind={c.id} aria-hidden="true">
-          <span class="line" />
-          <span class="line short" />
-          <span class="line" />
-          <span class="panel">
-            <span class="bar" />
-            <span class="text" />
-            <span class="text short" />
-          </span>
+      <li class="card" data-layer={c.kind}>
+        {c.id === 'form-fields' ? (
+          <div class="preview live">
+            <Select
+              id="gallery-select"
+              label="Size"
+              options={[
+                { value: 's', label: 'Small' },
+                { value: 'm', label: 'Medium' },
+                { value: 'l', label: 'Large' },
+              ]}
+            />
+          </div>
+        ) : c.id === 'segmented' ? (
+          <div class="preview live">
+            <Segmented
+              id="gallery-segmented"
+              label="View"
+              name="gallery-segmented"
+              value="list"
+              options={[
+                { value: 'list', label: 'List' },
+                { value: 'board', label: 'Board' },
+                { value: 'calendar', label: 'Calendar' },
+              ]}
+            />
+          </div>
+        ) : (
+          <div class="preview" data-kind={c.id} aria-hidden="true">
+            <span class="line" />
+            <span class="line" />
+            <span class="line" />
+            <span class="button" />
+            <span class="panel">
+              <span class="title" />
+              <span class="text" />
+              <span class="text" />
+              <span class="text" />
+            </span>
+          </div>
+        )}
+        <div class="about">
+          <h3>
+            <a href={url(c.page)}>{c.name}</a>
+          </h3>
+          <span class="kind">{c.kind}</span>
+          <p>{c.text}</p>
         </div>
-        <h3>
-          <a href={url(c.page)}>{c.name}</a>
-        </h3>
-        <p>{c.text}</p>
-        {c.id === 'segmented' ? (
-          <Segmented
-            id="gallery-segmented"
-            label="Try it"
-            name="gallery-segmented"
-            value="list"
-            options={[
-              { value: 'list', label: 'List' },
-              { value: 'board', label: 'Board' },
-            ]}
-          />
-        ) : c.id === 'form-fields' ? (
-          <Select
-            id="gallery-select"
-            label="Try it"
-            options={[
-              { value: 's', label: 'Small' },
-              { value: 'l', label: 'Large' },
-            ]}
-          />
+        {c.id === 'form-fields' ? (
+          <a class="try" href={url(c.page)}>
+            See all fields <span aria-hidden="true">→</span>
+          </a>
+        ) : c.id === 'segmented' ? (
+          <a class="try" href={url(c.page)}>
+            See the docs <span aria-hidden="true">→</span>
+          </a>
         ) : c.id === 'snackbar' ? (
-          <button type="button" id="gallery-open-snackbar">
-            Try it
+          <button
+            type="button"
+            class="try"
+            id="gallery-open-snackbar"
+            aria-label={`Try it: ${c.name}`}
+          >
+            Try it <span aria-hidden="true">→</span>
           </button>
         ) : c.id === 'menu' ? (
           <Menu
             id="gallery-menu"
-            label="Try it"
+            triggerClass="try"
+            triggerLabel={`Try it: ${c.name}`}
             menuLabel="Example actions"
             items={[
               { label: 'Edit' },
@@ -119,19 +154,30 @@ const built = [
               'separator',
               { label: 'Delete', danger: true },
             ]}
-          />
+          >
+            <Fragment slot="trigger">
+              Try it <span aria-hidden="true">→</span>
+            </Fragment>
+          </Menu>
         ) : (
           <button
             type="button"
+            class="try"
             id={`gallery-open-${c.id}`}
+            aria-label={`Try it: ${c.name}`}
             command="show-modal"
             commandfor={`gallery-${c.id}`}
           >
-            Try it
+            Try it <span aria-hidden="true">→</span>
           </button>
         )}
       </li>
     ))}
+    <li class="planned">
+      <span class="kind">planned</span>
+      <h3>Tabs</h3>
+      <p>When a project needs them. Ask for it in the repo.</p>
+    </li>
   </ul>
 </section>
 
@@ -163,136 +209,348 @@ const built = [
 </Sidepanel>
 
 <style>
+  .heading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 1.75rem;
+  }
+
+  .heading :is(h2, p) {
+    margin: 0;
+  }
+
+  .legend {
+    display: flex;
+    gap: 1.25rem;
+    color: var(--site-muted);
+    font-family: var(--site-mono);
+    font-size: 0.8125rem;
+  }
+
+  .legend span {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .legend span::before {
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    content: '';
+  }
+
+  .legend .top-layer::before {
+    background: var(--site-accent);
+  }
+
+  .legend .in-flow::before {
+    border: 1.5px solid var(--site-ink);
+  }
+
   .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
     gap: 1rem;
+    max-width: none;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .card {
+  .card,
+  .planned {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
-    padding: 1rem;
-    border: 1px solid var(--sf-color-border);
-    border-radius: var(--sf-radius-overlay);
+    min-width: 0;
+    margin: 0;
+    border: 1px solid var(--site-line);
+    border-radius: 14px;
   }
 
-  .card h3 {
-    margin: 0.5rem 0 0;
-    font-size: 1rem;
+  .card {
+    gap: 0.75rem;
+    padding: 10px 10px 8px;
+    background: var(--site-card);
+    transition: border-color 0.15s ease;
   }
 
-  .card p {
-    margin: 0 0 0.5rem;
-    color: var(--sf-color-muted);
+  .card:hover {
+    border-color: var(--site-accent);
+  }
+
+  .planned {
+    gap: 0.375rem;
+    justify-content: flex-end;
+    min-height: 10rem;
+    padding: 1.75rem 1.25rem;
+    border: 1px dashed var(--site-edge);
+  }
+
+  .about {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto 1fr;
+    gap: 0.375rem 0.75rem;
+    align-items: baseline;
+    margin-top: 0.375rem;
+    padding: 0 10px;
+  }
+
+  :is(.card, .planned) h3 {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
+  .card h3 a {
+    text-decoration: none;
+  }
+
+  :is(.card, .planned) p {
+    margin: 0;
+    color: var(--site-muted);
     font-size: 0.9375rem;
   }
 
-  .card button {
-    margin-top: auto;
-    align-self: start;
+  .about p {
+    grid-column: 1 / -1;
   }
 
-  /* A miniature page with the overlay drawn over it. */
+  .kind {
+    color: var(--site-muted);
+    font-family: var(--site-mono);
+    font-size: 0.75rem;
+  }
+
+  [data-layer='top layer'] .kind {
+    color: var(--site-accent);
+  }
+
+  /* A miniature page; the component is drawn over it, or is there for real. */
   .preview {
+    box-sizing: border-box;
     position: relative;
-    display: grid;
-    align-content: start;
-    gap: 6px;
-    height: 7.5rem;
-    padding: 12px;
-    border-radius: 8px;
-    background: var(--sf-color-hover);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 100%;
+    aspect-ratio: 16 / 10;
+    padding: 18px 20px;
     overflow: hidden;
+    border-radius: 8px;
+    background: var(--site-stage);
+  }
+
+  .preview.live {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    padding-inline: 28px;
+  }
+
+  .live :global(.sf-segmented) {
+    justify-self: center;
+  }
+
+  /* The fields keep 16px (R-33); only the label is smaller here. */
+  .live :global(.sf-field__label) {
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .preview span {
+    flex: none;
+    border-radius: 3px;
   }
 
   .line {
+    width: 70%;
     height: 6px;
-    border-radius: 3px;
-    background: var(--sf-color-border);
+    background: var(--site-shape);
   }
 
-  .line.short {
-    width: 60%;
+  .line:nth-child(2) {
+    width: 90%;
   }
 
-  .preview[data-kind]::after {
-    content: '';
+  .line:nth-child(3) {
+    width: 55%;
+  }
+
+  .preview .button {
+    display: none;
+  }
+
+  /* The backdrop, for the modal ones. */
+  .preview:is(
+      [data-kind='modal'],
+      [data-kind='sidepanel'],
+      [data-kind='sheet'],
+      [data-kind='mobile-nav']
+    )::after {
     position: absolute;
     inset: 0;
-    background: var(--sf-color-backdrop);
+    background: rgb(21 23 26 / 38%);
+    content: '';
   }
 
-  .panel {
+  .preview .panel {
+    box-sizing: border-box;
     position: absolute;
     z-index: 1;
-    display: grid;
-    align-content: start;
-    gap: 5px;
-    padding: 8px;
-    background: var(--sf-color-surface);
-    box-shadow: var(--sf-shadow-overlay);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--site-raised);
+    box-shadow: 0 0 28px -8px rgb(0 0 0 / 50%);
   }
 
-  .bar {
-    height: 6px;
-    width: 50%;
-    border-radius: 3px;
-    background: var(--sf-color-text);
+  .title {
+    width: 45%;
+    height: 7px;
+    background: var(--site-accent);
   }
 
   .text {
-    height: 4px;
-    border-radius: 2px;
-    background: var(--sf-color-border);
+    width: 85%;
+    height: 5px;
+    background: var(--site-shape-soft);
   }
 
-  .text.short {
-    width: 70%;
+  .text:nth-child(3) {
+    width: 60%;
+  }
+
+  .text:nth-child(4) {
+    width: 75%;
   }
 
   [data-kind='modal'] .panel {
-    inset: 22% 18%;
-    border-radius: 6px;
+    top: 50%;
+    left: 50%;
+    width: 58%;
+    transform: translate(-50%, -46%);
+  }
+
+  /* Its button. */
+  [data-kind='modal'] .text:last-child {
+    align-self: flex-end;
+    width: 26%;
+    height: 12px;
+    margin-top: 6px;
+    border-radius: 4px;
+    background: var(--site-accent);
   }
 
   [data-kind='sidepanel'] .panel {
-    inset: 0 0 0 55%;
-  }
-
-  [data-kind='mobile-nav'] .panel {
-    inset: 0 0 0 45%;
-    gap: 7px;
-  }
-
-  [data-kind='menu'] .panel {
-    inset: 34% auto auto 12%;
-    width: 45%;
-    border-radius: 6px;
-  }
-
-  [data-kind='snackbar'] .panel {
-    inset: auto 20% 10% 20%;
-    height: 22%;
-    border-radius: 6px;
-  }
-
-  [data-kind='segmented'] .panel {
-    inset: 40% 14%;
-    border-radius: 6px;
-  }
-
-  [data-kind='form-fields'] .panel {
-    inset: 34% 18%;
-    border-radius: 6px;
+    inset: 0 0 0 auto;
+    width: 44%;
+    border-radius: 0;
   }
 
   [data-kind='sheet'] .panel {
-    inset: 50% 0 0;
-    border-radius: 8px 8px 0 0;
+    inset: auto 0 0;
+    height: 52%;
+    padding-inline: 14px;
+    border-radius: 12px 12px 0 0;
+  }
+
+  /* At the end edge, where the component opens by default. */
+  [data-kind='mobile-nav'] .panel {
+    inset: 0 0 0 auto;
+    gap: 10px;
+    width: 50%;
+    padding: 14px;
+    border-radius: 0;
+  }
+
+  [data-kind='mobile-nav'] .panel span {
+    height: 6px;
+    background: var(--site-shape-raised);
+  }
+
+  [data-kind='mobile-nav'] .panel .title {
+    width: 60%;
+    background: var(--site-ink);
+  }
+
+  [data-kind='menu'] .button {
+    position: absolute;
+    top: 60px;
+    left: 20px;
+    display: block;
+    width: 64px;
+    height: 18px;
+    border-radius: 5px;
+    background: var(--site-accent);
+  }
+
+  [data-kind='menu'] .panel {
+    top: 84px;
+    left: 20px;
+    gap: 8px;
+    width: 46%;
+    padding: 6px 12px 10px 6px;
+    border: 1px solid var(--site-shape);
+    box-shadow: 0 14px 24px -12px rgb(0 0 0 / 35%);
+  }
+
+  [data-kind='menu'] .panel span {
+    margin-left: 6px;
+    background: var(--site-shape-raised);
+  }
+
+  /* The highlighted item. */
+  [data-kind='menu'] .panel .title {
+    align-self: stretch;
+    width: auto;
+    height: 14px;
+    margin: 0 -6px 0 0;
+    border-radius: 4px;
+    background: var(--site-stage);
+  }
+
+  :is([data-kind='menu'], [data-kind='snackbar']) .panel .text:last-child {
+    display: none;
+  }
+
+  [data-kind='snackbar'] .panel {
+    bottom: 16px;
+    left: 18%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 64%;
+    background: var(--sf-snackbar-bg);
+  }
+
+  [data-kind='snackbar'] .panel .title {
+    width: 55%;
+    height: 6px;
+    background: #8c9199;
+  }
+
+  [data-kind='snackbar'] .panel .text {
+    width: 18%;
+    height: 6px;
+    background: var(--sf-snackbar-color);
+  }
+
+  [data-kind='snackbar'] .panel .text:nth-child(3) {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card {
+      transition: none;
+    }
   }
 </style>
 

@@ -173,7 +173,7 @@ test('R-30: the open list has the kit look where supported, below when it fits; 
     await select.evaluate(
       (el) => getComputedStyle(el, '::picker(select)').borderTopLeftRadius,
     ),
-  ).toBe('8px')
+  ).toBe('10px') // --sf-radius-control, as the playground sets it
 
   await option.click()
   await expect(select).toHaveValue('shops')

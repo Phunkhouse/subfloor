@@ -1,8 +1,12 @@
 ---
+// The fonts come with the site: nothing is loaded from another host.
+import '@fontsource-variable/geist/wght.css'
+import '@fontsource-variable/geist-mono/wght.css'
 // The tokens and page-level rules, once; each component brings its own styles (decision 0006).
 import '@subfloor/core/base.css'
 import '../styles/site.css'
 import MobileNav from '@subfloor/astro/MobileNav.astro'
+import { pages } from '../lib/pages'
 import { url } from '../lib/url'
 
 interface Props {
@@ -11,23 +15,13 @@ interface Props {
 }
 
 const { title, description } = Astro.props
-const pages = [
-  { href: '/', label: 'Overview' },
-  { href: '/modal/', label: 'Modal' },
-  { href: '/sidepanel/', label: 'Sidepanel and Sheet' },
-  { href: '/mobile-nav/', label: 'Mobile nav' },
-  { href: '/popover/', label: 'Popover and Menu' },
-  { href: '/snackbar/', label: 'Snackbar' },
-  { href: '/form-fields/', label: 'Form fields' },
-  { href: '/segmented/', label: 'Segmented' },
-  { href: '/react/', label: 'React adapter' },
-]
 const current = Astro.url.pathname
 const links = pages.map((page) => ({
   href: url(page.href),
   label: page.label,
   current: current === url(page.href),
 }))
+const kind = pages.find((page) => current === url(page.href))?.kind
 ---
 
 <!doctype html>
@@ -38,6 +32,7 @@ const links = pages.map((page) => ({
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     <title>{title} · Subfloor</title>
     {description && <meta name="description" content={description} />}
     <!-- Without JavaScript the menu needs Invoker Commands, which older Safari lacks: show the
@@ -51,6 +46,10 @@ const links = pages.map((page) => ({
         html .site-header .menu-toggle {
           display: none;
         }
+        /* Every link in a phone's header would cover too much of the page. */
+        html .site-header {
+          position: static;
+        }
       </style>
     </noscript>
   </head>
@@ -59,26 +58,54 @@ const links = pages.map((page) => ({
       Skip to content
     </a>
     <header class="site-header">
-      <a class="brand" href={url('/')}>
-        Subfloor
-      </a>
-      <nav class="site-links" aria-label="Pages">
-        {links.map((link) => (
-          <a href={link.href} aria-current={link.current ? 'page' : undefined}>
-            {link.label}
-          </a>
-        ))}
-      </nav>
-      <!-- Phones: the same links in the kit's own mobile nav (keep 768px in step with site.css). -->
-      <button
-        class="menu-toggle"
-        type="button"
-        command="show-modal"
-        commandfor="site-menu"
-        aria-haspopup="dialog"
-      >
-        Menu
-      </button>
+      <div class="bar">
+        <a class="brand" href={url('/')}>
+          <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="2" y="2" width="60" height="60" rx="14" fill="#3A4CF0" />
+            <path d="M32 30L52 40L32 50L12 40Z" fill="#fff" />
+            <path
+              d="M32 14L52 24L32 34L12 24Z"
+              fill="#3A4CF0"
+              stroke="#fff"
+              stroke-width="3.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+          Subfloor
+        </a>
+        <nav class="site-links" aria-label="Pages">
+          {links.map((link) => (
+            <a
+              href={link.href}
+              aria-current={link.current ? 'page' : undefined}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+        <a class="github" href="https://github.com/Phunkhouse/subfloor">
+          GitHub <span aria-hidden="true">↗</span>
+        </a>
+        <!-- Phones: the same links in the kit's own mobile nav (keep 768px in step with site.css). -->
+        <button
+          class="menu-toggle"
+          type="button"
+          command="show-modal"
+          commandfor="site-menu"
+          aria-label="Menu"
+          aria-haspopup="dialog"
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <path
+              d="M3 6h14M3 10h14M3 14h14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+      </div>
     </header>
     <MobileNav
       id="site-menu"
@@ -87,9 +114,18 @@ const links = pages.map((page) => ({
       closeAt="(min-width: 768px)"
     />
     <main id="main">
-      <h1>{title}</h1>
-      {description && <p class="lead">{description}</p>}
+      <slot name="intro">
+        {kind && <p class="eyebrow">Component · {kind}</p>}
+        <h1>{title}</h1>
+        {description && <p class="lead">{description}</p>}
+      </slot>
       <slot />
     </main>
+    <footer class="site-footer">
+      <div>
+        <span>Subfloor · @subfloor/core, @subfloor/astro, @subfloor/react</span>
+        <span>Customise with --sf-* tokens</span>
+      </div>
+    </footer>
   </body>
 </html>
