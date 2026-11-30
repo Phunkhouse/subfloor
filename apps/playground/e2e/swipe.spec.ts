@@ -208,6 +208,41 @@ test('R-49: the touch area is the top 44px, with a visible bar', async ({
   await expect(dialog).toHaveAttribute('data-state', 'closed')
 })
 
+/** WCAG contrast of two opaque `rgb()` colours. */
+function contrast(a: string, b: string): number {
+  const luminance = (color: string) => {
+    const [r, g, b] = color
+      .match(/[\d.]+/g)!
+      .slice(0, 3)
+      .map((part) => {
+        const c = Number(part) / 255
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+      })
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+  }
+  const [dark, light] = [luminance(a), luminance(b)].sort((x, y) => x - y)
+  return (light! + 0.05) / (dark! + 0.05)
+}
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`R-49: the bar has enough contrast (${colorScheme})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme })
+    await load(page)
+    const dialog = await open(page)
+    const [bar, behind, sheet] = await header(dialog).evaluate((el) => [
+      getComputedStyle(el, '::before').backgroundColor,
+      getComputedStyle(el).backgroundColor,
+      getComputedStyle(el.closest('dialog')!).backgroundColor,
+    ])
+    // The header is see-through, so the bar is drawn on the sheet's own colour.
+    expect(behind).toBe('rgba(0, 0, 0, 0)')
+    for (const color of [bar, sheet]) expect(color).toMatch(/^rgb\(/)
+    expect(contrast(bar!, sheet!)).toBeGreaterThanOrEqual(3)
+  })
+}
+
 test('R-49: the bar is visible in forced colours', async ({ page }, info) => {
   test.skip(
     info.project.name.includes('webkit'),
@@ -578,6 +613,36 @@ test('R-51: closed another way during a swipe, it closes once and is back in pla
   await expectBack(dialog, top)
 })
 
+test('R-51: a dialog destroyed during a swipe is left as it was, and stops following', async ({
+  page,
+}) => {
+  await load(page)
+  const dialog = await open(page)
+  const at = await middle(dialog.locator('.sf-dialog__title'))
+  const top = await topOf(dialog)
+  const finger = await touch(page, at)
+  await finger.move({ x: at.x, y: at.y + 60 })
+  await hold(page)
+  expect(await topOf(dialog)).toBeGreaterThan(top + 40)
+  const inline = () =>
+    dialog.evaluate((el) => [
+      el.dataset.state,
+      el.style.transform,
+      el.style.transition,
+    ])
+  // The Astro component destroys its dialogs before a page swap.
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event('astro:before-swap')),
+  )
+  expect(await inline()).toEqual([undefined, '', ''])
+  await finger.move({ x: at.x, y: at.y + 130 })
+  await hold(page)
+  expect(await inline()).toEqual([undefined, '', ''])
+  await finger.up()
+  await expect(dialog).toBeHidden()
+  await expect(page.locator('html')).not.toHaveAttribute('data-sf-scroll-lock')
+})
+
 test('R-51: under reduced motion it follows the finger, with no animation after it', async ({
   page,
 }) => {
@@ -708,6 +773,32 @@ test('R-52: only a touch moves it, and not one on a field in the header', async 
   expect(await topOf(dialog)).toBeCloseTo(top, 0)
   await finger.up()
   await expectBack(dialog, top)
+})
+
+test('R-52: only editable text in the header keeps its touch', async ({
+  page,
+}) => {
+  await load(page)
+  const dialog = await open(page)
+  const top = await topOf(dialog)
+  const title = dialog.locator('.sf-dialog__title')
+  const at = await middle(title)
+  for (const [value, moves] of [
+    ['true', false],
+    ['plaintext-only', false],
+    ['false', true],
+  ] as const) {
+    await title.evaluate(
+      (el, value) => el.setAttribute('contenteditable', value),
+      value,
+    )
+    const finger = await touch(page, at)
+    await finger.move({ x: at.x, y: at.y + 60 })
+    await hold(page)
+    expect((await topOf(dialog)) - top, value).toBeCloseTo(moves ? 52 : 0, 0)
+    await finger.up()
+    await expectBack(dialog, top)
+  }
 })
 
 for (const c of [

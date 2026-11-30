@@ -23,7 +23,8 @@ const FLICK_SPEED = 0.5
 const FLICK_TIME = 100
 
 /** Controls in a header that use the finger's movement themselves. */
-const OWN_GESTURE = 'input, select, textarea, [contenteditable]'
+const OWN_GESTURE =
+  'input, select, textarea, [contenteditable]:not([contenteditable="false"])'
 
 export interface SheetSwipe {
   /** Lets go of the sheet, which then moves by its own transition from where it is. */
