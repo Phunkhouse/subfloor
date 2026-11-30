@@ -6,32 +6,34 @@ Updated: 2026-11-30 by Claude (agent)
 
 ## Goal
 
-SUB-23: `Button` and `ButtonLink`, prepared for work in progress (R-42 to R-47, decision 0011). Scope approved by the owner on 2026-11-30.
+Build the owner's "Subfloor mockups" as the playground's look (GitHub Pages) and use the logo as the favicon (owner, 2026-11-30). See [design/README.md](design/README.md).
 
 ## State
 
-- Built on branch `feat/sub-23-button`, PR [#29](https://github.com/Phunkhouse/subfloor/pull/29) open for the owner's review. Minor changeset for all three packages. Claude's review (nothing blocking) is followed up: `setButtonBusy()` now cancels the timer of an earlier submit, which could end a newer busy state (the review's own fix covered only one of two cases); `onClick`, `aria-disabled` and `renderLink` notes added to the docs.
-  - A busy button keeps focus. The core blocks its presses and its form's submits (not `form.submit()`), in React, Astro and plain HTML. `busyOnSubmit` is for forms the browser sends. A loading link is never blocked.
-  - The label layout keeps short labels whole in tight rows and grids and breaks a word that is too long. Known limit: in a parent grid with an automatic column, such a word can make the button wider than the parent.
-- The owner confirmed on 2026-11-30 that a page without `color-scheme` stays light, also on a dark device (SUB-22; R-41, decision 0010).
-- On `main`: Modal, Sidepanel/Sheet, Mobile nav, Popover and Menu, Snackbar, form fields and the caret, Segmented, `keepFocusClear`, base and per-component CSS, components opened before hydration, colours by `color-scheme` (SUB-22, [#28](https://github.com/Phunkhouse/subfloor/pull/28)). Live at https://phunkhouse.github.io/subfloor/. Not on npm. Done policy `verified`.
+- Built on branch `feat/playground-redesign` (worktree `../subfloor-playground-redesign`), with `main` merged in up to Button ([#29](https://github.com/Phunkhouse/subfloor/pull/29)). PR [#30](https://github.com/Phunkhouse/subfloor/pull/30) is open for the owner's review. Only the playground, its tests, the lockfile (Geist fonts) and docs change; no package does, so no changeset. No Vikunja task.
+- Button has a card in the new style and an entry in `src/lib/pages.ts`, the one list of pages.
+- Tests changed for the new look: the exact name "Menu", the select list's 10px corners, the in-page link's target below the sticky header, and 0.005px of tolerance for 44px (Firefox rounding).
+- After Claude's review (no bugs found), two bugs from the sticky header are fixed. With large text it was taller than the room kept for it and could cover link targets and focused controls. An inline script in `Docs.astro` now measures it, and it does not stay at the top if it would cover more than a quarter of the screen. The focused skip link was behind it and is now in front. New tests failed on all five projects before each fix.
+- A test race from before the redesign is fixed in `dialog.spec.ts`: it could click a React button before React had hydrated. Delaying React's file reproduced it on this build and on the live site; waiting for React fixed both.
+- On `main`: everything up to SUB-23 (#29). Live at https://phunkhouse.github.io/subfloor/. Not on npm. Done policy `verified`.
 
 ## Next step
 
-Owner reviews the PR. The owner also asked on 2026-11-30 for a sheet that closes by swiping it down, on by default on mobile (SUB-13, in Backlog). Subfloor does not have it. The owner approved its scope on 2026-11-30 (in the task's comment); it starts after this PR is merged, in its own PR, and needs the owner's check on a real iPhone.
+Owner decides where the Segmented fix goes (see Blockers); the agent suggests its own PR first. Owner reviews the PR, dark mode in particular: the mockups are light only, so its colours are a proposal. Then SUB-13, a sheet that closes by swiping it down, on by default on mobile: the owner approved its scope on 2026-11-30 (in the task's comment). It gets its own PR and needs the owner's check on a real iPhone.
 
 ## Blockers and open questions
 
+- **CI's E2E failed on `fe78277`, so the PR cannot be merged yet:** Firefox, R-39, `react-days` (`segmented.spec.ts:400`), both tries. Also 2 of 4 times in CI's image here. The core scrolls a row to its current choice once. If a web font replaces a wider or narrower fallback after that, the choice can be cut off and stays so. With Geist delayed by 1.5 s in CI's image, the row was 9px short of its end in Firefox and WebKit; with the font on time or blocked it was right. Chromium was not affected (`scroll-initial-target`). Any project with a late web font can have this. The fix belongs in `@subfloor/core` (requirement, test first, changeset) and is outside this PR's scope. Not fixed, and no test was loosened to hide it.
 - Owner: is the `@subfloor` npm scope free (O-04)? Confirm the browser support floor (O-03): anchor positioning needs Safari 26. (SUB-2)
 - Manual iPhone check of the scroll lock not done yet (O-01, O-02; SUB-3).
 - O-07: `MobileNav` with `next/link` not yet tried in a Next.js app (SUB-5).
 
 ## Last verified
 
-- Commands, on macOS: `pnpm verify`, `pnpm test:e2e`, `pnpm test:next`. In CI's image: `pnpm test:e2e` and `pnpm test:next`. Before the review follow-up: the playground's `button.spec.ts` in CI's image, 5 times with 4 and with 12 workers.
-- Revision: the code of the review follow-up commit (the one after `8a2ab1b`). Only this file changed after the runs. The repeated tests and the mistakes made on purpose below were run before it, on the code in `8a2ab1b`.
+- Commands, on macOS: `pnpm verify`, `pnpm test:e2e` (4 workers), `pnpm test:next`.
+- Revision: the code of the header and skip link commit (the one after `fe78277`). They ran on its working tree just before the commit; only this file changed after they started.
 - Working tree: clean after the commit.
-- Result: verify passed (exit 0, 22 unit tests). E2E: 1010 passed, 80 skipped, on macOS and in CI's image. The new timer test failed on all five projects before the fix, and with only the review's fix. `pnpm test:next`: 40 passed in both. Repeated Button tests: 575 passed with 4 workers and with 12.
-- 34 single mistakes made on purpose. Seven first got past the playground tests (Chromium and Firefox). After stronger tests, those catch 33 and the Next.js tests catch the other one (React not starting the core). The timing fix below changed some tests, so the 17 mistakes they cover were run again: all caught.
-- Earlier runs on a busy machine (another project's tests ran for part of that time): many Button tests failed, mostly by timeouts, and the quick-press test counted 2. Its work took only 600 ms, so a late press could start it again. The tests now hold the work until they release it, and no run since counted 2. One of those runs, under heavy load, had 8 timeouts in 50, all in Firefox. In one earlier CI-image run, a mobile WebKit Snackbar test (`snackbar.spec.ts:285`) failed once and passed on retry; its cause was not looked into, and it passed in the full CI-image runs since.
-- Not run: released Safari, a real phone, a real screen reader, forced colours in WebKit, coming back to a page the browser really kept (its event is sent by hand), the owner's projects with Button.
+- Result: verify passed (exit 0, 22 unit tests). E2E: 1115 passed, 80 skipped, none failed. `pnpm test:next`: 40 passed. macOS's fallback font is nearly as wide as Geist, so the blocker above does not fail there.
+- In CI's image, the same code: only the R-39 tests, Firefox and WebKit, 4 times: 86 passed, 2 failed (the blocker above). The full suite was not run there.
+- Seen in screenshots after `main` was merged in (Chromium): the gallery (light, 1280px), the Button page (dark at 1280px, light at 390px), the Button card (dark, 390px), and the focused skip link after its fix. Before the merge: a build with the GitHub Pages path had the right favicon and font URLs, and nothing came from Google Fonts.
+- Not run: released Safari, a real phone, a real screen reader, a browser's own text size setting (the tests set the root's font size).

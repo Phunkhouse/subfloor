@@ -83,13 +83,15 @@ dialog.addEventListener('sf:open-change', (event) => {
   <Modal id="demo-modal" title="Delete project?">
     <p>This removes the project and its history. You can not undo it.</p>
     <label>
-      Type the project name to confirm
+      <span>
+        Type <code>subfloor-docs</code> to confirm
+      </span>
       <input id="modal-input" name="confirm" autocomplete="off" />
     </label>
     <form method="dialog" slot="footer">
       <button value="cancel">Cancel</button>
-      <button value="delete" class="primary">
-        Delete
+      <button value="delete" class="danger">
+        Delete project
       </button>
     </form>
   </Modal>

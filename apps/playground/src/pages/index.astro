@@ -19,6 +19,27 @@ const tailwind = `/* With Tailwind v4: the mapping first, so its layer order app
 @import '@subfloor/core/tailwind.css';
 @import 'tailwindcss';
 @import '@subfloor/core/base.css';`
+
+const promises = [
+  ['Keyboard, focus and screen readers handled', 'behaviour'],
+  ['A plain default look to start from', 'minimal CSS'],
+  ['Your CSS wins without !important', '@layer'],
+  ['Restyle with tokens and part classes', '--sf-*'],
+]
+
+// In short, the checklist in docs/consumer-rules.md.
+const checks = [
+  'The page behind does not scroll, on wheel, keys or touch.',
+  'Nothing moves sideways when it opens.',
+  'Focus moves in, stays in, and returns, also in Safari.',
+  'Escape and a backdrop click close it; a drag does not.',
+  'The page behind is inert.',
+  'Long content scrolls inside, never past the screen.',
+  'Reduced motion means no animation.',
+  'With JavaScript off, it opens and closes where the browser allows.',
+  'It renders closed on the server.',
+]
+
 const scheme = `:root { color-scheme: light dark; } /* follow the device */
 
 /* The user's choice, if your project has one. */
@@ -27,10 +48,50 @@ const scheme = `:root { color-scheme: light dark; } /* follow the device */
 ---
 
 <Docs
-  title="Subfloor"
-  description="The layer under the visible design: overlays that do not let the page scroll behind them, keep focus where it belongs and work before JavaScript arrives."
+  title="Overview"
+  description="Components for Astro and React that already behave right, with almost no styling of their own."
 >
+  <section class="hero" slot="intro">
+    <div>
+      <p class="eyebrow">Component library for Astro and React</p>
+      <h1>
+        Works well.
+        <br />
+        <span>Looks like yours.</span>
+      </h1>
+      <p class="lead">
+        Subfloor gives a project components that already behave right, with
+        keyboard, focus and screen readers covered, and almost no styling of
+        their own. Put your own design on top and change as much or as little as
+        you like.
+      </p>
+    </div>
+    <ul class="promises">
+      {promises.map(([text, how]) => (
+        <li>
+          <span>{text}</span>
+          <span class="how">{how}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
   <Gallery />
+
+  <section class="checks" aria-labelledby="checks-title">
+    <div>
+      <h2 id="checks-title">What every overlay passes</h2>
+      <p>
+        Subfloor's own tests cover these nine checks. If you compose something
+        new on top, run through them again.
+      </p>
+    </div>
+    <ol>
+      {checks.map((check) => (
+        <li>{check}</li>
+      ))}
+    </ol>
+  </section>
 
   <h2>Principles</h2>
   <ul>
@@ -75,3 +136,105 @@ const scheme = `:root { color-scheme: light dark; } /* follow the device */
   <h3>All tokens</h3>
   <TokenTable />
 </Docs>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: 3rem;
+    align-items: end;
+    margin-bottom: clamp(4rem, 8vw, 6rem);
+  }
+
+  .hero > div {
+    display: grid;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+
+  .hero :is(h1, p) {
+    margin: 0;
+  }
+
+  .hero h1 {
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  .hero h1 span {
+    color: var(--site-accent);
+  }
+
+  .promises,
+  .checks ol {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9375rem;
+    list-style: none;
+  }
+
+  .promises {
+    border-top: 2px solid var(--site-accent);
+  }
+
+  .promises li {
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    margin: 0;
+    padding: 0.875rem 0;
+    border-bottom: 1px solid var(--site-line);
+  }
+
+  .how {
+    flex: none;
+    color: var(--site-muted);
+    font-family: var(--site-mono);
+    font-size: 0.8125rem;
+  }
+
+  .checks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 2.5rem;
+    margin-top: clamp(4rem, 8vw, 6rem);
+    padding-top: 2.5rem;
+    border-top: 2px solid var(--site-accent);
+  }
+
+  .checks :is(h2, p) {
+    margin: 0 0 0.875rem;
+  }
+
+  .checks p {
+    max-width: 30em;
+    color: var(--site-muted);
+  }
+
+  .checks ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 0 2rem;
+    counter-reset: check;
+  }
+
+  .checks li {
+    display: flex;
+    gap: 0.875rem;
+    margin: 0;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--site-line);
+    counter-increment: check;
+  }
+
+  .checks li::before {
+    padding-top: 2px;
+    color: var(--site-accent);
+    content: counter(check);
+    font-family: var(--site-mono);
+    font-size: 0.8125rem;
+  }
+</style>

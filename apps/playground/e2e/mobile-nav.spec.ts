@@ -121,9 +121,15 @@ test('R-12: an in-page link closes the menu, then the page lands on the target a
   await expect(page).toHaveURL(/#nav-target$/)
   await expect
     .poll(() =>
-      page
-        .locator('#nav-target')
-        .evaluate((el) => Math.abs(Math.round(el.getBoundingClientRect().top))),
+      page.locator('#nav-target').evaluate((el) => {
+        // The target stops below the site's header (--sf-fixed-top).
+        const room = getComputedStyle(document.documentElement)
+        return Math.abs(
+          Math.round(
+            el.getBoundingClientRect().top - parseFloat(room.scrollPaddingTop),
+          ),
+        )
+      }),
     )
     .toBe(0)
   expect(await changes(page)).toEqual(['true', 'false navigate'])

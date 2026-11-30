@@ -131,7 +131,8 @@ test('modal: the backdrop closes it where closedby is supported', async ({
 test('popover: the button opens it below itself, Escape and an outside press close it', async ({
   page,
 }) => {
-  // Room for it below the button: without it, it opens above (R-17).
+  // Without JavaScript a phone's header lists every page: make the screen tall enough for the
+  // panel to fit below its button. Without room it opens above, as it should (R-17).
   await page.setViewportSize({ width: page.viewportSize()!.width, height: 900 })
   await page.goto('/popover/')
   const panel = page.locator('#filter-popover')

@@ -363,7 +363,8 @@ test('R-38: 44px choices on one line, and nothing wider than a 320px screen', as
   await load(page)
   for (const item of await page.locator('.sf-segmented__item').all()) {
     const box = (await item.boundingBox())!
-    expect(box.height).toBe(44)
+    // Firefox adds a rounding error of 0.00003px, depending on where the row is on the page.
+    expect(box.height).toBeCloseTo(44, 2)
     expect(box.width).toBeGreaterThanOrEqual(44)
   }
   const wide = await page.evaluate(() =>

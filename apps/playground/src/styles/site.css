@@ -1,101 +1,373 @@
 /* The docs site's own styles. Unlayered, so they win over @layer subfloor. */
+
+/* The site's own colours. A browser without `light-dark()` uses its plain page colours instead. */
+@supports (color: light-dark(#fff, #000)) {
+  :root {
+    --site-ground: light-dark(#f3f4f0, #121315);
+    --site-dots: light-dark(#d5d8d0, #2c2f33);
+    --site-card: light-dark(#fff, #1b1d20);
+    --site-raised: light-dark(#fff, #3a3e44);
+    --site-ink: light-dark(#15171a, #eef0ea);
+    --site-lead: light-dark(#454a52, #c9ccc4);
+    --site-muted: light-dark(#5b6068, #a3a8a0);
+    --site-line: light-dark(#d9dbd5, #2c2f33);
+    --site-edge: light-dark(#c9ccc4, #454a52);
+    --site-accent: light-dark(#3a4cf0, #8191ff);
+    --site-stage: light-dark(#ecede8, #26292d);
+    --site-foot: light-dark(#f7f8f5, #1f2125);
+    --site-shape: light-dark(#d2d5cd, #454a52);
+    --site-shape-raised: light-dark(#c9ccc4, #6e737b);
+    --site-shape-soft: light-dark(#e1e3dd, #5b6068);
+
+    /* The site's design on top of the kit, the way any project puts its own there. The surface
+       and the sizes stay the kit's. */
+    --sf-color-text: light-dark(#15171a, #eef0ea);
+    --sf-color-muted: light-dark(#5b6068, #a3a8a0);
+    --sf-color-border: light-dark(#d9dbd5, #3a3e44);
+    --sf-color-focus: light-dark(#3a4cf0, #8191ff);
+    --sf-color-current: light-dark(#eceefe, #282d4f);
+    --sf-color-backdrop: light-dark(rgb(18 24 84 / 50%), rgb(8 10 36 / 70%));
+    --sf-color-danger: light-dark(#b42318, #f87171);
+    --sf-snackbar-bg: light-dark(#15171a, #eef0ea);
+    --sf-snackbar-color: light-dark(#fff, #15171a);
+  }
+}
+
 :root {
+  --site-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --sf-radius-overlay: 16px;
+  --sf-radius-control: 10px;
+  --sf-button-weight: 500;
+  --sf-title-size: 1.25rem;
+  --sf-shadow-overlay: 0 40px 80px -24px rgb(0 0 0 / 45%);
+
   color-scheme: light dark;
-  font-family: system-ui, sans-serif;
-  line-height: 1.6;
-  background: var(--sf-color-surface);
-  color: var(--sf-color-text);
+  background: var(--site-ground);
+  color: var(--site-ink);
+  font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.55;
 }
 
 body {
   margin: 0;
+  background-image: radial-gradient(var(--site-dots) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* The script in Docs.astro keeps it at the top where it fits, and sets `--sf-fixed-top`. */
+.site-header[data-stays] {
+  position: sticky;
+  top: 0;
+  z-index: 5;
 }
 
 .site-header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-  align-items: center;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--sf-color-border);
+  border-top: 3px solid var(--site-accent);
+  border-bottom: 1px solid var(--site-line);
+  background: var(--site-ground);
 }
 
-.site-header nav {
+.bar,
+main,
+.site-footer > div {
+  box-sizing: border-box;
+  max-width: 70rem;
+  margin: 0 auto;
+  padding-inline: max(1rem, env(safe-area-inset-left, 0px))
+    max(1rem, env(safe-area-inset-right, 0px));
+}
+
+.bar {
   display: flex;
+  gap: 0.75rem 2.5rem;
+  align-items: center;
+  padding-block: 0.5rem;
+}
+
+.site-links {
+  display: flex;
+  flex: 1;
   flex-wrap: wrap;
-  gap: 0.25rem 1rem;
+  gap: 0.25rem 1.375rem;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.site-links a {
+  padding: 0.375rem 0;
+  border-bottom: 2px solid transparent;
+  color: var(--site-muted);
+  text-decoration: none;
+}
+
+.site-links a:is(:hover, [aria-current='page']) {
+  color: var(--site-ink);
+}
+
+.site-links a[aria-current='page'] {
+  border-bottom-color: var(--site-accent);
+}
+
+.github {
+  flex: none;
+  color: var(--site-muted);
+  font-family: var(--site-mono);
+  font-size: 0.8125rem;
+  text-decoration: none;
 }
 
 /* Phones get the menu, wider screens the inline links. Keep 768px in step with closeAt in
    Docs.astro. */
-.menu-toggle {
-  margin-left: auto;
-}
-
 @media (width < 768px) {
+  .bar {
+    flex-wrap: wrap;
+  }
+
+  .github {
+    margin-left: auto;
+  }
+
   .site-header .site-links {
     display: none;
+    flex-basis: 100%;
+    order: 1;
   }
 }
 
 @media (width >= 768px) {
-  .menu-toggle {
+  .bar,
+  main,
+  .site-footer > div {
+    padding-inline: 1.5rem;
+  }
+
+  .bar {
+    padding-block: 0.875rem;
+  }
+
+  .site-header .menu-toggle {
     display: none;
   }
 }
 
 .brand {
-  font-weight: 700;
+  display: flex;
+  flex: none;
+  gap: 0.625rem;
+  align-items: center;
+  min-height: 2.25rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
 }
 
-a:not(.sf-segmented__item, .sf-button) {
+/* `:where()` adds nothing, so a class sets its own link colour; the kit's links keep theirs. */
+:where(a:not([class^='sf-'])) {
   color: inherit;
 }
 
-a[aria-current='page']:not(.sf-segmented__item) {
-  font-weight: 600;
+:where(main a:not([class^='sf-'])):hover {
+  color: var(--site-accent);
+}
+
+/* Not the kit's parts: unlayered, this would beat their own focus rings. */
+:where(a, button):not([class*='sf-']):focus-visible {
+  outline: 2px solid var(--sf-color-focus);
+  outline-offset: 3px;
 }
 
 main {
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: 1rem 1rem 4rem;
+  padding-block: clamp(2rem, 6vw, 4rem) 6rem;
 }
 
-.lead {
-  color: var(--sf-color-muted);
-  font-size: 1.125rem;
+/* Lines of text stay readable on the wide page. */
+main > :is(p, ul, .filler) {
+  max-width: 44rem;
+}
+
+li {
+  margin-block: 0.25rem;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2.75rem, 7vw, 4.5rem);
+  line-height: 0.97;
+  letter-spacing: -0.04em;
+  overflow-wrap: break-word;
+}
+
+h2:not(.sf-dialog__title) {
+  margin: 3rem 0 1rem;
+  font-size: 2rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+code,
+pre {
+  font-family: var(--site-mono);
+  font-size: 0.875em;
+}
+
+:not(pre) > code {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--site-stage);
+  overflow-wrap: anywhere;
+}
+
+.eyebrow {
+  margin: 0 0 1.75rem;
+  color: var(--site-accent);
+  font-family: var(--site-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+main .lead {
+  max-width: 34em;
+  margin: 1.75rem 0;
+  color: var(--site-lead);
+  font-size: 1.1875rem;
+}
+
+/* Phones: the demo starts higher, with room below its buttons for what they open. */
+@media (width < 768px) {
+  main {
+    padding-top: 1.5rem;
+  }
+
+  .eyebrow {
+    margin-bottom: 1rem;
+  }
+
+  main .lead {
+    margin-block: 1.25rem;
+  }
 }
 
 .demo {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  padding: 1.25rem;
-  border: 1px dashed var(--sf-color-border);
-  border-radius: 12px;
+  margin-block: 1rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--site-line);
+  border-radius: 14px;
+  background: var(--site-card);
 }
 
 /* Scoped to the demos: a global `button` rule would also restyle the kit's close button,
    because unlayered CSS beats @layer subfloor (that is the point of the layer). */
-:where(.demo, .card, .sf-dialog__footer, .clip-box, .edge-row)
-  button:not(.sf-menu__item, .sf-button),
-.menu-toggle {
+:where(.demo, .sf-dialog__footer, .clip-box, .edge-row)
+  button:not(.sf-menu__item, .sf-button) {
   min-height: 44px;
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--sf-color-border);
-  border-radius: 8px;
-  background: var(--sf-color-surface);
+  padding: 0.5rem 1.125rem;
+  border: 1px solid var(--site-edge);
+  border-radius: 10px;
+  background: var(--site-card);
   color: inherit;
   font: inherit;
+  font-weight: 500;
   cursor: pointer;
 }
 
-:where(.demo, .card, .sf-dialog__footer, .clip-box, .edge-row)
-  button.primary:not(.sf-menu__item, .sf-button) {
+.menu-toggle {
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  margin-right: -0.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Looks like a link, in a card of the overview; a button opens the component there. */
+.try {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--site-accent);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.try:hover {
+  color: var(--site-ink);
+}
+
+:where(.demo, .sf-dialog__footer, .clip-box, .edge-row)
+  button:is(.primary, .danger, .accent):not(.sf-menu__item, .sf-button) {
   border-color: transparent;
   background: var(--sf-color-text);
   color: var(--sf-color-surface);
+}
+
+.sf-dialog__footer button.danger:not(.sf-menu__item, .sf-button) {
+  background: var(--sf-color-danger);
+}
+
+.sf-dialog__footer button.accent:not(.sf-menu__item, .sf-button) {
+  background: var(--site-accent);
+}
+
+/* The site's look for the kit's modal: no line under its title, a tinted footer. */
+.sf-dialog[data-placement='center'] .sf-dialog__header {
+  padding: 1.25rem 1.25rem 0 1.75rem;
+  border-bottom: 0;
+}
+
+.sf-dialog[data-placement='center'] .sf-dialog__body {
+  padding: 0.5rem 1.75rem 1.5rem;
+}
+
+.sf-dialog[data-placement='center'] .sf-dialog__footer {
+  padding: 1rem 1.25rem;
+  background: var(--site-foot);
+}
+
+.sf-dialog[data-placement='bottom'] {
+  border-radius: 22px 22px 0 0;
+}
+
+.sf-dialog[data-placement='bottom'] .sf-dialog__close {
+  background: var(--site-stage);
+}
+
+.sf-dialog[data-placement='center']::backdrop {
+  backdrop-filter: blur(2px);
+}
+
+.sf-dialog__body label > input:not([type='radio']) {
+  font-family: var(--site-mono);
+}
+
+label > input:not(.sf-segmented__input, [type='radio']):focus-visible {
+  border-color: var(--site-ink);
+  outline: 3px solid var(--sf-color-focus);
+  outline-offset: 0;
 }
 
 /* Only the playground's own labels and inputs: unlayered, these would win over the kit's fields. */
@@ -133,11 +405,16 @@ td {
   overflow-x: auto;
 }
 
-pre {
-  padding: 1rem;
-  border-radius: 8px;
+/* Astro puts the highlighter's background and text colour in the style attribute. */
+pre.astro-code {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--site-line);
+  border-radius: 14px;
+  background-color: #15171a !important;
+  color: #c9ccc4 !important;
   overflow-x: auto;
   font-size: 0.875rem;
+  line-height: 1.7;
 }
 
 .note {
@@ -150,12 +427,12 @@ pre {
   color: var(--sf-color-muted);
 }
 
-/* Hidden until focused. */
+/* Hidden until focused, then in front of the header. */
 .skip-link {
   position: absolute;
   top: 0.5rem;
   left: 0.5rem;
-  z-index: 1;
+  z-index: 6;
   padding: 0.5rem 0.75rem;
   border-radius: var(--sf-radius-control);
   background: var(--sf-color-surface);
@@ -189,4 +466,21 @@ pre {
   display: grid;
   grid-template-columns: minmax(0, 24rem);
   justify-items: stretch;
+}
+
+.site-footer {
+  /* Clear of the pages' own bottom bar. */
+  padding-bottom: var(--sf-fixed-bottom);
+  background: #3a4cf0;
+  color: #e3e7ff;
+  font-family: var(--site-mono);
+  font-size: 0.8125rem;
+}
+
+.site-footer > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+  padding-block: 1.75rem 2.5rem;
 }

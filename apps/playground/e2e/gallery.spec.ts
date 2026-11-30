@@ -35,3 +35,19 @@ test('overview: "Try it" shows a snackbar', async ({ page }) => {
   await page.locator('#gallery-open-snackbar').click()
   await expect(page.locator('.sf-snackbar[data-state="open"]')).toBeVisible()
 })
+
+test('sheet: the line above the choices and the button name the choice', async ({
+  page,
+}) => {
+  await page.goto('/sidepanel/')
+  await page.waitForFunction(
+    () => !!document.querySelector('#sheet[data-state]'),
+  )
+  await page.locator('#open-sheet').click()
+  const sheet = page.locator('#sheet')
+  await expect(sheet).toHaveAttribute('data-state', 'open')
+  await sheet.getByRole('radio', { name: 'Option 5', exact: true }).check()
+  await expect(sheet.locator('.picked')).toContainText('Option 5 selected')
+  await sheet.getByRole('button', { name: 'Use Option 5' }).click()
+  await expect(sheet).toHaveAttribute('data-state', 'closed')
+})

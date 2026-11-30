@@ -13,6 +13,16 @@ Subfloor is the layer under each project's design: it fixes behaviour and gives 
 
 Tokens and their defaults: `packages/core/src/styles/tokens.css`, shown on the playground's Overview page. Neutral greys with a blue focus colour, light and dark by the page's `color-scheme` (R-41). Proposal: projects set their own colours, radius and fonts; the defaults only need to look acceptable.
 
+## The playground's own look
+
+Mockups: [Subfloor mockups](https://claude.ai/artifact/GsKhMp6jTMyRjYkkXRyrgm) (private to the owner; overview, modal and phone sheet). The owner asked on 2026-11-30 to build them and to use the logo as the favicon. The logo (`apps/playground/public/favicon.svg`, also in the header) is the app icon the mockups use, a variant of 06c in [Subfloor logo variants](https://claude.ai/artifact/5GfsrrwmW7Az7NU3WDXZec).
+
+- The look is in `apps/playground/src/styles/site.css`: its own `--site-*` colours, light and dark, and overrides of `--sf-*` tokens, as in any other project. The kit's defaults do not change; the token tables show those.
+- The mockups are light only. Dark uses the colours of the logo page, and the agent chose the rest. **Proposal.**
+- Geist and Geist Mono come with the site (Fontsource), so nothing is loaded from Google.
+- The mockups have no Button (SUB-23 came later). Its card follows the other components in the page's flow: the real button, with "See the docs" below it.
+- Where the mockups differ from the kit or a decision, the site follows the kit or the decision: "Try it" opens the real component; Mobile nav is drawn at the end edge, its default; Segmented keeps its edge and 44 px (R-37); the sheet has no drag handle, because it cannot be dragged (SUB-13); its "selected" line is at the top of its body, with 30 options; real tabs are not "next on the list" but wait until a project needs them; check 8 says "where the browser allows" (R-10).
+
 ## Manual check on a phone
 
 Playwright WebKit is not iOS Safari. Before a release that changes the scroll lock, on a real iPhone (and an Android phone):
