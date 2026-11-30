@@ -4,6 +4,7 @@
  * the real one on this page.
  */
 import Sidepanel from '@subfloor/astro/Sidepanel.astro'
+import Button from '@subfloor/astro/Button.astro'
 import Menu from '@subfloor/astro/Menu.astro'
 import MobileNav from '@subfloor/astro/MobileNav.astro'
 import Modal from '@subfloor/astro/Modal.astro'
@@ -62,6 +63,12 @@ const built = [
     text: 'A short row of choices, as radio buttons or links.',
     page: '/segmented/',
   },
+  {
+    id: 'button',
+    name: 'Button',
+    text: 'The native button, prepared for work in progress; also as a link.',
+    page: '/button/',
+  },
 ]
 ---
 
@@ -84,7 +91,11 @@ const built = [
           <a href={url(c.page)}>{c.name}</a>
         </h3>
         <p>{c.text}</p>
-        {c.id === 'segmented' ? (
+        {c.id === 'button' ? (
+          <Button id="gallery-button" busyLabel="Working…">
+            Try it
+          </Button>
+        ) : c.id === 'segmented' ? (
           <Segmented
             id="gallery-segmented"
             label="Try it"
@@ -280,6 +291,11 @@ const built = [
     border-radius: 6px;
   }
 
+  [data-kind='button'] .panel {
+    inset: 40% 30%;
+    border-radius: 6px;
+  }
+
   [data-kind='segmented'] .panel {
     inset: 40% 14%;
     border-radius: 6px;
@@ -297,7 +313,14 @@ const built = [
 </style>
 
 <script>
-  import { showSnackbar } from '@subfloor/core'
+  import { setButtonBusy, showSnackbar } from '@subfloor/core'
+
+  const button = document.getElementById('gallery-button')
+  button?.addEventListener('click', () => {
+    if (!(button instanceof HTMLButtonElement)) return
+    setButtonBusy(button, true)
+    setTimeout(() => setButtonBusy(button, false), 2000)
+  })
 
   document
     .getElementById('gallery-open-snackbar')

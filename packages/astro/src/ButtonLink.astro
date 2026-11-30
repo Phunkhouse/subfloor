@@ -1,0 +1,35 @@
+---
+/** A real link that looks like a Button (decision 0011). It needs no script. */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/button.css'
+import type { HTMLAttributes } from 'astro/types'
+import ButtonContent from './ButtonContent.astro'
+
+type Base = HTMLAttributes<'a'> & {
+  href: string
+  /** `secondary` by default. */
+  variant?: 'primary' | 'secondary' | 'quiet' | 'danger' | undefined
+}
+
+/** A square link with only an icon needs a name of its own. */
+export type Props = Base &
+  ({ iconOnly?: false | undefined } | { iconOnly: true; 'aria-label': string })
+
+const {
+  variant = 'secondary',
+  iconOnly = false,
+  class: className,
+  ...rest
+} = Astro.props
+---
+
+<a
+  {...rest}
+  class:list={['sf-button', className]}
+  data-variant={variant}
+  data-icon-only={iconOnly ? '' : undefined}
+>
+  <ButtonContent>
+    <slot />
+  </ButtonContent>
+</a>

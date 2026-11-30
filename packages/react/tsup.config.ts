@@ -16,6 +16,8 @@ export default defineConfig({
     'src/TextArea.tsx',
     'src/Segmented.tsx',
     'src/SegmentedLinks.tsx',
+    'src/Button.tsx',
+    'src/ButtonLink.tsx',
   ],
   format: ['esm'],
   splitting: true,

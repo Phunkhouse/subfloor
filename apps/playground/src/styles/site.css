@@ -48,7 +48,7 @@ body {
   font-weight: 700;
 }
 
-a:not(.sf-segmented__item) {
+a:not(.sf-segmented__item, .sf-button) {
   color: inherit;
 }
 
@@ -79,7 +79,7 @@ main {
 /* Scoped to the demos: a global `button` rule would also restyle the kit's close button,
    because unlayered CSS beats @layer subfloor (that is the point of the layer). */
 :where(.demo, .card, .sf-dialog__footer, .clip-box, .edge-row)
-  button:not(.sf-menu__item),
+  button:not(.sf-menu__item, .sf-button),
 .menu-toggle {
   min-height: 44px;
   padding: 0.5rem 1rem;
@@ -92,7 +92,7 @@ main {
 }
 
 :where(.demo, .card, .sf-dialog__footer, .clip-box, .edge-row)
-  button.primary:not(.sf-menu__item) {
+  button.primary:not(.sf-menu__item, .sf-button) {
   border-color: transparent;
   background: var(--sf-color-text);
   color: var(--sf-color-surface);
@@ -180,6 +180,8 @@ pre {
 
 :is(.demo.fields, .demo.stack) .actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
 }
 

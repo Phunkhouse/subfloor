@@ -73,6 +73,19 @@
     --sf-segmented-fade: 2rem;
     --sf-radius-segmented: var(--sf-radius-control);
 
+    /* Button. The edge of a secondary or danger button needs a contrast of 3:1 (R-47). */
+    --sf-button-bg: var(--sf-color-surface);
+    --sf-button-color: var(--sf-color-text);
+    --sf-button-border-color: var(--sf-field-border-color);
+    --sf-button-primary-bg: var(--sf-color-text);
+    --sf-button-primary-color: var(--sf-color-surface);
+    --sf-button-weight: 600;
+    --sf-button-padding: var(--sf-space-4);
+    --sf-button-gap: var(--sf-space-2);
+    --sf-button-spinner-size: 1rem;
+    --sf-button-spin-duration: 800ms;
+    --sf-radius-button: var(--sf-radius-control);
+
     /* Fixed bars: set these to the heights of your fixed header and bottom bar, so Tab and
        in-page links keep focused controls and targets clear of them (R-15). */
     --sf-fixed-top: 0px;

@@ -26,7 +26,10 @@ for (const path of pages) {
       for (const el of document.querySelectorAll(inline)) {
         // Code samples keep their own whitespace; the header's links and a Segmented row are
         // spaced by their layout.
-        if (!el.closest('main') || el.closest('pre, .sf-segmented__row'))
+        if (
+          !el.closest('main') ||
+          el.closest('pre, .sf-segmented__row, .sf-button')
+        )
           continue
         const before = el.previousSibling
         const after = el.nextSibling

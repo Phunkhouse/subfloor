@@ -84,6 +84,16 @@ export const COMPONENTS = {
     react: ['src/Segmented.tsx', 'src/SegmentedLinks.tsx'],
     astro: ['src/Segmented.astro', 'src/SegmentedLinks.astro'],
   },
+  button: {
+    entry: './button',
+    core: ['src/button.ts', 'src/styles/button.css'],
+    react: ['src/ButtonContent.tsx', 'src/Button.tsx', 'src/ButtonLink.tsx'],
+    astro: [
+      'src/ButtonContent.astro',
+      'src/Button.astro',
+      'src/ButtonLink.astro',
+    ],
+  },
   // Form fields are markup and CSS only: no core module, so no `entry`.
   select: {
     core: [
@@ -112,6 +122,7 @@ const ALIASES = {
   nav: 'mobile-nav',
   dropdown: 'menu',
   'segmented-links': 'segmented',
+  'button-link': 'button',
 }
 
 /** The entry of the first component that lists a file: Dialog.tsx belongs to the dialog. */
