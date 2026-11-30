@@ -6,30 +6,31 @@ Updated: 2026-11-30 by Claude (agent)
 
 ## Goal
 
-SUB-13: a bottom sheet closes when swiped down by touch, on by default on devices mainly used by touch (scope approved by the owner, 2026-11-30). R-49 to R-52, [0012](decisions/0012-swipe-a-sheet-down-to-close-it.md).
+SUB-29: in the playground, a link's target stays just below the header when the web font arrives late (WebKit). Chosen by the owner, 2026-11-30.
 
 ## State
 
-- Built on branch `feat/sub-13-swipe-to-close` from `main` at `20e19ab`; its PR is for the owner's review. Core (`sheet-swipe.ts`, used by `createDialog`), the bar in `dialog.css`, `swipeToClose` in React and Astro, demos, tests, docs and a minor changeset.
-- On `main`: everything up to the playground's Components panel ([#32](https://github.com/Phunkhouse/subfloor/pull/32)). Live at https://phunkhouse.github.io/subfloor/. Not on npm. Done policy `verified`. SUB-23 (Button) is Done.
+- Built on branch `fix/sub-29-late-font-link-target` from `main` at `e785e43`; its PR is for the owner's review. An inline script at the end of `Docs.astro`, tests in `site.spec.ts`, and docs. Only the playground changes; no package does, so no changeset.
+- Cause: WebKit scrolls to the target with the fallback font. Geist then wraps the text above it again, and the target moves (110px with 24px text on a 390px screen), but WebKit keeps its scroll position. Visitors can see it, not only the test.
+- The PR also records the owner's iPhone check of swiping a sheet (SUB-13, "All of step 6 works", 2026-11-30): O-08 is now C-08.
+- On `main`: everything up to swiping a sheet closed ([#33](https://github.com/Phunkhouse/subfloor/pull/33)). Live at https://phunkhouse.github.io/subfloor/. Not on npm. Done policy `verified`. SUB-13 and SUB-23 are Done.
 
 ## Next step
 
-Owner reviews and merges the PR, and tries the sheet on a real iPhone ([manual check](design/README.md#manual-check-on-a-phone), step 6). SUB-13 is Done only after both. The live Sidepanel page can be used once the PR is merged.
+Owner reviews and merges the PR. Then the agent checks SUB-29's "Done when", and the owner chooses the next task.
 
 ## Blockers and open questions
 
-- Owner: the iPhone check for swiping (O-08, SUB-13).
 - Owner: is the `@subfloor` npm scope free (O-04)? Confirm the browser support floor (O-03): anchor positioning needs Safari 26. (SUB-2)
-- Manual iPhone check of the scroll lock not done yet (O-01, O-02; SUB-3).
+- Manual iPhone check of the scroll lock (steps 1 to 5) not done yet (O-01, O-02; SUB-3).
 - O-07: `MobileNav` with `next/link` not yet tried in a Next.js app (SUB-5).
 
 ## Last verified
 
-- Commands: `pnpm verify` (macOS), `pnpm test:e2e` and `pnpm test:next` (macOS and CI's image), after following up Claude's review.
-- Revision: the code of the commit after `86b6bd1`. They ran on its working tree just before the commit; only this file changed after they started.
+- Commands: `pnpm verify` (macOS), `pnpm test:e2e` and `pnpm test:next` (macOS and CI's image).
+- Revision: the code of the commit after `e785e43`. They ran on its working tree just before the commit; only this file changed after they started.
 - Working tree: clean after the commit.
-- Result: verify passed (exit 0, 22 unit tests). E2E in CI's image: 1282 passed, 88 skipped, none flaky. On macOS: 1281 passed, 88 skipped, **1 failed**: `site.spec.ts:254` (24px text, mobile WebKit), about the playground's header. It is not from this work: on an unchanged copy of `20e19ab` it also failed on macOS (2 of 80, 3 of 348 and 10 of 200 test runs). The cause is not known. `pnpm test:next`: 40 passed in both.
-- The new test of a dialog destroyed during a swipe passed without a fix, and failed on all five projects without the release in `finish()`. The one for `contenteditable="false"` failed on all five before its fix.
-- Before the follow-up, on `86b6bd1`: the swipe tests 5 times in CI's image (535 passed, 40 skipped); 40 mistakes made on purpose, 34 caught at first, 39 after stronger tests (three of the 34 were run again). The other, capturing the pointer at once, broke nothing in these tests.
-- Not run: a real phone, real touches in WebKit and Firefox (their pointer events are sent by script), a real screen reader, `pnpm verify` in CI's image.
+- Result: verify passed (exit 0, 22 unit tests). E2E: 1304 passed, 91 skipped, none flaky, in both. `pnpm test:next`: 40 passed in both.
+- Repeated on macOS, the runs that failed on `20e19ab`: the old test (both text sizes) 80 of 80 (was 78) and 200 of 200 (was 190) in mobile WebKit; all of `site.spec.ts` 6 times in both WebKit projects, 396 passed, 12 skipped, with the new tests (was 3 failed, 345 passed, without them). The new tests 10 times on all projects: 220 passed, 30 skipped.
+- Without the fix, the late-font test with the link in the address failed in both WebKit projects and passed in the other three. 6 mistakes made on purpose in the script were all caught.
+- Not run: released Safari or a real phone for this fix, an Android phone for the swipe, a real screen reader, `pnpm verify` in CI's image. The reload test runs only in Chromium: on that reload WebKit goes to the top and Firefox to the target, with or without the script.

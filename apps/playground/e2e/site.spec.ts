@@ -194,7 +194,8 @@ test('the logo is the favicon', async ({ page, request }) => {
 })
 
 /** Loads the page with the visitor's text size: 16px, or larger. */
-async function loadWithText(page: Page, path: string, text: number) {
+/** Serves the page with this text size. */
+async function withText(page: Page, path: string, text: number) {
   await page.route(
     (url) => url.pathname === path.split('#')[0],
     async (route) => {
@@ -206,6 +207,10 @@ async function loadWithText(page: Page, path: string, text: number) {
       await route.fulfill({ response, body })
     },
   )
+}
+
+async function loadWithText(page: Page, path: string, text: number) {
+  await withText(page, path, text)
   await page.goto(path)
   await page.evaluate(() => document.fonts.ready.then(() => true))
 }
@@ -275,6 +280,115 @@ for (const text of [16, 24]) {
     await near()
   })
 }
+
+/** Holds the web fonts back until the returned function is called. */
+async function holdFonts(page: Page): Promise<() => void> {
+  let release = () => {}
+  const released = new Promise<void>((resolve) => (release = resolve))
+  await page.route(/\.woff2/, async (route) => {
+    await released
+    await route.continue()
+  })
+  return release
+}
+
+// SUB-29: the fonts arrive after the browser has scrolled to a link's target, and the text above
+// it wraps again. WebKit, unlike Chromium and Firefox, keeps the old scroll position.
+test.describe('a font that arrives after the browser scrolled to a target', () => {
+  const target = (page: Page) =>
+    page
+      .locator('#gallery-title')
+      .evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY))
+  const gap = async (page: Page) =>
+    (await page
+      .locator('#gallery-title')
+      .evaluate((el) => el.getBoundingClientRect().top)) -
+    (await header(page)).bottom
+  const isNear = async (page: Page) => {
+    await expect.poll(() => gap(page)).toBeGreaterThanOrEqual(0)
+    await expect.poll(() => gap(page)).toBeLessThanOrEqual(24)
+  }
+  const fonts = (page: Page) =>
+    page.evaluate(async () => {
+      await document.fonts.ready
+      // Let anything that follows the new layout run.
+      for (let i = 0; i < 3; i++)
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+    })
+
+  /** Opens the page with its fonts held back, scrolled to the target by the browser. */
+  async function loadHeld(page: Page, link: 'in the address' | 'followed') {
+    await page.setViewportSize({ width: 390, height: 800 })
+    const release = await holdFonts(page)
+    await withText(page, '/#gallery-title', 24)
+    // Not the load event: it waits for the fonts.
+    const path = link === 'followed' ? '/' : '/#gallery-title'
+    await page.goto(path, { waitUntil: 'domcontentloaded' })
+    if (link === 'followed')
+      await page.evaluate(() =>
+        new Promise((resolve) => {
+          addEventListener('hashchange', resolve, { once: true })
+          location.hash = 'gallery-title'
+        }).then(() => true),
+      )
+    await isNear(page)
+    return async () => {
+      const before = await target(page)
+      release()
+      await page.waitForLoadState('load')
+      await fonts(page)
+      // Or the test proves nothing.
+      expect(Math.abs((await target(page)) - before)).toBeGreaterThan(24)
+    }
+  }
+
+  for (const link of ['in the address', 'followed'] as const)
+    test(`the target stays just below the header (link ${link})`, async ({
+      page,
+    }) => {
+      const fontsArrive = await loadHeld(page, link)
+      await fontsArrive()
+      await isNear(page)
+    })
+
+  for (const distance of [-300, 40]) {
+    test(`a visitor who scrolled ${distance}px meanwhile is not taken back`, async ({
+      page,
+    }) => {
+      const fontsArrive = await loadHeld(page, 'in the address')
+      const before = await gap(page)
+      await page.evaluate((by) => window.scrollBy(0, by), distance)
+      const scrolled = await page.evaluate(() => window.scrollY)
+      await fontsArrive()
+      const after = await page.evaluate(() => window.scrollY)
+      // The browser may keep what is on screen in place, or keep its scroll position.
+      const kept = Math.abs(after - scrolled) <= 2
+      const anchored = Math.abs((await gap(page)) - (before - distance)) <= 4
+      expect(kept || anchored).toBe(true)
+      expect(Math.abs((await gap(page)) - before)).toBeGreaterThan(24)
+    })
+  }
+
+  test('a reload elsewhere on the page stays there', async ({ page }, info) => {
+    test.skip(
+      !info.project.name.includes('chromium'),
+      'on this reload, WebKit goes to the top and Firefox to the target, also without the script',
+    )
+    const fontsArrive = await loadHeld(page, 'in the address')
+    await fontsArrive()
+    await page.unroute(/\.woff2/)
+    const release = await holdFonts(page)
+    await page.evaluate(() => window.scrollTo(0, 4000))
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(4000)
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    release()
+    await page.waitForLoadState('load')
+    await fonts(page)
+    // Some browsers go back to the old place only after the load event.
+    await page.waitForTimeout(300)
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(3000)
+  })
+})
 
 test('the focused skip link is in front of the header', async ({ page }) => {
   await page.goto('/modal/')

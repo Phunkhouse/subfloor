@@ -28,4 +28,4 @@ The owner wants a sheet on a phone to close when swiped down, as in Kultomat, by
 - A bottom sheet's header is a little taller on touch devices. Its text cannot be selected, and a pinch cannot start there.
 - A sheet without `.sf-dialog__header` cannot be swiped.
 - Where a swipe by accident would lose work, the project turns it off for that sheet. × and Escape still close it, so this alone does not protect unsaved work.
-- Real touches are tested only in Chromium, so this needs a check on a real iPhone.
+- Real touches are tested only in Chromium, so this needed a check on a real iPhone. The owner did it on 2026-11-30, and all of it worked (C-08).
