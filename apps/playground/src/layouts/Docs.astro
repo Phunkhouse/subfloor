@@ -6,7 +6,8 @@ import '@fontsource-variable/geist-mono/wght.css'
 import '@subfloor/core/base.css'
 import '../styles/site.css'
 import MobileNav from '@subfloor/astro/MobileNav.astro'
-import { pages } from '../lib/pages'
+import Popover from '@subfloor/astro/Popover.astro'
+import { type Kind, pages } from '../lib/pages'
 import { url } from '../lib/url'
 
 interface Props {
@@ -20,8 +21,16 @@ const links = pages.map((page) => ({
   href: url(page.href),
   label: page.label,
   current: current === url(page.href),
+  kind: page.kind,
 }))
-const kind = pages.find((page) => current === url(page.href))?.kind
+const kind = links.find((link) => link.current)?.kind
+const groups = (['top layer', 'in flow'] satisfies Kind[]).map((name) => ({
+  name,
+  id: `site-components-${name.replace(' ', '-')}`,
+  links: links.filter((link) => link.kind === name),
+}))
+// The other pages, around the Components button: the overview before it, the rest after.
+const [overview, ...others] = links.filter((link) => !link.kind)
 ---
 
 <!doctype html>
@@ -35,16 +44,19 @@ const kind = pages.find((page) => current === url(page.href))?.kind
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     <title>{title} · Subfloor</title>
     {description && <meta name="description" content={description} />}
-    <!-- Without JavaScript the menu needs Invoker Commands, which older Safari lacks: show the
-         inline links on phones too, and no Menu button. -->
+    <!-- Without JavaScript the menu needs Invoker Commands, which older Safari lacks: phones get
+         every page as a plain link instead of the Menu button. Wider screens keep the Components
+         button, which needs no script. -->
     <noscript>
       <style>
         /* Before site.css in the page, so one more selector part to win. */
-        html .site-header .site-links {
-          display: flex;
-        }
-        html .site-header .menu-toggle {
-          display: none;
+        @media (width < 768px) {
+          html .site-header .all-links {
+            display: flex;
+          }
+          html .site-header .menu-toggle {
+            display: none;
+          }
         }
       </style>
     </noscript>
@@ -70,6 +82,54 @@ const kind = pages.find((page) => current === url(page.href))?.kind
           Subfloor
         </a>
         <nav class="site-links" aria-label="Pages">
+          {overview && (
+            <a
+              href={overview.href}
+              aria-current={overview.current ? 'page' : undefined}
+            >
+              {overview.label}
+            </a>
+          )}
+          <Popover
+            id="site-components"
+            class="components"
+            label="Components"
+            caret
+            triggerClass={
+              kind ? 'components-button current' : 'components-button'
+            }
+          >
+            <div class="groups">
+              {groups.map((group) => (
+                <div>
+                  <p id={group.id}>{group.name}</p>
+                  <ul aria-labelledby={group.id}>
+                    {group.links.map((link) => (
+                      <li>
+                        <a
+                          href={link.href}
+                          aria-current={link.current ? 'page' : undefined}
+                        >
+                          {link.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </Popover>
+          {others.map((link) => (
+            <a
+              href={link.href}
+              aria-current={link.current ? 'page' : undefined}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+        <!-- Only where the Components button or the Menu button cannot work. -->
+        <nav class="all-links" aria-label="All pages">
           {links.map((link) => (
             <a
               href={link.href}
@@ -128,7 +188,11 @@ const kind = pages.find((page) => current === url(page.href))?.kind
     <MobileNav
       id="site-menu"
       title="Pages"
-      links={links}
+      links={links.map(({ href, label, current }) => ({
+        href,
+        label,
+        current,
+      }))}
       closeAt="(min-width: 768px)"
     />
     <main id="main">
@@ -147,3 +211,18 @@ const kind = pages.find((page) => current === url(page.href))?.kind
     </footer>
   </body>
 </html>
+
+<script>
+  import { createPopover } from '@subfloor/core'
+
+  const panel = document.getElementById('site-components')
+  if (panel) {
+    const components = createPopover(panel)
+    // Not still open when the visitor comes back to a page the browser kept.
+    addEventListener('pagehide', () => components.hide())
+    // Nor when its button comes back: phones hide both (keep 768px in step with site.css).
+    matchMedia('(width < 768px)').addEventListener('change', () =>
+      components.hide(),
+    )
+  }
+</script>
