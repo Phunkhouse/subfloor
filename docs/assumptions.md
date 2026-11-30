@@ -12,6 +12,7 @@ Approving a plan does not confirm an assumption: it stays open until the owner c
 | C-05 | The repository is `Phunkhouse/subfloor`, public, over the `github-personal` SSH alias. | Owner, 2026-11-27 | `AGENTS.md` Git remote, CI, Pages |
 | C-04 | WebKit on macOS keeps overlay scrollbars even when `::-webkit-scrollbar` is styled. | R-02 test, 2026-11-27 | R-02 test skip |
 | C-06 | Firefox behaves like Chromium for everything tested, except where focus waits after a modal's last control (the body, not the browser UI) and overlay scrollbars on macOS. | `firefox` Playwright project (Firefox 159): the whole suite passes, R-02 skipped for overlay scrollbars, 2026-11-27 (SUB-14); CI on the SUB-14 PR | R-01 to R-15 |
+| C-07 | CSS `light-dark()` works from Safari and iOS 17.5, Chrome 123 and Firefox 120. | [caniuse](https://caniuse.com/mdn-css_types_color_light-dark) and [MDN's browser-compat-data](https://raw.githubusercontent.com/mdn/browser-compat-data/main/css/types/color.json), read 2026-11-30 | R-41, decision 0010. Of the assumed versions (O-03), only Safari 17.4 uses the fallback |
 
 ## Open
 
