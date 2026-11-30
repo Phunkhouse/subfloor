@@ -14,7 +14,7 @@ Users: the owner and the agents working in the owner's projects. Public on npm u
 
 - Monorepo: `@subfloor/core` (tokens, CSS, behaviour), `@subfloor/react`, `@subfloor/astro`, the playground (docs, demos, test target), Changesets, an `eject` command.
 - Tokens; **Modal** and **Sidepanel/Sheet** with core, React and Astro adapters and a playground page each.
-- Playwright on Chromium and WebKit, desktop and phone, proving R-01 to R-10 (R-11 to R-15 in Phase 2, R-16 to R-21 in Phase 3, R-22 to R-27 in Phase 4, R-28 to R-34 in Phase 5, R-35 to R-40 in Phase 6, R-41 for the colours). Desktop Firefox added 2026-11-27 (SUB-14).
+- Playwright on Chromium and WebKit, desktop and phone, proving R-01 to R-10 (R-11 to R-15 in Phase 2, R-16 to R-21 in Phase 3, R-22 to R-27 in Phase 4, R-28 to R-34 in Phase 5, R-35 to R-40 in Phase 6, R-41 for the colours, R-42 to R-47 for buttons). Desktop Firefox added 2026-11-27 (SUB-14).
 - `AGENTS.md` / `CLAUDE.md`, and a rules snippet for consuming projects ([consumer-rules.md](consumer-rules.md)).
 
 **Confirmed** (owner, 2026-11-27; plan approved the same day).
@@ -43,7 +43,11 @@ Scope approved by the owner on 2026-11-29, in place of Tabs. **Decided** (owner,
 
 ### Light and dark colours (SUB-22, built, in review)
 
-Approach and scope proposed to the owner, who answered "yes SUB-22 first" on 2026-11-29. **Decided** ([0010](decisions/0010-colours-follow-color-scheme.md)). The default colours follow the page's `color-scheme`. Requirement R-41 below. Not included: a theme switcher, storing the choice, changes to the projects.
+Approach and scope proposed to the owner, who answered "yes SUB-22 first" on 2026-11-29. **Decided** ([0010](decisions/0010-colours-follow-color-scheme.md)). The default colours follow the page's `color-scheme`. Requirement R-41 below. Not included: a theme switcher, storing the choice, changes to the projects. The owner confirmed on 2026-11-30 that a page that does not set `color-scheme` stays light, also on a dark device.
+
+### Button and ButtonLink (SUB-23, built, in review)
+
+Scope approved by the owner on 2026-11-30. **Decided** (owner, 2026-11-30; [0011](decisions/0011-button-and-buttonlink.md)). `Button`, a layer on the native `<button>` prepared for work in progress, and `ButtonLink`, a real link with the same look, in React and Astro; a small core script, a playground page, a Next.js fixture page and Playwright tests on all five projects. Requirements R-42 to R-47 below. Not included: dashed, chip, small, large and full-width buttons, toggle buttons, changes to Popover and Menu buttons or to the projects, SUB-25, SUB-26.
 
 ### Names
 
@@ -72,6 +76,7 @@ Read on 2026-11-27, read-only: Kultomat, Systerna, eucal, david-krapka, job-assi
 | A row of tabs on a phone hides its current one until it is scrolled, and scrolling that one into view also moved the page; a focus ring around a choice is cut off by its scrolling row. | Kultomat `admin-tabs.tsx` (#221) and `view-tabs.module.scss`. | R-37, R-39 |
 | A row that scrolls sideways does not show that it has more. | Santana `ScrollRow`. | R-40 |
 | Subfloor's dark colours followed the device, not the project: wrong where the user chooses (Kultomat, Santana, Moneyverse), in an always dark app (Systerna) and on a light-only site (portfolio), unless the project sets every colour itself. | Survey of the projects, 2026-11-29. | R-41 |
+| A busy button that becomes `disabled` drops focus to the page. Moneyverse's busy Button has no `aria-disabled`. | Kultomat disables buttons while they work; Systerna, Santana and Moneyverse each have a Button with `busy`. Survey of the projects, 2026-11-29. | R-43 |
 | jsdom has no `showModal`, so unit tests of dialogs test a fallback, not the browser. | Systerna `Dialog.tsx`. | D-03 |
 
 Components rebuilt in almost every project: dialog or sheet, phone menu, dropdown or menu, select, snackbar, theme menu. They match the later phases.
@@ -121,6 +126,12 @@ Each is tested in `apps/playground/e2e/` (test names start with the id) on Chrom
 - **R-39 Starts at its current choice.** When the page loads, a row scrolls so that its current choice is whole in view, and the page does not move, also in right-to-left rows. A row that shows it already, or has been scrolled before the script starts, stays where it is. When the current choice changes later, also from outside (a router, React state), the row follows it, even once scrolled; rendering again without a change does not scroll it. Plain script calls `enhanceSegmented` again after such a change. Without the script, only where `scroll-initial-target` is supported.
 - **R-40 More to see.** A row fades (`--sf-segmented-fade`) only on a side that has more, by CSS scroll-driven animation; without support it scrolls without a fade. The fade works in the playground's and Next.js's minified CSS. Choosing animates nothing.
 - **R-41 The project's light or dark.** Every default colour that is different in dark follows the page's `color-scheme`: the project's or user's choice wins over the device, `light dark` follows the device, and a dark section of a light page is dark (also tokens whose value is another token). So do an open dialog and its backdrop. A page that does not set `color-scheme` gets the light colours, and Subfloor never sets it. A project's own colours win. Browsers without `light-dark()` follow the device. Tested on all five projects and in a Next.js production build (Chromium); no browser here lacks `light-dark()`, so a unit test compares that list of colours instead.
+- **R-42 Real elements (Button).** `Button` is always a `<button>`, with `type="button"` unless it is given another type or, in Astro, `busyOnSubmit` (then `submit`). `ButtonLink` is always an `<a>`; in React, `renderLink` supports a router's link from a client component (tested with `next/link`).
+- **R-43 Busy.** A busy button keeps focus and has `aria-busy` and `aria-disabled`, never `disabled`. The core blocks the mouse, Enter and Space, Enter in a field of its form, and `requestSubmit()` with it or without a submitter (also for a button outside its form), in React, Astro and plain HTML. Other buttons of the form still work, and links and a project's own busy buttons are left alone. Quick real presses run the work once, for a click and a React form action (also in a Next.js production build and Strict Mode); several scripted presses before React has rendered can still get through.
+- **R-44 Label and spinner.** A `busyLabel` replaces the label without changing the size, and is the name while busy. Without one, the name and size stay and a spinner shows; the docs recommend a label. The spinner does not turn under reduced motion. Label changes have not been tried with a screen reader.
+- **R-45 Forms the browser sends (Astro and plain HTML).** `busyOnSubmit` makes the pressed button (with Enter in a field, the form's default one) busy, and its value is still sent. It is usable again when the browser shows a kept page again (`pageshow`, sent by hand in the test), or after 10 seconds (can be changed) if the page stays. A timer from an earlier submit never ends a newer busy state: after `setButtonBusy(button, true)`, only the script ends it. A submit that script cancels and a `method="dialog"` form do not make it busy.
+- **R-46 Loading link.** `pending`, or a `data-sf-pending` marker inside the link (for `useLinkStatus` in `next/link`), shows the spinner. Its name and size stay, and its clicks are never blocked.
+- **R-47 Look.** `secondary` (default), `primary`, `quiet` and `danger`. Hover, pressed, focus, disabled and busy have their own look, in light, dark and forced colours. At rest, hovered and pressed, words have at least 4.5:1 contrast (not when disabled); at rest, edges (except `quiet`) have at least 3:1. Buttons are at least `--sf-touch-target` (44px) high and wide and fit a 320px page. A tight row or grid does not squeeze a label, and a word too long for its place breaks (see the limit below). An icon-only button or link needs an `aria-label`, which its TypeScript types require.
 
 ## Data and trust boundaries
 
@@ -138,7 +149,7 @@ No data is stored and nothing runs on a server. The packages run in the consumin
 ### Decision log
 
 - D-01 Profile MVP, Standard CI, recipes `ci-strategy`, `playwright-e2e`, `claude-pr-review`; legal and scalability planning declined. Owner, 2026-11-27.
-- D-02 Plan and research summary approved; prefix `sf`, MIT, Node 26 for the repo, drag-to-close for sheets deferred. Owner, 2026-11-27 (defaults stated in the plan, not objected to).
+- D-02 Plan and research summary approved; prefix `sf`, MIT, Node 26 for the repo, drag-to-close for sheets deferred. Owner, 2026-11-27 (defaults stated in the plan, not objected to). On 2026-11-30 the owner asked for drag-to-close by touch, on by default on mobile (SUB-13; scope not agreed yet).
 - D-03 Dialog behaviour is tested in real browsers only; jsdom lacks `showModal`. Agent, 2026-11-27.
 - D-04 Records [0001](decisions/0001-one-native-dialog.md), [0002](decisions/0002-scroll-lock.md), [0003](decisions/0003-native-focus-containment.md). Agent, 2026-11-27; for the owner's review.
 - D-05 Record [0004](decisions/0004-native-popover-and-anchor-positioning.md): native popover and CSS anchor positioning for panels and menus. Scope approved by the owner, 2026-11-27.
@@ -148,9 +159,11 @@ No data is stored and nothing runs on a server. The packages run in the consumin
 - D-09 Record [0008](decisions/0008-segmented-as-radio-buttons-or-links.md): Segmented as native radio buttons or links, instead of Tabs. Scope approved by the owner, 2026-11-29.
 - D-10 Record [0009](decisions/0009-sidepanel-and-snackbar-names.md): Drawer renamed to Sidepanel, Toast to Snackbar. Owner, 2026-11-29.
 - D-11 Record [0010](decisions/0010-colours-follow-color-scheme.md): the colours follow the page's `color-scheme`. Proposed to the owner, who answered "yes SUB-22 first", 2026-11-29.
+- D-12 Record [0011](decisions/0011-button-and-buttonlink.md): Button and ButtonLink as native elements, busy without `disabled`. Scope approved by the owner, 2026-11-30.
 
 ## Known limitations and risks
 
+- Button: without JavaScript, nothing blocks repeat presses; a React `onClick` cannot run before hydration; `form.submit()` skips the `submit` event, so it cannot be blocked. Servers must still handle duplicates safely, for example from two tabs. In a parent grid with an automatic column, a word longer than the parent can make the button wider than it. Playwright's WebKit does not apply forced colours, and no test came back to a page the browser had really kept (R-45).
 - Light and dark: a project with a dark theme that does not set `color-scheme` gets light colours (R-41). In a browser without `light-dark()` (Safari before 17.5, so 17.4 in our support floor; C-07), the colours follow the device, not the project's choice; that list has not been tried in such a browser.
 - Segmented: without JavaScript, WebKit shows no focus ring after an arrow key, and a long row starts at its beginning except where `scroll-initial-target` is supported. WebKit does not wrap at the ends of a radio group. Support was probed in Playwright's builds (2026-11-29), not in released browsers.
 - A React dialog opened before hydration makes React log a hydration mismatch in development: the browser added `open` to the `<dialog>`. React leaves the attribute as it is, and the dialog works (seen in `next dev`, SUB-21). `suppressHydrationWarning` would hide it, but also real mismatches on that element, so it is not set. **Decided** (owner, 2026-11-29).

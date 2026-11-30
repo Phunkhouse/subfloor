@@ -4,6 +4,7 @@
  * that opens the real one here; one in the page's flow is the real one.
  */
 import Sidepanel from '@subfloor/astro/Sidepanel.astro'
+import Button from '@subfloor/astro/Button.astro'
 import Menu from '@subfloor/astro/Menu.astro'
 import MobileNav from '@subfloor/astro/MobileNav.astro'
 import Modal from '@subfloor/astro/Modal.astro'
@@ -63,6 +64,12 @@ const built = [
     text: 'A short row of choices, as radio buttons or links.',
     page: '/segmented/',
   },
+  {
+    id: 'button',
+    name: 'Button',
+    text: 'The native button, prepared for work in progress; also as a link.',
+    page: '/button/',
+  },
 ].map((c) => ({ ...c, kind: pages.find((p) => p.href === c.page)?.kind }))
 const count = (kind: string) => built.filter((c) => c.kind === kind).length
 ---
@@ -104,6 +111,12 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
               ]}
             />
           </div>
+        ) : c.id === 'button' ? (
+          <div class="preview live">
+            <Button id="gallery-button" variant="primary" busyLabel="Working…">
+              Try it
+            </Button>
+          </div>
         ) : (
           <div class="preview" data-kind={c.id} aria-hidden="true">
             <span class="line" />
@@ -129,7 +142,7 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
           <a class="try" href={url(c.page)}>
             See all fields <span aria-hidden="true">→</span>
           </a>
-        ) : c.id === 'segmented' ? (
+        ) : c.id === 'segmented' || c.id === 'button' ? (
           <a class="try" href={url(c.page)}>
             See the docs <span aria-hidden="true">→</span>
           </a>
@@ -353,7 +366,7 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
     padding-inline: 28px;
   }
 
-  .live :global(.sf-segmented) {
+  .live :global(:is(.sf-segmented, .sf-button)) {
     justify-self: center;
   }
 
@@ -555,7 +568,14 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
 </style>
 
 <script>
-  import { showSnackbar } from '@subfloor/core'
+  import { setButtonBusy, showSnackbar } from '@subfloor/core'
+
+  const button = document.getElementById('gallery-button')
+  button?.addEventListener('click', () => {
+    if (!(button instanceof HTMLButtonElement)) return
+    setButtonBusy(button, true)
+    setTimeout(() => setButtonBusy(button, false), 2000)
+  })
 
   document
     .getElementById('gallery-open-snackbar')

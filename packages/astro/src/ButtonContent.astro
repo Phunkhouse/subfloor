@@ -1,0 +1,19 @@
+---
+/**
+ * The words of a Button or ButtonLink and, always there to keep the width, what replaces them while
+ * it is busy (R-44): the @subfloor/core markup. Not exported from the package.
+ */
+export interface Props {
+  busyLabel?: string | undefined
+}
+
+const { busyLabel } = Astro.props
+---
+
+<span class="sf-button__label">
+  <slot />
+</span>
+<span class="sf-button__busy">
+  <span class="sf-button__spinner" aria-hidden="true"></span>
+  {busyLabel && <span class="sf-button__busy-label">{busyLabel}</span>}
+</span>

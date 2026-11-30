@@ -1,0 +1,192 @@
+/*
+ * Button: a native `<button>`, or a link that looks like one (`<a>`, ButtonLink).
+ * Markup: see the playground's Button page. Requirements: docs/SPEC.md (R-42 to R-47), decision
+ * 0011.
+ */
+@layer subfloor {
+  .sf-button {
+    --_bg: var(--sf-button-bg);
+    --_color: var(--sf-button-color);
+    --_border: var(--sf-button-border-color);
+
+    box-sizing: border-box;
+    display: inline-grid;
+    /* Its own size comes from the words; once it has one, they may not be wider. */
+    grid-template-columns: 100%;
+    place-items: center;
+    max-width: 100%;
+    min-height: var(--sf-touch-target);
+    margin: 0;
+    padding: var(--sf-space-2) var(--sf-button-padding);
+    border: var(--sf-border-width) solid var(--_border);
+    border-radius: var(--sf-radius-button);
+    background-color: var(--_bg);
+    color: var(--_color);
+    cursor: pointer;
+    font: inherit;
+    font-weight: var(--sf-button-weight);
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color var(--sf-duration-exit) var(--sf-ease-exit);
+  }
+
+  .sf-button[data-variant='primary'] {
+    --_bg: var(--sf-button-primary-bg);
+    --_color: var(--sf-button-primary-color);
+    --_border: var(--sf-button-primary-bg);
+  }
+
+  .sf-button[data-variant='quiet'] {
+    --_bg: transparent;
+    --_border: transparent;
+  }
+
+  .sf-button[data-variant='danger'] {
+    --_color: var(--sf-color-danger);
+    --_border: var(--sf-color-danger);
+  }
+
+  .sf-button[data-icon-only] {
+    flex: none;
+    width: var(--sf-touch-target);
+    padding: 0;
+  }
+
+  /* At least as wide as a touch target. Not a `min-width`: that would replace the browser's own, the
+     longest word, and a tight row or grid would squeeze the button below it. */
+  .sf-button::before {
+    content: '';
+    grid-area: 1 / 1;
+    width: calc(
+      var(--sf-touch-target) - 2 * var(--sf-button-padding) - 2 *
+        var(--sf-border-width)
+    );
+  }
+
+  /* The label and what replaces it while busy share one cell. Both always take up room, so the
+     button never changes size (R-44). Blocks, not flex: text in a flex box would spill out rather
+     than break a word that is too long. */
+  .sf-button > :is(.sf-button__label, .sf-button__busy) {
+    grid-area: 1 / 1;
+    display: block;
+    max-width: 100%;
+    /* Not `anywhere`: that lets a tight row squeeze the button to one letter per line. */
+    overflow-wrap: break-word;
+  }
+
+  .sf-button__label > svg {
+    vertical-align: middle;
+  }
+
+  .sf-button[data-icon-only]::before {
+    content: none;
+  }
+
+  .sf-button[data-icon-only] > :is(.sf-button__label, .sf-button__busy) {
+    display: flex;
+  }
+
+  .sf-button > .sf-button__busy {
+    visibility: hidden;
+  }
+
+  /* Busy, or a link that is loading: `aria-busy`, or a marker inside it (R-46). */
+  .sf-button:is([aria-busy='true'], :has([data-sf-pending]))
+    > .sf-button__busy {
+    visibility: visible;
+  }
+
+  /* Only seen away: without a busy label, it is still the button's name. */
+  .sf-button:is([aria-busy='true'], :has([data-sf-pending]))
+    > .sf-button__label {
+    opacity: 0;
+  }
+
+  /* With one, only the busy label is the name. */
+  .sf-button:is([aria-busy='true'], :has([data-sf-pending])):has(
+      > .sf-button__busy > .sf-button__busy-label
+    )
+    > .sf-button__label {
+    visibility: hidden;
+  }
+
+  .sf-button__spinner {
+    box-sizing: border-box;
+    display: inline-block;
+    vertical-align: middle;
+    width: var(--sf-button-spinner-size);
+    height: var(--sf-button-spinner-size);
+    border: 2px solid currentcolor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    animation: sf-button-spin var(--sf-button-spin-duration) linear infinite;
+  }
+
+  .sf-button__spinner:not(:only-child) {
+    margin-inline-end: var(--sf-button-gap);
+  }
+
+  .sf-button:is([aria-busy='true'], :has([data-sf-pending])) {
+    cursor: progress;
+  }
+
+  .sf-button:focus-visible {
+    outline: 2px solid var(--sf-color-focus);
+    outline-offset: 2px;
+  }
+
+  /* A step towards the words' colour: it works on any background, and keeps their contrast. */
+  .sf-button:not(:disabled, [aria-busy='true']):hover {
+    background-color: color-mix(in srgb, var(--_bg), var(--_color) 8%);
+  }
+
+  .sf-button:not(:disabled, [aria-busy='true']):active {
+    background-color: color-mix(in srgb, var(--_bg), var(--_color) 14%);
+  }
+
+  .sf-button:disabled {
+    border-style: dashed;
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  @media (forced-colors: active) {
+    .sf-button {
+      border-color: ButtonText;
+    }
+
+    .sf-button[data-variant='primary'] {
+      border-color: ButtonText;
+      background-color: ButtonText;
+      color: ButtonFace;
+      forced-color-adjust: none;
+    }
+
+    .sf-button:disabled {
+      border-color: GrayText;
+      color: GrayText;
+      opacity: 1;
+    }
+
+    .sf-button[data-variant='primary']:disabled {
+      background-color: ButtonFace;
+    }
+  }
+
+  @keyframes sf-button-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sf-button {
+      transition: none;
+    }
+
+    .sf-button__spinner {
+      animation: none;
+    }
+  }
+}

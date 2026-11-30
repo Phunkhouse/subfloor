@@ -11,5 +11,6 @@ export const pages: { href: string; label: string; kind?: Kind }[] = [
   { href: '/snackbar/', label: 'Snackbar', kind: 'top layer' },
   { href: '/form-fields/', label: 'Form fields', kind: 'in flow' },
   { href: '/segmented/', label: 'Segmented', kind: 'in flow' },
+  { href: '/button/', label: 'Button', kind: 'in flow' },
   { href: '/react/', label: 'React adapter' },
 ]

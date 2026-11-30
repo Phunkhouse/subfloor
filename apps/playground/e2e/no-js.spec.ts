@@ -197,3 +197,15 @@ test('segmented: choices, the form and links work; the row scrolls', async ({
   await last.click()
   await expect(last.locator('input')).toBeChecked()
 })
+
+test('button: buttons, links and forms work, and nothing looks busy', async ({
+  page,
+}) => {
+  await page.goto('/button/')
+  await expect(page.locator('#primary .sf-button__spinner')).toBeHidden()
+  await page.locator('#send').click()
+  await expect(page).toHaveURL(/\?note=Hello&act=send$/)
+  await expect(page.locator('#send .sf-button__spinner')).toBeHidden()
+  await page.locator('#link').click()
+  await expect(page).toHaveURL(/\?linked$/)
+})

@@ -17,6 +17,8 @@
     "./TextArea.astro": "./src/TextArea.astro",
     "./Segmented.astro": "./src/Segmented.astro",
     "./SegmentedLinks.astro": "./src/SegmentedLinks.astro",
+    "./Button.astro": "./src/Button.astro",
+    "./ButtonLink.astro": "./src/ButtonLink.astro",
     "./package.json": "./package.json"
   },
   "files": [

@@ -20,7 +20,8 @@ Mockups: [Subfloor mockups](https://claude.ai/artifact/GsKhMp6jTMyRjYkkXRyrgm) (
 - The look is in `apps/playground/src/styles/site.css`: its own `--site-*` colours, light and dark, and overrides of `--sf-*` tokens, as in any other project. The kit's defaults do not change; the token tables show those.
 - The mockups are light only. Dark uses the colours of the logo page, and the agent chose the rest. **Proposal.**
 - Geist and Geist Mono come with the site (Fontsource), so nothing is loaded from Google.
-- Where the mockups differ from the kit or a decision, the site follows the kit or the decision: "Try it" opens the real component; Mobile nav is drawn at the end edge, its default; Segmented keeps its edge and 44 px (R-37); the sheet has no drag handle, because it cannot be dragged (SUB-13); real tabs are not "next on the list" but wait until a project needs them; check 8 says "where the browser allows" (R-10).
+- The mockups have no Button (SUB-23 came later). Its card follows the other components in the page's flow: the real button, with "See the docs" below it.
+- Where the mockups differ from the kit or a decision, the site follows the kit or the decision: "Try it" opens the real component; Mobile nav is drawn at the end edge, its default; Segmented keeps its edge and 44 px (R-37); the sheet has no drag handle, because it cannot be dragged (SUB-13); its "selected" line is at the top of its body, with 30 options; real tabs are not "next on the list" but wait until a project needs them; check 8 says "where the browser allows" (R-10).
 
 ## Manual check on a phone
 
@@ -36,4 +37,4 @@ Last done: not yet.
 
 ## Open design questions
 
-- Drag-to-close for sheets (Kultomat `SheetGrab`): deferred (D-02).
+- Drag-to-close for sheets (Kultomat `SheetGrab`): the owner wants it by touch, on by default on mobile (2026-11-30); the scope is not agreed yet (SUB-13).

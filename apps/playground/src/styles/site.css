@@ -37,6 +37,7 @@
   --site-mono: 'Geist Mono Variable', ui-monospace, monospace;
   --sf-radius-overlay: 16px;
   --sf-radius-control: 10px;
+  --sf-button-weight: 500;
   --sf-title-size: 1.25rem;
   --sf-shadow-overlay: 0 40px 80px -24px rgb(0 0 0 / 45%);
   /* The header stays at the top: one row on phones, up to three from 768px, two from 1024px. */
@@ -276,7 +277,7 @@ main .lead {
 /* Scoped to the demos: a global `button` rule would also restyle the kit's close button,
    because unlayered CSS beats @layer subfloor (that is the point of the layer). */
 :where(.demo, .sf-dialog__footer, .clip-box, .edge-row)
-  button:not(.sf-menu__item) {
+  button:not(.sf-menu__item, .sf-button) {
   min-height: 44px;
   padding: 0.5rem 1.125rem;
   border: 1px solid var(--site-edge);
@@ -326,17 +327,17 @@ main .lead {
 }
 
 :where(.demo, .sf-dialog__footer, .clip-box, .edge-row)
-  button:is(.primary, .danger, .accent):not(.sf-menu__item) {
+  button:is(.primary, .danger, .accent):not(.sf-menu__item, .sf-button) {
   border-color: transparent;
   background: var(--sf-color-text);
   color: var(--sf-color-surface);
 }
 
-.sf-dialog__footer button.danger:not(.sf-menu__item) {
+.sf-dialog__footer button.danger:not(.sf-menu__item, .sf-button) {
   background: var(--sf-color-danger);
 }
 
-.sf-dialog__footer button.accent:not(.sf-menu__item) {
+.sf-dialog__footer button.accent:not(.sf-menu__item, .sf-button) {
   background: var(--site-accent);
 }
 
@@ -464,6 +465,8 @@ pre.astro-code {
 
 :is(.demo.fields, .demo.stack) .actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
 }
 

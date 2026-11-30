@@ -1,7 +1,7 @@
 # 0010. The colours follow the page's color-scheme
 
 Date: 2026-11-29  
-Status: accepted (proposed to the owner, who answered "yes SUB-22 first", 2026-11-29; SUB-22)
+Status: accepted (proposed to the owner, who answered "yes SUB-22 first", 2026-11-29; SUB-22; the owner confirmed on 2026-11-30 that pages without `color-scheme` stay light)
 
 ## Context
 

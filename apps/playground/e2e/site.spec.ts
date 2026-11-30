@@ -96,7 +96,13 @@ for (const width of [390, 768, 1023, 1024, 1280]) {
   })
 }
 
-for (const path of ['/', '/modal/', '/sidepanel/', '/form-fields/']) {
+for (const path of [
+  '/',
+  '/modal/',
+  '/sidepanel/',
+  '/form-fields/',
+  '/button/',
+]) {
   test(`${path}: nothing is wider than a small phone`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 })
     await page.goto(path)
