@@ -35,4 +35,4 @@ A prototype on all five Playwright projects (2026-11-30) showed that a hint insi
 - `:indeterminate` also matches radio buttons while none of their group is chosen, so the CSS uses it only on checkboxes. `:where()` keeps that rule no stronger than the error and disabled rules.
 - Forced colours would remove the drawn marks, so the controls set system colours themselves.
 - A global `input { … }` or `label { … }` rule in a project restyles them, as it does the other fields.
-- `subfloor eject segmented` copies two more files. The React file is `Toggle.tsx`, not `Choice.tsx`: ejected beside `choice.ts`, `./Choice` would mean `choice.ts` on a Mac or Windows.
+- `subfloor eject segmented` copies two more files. The React file is `Toggle.tsx`, not `Choice.tsx`: ejected beside `choice.ts`, `./Choice` would mean `choice.ts` on a Mac or Windows. Since SUB-30, `eject` gives a core file with such a name another one, so this name is no longer needed for that.
