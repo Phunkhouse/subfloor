@@ -22,6 +22,7 @@ Approving a plan does not confirm an assumption: it stays open until the owner c
 | O-02 | Body pinning stops touch scrolling in iOS Safari as it did in Kultomat. | R-01 | Same manual check on an iPhone |
 | O-03 | Browser support floor Safari/iOS 17.4+, last two Chromium and Firefox. | `@starting-style`, `:has()`, `dvh`, `:modal` usage | Owner, against the consuming projects' audiences |
 | O-04 | The `@subfloor` npm scope is free. | Package names | Owner, on npmjs.com before the first publish |
+| O-08 | In iOS Safari, `touch-action: none` on a sheet's header keeps the browser from scrolling or refreshing the page with that touch, and a drag that starts on × is not a press. | R-49, R-52, decision 0012 | Owner's check on a real iPhone ([design](design/README.md#manual-check-on-a-phone), step 6; SUB-13) |
 | O-07 | `MobileNav` with `renderLink={(p) => <Link {...p} />}` behaves in the Next.js App Router as with the `pushState` stand-in: one `navigate` close, the new page at the top, focus on the toggle. | R-11, R-14 | Adopting it in a Next.js project (Kultomat or Systerna) and checking those three (SUB-5) |
 
 ## Disproved

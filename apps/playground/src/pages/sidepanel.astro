@@ -21,6 +21,7 @@ const custom = `.wide-sidepanel {
 }
 .short-sheet {
   --sf-sheet-max-height: 60dvh;
+  --sf-sheet-bar-color: rebeccapurple;
 }`
 
 const items = Array.from({ length: 30 }, (_, i) => `Option ${i + 1}`)
@@ -48,6 +49,13 @@ const items = Array.from({ length: 30 }, (_, i) => `Option ${i + 1}`)
     </button>
     <button id="open-sheet" command="show-modal" commandfor="sheet">
       Open sheet
+    </button>
+    <button
+      id="open-sheet-no-swipe"
+      command="show-modal"
+      commandfor="sheet-no-swipe"
+    >
+      Open sheet (no swipe)
     </button>
     <button id="background-button" type="button">
       A button on the page
@@ -101,6 +109,15 @@ const items = Array.from({ length: 30 }, (_, i) => `Option ${i + 1}`)
     </form>
   </Sidepanel>
 
+  <Sidepanel
+    id="sheet-no-swipe"
+    title="No swipe"
+    placement="bottom"
+    swipeToClose={false}
+  >
+    <p>This one is not closed by swiping it down.</p>
+  </Sidepanel>
+
   <h2>Astro</h2>
   <Code code={usage} lang="astro" />
   <p>
@@ -127,7 +144,22 @@ const items = Array.from({ length: 30 }, (_, i) => `Option ${i + 1}`)
       indicator (<code>env(safe-area-inset-bottom)</code>).
     </li>
     <li>
-      It slides in from its edge; under reduced motion it appears at once.
+      On a phone or tablet, swipe a sheet down by its bar or header to close it
+      (reason <code>swipe</code>): past 100px, past half of a shorter sheet, or
+      with a quick flick. Otherwise it goes back. Its content only scrolls. The
+      close button, Escape and the backdrop still work.
+    </li>
+    <li>
+      Turn swiping off for one sheet with <code>swipeToClose={'{false}'}</code>{' '}
+      (React and Astro) or <code>data-swipe="off"</code> (plain HTML). It needs
+      the script and <code>.sf-dialog__header</code>: without the script there
+      is no bar. It is on where <code>(pointer: coarse)</code> matches, and only
+      a touch moves the sheet, never a mouse. A swipe cannot start on a field in
+      the header.
+    </li>
+    <li>
+      It slides in from its edge; under reduced motion it appears at once, and a
+      swiped sheet follows the finger but does not animate after it.
     </li>
   </ul>
 

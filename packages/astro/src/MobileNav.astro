@@ -16,7 +16,10 @@ export interface MobileNavLink {
   current?: boolean
 }
 
-type Props = Omit<ComponentProps<typeof Dialog>, 'placement' | 'title'> & {
+type Props = Omit<
+  ComponentProps<typeof Dialog>,
+  'placement' | 'title' | 'swipeToClose'
+> & {
   /** The heading; it also names the dialog and the `<nav>`. Default "Menu". */
   title?: string
   /** `end` (default) or `start`. */

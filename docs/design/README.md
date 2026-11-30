@@ -22,20 +22,26 @@ Mockups: [Subfloor mockups](https://claude.ai/artifact/GsKhMp6jTMyRjYkkXRyrgm) (
 - Geist and Geist Mono come with the site (Fontsource), so nothing is loaded from Google.
 - Header: the mockups list every page in a row, which no longer fits. **Decided** (owner, 2026-11-30): one row with a Components button that opens the kit's Popover, with page links grouped by "top layer" and "in flow" (from `src/lib/pages.ts`). With large text on a narrower screen it takes two rows. Phones keep the mobile menu. Without JavaScript, phones get every page as a plain link, and wider screens keep the button. A browser without popovers gets plain links too.
 - The mockups have no Button (SUB-23 came later). Its card follows the other components in the page's flow: the real button, with "See the docs" below it.
-- Where the mockups differ from the kit or a decision, the site follows the kit or the decision: "Try it" opens the real component; Mobile nav is drawn at the end edge, its default; Segmented keeps its edge and 44 px (R-37); the sheet has no drag handle, because it cannot be dragged (SUB-13); its "selected" line is at the top of its body, with 30 options; real tabs are not "next on the list" but wait until a project needs them; check 8 says "where the browser allows" (R-10).
+- Where the mockups differ from the kit or a decision, the site follows the kit or the decision: "Try it" opens the real component; Mobile nav is drawn at the end edge, its default; Segmented keeps its edge and 44 px (R-37); the sheet has its drag bar only on touch devices, where it can be swiped down (R-49); its "selected" line is at the top of its body, with 30 options; real tabs are not "next on the list" but wait until a project needs them; check 8 says "where the browser allows" (R-10).
 
 ## Manual check on a phone
 
-Playwright WebKit is not iOS Safari. Before a release that changes the scroll lock, on a real iPhone (and an Android phone):
+Playwright WebKit is not iOS Safari. Before a release that changes the scroll lock or the swipe, on a real iPhone (and an Android phone):
 
 1. Open the playground (`pnpm --filter playground exec astro dev --host`), scroll the Modal page half way.
 2. Open the modal, the sidepanel and the sheet in turn. Drag the backdrop up and down with a finger: the page must not move.
 3. In the sheet, scroll the list to its end and keep dragging: the page must not move.
 4. Close each one: the page is where it was, and nothing jumped.
 5. Rotate the phone with the sheet open: it stays within the screen.
+6. Swipe the sheet down (R-49 to R-52), by its bar and by its title:
+   - Let go far down: it closes from there, without a jump. A quick flick closes it too. After a short, slow drag it goes back.
+   - The page behind never moves, and the browser does not refresh the page. Hold the title for a moment, then drag: no text is selected.
+   - Tap ×: it closes. Drag down from × and back up again, then let go: it stays open.
+   - Scroll the list, also at its top: the sheet does not move.
+   - Open "Open sheet (no swipe)": no bar, and it cannot be swiped.
+   - With Reduce Motion on, it follows the finger and does not animate after it.
 
 Last done: not yet.
 
 ## Open design questions
 
-- Drag-to-close for sheets (Kultomat `SheetGrab`): the owner wants it by touch, on by default on mobile (2026-11-30); the scope is not agreed yet (SUB-13).

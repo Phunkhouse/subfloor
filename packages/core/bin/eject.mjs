@@ -18,6 +18,7 @@ export const COMPONENTS = {
     entry: './dialog',
     core: [
       'src/dialog.ts',
+      'src/sheet-swipe.ts',
       'src/opener.ts',
       'src/transitions.ts',
       'src/scroll-lock.ts',
@@ -32,6 +33,7 @@ export const COMPONENTS = {
       'src/mobile-nav.ts',
       'src/focus-clearance.ts',
       'src/dialog.ts',
+      'src/sheet-swipe.ts',
       'src/opener.ts',
       'src/transitions.ts',
       'src/scroll-lock.ts',
@@ -47,6 +49,7 @@ export const COMPONENTS = {
     core: [
       'src/popover.ts',
       'src/dialog.ts',
+      'src/sheet-swipe.ts',
       'src/opener.ts',
       'src/transitions.ts',
       'src/scroll-lock.ts',
@@ -62,6 +65,7 @@ export const COMPONENTS = {
       'src/menu.ts',
       'src/popover.ts',
       'src/dialog.ts',
+      'src/sheet-swipe.ts',
       'src/opener.ts',
       'src/transitions.ts',
       'src/scroll-lock.ts',

@@ -25,6 +25,13 @@ export default function ReactDemo() {
         >
           Open React sheet
         </button>
+        <button
+          id="react-open-sheet-no-swipe"
+          command="show-modal"
+          commandfor="react-sheet-no-swipe"
+        >
+          Open React sheet (no swipe)
+        </button>
         <button id="background-button" type="button">
           A button on the page
         </button>
@@ -53,8 +60,21 @@ export default function ReactDemo() {
         </label>
       </Modal>
 
-      <Sidepanel id="react-sheet" title="React sheet" placement="bottom">
+      <Sidepanel
+        id="react-sheet"
+        title="React sheet"
+        placement="bottom"
+        onOpenChange={record}
+      >
         <p>Uncontrolled, opened by a commandfor button.</p>
+      </Sidepanel>
+      <Sidepanel
+        id="react-sheet-no-swipe"
+        title="React sheet, no swipe"
+        placement="bottom"
+        swipeToClose={false}
+      >
+        <p>This one is not closed by swiping it down.</p>
       </Sidepanel>
     </>
   )

@@ -1,5 +1,6 @@
 import { currentOpener, trackPresses } from './opener'
 import { lockScroll } from './scroll-lock'
+import { trackSheetSwipe } from './sheet-swipe'
 import { transitionsDone } from './transitions'
 
 /**
@@ -15,15 +16,18 @@ import { transitionsDone } from './transitions'
  *   browser closes the dialog itself (R-04);
  * - `data-state="open|closing|closed"`, waiting for the closing transition before the dialog
  *   leaves the top layer (R-06);
- * - focus back on the opener, also in Safari, where a clicked button does not take focus (R-07).
+ * - focus back on the opener, also in Safari, where a clicked button does not take focus (R-07);
+ * - a sheet closes when swiped down by touch, unless it has `data-swipe="off"` (R-49).
  *
  * Without JavaScript the same markup still works where the platform allows (R-10): `command` /
  * `commandfor` buttons open it, `<form method="dialog">` closes it, and CSS locks the page.
  */
 
-/** `navigate`: a link in a mobile nav was followed (R-11). */
+/**
+ * `navigate`: a link in a mobile nav was followed (R-11). `swipe`: a sheet was swiped down (R-49).
+ */
 export type DialogCloseReason =
-  'escape' | 'backdrop' | 'button' | 'api' | 'navigate'
+  'escape' | 'backdrop' | 'button' | 'api' | 'navigate' | 'swipe'
 export type DialogState = 'open' | 'closing' | 'closed'
 
 /** The detail of `sf:open-change`. `R` is the close reason of the component (dialog by default). */
@@ -130,6 +134,11 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
   let returnFocus: HTMLElement | null = null
   let pressedOnBackdrop = false
   let closeRun = 0
+  const swipe = trackSheetSwipe(dialog, {
+    signal: abort.signal,
+    canSwipe: () => state === 'open',
+    close: () => void controller.close('swipe'),
+  })
 
   const setState = (next: DialogState) => {
     state = next
@@ -142,6 +151,7 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
   const finish = () => {
     const { returnFocus: focusBack, restoreScroll } = closing
     closing = DEFAULT_CLOSE
+    swipe.release()
     setState('closed')
     const restore = restoreScroll()
     release?.({ restore })
@@ -161,6 +171,8 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
     if (state !== 'open') return
     const run = ++closeRun
     closing = options
+    // However it closes, it moves on from where a finger holds it, with no jump (R-51).
+    swipe.release()
     setState('closing')
     emit({ open: false, reason })
     await transitionsDone(dialog)
