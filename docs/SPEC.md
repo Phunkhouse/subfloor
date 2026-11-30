@@ -14,7 +14,7 @@ Users: the owner and the agents working in the owner's projects. Public on npm u
 
 - Monorepo: `@subfloor/core` (tokens, CSS, behaviour), `@subfloor/react`, `@subfloor/astro`, the playground (docs, demos, test target), Changesets, an `eject` command.
 - Tokens; **Modal** and **Sidepanel/Sheet** with core, React and Astro adapters and a playground page each.
-- Playwright on Chromium and WebKit, desktop and phone, proving R-01 to R-10 (R-11 to R-15 in Phase 2, R-16 to R-21 in Phase 3, R-22 to R-27 in Phase 4, R-28 to R-34 in Phase 5, R-35 to R-40 in Phase 6, R-41 for the colours, R-42 to R-47 for buttons). Desktop Firefox added 2026-11-27 (SUB-14).
+- Playwright on Chromium and WebKit, desktop and phone, proving R-01 to R-10 (R-11 to R-15 in Phase 2, R-16 to R-21 in Phase 3, R-22 to R-27 in Phase 4, R-28 to R-34 in Phase 5, R-35 to R-40 in Phase 6, R-41 for the colours, R-42 to R-47 for buttons, R-48 for web fonts that arrive late). Desktop Firefox added 2026-11-27 (SUB-14).
 - `AGENTS.md` / `CLAUDE.md`, and a rules snippet for consuming projects ([consumer-rules.md](consumer-rules.md)).
 
 **Confirmed** (owner, 2026-11-27; plan approved the same day).
@@ -74,6 +74,7 @@ Read on 2026-11-27, read-only: Kultomat, Systerna, eucal, david-krapka, job-assi
 | Dropdowns inside a panel are clipped by its `overflow`; a snackbar must sit above the bottom bar. | Systerna `clipEdges`, `Snackbar` with `popover="manual"`. | R-16, R-17; R-22, R-23 |
 | A native select keeps the browser's own arrow, which looks different in each browser. | santana (owner, 2026-11-28). | R-29, R-30, R-34 |
 | A row of tabs on a phone hides its current one until it is scrolled, and scrolling that one into view also moved the page; a focus ring around a choice is cut off by its scrolling row. | Kultomat `admin-tabs.tsx` (#221) and `view-tabs.module.scss`. | R-37, R-39 |
+| A web font that arrived after the row had scrolled to its current choice changed the widths, and the choice was cut off (Firefox and WebKit). | Subfloor's own playground with Geist, CI's E2E run on #30, 2026-11-30. | R-48 |
 | A row that scrolls sideways does not show that it has more. | Santana `ScrollRow`. | R-40 |
 | Subfloor's dark colours followed the device, not the project: wrong where the user chooses (Kultomat, Santana, Moneyverse), in an always dark app (Systerna) and on a light-only site (portfolio), unless the project sets every colour itself. | Survey of the projects, 2026-11-29. | R-41 |
 | A busy button that becomes `disabled` drops focus to the page. Moneyverse's busy Button has no `aria-disabled`. | Kultomat disables buttons while they work; Systerna, Santana and Moneyverse each have a Button with `busy`. Survey of the projects, 2026-11-29. | R-43 |
@@ -132,6 +133,7 @@ Each is tested in `apps/playground/e2e/` (test names start with the id) on Chrom
 - **R-45 Forms the browser sends (Astro and plain HTML).** `busyOnSubmit` makes the pressed button (with Enter in a field, the form's default one) busy, and its value is still sent. It is usable again when the browser shows a kept page again (`pageshow`, sent by hand in the test), or after 10 seconds (can be changed) if the page stays. A timer from an earlier submit never ends a newer busy state: after `setButtonBusy(button, true)`, only the script ends it. A submit that script cancels and a `method="dialog"` form do not make it busy.
 - **R-46 Loading link.** `pending`, or a `data-sf-pending` marker inside the link (for `useLinkStatus` in `next/link`), shows the spinner. Its name and size stay, and its clicks are never blocked.
 - **R-47 Look.** `secondary` (default), `primary`, `quiet` and `danger`. Hover, pressed, focus, disabled and busy have their own look, in light, dark and forced colours. At rest, hovered and pressed, words have at least 4.5:1 contrast (not when disabled); at rest, edges (except `quiet`) have at least 3:1. Buttons are at least `--sf-touch-target` (44px) high and wide and fit a 320px page. A tight row or grid does not squeeze a label, and a word too long for its place breaks (see the limit below). An icon-only button or link needs an `aria-label`, which its TypeScript types require.
+- **R-48 Widths that change later (Segmented).** When the choices' widths change after a row was placed (R-39), as when a web font arrives late, its current choice is still whole in view, also in right-to-left rows and after a choice that changed from outside, and the page does not move. A row that was scrolled in the meantime stays where it is. The script does this; without it, only `scroll-initial-target` may. Tested with a late font that is wider and one that is narrower than the fallback.
 
 ## Data and trust boundaries
 

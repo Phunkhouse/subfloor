@@ -214,10 +214,11 @@ const custom = `:root {
     </li>
     <li>
       A row that does not fit scrolls sideways, starting at its current choice,
-      and fades on the side that has more. It follows a current choice that
-      changes later. In plain script, call <code>enhanceSegmented</code> again
-      after you change it. The fade needs scroll-driven animations; without
-      them, the row still scrolls.
+      and fades on the side that has more. It still shows that choice when a web
+      font arrives late, unless it was scrolled. It follows a current choice
+      that changes later. In plain script, call <code>enhanceSegmented</code>{' '}
+      again after you change it. The fade needs scroll-driven animations;
+      without them, the row still scrolls.
     </li>
     <li>
       The current choice has an edge, not only a colour, and choosing another
