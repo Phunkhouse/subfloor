@@ -177,6 +177,27 @@ function entryOf(file) {
 }
 export const ADAPTERS = ['react', 'astro']
 
+/** `src/Dialog.tsx` → `Dialog`. */
+const stem = (file) =>
+  file
+    .split('/')
+    .at(-1)
+    .replace(/\.\w+$/, '')
+
+/**
+ * The core modules of a component that get another name when copied: `dialog.ts` beside
+ * `Dialog.tsx` becomes `dialog-core.ts`. On macOS and Windows, file names usually ignore case, so
+ * `./Dialog` and `./dialog` could each mean either (SUB-30). Whatever the adapter: another one may
+ * be added to the same folder later.
+ */
+function renamedModules(parts) {
+  const react = new Set(parts.react.map((file) => stem(file).toLowerCase()))
+  return parts.core
+    .filter((file) => file.endsWith('.ts'))
+    .map(stem)
+    .filter((name) => react.has(name.toLowerCase()))
+}
+
 /**
  * Copies the files and points the adapter's import of `@subfloor/core` at the copied behaviour.
  * Returns the written paths. `adapterDir` overrides where the adapter package is found.
@@ -223,6 +244,7 @@ export async function eject({
     )
   }
 
+  const renamed = renamedModules(parts)
   const written = []
   for (const { from, file, entry } of sources) {
     let text = await readFile(from, 'utf8')
@@ -230,7 +252,12 @@ export async function eject({
       text = text.replaceAll(/from '@subfloor\/core'/g, `from '${entry}'`)
     // The copied stylesheet, not the package's: otherwise editing the copy changes nothing.
     text = text.replaceAll("import '@subfloor/core/styles/", "import './")
-    const to = join(target, file.split('/').at(-1))
+    let name = file.split('/').at(-1)
+    for (const module of renamed) {
+      text = text.replaceAll(`from './${module}'`, `from './${module}-core'`)
+      if (name === `${module}.ts`) name = `${module}-core.ts`
+    }
+    const to = join(target, name)
     await writeFile(to, text)
     written.push(relative(cwd, to))
   }

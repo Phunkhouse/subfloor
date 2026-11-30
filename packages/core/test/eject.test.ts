@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 // @ts-expect-error: plain JavaScript CLI module without types
-import { eject } from '../bin/eject.mjs'
+import { COMPONENTS, eject } from '../bin/eject.mjs'
 
 const reactDir = join(import.meta.dirname, '../../react')
 let cwd = ''
@@ -18,8 +18,8 @@ describe('eject', () => {
     const written: string[] = await eject({ component: 'modal', cwd })
     expect(written.sort()).toEqual(
       [
+        'src/subfloor/dialog/dialog-core.ts',
         'src/subfloor/dialog/dialog.css',
-        'src/subfloor/dialog/dialog.ts',
         'src/subfloor/dialog/opener.ts',
         'src/subfloor/dialog/scroll-lock.ts',
         'src/subfloor/dialog/sheet-swipe.ts',
@@ -41,7 +41,7 @@ describe('eject', () => {
       join(cwd, 'ui', 'dialog', 'Dialog.tsx'),
       'utf8',
     )
-    expect(copied).toContain("from './dialog'")
+    expect(copied).toContain("from './dialog-core'")
     expect(copied).not.toMatch(/from '@subfloor\/core'/)
   })
 
@@ -57,8 +57,8 @@ describe('eject', () => {
     expect(written.map((f) => f.split(/[\\/]/).at(-1)).sort()).toEqual([
       'Dialog.tsx',
       'MobileNav.tsx',
+      'dialog-core.ts',
       'dialog.css',
-      'dialog.ts',
       'focus-clearance.ts',
       'mobile-nav.css',
       'mobile-nav.ts',
@@ -71,7 +71,7 @@ describe('eject', () => {
     const nav = await readFile(join(dir, 'MobileNav.tsx'), 'utf8')
     expect(nav).toContain("from './mobile-nav'")
     const dialog = await readFile(join(dir, 'Dialog.tsx'), 'utf8')
-    expect(dialog).toContain("from './dialog'")
+    expect(dialog).toContain("from './dialog-core'")
     expect(nav + dialog).not.toMatch(/from '@subfloor\/core'/)
   })
 
@@ -85,9 +85,9 @@ describe('eject', () => {
     })
     const dir = join(cwd, 'src', 'subfloor', 'menu')
     const menu = await readFile(join(dir, 'Menu.tsx'), 'utf8')
-    expect(menu).toContain("from './menu'")
+    expect(menu).toContain("from './menu-core'")
     const popover = await readFile(join(dir, 'Popover.tsx'), 'utf8')
-    expect(popover).toContain("from './popover'")
+    expect(popover).toContain("from './popover-core'")
     expect(menu + popover).not.toMatch(/from '@subfloor\/core'/)
   })
 
@@ -131,6 +131,31 @@ describe('eject', () => {
         }
         await rm(cwd, { recursive: true, force: true })
       }
+    },
+  )
+
+  // On macOS and Windows, file names usually ignore case: with `dialog.ts` and `Dialog.tsx` in one
+  // folder, `./Dialog` and `./dialog` can each mean either (SUB-30). Any of the copies may be in
+  // the folder together, as another adapter can be added later.
+  it.each(Object.keys(COMPONENTS))(
+    'no two files of the ejected %s have the same name but for case and extension',
+    async (component) => {
+      cwd = await mkdtemp(join(tmpdir(), 'subfloor-eject-'))
+      const files = new Set<string>()
+      for (const adapter of [undefined, 'react', 'astro'])
+        for (const file of (await eject({
+          component,
+          adapter,
+          cwd,
+          adapterDir: adapter && join(import.meta.dirname, '../..', adapter),
+        })) as string[])
+          files.add(basename(file))
+      // Others are imported with their extension.
+      const names = [...files]
+        .filter((file) => /\.tsx?$/.test(file))
+        .map((file) => file.replace(/\.tsx?$/, '').toLowerCase())
+      expect(names.length).toBeGreaterThan(0)
+      expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([])
     },
   )
 
