@@ -10,7 +10,11 @@ const css = await readFile(
   'utf8',
 )
 
-/** The custom properties declared in a piece of CSS. */
+/**
+ * The custom properties declared in a piece of CSS. A simple parser, enough for the colours and
+ * sizes in tokens.css: it would misread a `;` inside a value (as in `url()` or a string), or a
+ * declaration inside a comment.
+ */
 const declared = (text: string) =>
   Object.fromEntries(
     [...text.matchAll(/(--sf-[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [

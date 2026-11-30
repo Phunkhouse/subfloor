@@ -17,7 +17,7 @@ Kultomat, Santana, Moneyverse, Systerna and Job Assistant set the CSS property `
 
 - All 13 colours that are different in dark use `light-dark()`, so they follow `color-scheme`: the project's choice, the device with `color-scheme: light dark`, and a dark section of a light page.
 - The old lists stay first, and the `light-dark()` list is inside `@supports`:
-  - A browser without `light-dark()` (Safari before 17.5; from memory, not checked) keeps following the device.
+  - A browser without `light-dark()` (Safari and iOS before 17.5, Chrome before 123, Firefox before 120; [C-07](../assumptions.md)) keeps following the device.
   - Next.js 16.4.6's CSS build replaced a bare `light-dark()` with variables that are missing on a page whose CSS sets no `color-scheme`, so the colours were transparent. It left the list inside `@supports` alone.
 - Subfloor does not set `color-scheme`. Where `light-dark()` is supported, a page without it gets light colours, also on a dark device. The browser draws that page light too.
 
@@ -29,6 +29,7 @@ Kultomat, Santana, Moneyverse, Systerna and Job Assistant set the CSS property `
 
 ## Consequences
 
+- The release is minor, not major: nothing has been published yet, so there is no release to break. The changeset starts with the upgrade note.
 - **A project with a dark theme must set `color-scheme`.** Without it, the default colours stay light (upgrade note in the changeset).
 - The dark colours are written twice. A unit test (`packages/core/test/tokens.test.ts`) compares both lists, as every Playwright browser uses the second one.
 - A change in Next.js's CSS build could break it again. `apps/next-fixture/e2e/theme.spec.ts` tests a production build in Chromium.

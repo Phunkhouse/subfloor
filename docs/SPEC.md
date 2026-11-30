@@ -151,7 +151,7 @@ No data is stored and nothing runs on a server. The packages run in the consumin
 
 ## Known limitations and risks
 
-- Light and dark: a project with a dark theme that does not set `color-scheme` gets light colours (R-41). In a browser without `light-dark()` (Safari before 17.5; from memory, not checked), the colours follow the device, not the project's choice; that list has not been tried in such a browser.
+- Light and dark: a project with a dark theme that does not set `color-scheme` gets light colours (R-41). In a browser without `light-dark()` (Safari before 17.5, so 17.4 in our support floor; C-07), the colours follow the device, not the project's choice; that list has not been tried in such a browser.
 - Segmented: without JavaScript, WebKit shows no focus ring after an arrow key, and a long row starts at its beginning except where `scroll-initial-target` is supported. WebKit does not wrap at the ends of a radio group. Support was probed in Playwright's builds (2026-11-29), not in released browsers.
 - A React dialog opened before hydration makes React log a hydration mismatch in development: the browser added `open` to the `<dialog>`. React leaves the attribute as it is, and the dialog works (seen in `next dev`, SUB-21). `suppressHydrationWarning` would hide it, but also real mismatches on that element, so it is not set. **Decided** (owner, 2026-11-29).
 - Select: the open list is the browser's own in Firefox, on phones and wherever `appearance: base-select` is missing (R-30). Support was probed in Playwright's builds (2026-11-29), not in the released Safari.
