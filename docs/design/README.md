@@ -56,7 +56,7 @@ Playwright WebKit is not iOS Safari. Before a release that changes the scroll lo
    - Languages: the Czech and Arabic calendars are in their language, and the Arabic one runs from right to left.
    - Change months: the days are easy to tap, and the buttons do not move. Do it once more with the phone on its side.
 
-Last done by the owner on a real iPhone, 2026-11-30 (model and iOS version not recorded): step 6 (all of it worked), and step 7, still with the native date fields ("It's allright", C-09). Steps 1 to 5, step 8, and an Android phone: not yet.
+Last done by the owner on a real iPhone, 2026-11-30 (model and iOS version not recorded): step 6 (all of it worked), and step 7, still with the native date fields ("It's allright", C-09). Step 8: 2026-12-01 ("verified in iOS", C-11; model and iOS version not recorded). Steps 1 to 5, and an Android phone: not yet.
 
 ## Open design questions
 

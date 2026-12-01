@@ -1,8 +1,15 @@
 {
   "name": "@subfloor/core",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Native-first overlay behaviour, tokens and CSS: the layer under the visible design.",
   "license": "MIT",
+  "homepage": "https://phunkhouse.github.io/subfloor/",
+  "bugs": "https://github.com/Phunkhouse/subfloor/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Phunkhouse/subfloor.git",
+    "directory": "packages/core"
+  },
   "type": "module",
   "sideEffects": [
     "**/*.css"
@@ -25,7 +32,8 @@
   "files": [
     "dist",
     "src",
-    "bin"
+    "bin",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=20"

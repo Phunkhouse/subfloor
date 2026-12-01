@@ -14,7 +14,7 @@ It has **Modal**, **Sidepanel/Sheet**, **Mobile nav**, **Popover**, **Menu**, **
 | `apps/playground`   | Docs and live demos of every component, and the Playwright test target.                                                                                                                                                                                                                                                                                                                                      |
 | `apps/next-fixture` | A minimal Next.js App Router app proving the React components bring their own CSS (`pnpm test:next`).                                                                                                                                                                                                                                                                                                        |
 
-**Live playground: https://phunkhouse.github.io/subfloor/**. Usage, markup, tokens and customisation for each component are there, starting with a visual overview of the components. GitHub Pages publishes it from `main` (`.github/workflows/pages.yml`). The packages are not on npm yet.
+**Live playground: https://phunkhouse.github.io/subfloor/**. Usage, markup, tokens and customisation for each component are there, starting with a visual overview of the components. GitHub Pages publishes it from `main` (`.github/workflows/pages.yml`). Version `0.1.0` is prepared but not on npm yet.
 
 ```css
 /* Once, in the global stylesheet or root layout: tokens and page-level rules.
@@ -57,7 +57,7 @@ All commands are listed in [AGENTS.md](AGENTS.md#commands).
 - **One core, thin adapters.** Modal, Sidepanel and Sheet are one dialog with `data-placement`; the mobile nav is that dialog plus `createMobileNav` (links close it, in-page links land, `closeAt`). React and Astro only render the markup and call the core.
 - **Customise without forking.** Every value is a `--sf-*` token; all kit CSS is in `@layer subfloor`, so project CSS and Tailwind utilities win without `!important`. `subfloor eject dialog --adapter react` copies the source when a project truly must diverge.
 
-The requirements (R-01 to R-63) came mostly from pitfalls found in Kultomat, Systerna and the other projects; they and their tests are in the [specification](docs/SPEC.md).
+The requirements (R-01 to R-69) came mostly from pitfalls found in Kultomat, Systerna and the other projects; they and their tests are in the [specification](docs/SPEC.md).
 
 ## Decisions and trade-offs
 
