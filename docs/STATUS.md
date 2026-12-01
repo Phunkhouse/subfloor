@@ -6,20 +6,21 @@ Updated: 2026-12-01 by Claude (agent)
 
 ## Goal
 
-Use Subfloor in the owner's projects. `0.1.0`, the first release, is on npm. This branch (`docs/after-0.1.0`, from `main` at `5b1ffab`, in review) records it. Only docs change. No Vikunja task.
+Automate publishing (SUB-35, plan approved by the owner on 2026-12-01). Branch `feat/release-workflow`, from `main` at `d72436d`. The packages' code does not change, so there is no changeset.
 
 ## State
 
-- `@subfloor/core`, `@subfloor/react` and `@subfloor/astro` `0.1.0` are public and `latest`, published by the owner on 2026-12-01. The three Git tags point to `5b1ffab` (#40). Each package on npm is identical (sha512) to one packed from the local build at `5b1ffab`.
-- npm also lists `0.0.0-stage` for each package, its placeholder for a new staged package. `latest` is `0.1.0`. The tags were made before npm listed any `0.1.0` as released ([runbook](runbook.md#release-first-run-2026-12-01-010)).
-- Confirmed by the owner on 2026-12-01: the support floor (C-12), 2FA, and the checks in Safari. Decided with the merge of #40: before 1.0, a breaking change comes in a new minor version.
-- The playground is live at https://phunkhouse.github.io/subfloor/. `DateField` (SUB-31) is Done.
+- `0.1.0` is on npm and `latest`, published by hand on 2026-12-01 ([runbook](runbook.md#by-hand-a-backup-used-for-010-on-2026-12-01)). #41, which recorded it, is merged (`d72436d`).
+- Written on this branch: `release.yml` (decision 0016), its rules and scripts in `scripts/release/` with unit tests, `pnpm test:install`, and the runbook. `ci.yml` and `e2e.yml` can be called by it, with concurrency groups of their own. The job names on PRs are the same.
+- Nothing has been set up on GitHub or npm, and nothing staged.
 
 ## Next step
 
-The owner reviews and merges this. Then, on the owner's word, a first project: Job Assistant is proposed, after 2026-12-02 08:45, when the packages are a day old. `TimeField` (SUB-32) is approved, in a PR of its own. Removing `TextField type="time"` will be a breaking change, so `0.2.0`.
+1. The owner reviews and merges the PR, with CI green.
+2. After the merge, with the owner's OK: the two GitHub environments, the rule for tags, and a test run ([runbook](runbook.md#setting-it-up-pending-sub-35)). It is the first time the workflow can run.
+3. `TimeField` (SUB-32, approved, in a PR of its own) is a breaking change, so `0.2.0`: the first real use. The owner sets npm up just before it.
 
-Automated publishing is proposed, not decided or captured: GitHub Actions stages a release with npm's trusted publishing, the owner approves it with 2FA, and tags are made only once all three packages are public.
+The owner starts using Subfloor in Job Assistant in that project (reminder SUB-34, 2026-12-02 09:00).
 
 ## Blockers and open questions
 
@@ -29,11 +30,15 @@ Automated publishing is proposed, not decided or captured: GitHub Actions stages
 - SUB-33 (Backlog): in Firefox, a Popover opens in the wrong place when its part of the page runs the other way than the page (Menu not measured).
 - Before Safari 26, popovers are a sheet along the bottom edge (decision 0004); no automated test covers that.
 - The owner wants to be asked before any local test run, as another project may be testing on the same machine.
+- GitHub also requires the five browser jobs and `next` for `main`, not only `check` and `playwright` as `AGENTS.md`, the runbook and `e2e.yml` say (seen on 2026-12-01). `playwright` covers those six. Removing them from the rule is proposed, not decided.
+- Not known until `0.2.0`: signing in from GitHub, staging, provenance and the `tag` job. Also whether npm serves a staged file unchanged, and whether a rejected version can be staged again.
 
 ## Last verified
 
-On `5b1ffab` with a clean working tree, 2026-12-01, on macOS with Node 26.13.0, after publishing. Only docs changed since.
+On this branch's files before the commit (from `d72436d`), 2026-12-01, macOS, Node 26.13.0. Only this file changed since.
 
-- `pnpm install --frozen-lockfile`, `pnpm verify` (47 unit tests), `pnpm test:e2e` (1917 passed, 133 skipped) and `pnpm test:next` (66 passed). No failed or flaky tests. CI passed on #40, whose files are the same.
-- Installed from npm, without overrides, in two temporary apps: Next.js 16.4.6 (React 19.3.1, with type checks) and Astro 7.4.13. Both lockfiles have `0.1.0` and no local files. Both build with `DateField` and `Button`, the styles and scripts looked for are in the output, and `subfloor eject date-field` copies its files (not compiled). pnpm added the packages to `minimumReleaseAgeExclude` in both apps, as they were less than a day old. A first run stopped early on a mistake in the check itself, not in a package.
-- Not checked: those apps in a browser, the other components in them, installing once the packages are a day old, and a real project.
+- `pnpm install --frozen-lockfile`, `pnpm verify` (72 unit tests, 25 of them new) and `pnpm test:install` (Next.js 16.4.6 and Astro 7.4.13 build with the packed `0.1.0`). They changed no tracked files. `actionlint` found nothing in the three workflows.
+- `release.mjs check`: a test run of `0.1.0` passes. A release of it is refused, as npm has it. So are another branch and a wrong version.
+- `release.mjs tag`, against a local bare repository and npm's real `0.1.0` (its checksums are those of the packages packed here): it makes the three tags, does nothing when run again, and adds a missing one. It refuses a wrong checksum, no checksums, and tags on another commit.
+- The file comparison of the job `stage`, run locally from `release.yml` (with a stand-in if macOS lacks `base64 -w0`): it accepts the right files, and refuses a changed or missing file and missing checksums.
+- Not run locally: `pnpm test:e2e` and `pnpm test:next`. The packages did not change since `5b1ffab`, where both passed; CI runs them on the PR. Not run at all: `release.yml` itself, also calling the other two workflows, waiting for a package that is not public yet, signing in to npm, staging, provenance and the environments.
