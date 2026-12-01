@@ -83,6 +83,35 @@ const usable = (page: Page, id: string, name: 'hour' | 'minute') =>
       all.map((el) => Number((el as HTMLElement).dataset.value)),
     )
 
+/**
+ * Where it is on the screen once it is placed, and how far the page is scrolled. Only under reduced
+ * motion: in CI's image, WebKit can pause the opening for longer than this waits.
+ */
+async function place(locator: Locator) {
+  const now = () =>
+    locator.evaluate((el) => {
+      const { y, height } = el.getBoundingClientRect()
+      return [y, height, scrollY].map(Math.round)
+    })
+  let last = await now()
+  await expect(async () => {
+    const before = last
+    await locator.page().waitForTimeout(100)
+    last = await now()
+    expect(last).toEqual(before)
+  }).toPass()
+  return last
+}
+
+/**
+ * A press as a person does it. Playwright's `click()` can scroll the page first: in CI's image,
+ * WebKit moved it by 58px before the press, so it would look as if the kit did it.
+ */
+async function press(page: Page, locator: Locator) {
+  const { x, y, width, height } = (await locator.boundingBox())!
+  await page.mouse.click(x + width / 2, y + height / 2)
+}
+
 /** The native field's events from here on. */
 const record = (page: Page) =>
   page.evaluate(() => {
@@ -752,15 +781,16 @@ test.describe('R-72: opening and choosing', () => {
   test('Clear is there only when there is a time that may go, and nothing moves when it comes', async ({
     page,
   }) => {
+    // Its opening moves it too, by 4px (see `place`).
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await load(page)
     const opened = await open(page, 'start')
     const clear = opened.getByRole('button', { name: 'Clear' })
     await expect(clear).toBeHidden()
-    const before = (await opened.boundingBox())!
-    await hour(page, 'start', 9).click()
+    const before = await place(opened)
+    await press(page, hour(page, 'start', 9))
     await expect(clear).toBeVisible()
-    const after = (await opened.boundingBox())!
-    expect([after.y, after.height]).toEqual([before.y, before.height])
+    expect(await place(opened)).toEqual(before)
     await clear.click()
     await expectClosed(page, 'start')
     expect(await value(page, 'start')).toBe('')

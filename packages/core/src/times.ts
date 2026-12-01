@@ -104,7 +104,7 @@ export function parseTime(text: string, language: string): string | null {
     // Arabic and Persian digits.
     .replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) & 15))
     .trim()
-  // Only between or beside the numbers as usual: not `-5:00` or `1.4.30`.
+  // One or two numbers: not `1.4.30`. What is beside them, as in `-5:00`, is checked below.
   const found = /^(\D*)(\d{1,4})(?:(\D+)(\d{2}))?(\D*)$/.exec(typed)
   if (!found) return null
   let [, , first = '', , second = '00'] = found

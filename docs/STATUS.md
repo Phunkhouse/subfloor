@@ -16,7 +16,7 @@ Updated: 2026-12-01 by Claude (agent)
 
 ## Next step
 
-1. CI on the PR. The packages must not be released before step 2.
+1. [#43](https://github.com/Phunkhouse/subfloor/pull/43): CI must pass on the follow-up commit before the merge. The packages must not be released before step 2.
 2. The owner reviews it, also how a choice is saved and that `2:30` alone is refused with AM and PM (decision 0017), and checks it on an iPhone (O-11, [step 9](design/README.md#manual-check-on-a-phone)).
 3. On the owner's word, the `0.2.0` release PR. The owner sets npm up just before the release ([runbook](runbook.md#setting-it-up-sub-35-npm-is-pending)).
 
@@ -35,7 +35,16 @@ The owner starts using Subfloor in Job Assistant in that project (reminder SUB-3
 
 ## Last verified
 
-On this branch's files before the commit (from `6d85651`), 2026-12-01, macOS, Node 26.13.0. Only this file changed since.
+**The follow-up to `55420bb`** (one test and two comments in the core; only this file changed after the run), 2026-12-01:
+
+- CI failed on `55420bb` in desktop WebKit: "Clear is there only when there is a time that may go, and nothing moves when it comes". Two things in the test moved the panel. Playwright's `click()` scrolled the page before the press (58px in CI's image, where the panel ended at 44.8 as in CI). And its opening was not over (up to 4px): with the press of a mouse, it differed in 3 of 30 runs with its animation and in 0 of 30 under reduced motion. The page did not scroll in any of those 60. The test now presses with the mouse, under reduced motion, and compares the panel's place on the screen and the page's scroll.
+- CI's image, WebKit, without retries: that test 30 of 30 times, and both fields' tests (127 passed, 4 skipped). macOS, Node 26.13.0: `pnpm verify` (86 unit tests) and the time field's tests on all five projects (322 passed, 23 skipped). The full `pnpm test:e2e` and `pnpm test:next` were not repeated; CI runs them.
+- Seen, not looked into: in those 3 runs, WebKit started the opening's transitions a second time after they had ended.
+- Claude's review found nothing blocking; it did not read `picker-field.ts`, the adapters, the CSS or the browser tests. Two comments are clearer.
+
+**Before it:**
+
+On the files of `55420bb` (only this file changed between the run and that commit), 2026-12-01, macOS, Node 26.13.0.
 
 - `pnpm verify` (86 unit tests), `pnpm test:install`, `pnpm test:e2e` (2245 passed, 160 skipped) and `pnpm test:next` (72 passed). No failed or flaky tests, no tests of other projects at the same time, and no tracked files changed.
 - The tests found three bugs in the code, all fixed: a valid time was refused when its limits go over midnight (R-72); `keepFocusClear()` moved the page behind an open popover (R-15; also in `0.1.0`; the scroll test failed 10 of 10 times in WebKit without the fix, and passed 10 of 10 with it); and `TimeField` had no entry in the React build, so it failed in a Next.js server component.

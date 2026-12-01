@@ -139,6 +139,7 @@ export function createTimeLists(
     const time = partsOf(view.selected)
     hours.title.textContent = labels.hour
     minutes.title.textContent = labels.minute
+    // Only by the minutes in the list: one between two steps, such as 9:03, can still be typed.
     mark(
       hours,
       time?.hour,
