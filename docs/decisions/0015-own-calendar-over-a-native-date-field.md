@@ -36,4 +36,4 @@ The owner does not want the browsers' date and time pickers, also not on phones,
 - The browser's own messages (required, limits) are in the browser's language, and the kit's are in English until `labels` translates them.
 - At 320px, a computer's popover has days about 39px wide: seven of 44px and its edges need 322px. The sheet on touch devices has 44px.
 - Other popovers in a part of the page with another direction still open in the wrong place in Firefox.
-- No test browser is iOS Safari: the owner checks it on a real iPhone (O-10).
+- No test browser is iOS Safari: the owner checked it on iOS on 2026-12-01 (C-11).
