@@ -23,6 +23,6 @@ Every project rebuilds dropdowns and menus. Systerna's kit positions them in the
 
 ## Consequences
 
-- Placement in Safari before 26 is a bottom sheet, not beside the button; revisit once the support floor (O-03) is settled.
+- Placement in Safari before 26 is a bottom sheet, not beside the button; kept with the support floor of Safari and iOS 17.4 (C-12).
 - `sf:open-change` is shared with the dialog; the popover's reasons are typed as `PopoverCloseReason` (`OpenChangeDetail<PopoverCloseReason>`), not in the global event map, so narrowly typed dialog listeners keep compiling.
 - Select, listbox and combobox need different roles and keyboard; they will build on the same popover (SUB-12).

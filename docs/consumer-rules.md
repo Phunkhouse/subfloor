@@ -34,7 +34,7 @@ Before it is done, check each of these (Subfloor's own tests cover them for its 
 
 ### Upgrading Subfloor
 
-- `@subfloor/core`, `@subfloor/react` and `@subfloor/astro` share one version; bump them together (`pnpm up @subfloor/core @subfloor/react`) and run this project's checks.
+- `@subfloor/core`, `@subfloor/react` and `@subfloor/astro` share one version; bump them together (`pnpm up @subfloor/core @subfloor/react`) and run this project's checks. A version less than a day old can make pnpm add it to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`: wait a day, or ask the owner before keeping that.
 - Patch: fixes only. Minor: new components, options, tokens or events; existing ones keep working. Major: something public removed or renamed; follow the migration notes in the package's `CHANGELOG.md`. **Before 1.0, such a change comes in a new minor version** (0.1 to 0.2), and a `^0.1.0` range does not take it by itself. Read the changelog before every new minor version.
 - Read the changelog for behaviour changes your own tests may notice (timing, focus), new peer dependencies, and CSS notes.
 - Ejected components do not update, and they use their own copy of the CSS; re-eject or port the fix by hand.

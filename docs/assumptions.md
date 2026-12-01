@@ -12,11 +12,12 @@ Approving a plan does not confirm an assumption: it stays open until the owner c
 | C-05 | The repository is `Phunkhouse/subfloor`, public, over the `github-personal` SSH alias. | Owner, 2026-11-27 | `AGENTS.md` Git remote, CI, Pages |
 | C-04 | WebKit on macOS keeps overlay scrollbars even when `::-webkit-scrollbar` is styled. | R-02 test, 2026-11-27 | R-02 test skip |
 | C-06 | Firefox behaves like Chromium for everything tested, except where focus waits after a modal's last control (the body, not the browser UI) and overlay scrollbars on macOS. | `firefox` Playwright project (Firefox 159): the whole suite passes, R-02 skipped for overlay scrollbars, 2026-11-27 (SUB-14); CI on the SUB-14 PR | R-01 to R-15 |
-| C-07 | CSS `light-dark()` works from Safari and iOS 17.5, Chrome 123 and Firefox 120. | [caniuse](https://caniuse.com/mdn-css_types_color_light-dark) and [MDN's browser-compat-data](https://raw.githubusercontent.com/mdn/browser-compat-data/main/css/types/color.json), read 2026-11-30 | R-41, decision 0010. Of the assumed versions (O-03), only Safari 17.4 uses the fallback |
+| C-07 | CSS `light-dark()` works from Safari and iOS 17.5, Chrome 123 and Firefox 120. | [caniuse](https://caniuse.com/mdn-css_types_color_light-dark) and [MDN's browser-compat-data](https://raw.githubusercontent.com/mdn/browser-compat-data/main/css/types/color.json), read 2026-11-30 | R-41, decision 0010. Of the supported versions (C-12), only Safari 17.4 uses the fallback |
 | C-08 | In iOS Safari, `touch-action: none` on a sheet's header keeps the browser from scrolling or refreshing the page with that touch, and a drag that starts on × is not a press (was O-08). | Owner, on a real iPhone, 2026-11-30: "All of step 6 works" ([design](design/README.md#manual-check-on-a-phone)); model and iOS version not recorded | R-49, R-52, decision 0012 |
 | C-09 | In iOS Safari, the native date and time fields and the search field's clear button are all right as built (was O-09). Dates have since become `DateField`. | Owner, on a real iPhone, 2026-11-30, about step 7 as a whole, not each point: "It's allright, but still I want custom datepickers and timepickers" ([design](design/README.md#manual-check-on-a-phone)); model and iOS version not recorded | R-60, R-61, decision 0014 |
 | C-10 | The `@subfloor` npm scope is the owner's (was O-04). | Owner created the `subfloor` organisation on npmjs.com, 2026-12-01 (screenshot: "subfloor was created with a default team called Developers!") | Package names |
 | C-11 | The date field works in iOS Safari (was O-10). | Owner, 2026-12-01, after being asked to do step 8 on an iPhone, about the step as a whole, not each point: "Landed, verified in iOS" ([design](design/README.md#manual-check-on-a-phone)); model and iOS version not recorded | R-64, R-66, R-69, decision 0015 |
+| C-12 | Browser support floor: Safari and iOS 17.4+, and the last two versions of Chromium and Firefox (was O-03). | Owner, 2026-12-01: "support safari and ios 17.4+", after being asked about the whole floor and told that popovers are a sheet along the bottom edge before Safari 26. Not checked against the consuming projects' audiences | `@starting-style`, `:has()`, `dvh`, `:modal` usage; decision 0004 |
 
 ## Open
 
@@ -24,7 +25,6 @@ Approving a plan does not confirm an assumption: it stays open until the owner c
 | --- | --- | --- | --- |
 | O-01 | iOS Safari ignores `overflow: hidden` on the root for touch scrolling, so body pinning is still needed. | R-01, decision 0002 | Manual phone check ([design](design/README.md#manual-check-on-a-phone)) with and without the script |
 | O-02 | Body pinning stops touch scrolling in iOS Safari as it did in Kultomat. | R-01 | Same manual check on an iPhone |
-| O-03 | Browser support floor Safari/iOS 17.4+, last two Chromium and Firefox. | `@starting-style`, `:has()`, `dvh`, `:modal` usage | Owner, against the consuming projects' audiences |
 | O-07 | `MobileNav` with `renderLink={(p) => <Link {...p} />}` behaves in the Next.js App Router as with the `pushState` stand-in: one `navigate` close, the new page at the top, focus on the toggle. | R-11, R-14 | Adopting it in a Next.js project (Kultomat or Systerna) and checking those three (SUB-5) |
 
 ## Disproved
