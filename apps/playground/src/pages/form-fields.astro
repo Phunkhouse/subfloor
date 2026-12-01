@@ -46,7 +46,6 @@ import TextField from '@subfloor/astro/TextField.astro'
 
 <TextField id="q" name="q" type="search" label="Find a service" hideLabel
   placeholder="Find a service" clearLabel="Clear the search" />
-<TextField id="at" name="at" type="time" label="Time" />
 <TextField id="budget" name="budget" label="Budget" suffix="Kč" short />`
 
 const react = `import { Select, TextArea, TextField } from '@subfloor/react'
@@ -197,7 +196,7 @@ const custom = `:root {
     </div>
   </section>
 
-  <h2>Search, time and suffix</h2>
+  <h2>Search and suffix</h2>
   <form
     class="demo fields"
     id="kinds"
@@ -234,7 +233,6 @@ const custom = `:root {
       value="carrots"
       readonly
     />
-    <TextField id="time" name="time" type="time" label="Time" value="14:30" />
     <TextField
       id="budget"
       name="budget"
@@ -275,12 +273,6 @@ const custom = `:root {
         type="search"
         label="Narrow search"
         value="a long search that does not fit"
-      />
-      <TextField
-        id="narrow-time"
-        type="time"
-        label="Narrow time"
-        value="14:30"
       />
     </div>
     <div class="actions">
@@ -356,9 +348,8 @@ const custom = `:root {
       Escape stays the browser’s: some clear the field with it.
     </li>
     <li>
-      A time field is the browser’s own: it decides its format, icon and picker.
-      Leave it enough room. For a date, use{' '}
-      <a href={url('/date-field/')}>DateField</a>.
+      For a date, use <a href={url('/date-field/')}>DateField</a>, and for a
+      time <a href={url('/time-field/')}>TimeField</a>.
     </li>
     <li>
       <code>suffix</code> is beside the field, below it where there is no room,

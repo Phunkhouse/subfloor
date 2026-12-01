@@ -14,6 +14,11 @@ async function load(page: Page, path = '/mobile-nav/') {
       d.hasAttribute('data-state'),
     ),
   )
+  // The site's own script can set those before React hydrates the demo. Until then, its links are
+  // ordinary ones and load a page, so no focus can come back (3 of 120 runs under load).
+  await expect(
+    page.getByRole('region', { name: 'React demo' }),
+  ).toHaveAttribute('data-hydrated', '')
 }
 
 /** Records every sf:open-change of the menu in `window.changes`. */

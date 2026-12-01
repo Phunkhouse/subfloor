@@ -9,7 +9,8 @@
  *
  * It acts only on `:focus-visible` (keyboard) focus on a control that is at least partly on screen
  * (one focused with `preventScroll` stays where it is), never inside an open modal dialog (the page
- * behind is locked and the dialog scrolls itself), and never when the root has no padding.
+ * behind is locked and the dialog scrolls itself) or an open popover (it is above the bars, so they
+ * cannot hide anything in it), and never when the root has no padding.
  *
  * Calls nest: the listener stays while any caller holds it; `createMobileNav` holds one.
  */
@@ -32,7 +33,7 @@ function padding(value: string): number {
 function clear(target: HTMLElement) {
   if (document.activeElement !== target || !target.matches(':focus-visible'))
     return
-  if (target.closest('dialog:modal')) return
+  if (target.closest('dialog:modal, :popover-open')) return
   const style = getComputedStyle(document.documentElement)
   const top = padding(style.scrollPaddingTop)
   const bottom = padding(style.scrollPaddingBottom)

@@ -42,8 +42,7 @@ Playwright WebKit is not iOS Safari. Before a release that changes the scroll lo
    - Scroll the list, also at its top: the sheet does not move.
    - Open "Open sheet (no swipe)": no bar, and it cannot be swiped.
    - With Reduce Motion on, it follows the finger and does not animate after it.
-7. On the Form fields page, under "Search, time and suffix" (R-60, R-61; dates are in step 8 now):
-   - Time: it stays inside the card, is as tall as the other fields, and has its text at the start. Tap it: the phone's picker opens, and the value you choose is shown.
+7. On the Form fields page, under "Search and suffix" (R-60; dates are now in step 8, times in step 9):
    - Type in the first search field: one × appears, and it is easy to tap. Tap it: the text goes, the × too, and the keyboard stays or comes back, so that you can type again.
    - Type a long text: it never runs under the ×. The page does not zoom in.
 8. On the Date field page (R-64 to R-69):
@@ -55,8 +54,16 @@ Playwright WebKit is not iOS Safari. Before a release that changes the scroll lo
    - "Open a sheet with a date": the calendar opens above that sheet. Choose a day: only the calendar closes.
    - Languages: the Czech and Arabic calendars are in their language, and the Arabic one runs from right to left.
    - Change months: the days are easy to tap, and the buttons do not move. Do it once more with the phone on its side.
+9. On the Time field page (R-70 to R-75):
+   - Tap "Start", on the text and then on its icon: each time, two lists open in a sheet. The keyboard and the phone's own picker do not appear, and the page does not zoom in.
+   - Scroll each list with a finger, also past its ends: neither the page nor the sheet moves. Drag the sheet's header down: it closes.
+   - Choose an hour: the field shows it at once, and the sheet stays open. Choose a minute: the sheet closes. Open it again, choose only another hour and close with ×: the hour is kept.
+   - "Until": hours before 9 and after 17 cannot be chosen. "Another minute": 37 is in the list.
+   - Languages: Czech has 24 hours, American AM and PM, and the Arabic lists run from right to left.
+   - "Open a sheet with a time": the lists open above that sheet. Choose an hour and a minute: only the lists close.
+   - Turn the phone on its side: both lists can still be reached and scrolled.
 
-Last done by the owner on a real iPhone, 2026-11-30 (model and iOS version not recorded): step 6 (all of it worked), and step 7, still with the native date fields ("It's allright", C-09). Step 8: 2026-12-01 ("verified in iOS", C-11; model and iOS version not recorded). Steps 1 to 5, and an Android phone: not yet.
+Last done by the owner on a real iPhone, 2026-11-30 (model and iOS version not recorded): step 6 (all of it worked), and step 7, still with the native date fields ("It's allright", C-09). Step 8: 2026-12-01 ("verified in iOS", C-11; model and iOS version not recorded). Steps 1 to 5, step 9, and an Android phone: not yet.
 
 ## Open design questions
 

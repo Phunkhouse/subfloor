@@ -14,19 +14,8 @@ export interface TextFieldProps
     FieldProps,
     ValueChangeProps,
     Omit<ComponentPropsWithRef<'input'>, keyof FieldProps | 'type'> {
-  /**
-   * `search` has a clear button. `time` is the browser's own: it decides its format, icon and
-   * picker. Leave it enough room. For a date, use DateField.
-   */
-  type?:
-    | 'text'
-    | 'email'
-    | 'password'
-    | 'tel'
-    | 'url'
-    | 'search'
-    | 'time'
-    | undefined
+  /** `search` has a clear button. For a date or a time, use DateField or TimeField. */
+  type?: 'text' | 'email' | 'password' | 'tel' | 'url' | 'search' | undefined
   /** Text beside the control, such as a unit. It also describes the control. */
   suffix?: ReactNode
   /** A short control, `--sf-field-short-width` (6rem) wide, for a few characters. */

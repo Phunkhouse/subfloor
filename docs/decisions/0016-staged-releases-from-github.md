@@ -1,7 +1,7 @@
 # 0016. Releases staged by GitHub, approved by the owner on npm
 
 Date: 2026-12-01  
-Status: accepted (plan approved by the owner, 2026-12-01; SUB-35). Not yet used for a release.
+Status: accepted (plan approved by the owner, 2026-12-01; SUB-35). A test run passed on 2026-12-01 ([runbook](../runbook.md#setting-it-up-sub-35-npm-is-pending)). Not yet used for a release.
 
 ## Context
 

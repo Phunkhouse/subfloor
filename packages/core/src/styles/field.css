@@ -81,7 +81,7 @@
     resize: vertical;
   }
 
-  /* Date and time (R-61): the browser's own field and picker. WebKit's parts are taller than a line
+  /* A date or time without its script (R-61): the browser's own field and picker. WebKit's parts are taller than a line
      of text, so no padding above and below: the least height, with the parts in its middle. iOS
      makes these as wide as their value, wider than their place, and centres the value, unless they
      have no appearance. */

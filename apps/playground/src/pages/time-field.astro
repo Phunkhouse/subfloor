@@ -1,0 +1,301 @@
+---
+import { Code } from 'astro:components'
+import Sidepanel from '@subfloor/astro/Sidepanel.astro'
+import TimeField from '@subfloor/astro/TimeField.astro'
+import Docs from '../layouts/Docs.astro'
+import Filler from '../components/Filler.astro'
+import ReactTimeDemo from '../components/ReactTimeDemo'
+import TokenTable from '../components/TokenTable.astro'
+import { url } from '../lib/url'
+
+const czech = {
+  open: 'Vybrat čas',
+  close: 'Zavřít',
+  hour: 'Hodina',
+  minute: 'Minuta',
+  clear: 'Vymazat',
+  invalid: 'Zadejte čas, například {example}.',
+}
+
+const astro = `---
+import TimeField from '@subfloor/astro/TimeField.astro'
+---
+<TimeField id="start" name="start" label="Start" value="14:30"
+  min="09:00" max="17:00" minuteStep={15} required />
+
+<!-- In another language: set it on the page or around the field, and translate our words. -->
+<div lang="cs">
+  <TimeField id="zacatek" name="zacatek" label="Začátek" labels={{
+    open: 'Vybrat čas', close: 'Zavřít', hour: 'Hodina', minute: 'Minuta',
+    clear: 'Vymazat', invalid: 'Zadejte čas, například {example}.',
+  }} />
+</div>`
+
+const react = `import { TimeField } from '@subfloor/react'
+
+// Always text such as '14:30', or '' for none. Never a Date.
+<TimeField label="Start" value={start} onValueChange={setStart}
+  min="09:00" max="17:00" minuteStep={15} labels={labels} />`
+
+const markup = `<div class="sf-field">
+  <label class="sf-field__label" for="start">Start</label>
+  <!-- data-minute-step: 1 to 60, by default 5; data-labels: our words as JSON -->
+  <div class="sf-time" data-sf-time>
+    <input class="sf-field__control sf-time__native" type="time" id="start"
+      name="start" value="14:30">
+  </div>
+</div>
+
+<script type="module">
+  import { createTimeField, initTimeFields } from '@subfloor/core'
+  initTimeFields()
+  // After a script set the value: createTimeField(element).sync()
+</script>`
+
+const custom = `:root {
+  --sf-time-lists-rows: 7.5;
+  --sf-time-lists-selected-bg: var(--brand); /* keep 3:1 against the surface */
+  --sf-time-lists-selected-color: white;
+}`
+---
+
+<Docs
+  title="Time field"
+  description="A time, typed or chosen from the kit's own lists, over a native time field that keeps the value."
+>
+  <form
+    class="demo fields"
+    id="demo-form"
+    aria-label="Demo"
+    action={url('/time-field/')}
+  >
+    <TimeField
+      id="start"
+      name="start"
+      label="Start"
+      hint="A time that suits you."
+    />
+    <TimeField
+      id="until"
+      name="until"
+      label="Until"
+      value="14:30"
+      min="09:30"
+      max="17:10"
+      required
+    />
+    <div class="actions">
+      <button id="submit" class="primary">
+        Send
+      </button>
+      <button id="reset" type="reset">
+        Reset
+      </button>
+    </div>
+  </form>
+
+  <h2>Minutes and limits</h2>
+  <section class="demo fields" aria-label="Minutes and limits">
+    <TimeField
+      id="own"
+      label="Another minute"
+      hint="14:37 stays in the list while the field has it."
+      value="14:37"
+    />
+    <TimeField
+      id="quarters"
+      label="Every 15 minutes"
+      value="14:30"
+      minuteStep={15}
+    />
+    <TimeField
+      id="night"
+      label="At night"
+      hint="From 22:00 to 06:00."
+      value="23:30"
+      min="22:00"
+      max="06:00"
+    />
+  </section>
+
+  <h2>States</h2>
+  <section class="demo fields" aria-label="States">
+    <TimeField id="disabled" label="Disabled" value="14:30" disabled />
+    <TimeField id="readonly" label="Read-only" value="14:30" readonly />
+    <TimeField
+      id="invalid"
+      label="With an error"
+      hint="When we may call."
+      error="This time is taken."
+      value="14:30"
+      aria-describedby="invalid-extra"
+    />
+    <p id="invalid-extra">You can change it later.</p>
+    <TimeField id="hidden" label="A hidden label" hideLabel />
+    <div class="narrow">
+      <TimeField id="narrow" label="Narrow" value="14:30" />
+    </div>
+  </section>
+
+  <h2>Languages</h2>
+  <section class="demo fields" aria-label="Languages">
+    <div lang="cs">
+      <TimeField id="czech" label="Začátek" value="14:30" labels={czech} />
+    </div>
+    <div lang="en-US">
+      <TimeField id="american" label="American" value="14:30" />
+    </div>
+    <div lang="ar-EG" dir="rtl">
+      <TimeField id="arabic" label="الوقت" value="14:30" />
+    </div>
+  </section>
+
+  <section class="demo" aria-label="In a sheet">
+    <button id="open-sheet" command="show-modal" commandfor="sheet">
+      Open a sheet with a time
+    </button>
+  </section>
+  <Sidepanel id="sheet" title="Order" placement="bottom">
+    <TimeField id="in-sheet" label="Delivery" value="14:30" />
+  </Sidepanel>
+
+  <h2>Plain HTML</h2>
+  <section class="demo fields" aria-label="Plain HTML">
+    <div class="sf-time" id="plain-root" data-sf-time>
+      <input
+        class="sf-field__control sf-time__native"
+        type="time"
+        id="plain"
+        aria-label="A time"
+        value="14:30"
+      />
+    </div>
+    <div class="actions">
+      <button id="plain-set" type="button">
+        Set from a script
+      </button>
+      <button id="plain-destroy" type="button">
+        Remove the behaviour
+      </button>
+      <button id="plain-create" type="button">
+        Add it again
+      </button>
+    </div>
+  </section>
+
+  <h2>React</h2>
+  <ReactTimeDemo client:load />
+
+  <h2>Usage</h2>
+  <p>Astro:</p>
+  <Code code={astro} lang="astro" />
+  <p>React:</p>
+  <Code code={react} lang="tsx" />
+
+  <h2>Markup</h2>
+  <Code code={markup} lang="html" />
+
+  <h2>Behaviour</h2>
+  <ul>
+    <li>
+      The value is always text such as <code>14:30</code>, in 24 hours, whatever
+      is shown. It is never a <code>Date</code>: a time has no day and no time
+      zone. A native field, hidden behind ours, keeps it: forms, reset,{' '}
+      <code>required</code>, <code>min</code> and <code>max</code> work as
+      usual. A <code>min</code> after <code>max</code> goes over midnight.
+    </li>
+    <li>
+      The language of the page (<code>lang</code>, also around the field)
+      decides between 24 hours and AM and PM. Type a time as that language
+      writes it, in 24 hours, or with AM or PM: <code>14:30</code>,{' '}
+      <code>1430</code>, <code>14</code> or <code>2:30 pm</code>. Where the
+      language has AM and PM, <code>2:30</code> alone could be either, so the
+      field asks for a clear one. It is read on Enter and when the field is
+      left. Text that cannot be read stays and says so; until it is corrected,
+      the field has no value, and the form is not sent.
+    </li>
+    <li>
+      The lists have every hour, and minutes in steps of 5. Set another step,
+      from 1 to 60, with <code>minuteStep</code>. Any minute can be typed, and
+      one that is not in the list stays there while the lists are open.
+    </li>
+    <li>
+      An hour counts at once and leads on to the minutes; a minute closes the
+      lists. If the hour does not allow the minute, it takes the nearest one in
+      the list that it does. In an empty field, choose the hour first.
+    </li>
+    <li>
+      On a computer, the button or Alt and the down arrow opens the lists in a
+      popover. On a phone or tablet (<code>(pointer: coarse)</code>), a tap on
+      the field opens them in a sheet, without the keyboard. Swipe it down by
+      its header to close it.
+    </li>
+    <li>
+      In the lists, the up and down arrows, Home and End move between the times
+      that can be chosen; Tab or the left and right arrows move between the
+      lists. Enter or Space chooses, Escape closes. Closing keeps an hour that
+      was chosen.
+    </li>
+    <li>
+      Clear is there only when the field has a time and is not{' '}
+      <code>required</code>.
+    </li>
+    <li>
+      In React, use <code>onValueChange</code>. It also gets a time entered
+      before React hydrated, and the hour as soon as it is chosen.{' '}
+      <code>ref</code> is the native field; focusing it focuses ours.{' '}
+      <code>className</code> is on both.
+    </li>
+    <li>
+      Our own words are English until you translate them with{' '}
+      <code>labels</code>. The browser’s own messages are in the language of the
+      browser.
+    </li>
+    <li>
+      In plain HTML, call <code>sync()</code> after a script set the value. It
+      follows attributes, the form’s reset, and <code>input</code> and{' '}
+      <code>change</code> events of the native field by itself.
+    </li>
+    <li>
+      Put the label beside the field, with <code>for</code>, not around it, as
+      for a <a href={url('/date-field/')}>date field</a>.
+    </li>
+    <li>
+      Seconds, durations and time zones are not supported. Check the time on the
+      server too.
+    </li>
+  </ul>
+
+  <h2>Without JavaScript</h2>
+  <p>
+    The browser’s own time field and picker, with any minute. The kit’s field
+    also waits while someone uses that one, and takes over when they leave it.
+  </p>
+
+  <h2>Customisation</h2>
+  <Code code={custom} lang="css" />
+  <TokenTable only={['time-lists', 'field', 'popover', 'touch-target']} />
+
+  <h2>Background</h2>
+  <Filler />
+</Docs>
+
+<script>
+  import { createTimeField } from '@subfloor/core'
+
+  const root = document.querySelector<HTMLElement>('#plain-root')!
+  const on = (id: string, listener: () => void) =>
+    document.getElementById(id)!.addEventListener('click', listener)
+  on('plain-set', () => {
+    root.querySelector('input')!.value = '16:45'
+    createTimeField(root)?.sync()
+  })
+  on('plain-destroy', () => createTimeField(root)?.destroy())
+  on('plain-create', () => createTimeField(root))
+</script>
+
+<style>
+  .narrow {
+    width: 10rem;
+  }
+</style>

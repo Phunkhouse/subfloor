@@ -6,21 +6,21 @@ Updated: 2026-12-01 by Claude (agent)
 
 ## Goal
 
-Automate publishing (SUB-35, plan approved by the owner on 2026-12-01). Branch `feat/release-workflow`, from `main` at `d72436d`. The packages' code does not change, so there is no changeset.
+`TimeField` (SUB-32, scope approved by the owner on 2026-11-30, started on their word on 2026-12-01). Branch `feat/time-field`, from `main` at `6d85651`. A breaking change, so `0.2.0`, the first release with the new workflow.
 
 ## State
 
-- `0.1.0` is on npm and `latest`, published by hand on 2026-12-01 ([runbook](runbook.md#by-hand-a-backup-used-for-010-on-2026-12-01)). #41, which recorded it, is merged (`d72436d`).
-- Written on this branch: `release.yml` (decision 0016), its rules and scripts in `scripts/release/` with unit tests, `pnpm test:install`, and the runbook. `ci.yml` and `e2e.yml` can be called by it, with concurrency groups of their own. The job names on PRs are the same.
-- Nothing has been set up on GitHub or npm, and nothing staged.
+- `0.1.0` is on npm and `latest`. #41 and #42 (the release workflow, SUB-35) are merged.
+- SUB-35: the two GitHub environments and the rule for tags are set, and a test run of `0.1.0` passed ([runbook](runbook.md#setting-it-up-sub-35-npm-is-pending)). It stays open until `0.2.0` was released this way and the packages disallow tokens.
+- Written on this branch: `TimeField` in the core, React, Astro and plain HTML, with its page, tests, requirements (R-70 to R-75) and changeset; decision 0017. `time` is removed from `TextField`. `DateField` and `TimeField` share `picker-field.ts` and, in React, `usePickerField.ts`; DateField's API, markup and class names are the same.
 
 ## Next step
 
-1. The owner reviews and merges the PR, with CI green.
-2. After the merge, with the owner's OK: the two GitHub environments, the rule for tags, and a test run ([runbook](runbook.md#setting-it-up-pending-sub-35)). It is the first time the workflow can run.
-3. `TimeField` (SUB-32, approved, in a PR of its own) is a breaking change, so `0.2.0`: the first real use. The owner sets npm up just before it.
+1. CI on the PR. The packages must not be released before step 2.
+2. The owner reviews it, also how a choice is saved and that `2:30` alone is refused with AM and PM (decision 0017), and checks it on an iPhone (O-11, [step 9](design/README.md#manual-check-on-a-phone)).
+3. On the owner's word, the `0.2.0` release PR. The owner sets npm up just before the release ([runbook](runbook.md#setting-it-up-sub-35-npm-is-pending)).
 
-The owner starts using Subfloor in Job Assistant in that project (reminder SUB-34, 2026-12-02 09:00).
+The owner starts using Subfloor in Job Assistant in that project (reminder SUB-34, 2026-12-02 09:00). It keeps its native time field until it takes `0.2.0`.
 
 ## Blockers and open questions
 
@@ -35,10 +35,9 @@ The owner starts using Subfloor in Job Assistant in that project (reminder SUB-3
 
 ## Last verified
 
-On this branch's files before the commit (from `d72436d`), 2026-12-01, macOS, Node 26.13.0. Only this file changed since.
+On this branch's files before the commit (from `6d85651`), 2026-12-01, macOS, Node 26.13.0. Only this file changed since.
 
-- `pnpm install --frozen-lockfile`, `pnpm verify` (72 unit tests, 25 of them new) and `pnpm test:install` (Next.js 16.4.6 and Astro 7.4.13 build with the packed `0.1.0`). They changed no tracked files. `actionlint` found nothing in the three workflows.
-- `release.mjs check`: a test run of `0.1.0` passes. A release of it is refused, as npm has it. So are another branch and a wrong version.
-- `release.mjs tag`, against a local bare repository and npm's real `0.1.0` (its checksums are those of the packages packed here): it makes the three tags, does nothing when run again, and adds a missing one. It refuses a wrong checksum, no checksums, and tags on another commit.
-- The file comparison of the job `stage`, run locally from `release.yml` (with a stand-in if macOS lacks `base64 -w0`): it accepts the right files, and refuses a changed or missing file and missing checksums.
-- Not run locally: `pnpm test:e2e` and `pnpm test:next`. The packages did not change since `5b1ffab`, where both passed; CI runs them on the PR. Not run at all: `release.yml` itself, also calling the other two workflows, waiting for a package that is not public yet, signing in to npm, staging, provenance and the environments.
+- `pnpm verify` (86 unit tests), `pnpm test:install`, `pnpm test:e2e` (2245 passed, 160 skipped) and `pnpm test:next` (72 passed). No failed or flaky tests, no tests of other projects at the same time, and no tracked files changed.
+- The tests found three bugs in the code, all fixed: a valid time was refused when its limits go over midnight (R-72); `keepFocusClear()` moved the page behind an open popover (R-15; also in `0.1.0`; the scroll test failed 10 of 10 times in WebKit without the fix, and passed 10 of 10 with it); and `TimeField` had no entry in the React build, so it failed in a Next.js server component.
+- "R-11: closed by keyboard while still opening" failed once in an earlier full run, and 31 of 150 times under load (10 of 150 with the focus code of `main`). The test did not wait for React: until it hydrates, the link loads a new page. In 120 runs without waiting, the focus was wrong in exactly the 3 that loaded a page; in 120 with waiting, never. The tests of the mobile nav now wait. Under load, that test then passed 150 of 150 times, and all the mobile nav tests in Chromium, 5 times each, passed.
+- Not run: CI's image, and mistakes made on purpose.

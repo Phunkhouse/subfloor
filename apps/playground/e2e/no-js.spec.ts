@@ -231,7 +231,7 @@ test('choices: rows, links and the form work; partly ticked shows as not ticked'
   await expect(page).toHaveURL(/\?terms=on&days=mon&days=tue&plan=pro$/)
 })
 
-test('text fields: no clear button that does nothing; search, time and a suffix are sent', async ({
+test('text fields: no clear button that does nothing; search and a suffix are sent', async ({
   page,
 }) => {
   await page.goto('/form-fields/')
@@ -239,7 +239,7 @@ test('text fields: no clear button that does nothing; search, time and a suffix 
   await page.locator('#search').fill('carrots')
   await expect(page.locator('#budget')).toHaveAccessibleDescription(/Kč/)
   await page.locator('#kinds-submit').click()
-  await expect(page).toHaveURL(/\?q=carrots&time=14%3A30&budget=12O0$/)
+  await expect(page).toHaveURL(/\?q=carrots&budget=12O0$/)
 })
 
 test('date field: the browser’s own field is there, with its limits, and is sent', async ({
@@ -253,4 +253,45 @@ test('date field: the browser’s own field is there, with its limits, and is se
   await start.fill('2026-12-24')
   await page.locator('#submit').click()
   await expect(page).toHaveURL(/\?start=2026-12-24&until=2026-11-30$/)
+})
+
+test('time field: the browser’s own field is there, with its limits, and is sent', async ({
+  page,
+}) => {
+  await page.goto('/time-field/')
+  const start = page.locator('#start')
+  await expect(start).toBeVisible()
+  expect(await start.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
+  await expect(page.locator('.sf-time__text')).toHaveCount(0)
+  await start.fill('09:15')
+  await page.locator('#submit').click()
+  await expect(page).toHaveURL(/\?start=09%3A15&until=14%3A30$/)
+})
+
+test('R-61: date and time fields are as tall as others, with the text at the start, and grow', async ({
+  page,
+}) => {
+  for (const [path, type] of [
+    ['/date-field/', 'date'],
+    ['/time-field/', 'time'],
+  ] as const) {
+    await page.goto(path)
+    for (const id of ['until', 'narrow']) {
+      const field = page.locator(`#${id}`)
+      await expect(field).toHaveAttribute('type', type)
+      expect((await field.boundingBox())!.height, id).toBe(44)
+      // iOS needs these three to keep the field inside its place, with its text at the start.
+      await expect(field).toHaveCSS('appearance', 'none')
+      await expect(field).toHaveCSS('max-width', '100%')
+      await expect(field).toHaveCSS('text-align', 'start')
+    }
+    expect((await page.locator('#narrow').boundingBox())!.width).toBe(160)
+    // Not `addStyleTag`: without JavaScript, it never ends.
+    await page
+      .locator('html')
+      .evaluate((el) => el.style.setProperty('--sf-field-font-size', '40px'))
+    expect(
+      (await page.locator('#until').boundingBox())!.height,
+    ).toBeGreaterThan(50)
+  }
 })

@@ -47,3 +47,26 @@ test('a date field has its calendar in a server component (R-64 to R-69)', async
   await expect(text).toBeFocused()
   await expect(page.locator('#until')).toHaveValue('2026-11-12')
 })
+
+test('a time field has its lists in a server component (R-70 to R-75)', async ({
+  page,
+}) => {
+  await page.goto('/time')
+  await expect(page.locator('.sf-time')).toHaveAttribute('data-enhanced', '')
+  const text = page.getByRole('textbox', { name: 'Start' })
+  await expect(text).toHaveValue('2:30 PM')
+  await page.getByRole('button', { name: 'Choose a time' }).click()
+  const hour = page
+    .getByRole('listbox', { name: 'Hour' })
+    .getByRole('option', { name: '4 PM' })
+  await hour.click()
+  expect((await hour.boundingBox())!.height).toBe(44)
+  await expect(hour).toHaveCSS('background-color', 'rgb(24, 24, 27)')
+  await page
+    .getByRole('listbox', { name: 'Minute' })
+    .getByRole('option', { name: '45' })
+    .click()
+  await expect(text).toHaveValue('4:45 PM')
+  await expect(text).toBeFocused()
+  await expect(page.locator('#start')).toHaveValue('16:45')
+})

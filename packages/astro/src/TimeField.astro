@@ -1,0 +1,85 @@
+---
+/**
+ * A time, typed or chosen from the kit's lists (decision 0017): a native `<input type="time">`, to
+ * which the core's `createTimeField` adds the rest. Without the script, the native field and its
+ * picker stay. Native attributes go to the native field, which keeps the value; `class` also goes
+ * to the visible one.
+ */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/popover.css'
+import '@subfloor/core/styles/dialog.css'
+import '@subfloor/core/styles/time.css'
+import type { TimeFieldLabels } from '@subfloor/core'
+import type { ComponentProps, HTMLAttributes } from 'astro/types'
+import Field from './Field.astro'
+
+type FieldProps = Omit<ComponentProps<typeof Field>, 'suffix' | 'short'>
+
+export type Props = FieldProps &
+  Omit<
+    HTMLAttributes<'input'>,
+    keyof FieldProps | 'type' | 'value' | 'min' | 'max' | 'step'
+  > & {
+    /** The time at first, as text such as `14:30`. */
+    value?: string | undefined
+    /** The first time that can be chosen, such as `09:00`. After `max`, it goes over midnight. */
+    min?: string | undefined
+    /** The last time that can be chosen. */
+    max?: string | undefined
+    /** The step between the minutes in the list: 1 to 60, by default 5. Any minute can be typed. */
+    minuteStep?: number | undefined
+    /** The kit's own words, in another language than English. */
+    labels?: Partial<TimeFieldLabels> | undefined
+  }
+
+const {
+  id,
+  label,
+  hideLabel,
+  hint,
+  error,
+  fieldClass,
+  minuteStep,
+  labels,
+  class: className,
+  'aria-describedby': describedBy,
+  'aria-invalid': invalid,
+  ...rest
+} = Astro.props
+const described = [hint && `${id}-hint`, error && `${id}-error`, describedBy]
+  .filter(Boolean)
+  .join(' ')
+---
+
+<Field
+  id={id}
+  label={label}
+  hideLabel={hideLabel}
+  hint={hint}
+  error={error}
+  fieldClass={fieldClass}
+>
+  <div
+    class="sf-time"
+    data-sf-time=""
+    data-minute-step={minuteStep}
+    data-labels={labels ? JSON.stringify(labels) : undefined}
+  >
+    <input
+      {...rest}
+      type="time"
+      id={id}
+      class:list={['sf-field__control', className, 'sf-time__native']}
+      aria-describedby={described || undefined}
+      aria-invalid={error ? 'true' : invalid}
+    />
+  </div>
+</Field>
+
+<script>
+  import { destroyTimeFields, initTimeFields } from '@subfloor/core'
+
+  initTimeFields()
+  document.addEventListener('astro:before-swap', () => destroyTimeFields())
+  document.addEventListener('astro:page-load', () => initTimeFields())
+</script>
