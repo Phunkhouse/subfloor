@@ -5,9 +5,13 @@ name: CI
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  # release.yml runs it too.
+  workflow_call:
 
+# Not `github.workflow`: called by release.yml, that is the release's name here and in
+# e2e.yml, and they would cancel each other. So would two releases with one branch.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: CI-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 permissions:

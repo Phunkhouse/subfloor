@@ -1,0 +1,179 @@
+name: Release
+
+# Tests, packs and stages a release; the owner approves it on npm with 2FA, then approves the last
+# job here, which makes the tags (decision 0016, docs/runbook.md). Started by hand, only on the
+# owner's word for that release.
+#
+# npm trusts this file's name and the environment `npm`: renaming either breaks staging. Create
+# both environments before a real release; GitHub would create a missing one without its rules.
+#
+# From packing on, no job uses a cache, and actions are pinned to a commit. Only `stage` can sign in
+# to npm: it has no checkout and installs nothing. Only `tag` can write to the repository.
+
+run-name: Release ${{ inputs.version }}${{ inputs.test_run && ' (test run)' || '' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version in the three package.json files, such as 0.2.0
+        required: true
+        type: string
+      test_run:
+        description: Test run. Nothing is staged or tagged
+        default: true
+        type: boolean
+
+concurrency:
+  group: release-${{ inputs.test_run && 'test' || 'real' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: node scripts/release/release.mjs check
+        env:
+          VERSION: ${{ inputs.version }}
+          TEST_RUN: ${{ inputs.test_run }}
+
+  ci:
+    needs: check
+    uses: ./.github/workflows/ci.yml
+
+  e2e:
+    needs: check
+    uses: ./.github/workflows/e2e.yml
+
+  pack:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      # Later jobs compare the files with these. Another job could replace the artifact, but not a
+      # job's outputs.
+      checksums: ${{ steps.pack.outputs.checksums }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r --filter './packages/*' run build
+      - id: pack
+        run: node scripts/release/release.mjs pack
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: dist/release/*.tgz
+          if-no-files-found: error
+
+  # A job of its own, so that nothing it installs can change the packed files.
+  install:
+    needs: pack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.pack.outputs.artifact }}
+          path: dist/release
+          merge-multiple: true
+      - run: node scripts/release/check-install.mjs
+
+  stage:
+    if: ${{ !inputs.test_run }}
+    needs: [check, ci, e2e, pack, install]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          # As in .nvmrc, which is not here. Staging needs npm 11.15 or later.
+          node-version: 26
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.pack.outputs.artifact }}
+          path: packages
+          merge-multiple: true
+      - name: Compare all files with what was packed
+        working-directory: packages
+        env:
+          VERSION: ${{ inputs.version }}
+          CHECKSUMS: ${{ needs.pack.outputs.checksums }}
+        run: |
+          for name in core react astro; do
+            expected=$(jq -er --arg name "@subfloor/$name" '.[$name]' <<< "$CHECKSUMS")
+            actual="sha512-$(openssl dgst -sha512 -binary "subfloor-$name-$VERSION.tgz" | base64 -w0)"
+            if [ "$expected" != "$actual" ]; then
+              echo "::error::@subfloor/$name is not the file that was packed. Nothing was staged."
+              exit 1
+            fi
+            echo "- \`@subfloor/$name@$VERSION\`: \`$actual\`" >> "$GITHUB_STEP_SUMMARY"
+          done
+      # The core first. It stops at the first error: see the runbook before running it again.
+      # `--provenance` makes it an error if there can be none.
+      - name: Stage them on npm
+        working-directory: packages
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          npm --version
+          for name in core react astro; do
+            npm stage publish "./subfloor-$name-$VERSION.tgz" --access public --provenance
+          done
+          {
+            echo
+            echo "All three are staged. Nobody can install them yet."
+            echo "1. On npm, check them under Staged Packages and approve them, **core first**."
+            echo "2. Then approve the job \`tag\` in this run."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Waits for the owner (environment `release-tags`): nothing tells GitHub about npm's approval.
+  tag:
+    if: ${{ !inputs.test_run }}
+    needs: [pack, stage]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: release-tags
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: node scripts/release/release.mjs tag
+        env:
+          VERSION: ${{ inputs.version }}
+          CHECKSUMS: ${{ needs.pack.outputs.checksums }}
