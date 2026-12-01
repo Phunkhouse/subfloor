@@ -146,11 +146,19 @@ const custom = `.compact-menu {
     </li>
     <li>
       It opens beside its button and flips to the other side at a screen edge
-      (CSS anchor positioning, no script). It keeps its natural width, so at a
-      side edge it lines up with the other end of the button; too tall for
-      either side, it gets shorter (at least 8rem) and scrolls inside. Browsers
-      without anchor positioning (Safari before 26) show it as a sheet along the
-      bottom.
+      (CSS anchor positioning). It keeps its natural width, so at a side edge it
+      lines up with the other end of the button, and where it fits beside
+      neither end it is in the middle of the screen. Too tall for either side,
+      it gets shorter and scrolls inside. The script measures the larger room,
+      above or below the button, again as the page scrolls; without it, the
+      panel is at most about half the screen tall. Browsers without anchor
+      positioning (Safari before 26) show it as a sheet along the bottom.
+    </li>
+    <li>
+      “Start” and “end” follow the direction of the panel’s own part of the
+      page: in a right-to-left part, <code>bottom-start</code> lines up with the
+      button’s right edge. To place a panel yourself, set its <code>inset</code>
+      .
     </li>
     <li>
       An outside press or Escape closes it; the button closes it again. Escape

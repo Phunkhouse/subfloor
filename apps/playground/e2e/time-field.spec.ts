@@ -1477,5 +1477,7 @@ test.describe('R-75: look', () => {
         .split(',')
         .every((duration) => parseFloat(duration) === 0),
     ).toBe(true)
+    if (await opened.evaluate((el) => el.matches('[popover]')))
+      await expect(opened).toHaveCSS('animation-name', 'none')
   })
 })

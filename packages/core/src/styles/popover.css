@@ -4,19 +4,18 @@
  */
 @layer subfloor {
   /* The top layer keeps it whole whatever clips the button (R-16). CSS anchor positioning puts it
-     next to the button and flips it to the other side at a screen edge (R-17). The button names
-     itself with `anchor-name` and the panel points at it with `position-anchor`; the adapters set
-     both. */
+     next to the button and moves it at a screen edge (R-17, below). The button names itself with
+     `anchor-name` and the panel points at it with `position-anchor`; the adapters set both. */
   .sf-popover {
     box-sizing: border-box;
     inset: auto;
-    /* Its natural width, so at a screen edge it flips to line up with the button's other end
+    /* Its natural width, so at a screen edge it moves to line up with the button's other end
        instead of squeezing into the room left. */
     width: max-content;
     min-width: var(--sf-popover-min-width);
     max-width: var(--sf-popover-max-width);
     max-height: var(--sf-popover-max-height);
-    margin: var(--sf-popover-offset) 0;
+    margin: 0;
     padding: var(--sf-space-1);
     overflow: auto;
     overscroll-behavior: contain;
@@ -25,19 +24,9 @@
     background: var(--sf-color-surface);
     box-shadow: var(--sf-shadow-popover);
     color: var(--sf-color-text);
-    position-area: block-end span-inline-end;
-    /* Natural size first: below, above, and each lined up with the other end of the button. Only
-       when it fits on neither side, a shorter panel that scrolls inside (R-17). */
-    position-try-fallbacks:
-      flip-block,
-      flip-inline,
-      flip-block flip-inline,
-      --sf-popover-fit-below,
-      --sf-popover-fit-below flip-inline,
-      --sf-popover-fit-above,
-      --sf-popover-fit-above flip-inline;
     opacity: 0;
     transform: translateY(-0.25rem);
+    /* To close; it opens with an animation (below). */
     transition:
       opacity var(--sf-duration-exit) var(--sf-ease-exit),
       transform var(--sf-duration-exit) var(--sf-ease-exit),
@@ -45,47 +34,122 @@
       display var(--sf-duration-exit) allow-discrete;
   }
 
-  /* As tall as the room on that side (minus the offset on both ends), but not so small it is
-     useless: below that, the next option is tried. */
-  @position-try --sf-popover-fit-below {
-    position-area: block-end span-inline-end;
-    min-height: min(8rem, var(--sf-popover-max-height));
-    max-height: min(
-      var(--sf-popover-max-height),
-      calc(100% - 2 * var(--sf-popover-offset))
-    );
+  /*
+   * Its places (decision 0018): below or above the button, with its start or end edge in line with
+   * the button's, or in the middle of the screen.
+   *
+   * They are `anchor()` insets, not a `position-area`: that leaves lining up to the browser, and
+   * Firefox (159) then goes by the direction of the panel's parent, so in a part of the page that
+   * runs the other way the panel opened far from its button (R-17).
+   *
+   * "Start" follows the panel's own direction: `inset-inline` goes by that, and `inside` is the
+   * button's edge on the same side. Not `:dir()`: Next.js's CSS build makes a list of languages of
+   * it, so `dir="rtl"` on an English page would not count.
+   */
+  @position-try --sf-popover-below-start {
+    top: calc(anchor(bottom) + var(--sf-popover-offset));
+    bottom: auto;
+    inset-inline: anchor(inside) auto;
   }
 
-  @position-try --sf-popover-fit-above {
-    position-area: block-start span-inline-end;
-    min-height: min(8rem, var(--sf-popover-max-height));
-    max-height: min(
-      var(--sf-popover-max-height),
-      calc(100% - 2 * var(--sf-popover-offset))
-    );
+  @position-try --sf-popover-below-end {
+    top: calc(anchor(bottom) + var(--sf-popover-offset));
+    bottom: auto;
+    inset-inline: auto anchor(inside);
   }
 
-  .sf-popover[data-placement='bottom-end'] {
-    position-area: block-end span-inline-start;
+  @position-try --sf-popover-below-center {
+    top: calc(anchor(bottom) + var(--sf-popover-offset));
+    bottom: auto;
+    inset-inline: 0;
+    margin-inline: auto;
   }
 
-  .sf-popover[data-placement='top-start'] {
-    position-area: block-start span-inline-end;
+  @position-try --sf-popover-above-start {
+    top: auto;
+    bottom: calc(anchor(top) + var(--sf-popover-offset));
+    inset-inline: anchor(inside) auto;
   }
 
-  .sf-popover[data-placement='top-end'] {
-    position-area: block-start span-inline-start;
+  @position-try --sf-popover-above-end {
+    top: auto;
+    bottom: calc(anchor(top) + var(--sf-popover-offset));
+    inset-inline: auto anchor(inside);
   }
 
+  @position-try --sf-popover-above-center {
+    top: auto;
+    bottom: calc(anchor(top) + var(--sf-popover-offset));
+    inset-inline: 0;
+    margin-inline: auto;
+  }
+
+  /* In order: the other side of the button, its other edge, both, and the middle of the screen
+     where it fits beside neither edge. Five at most: Chromium (159) does not try more. So a panel
+     too tall for either side has no place of its own; its height is limited instead.
+
+     Not with insets on both sides of it: on a scrolled page, Firefox (159) goes wrong when a place
+     mixes `anchor()` with a fixed inset or `clamp()` (R-17). The core's script sets
+     `--sf-popover-room` to the larger room, above or below the button. Without the script it is
+     about half the screen: one side always has that, beside a button up to 4rem tall. */
+  @supports (anchor-name: --sf) {
+    .sf-popover {
+      max-height: min(
+        var(--sf-popover-max-height),
+        var(--sf-popover-room, 50dvh - 2rem) - 2 * var(--sf-popover-offset)
+      );
+      top: calc(anchor(bottom) + var(--sf-popover-offset));
+      bottom: auto;
+      inset-inline: anchor(inside) auto;
+      position-try-fallbacks:
+        --sf-popover-above-start, --sf-popover-below-end,
+        --sf-popover-above-end, --sf-popover-below-center,
+        --sf-popover-above-center;
+    }
+
+    .sf-popover[data-placement='bottom-end'] {
+      top: calc(anchor(bottom) + var(--sf-popover-offset));
+      bottom: auto;
+      inset-inline: auto anchor(inside);
+      position-try-fallbacks:
+        --sf-popover-above-end, --sf-popover-below-start,
+        --sf-popover-above-start, --sf-popover-below-center,
+        --sf-popover-above-center;
+    }
+
+    .sf-popover[data-placement='top-start'] {
+      top: auto;
+      bottom: calc(anchor(top) + var(--sf-popover-offset));
+      inset-inline: anchor(inside) auto;
+      position-try-fallbacks:
+        --sf-popover-below-start, --sf-popover-above-end,
+        --sf-popover-below-end, --sf-popover-above-center,
+        --sf-popover-below-center;
+    }
+
+    .sf-popover[data-placement='top-end'] {
+      top: auto;
+      bottom: calc(anchor(top) + var(--sf-popover-offset));
+      inset-inline: auto anchor(inside);
+      position-try-fallbacks:
+        --sf-popover-below-end, --sf-popover-above-start,
+        --sf-popover-below-start, --sf-popover-above-center,
+        --sf-popover-below-center;
+    }
+  }
+
+  /* An animation, not `@starting-style`: with that, WebKit plays the opening of an anchored popover
+     twice, and it nearly disappears in between (webkit.org/b/301461; seen in Safari 27.2, R-20).
+     Without transitions while open, as WebKit would also replay those from the closed style. */
   .sf-popover:popover-open {
     opacity: 1;
     transform: none;
-    transition-duration: var(--sf-duration-enter);
-    transition-timing-function: var(--sf-ease-enter);
+    transition: none;
+    animation: sf-popover-open var(--sf-duration-enter) var(--sf-ease-enter);
   }
 
-  @starting-style {
-    .sf-popover:popover-open {
+  @keyframes sf-popover-open {
+    from {
       opacity: 0;
       transform: translateY(-0.25rem);
     }
@@ -108,6 +172,7 @@
     .sf-popover,
     .sf-popover:popover-open {
       transition: none;
+      animation: none;
     }
   }
 }

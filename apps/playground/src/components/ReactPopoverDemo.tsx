@@ -1,5 +1,5 @@
 import { Menu, Popover, type PopoverCloseReason } from '@subfloor/react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 /** Demo and test target: the logs show every onSelect and onOpenChange call. */
 export default function ReactPopoverDemo() {
@@ -8,9 +8,13 @@ export default function ReactPopoverDemo() {
   const choose = (label: string) => () =>
     setChosen((lines) => [...lines, label])
 
+  // For the tests: React has hydrated everything here. Not by state, which would render it again.
+  const section = useRef<HTMLElement>(null)
+  useEffect(() => section.current?.setAttribute('data-hydrated', ''), [])
+
   return (
     <>
-      <section className="demo" aria-label="React demo">
+      <section ref={section} className="demo" aria-label="React demo">
         <Menu
           id="react-menu"
           label="React menu"

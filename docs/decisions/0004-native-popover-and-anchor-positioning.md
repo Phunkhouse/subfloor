@@ -1,7 +1,7 @@
 # 0004. Native popover and CSS anchor positioning for panels and menus
 
 Date: 2026-11-27  
-Status: accepted (scope approved by the owner, 2026-11-27)
+Status: accepted (scope approved by the owner, 2026-11-27). How CSS places the panel, with `position-area` and the flip keywords, is superseded by [0018](0018-popovers-placed-with-anchor-insets.md).
 
 ## Context
 

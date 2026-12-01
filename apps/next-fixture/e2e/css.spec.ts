@@ -121,3 +121,31 @@ for (const { path, what, styles } of pages) {
     expect(all.filter((name) => css.includes(`.${name}`))).toEqual(styles)
   })
 }
+
+// Next.js's CSS build replaces `:dir()` with a list of languages, so a popover must not need it.
+for (const part of ['ltr', 'rtl'] as const)
+  test(`R-17: a menu lines up by the direction of its part after the CSS build (${part})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1000, height: 800 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/menu-only')
+    const menu = page.getByRole('menu', { includeHidden: true })
+    const gap = await menu.evaluate((el, part) => {
+      const trigger = document.querySelector<HTMLElement>(
+        `[popovertarget="${el.id}"]`,
+      )!
+      trigger.parentElement!.dir = part
+      trigger.style.cssText +=
+        '; position: fixed; left: 450px; top: 300px; width: 100px'
+      ;(el as HTMLElement).showPopover()
+      const t = trigger.getBoundingClientRect()
+      const m = el.getBoundingClientRect()
+      return {
+        start: part === 'ltr' ? m.left - t.left : m.right - t.right,
+        below: m.top - t.bottom,
+      }
+    }, part)
+    expect(gap.start).toBeCloseTo(0, 0)
+    expect(gap.below).toBeCloseTo(4, 0)
+  })
