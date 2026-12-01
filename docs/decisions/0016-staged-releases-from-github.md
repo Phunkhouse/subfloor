@@ -1,7 +1,7 @@
 # 0016. Releases staged by GitHub, approved by the owner on npm
 
 Date: 2026-12-01  
-Status: accepted (plan approved by the owner, 2026-12-01; SUB-35). First used for `0.2.0` on 2026-12-01; every job passed on the first attempt ([runbook](../runbook.md#release)).
+Status: accepted (plan approved by the owner, 2026-12-01; SUB-35). First used for `0.2.0`, then for `0.3.0`, both on 2026-12-01; every job passed on the first attempt both times ([runbook](../runbook.md#release)).
 
 ## Context
 
@@ -33,7 +33,7 @@ Status: accepted (plan approved by the owner, 2026-12-01; SUB-35). First used fo
 - A test run cannot check signing in, staging, provenance or tags. `0.2.0` was the first use of those, and they worked.
 - Renaming `release.yml` or the environment `npm` breaks staging until npm's settings change too.
 - npm does not say whether a rejected version can be staged again. If it cannot, the fix is a new patch version.
-- The checksum comparison expects npm to serve the staged file unchanged. That was true for `0.1.0`, published by hand, and for `0.2.0`, staged from GitHub.
+- The checksum comparison expects npm to serve the staged file unchanged. That was true for `0.1.0`, published by hand, and for `0.2.0` and `0.3.0`, staged from GitHub.
 - A new public package must be added to `scripts/release/rules.mjs` (`check` fails until then) and to the two loops in `release.yml`. npm needs a trusted publisher for it, which needs the package to exist.
 - Publishing by hand stays possible as a backup.
 - Look at this again if a second person releases, or npm can report an approval.
