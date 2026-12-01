@@ -1,5 +1,32 @@
 # @subfloor/react
 
+## 0.3.0
+
+### Minor Changes
+
+- 7e62750: **Breaking:** popovers are placed in another way, and two classes are gone (R-17, decision 0018). Popover, Menu, and the popovers of `DateField` and `TimeField` now open beside their button in every browser, also in a part of the page that runs the other way. In Firefox, a Popover or Menu there opened far from its button.
+  
+  To upgrade, check these in your own CSS and pages:
+  
+  - **The classes `sf-date__place` and `sf-time__place` are gone,** with the wrapper around the popover of `DateField` and `TimeField` that had them. Use `sf-date__popover` and `sf-time__popover`, which are on the popover itself.
+  - **CSS that changes a popover's place:** set `inset` too. Popovers are placed with `anchor()` insets instead of `position-area` and a margin. The distance is still `--sf-popover-offset`.
+  - **CSS that changes a popover's opening transition:** change its `animation` instead (`sf-popover-open`). Closing still uses transitions.
+  - **`--sf-popover-max-height` must be a length.** With `none`, a panel can be cut off.
+  - **"Start" and "end" follow the direction of the panel's own part of the page,** as they already did for `DateField` and `TimeField`. In a right-to-left part of a left-to-right page, `bottom-start` now lines up with the button's right edge. Pages that run one way throughout keep their start side.
+  
+  Also changed:
+  
+  - Where a panel fits beside neither end of its button, it goes to the middle of the screen. It could be cut off before.
+  - A panel too tall for either side gets as tall as the larger room, above or below its button, and scrolls inside. The core's script measures that room as it opens, and as the page scrolls or changes size, and sets it as `--sf-popover-room` on the panel. Without the script, with anchor positioning, a panel is at most about half the screen tall, also where there is more room. Before, where only the room above was large enough, Chromium could open it below and cut it off, as that tries at most five fallback places and the kit had seven. The least height of 8rem is gone.
+  - On a 320px screen without the height for it, the calendar of `DateField` scrolls inside. Beside a scrollbar that takes up room, its days are about 37px wide instead of 39px.
+
+### Patch Changes
+
+- 7e62750: Popover, Menu, and the popovers of `DateField` and `TimeField` no longer flicker as they open in Safari (R-20). WebKit played their opening twice, because of a bug with anchored popovers and `@starting-style`. They now open with the animation `sf-popover-open`, and still close with transitions. If your own CSS changes a popover's opening transition, change its `animation` instead. The duration and easing tokens are the same.
+- Updated dependencies [7e62750]
+- Updated dependencies [7e62750]
+  - @subfloor/core@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes
