@@ -192,7 +192,7 @@ No data is stored and nothing runs on a server. The packages run in the consumin
 - One behaviour for Modal, Sidepanel and Sheet: a native modal `<dialog>` with `data-placement` = `center`, `start`, `end` or `bottom`. **Decided** ([0001](decisions/0001-one-native-dialog.md)).
 - The React package is one client module (`'use client'` banner) so it works in the Next.js App Router; the dialog renders closed on the server. Invoker Commands attributes are typed for React by `src/invokers.ts`.
 - CSS: a project imports `base.css` (tokens and page-level rules) once; each React and Astro component imports its own `styles/<component>.css`, so a page gets only the styles it uses. `components.css` (everything) and `tokens.css` stay for plain-script use. Optional `tailwind.css` (`@theme inline` mapping and the layer order `theme, base, subfloor, components, utilities`). **Decided** ([0006](decisions/0006-base-css-and-per-component-css.md), owner, 2026-11-28); verified in the Next.js App Router by `apps/next-fixture`.
-- Browser support: Safari/iOS 17.4+, last two versions of Chromium and Firefox. **Assumption** (owner accepted it as a default, 2026-11-27; not checked against the consuming projects' audiences).
+- Browser support: Safari/iOS 17.4+, last two versions of Chromium and Firefox. **Confirmed** (owner, 2026-12-01; C-12). Before Safari 26, popovers are a sheet along the bottom edge (decision 0004); no automated test covers that.
 - Tests: Vitest for the scroll lock and `eject`; Playwright for everything a browser decides (D-03).
 
 ### Decision log

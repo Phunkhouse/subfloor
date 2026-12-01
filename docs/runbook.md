@@ -7,17 +7,21 @@ Subfloor has no servers. Releasing means publishing the packages to npm; GitHub 
 - Local: `pnpm dev` (playground on http://localhost:4321).
 - CI: GitHub Actions `ci.yml` and `e2e.yml` on pull requests. `e2e.yml` runs each Playwright project and the Next.js tests side by side. Its last job, `playwright`, passes only when all of them did. `main` requires it and `check`.
 - GitHub Pages: the playground at https://phunkhouse.github.io/subfloor/, deployed by `pages.yml` on every push to `main` (enabled 2026-11-27).
-- npm: `@subfloor/core`, `@subfloor/react`, `@subfloor/astro`. **Not published.** `0.1.0` is prepared. The owner created the `subfloor` organisation on 2026-12-01.
+- npm: `@subfloor/core`, `@subfloor/react`, `@subfloor/astro`. `0.1.0` since 2026-12-01, in the owner's `subfloor` organisation.
 
-## Release (unverified: never run)
+## Release (first run 2026-12-01, `0.1.0`)
 
 Only the owner releases, and only with an explicit go-ahead for that release.
 
-1. Every PR that changes a package carries a changeset (`pnpm changeset`). Before 1.0, a breaking change is a `minor` one, and its changeset starts with **Breaking** and says how to upgrade. From 1.0 it is a `major` one. (Proposed with `0.1.0`; decided when the owner merges that PR.)
+1. Every PR that changes a package carries a changeset (`pnpm changeset`). Before 1.0, a breaking change is a `minor` one, and its changeset starts with **Breaking** and says how to upgrade. From 1.0 it is a `major` one. (Decided by the owner with the merge of #40, 2026-12-01.)
 2. In a release PR: `pnpm changeset version`, review the version bumps and changelogs, commit `chore: release vX.Y.Z`. The owner merges it, with CI green on it. The changelog of `0.1.0` is written by hand: its 24 changesets described changes between versions that nobody could install. They are in Git history.
-3. On that commit on `main`, with a clean working tree: `pnpm install --frozen-lockfile`, then `pnpm verify && pnpm test:e2e && pnpm test:next`. Pack the packages (`pnpm pack`), and install and build them in a small Next.js and Astro app outside this repository: the workspace hides missing files. Also check the Form fields page in the released Safari, on a Mac and an iPhone: Playwright's WebKit can be ahead of it (decision 0007). The closed select has the kit's box and one caret; on a Mac its list may be Safari's own, on an iPhone it must be the phone's picker. On the Segmented page, a long row starts at its current choice and scrolls by touch, its fade is there or cleanly missing, and on a Mac the focus ring stays after arrow keys. Not done yet.
-4. The owner, from that checkout: `npm login`, `pnpm build` (publishing does not build), then `pnpm changeset publish`, confirmed with 2FA. Then push the tags.
-5. In one consuming project, upgrade and run its checks.
+3. On that commit on `main`, with a clean working tree and Node 26 (`nvm use`): `pnpm install --frozen-lockfile`, then `pnpm verify && pnpm test:e2e && pnpm test:next`. Pack the packages (`pnpm pack`), and install and build them in a small Next.js and Astro app outside this repository: the workspace hides missing files. Also check the Form fields page in the released Safari, on a Mac and an iPhone: Playwright's WebKit can be ahead of it (decision 0007). The closed select has the kit's box and one caret; on a Mac its list may be Safari's own, on an iPhone it must be the phone's picker. On the Segmented page, a long row starts at its current choice and scrolls by touch, its fade is there or cleanly missing, and on a Mac the focus ring stays after arrow keys. For `0.1.0`, the owner reported these Safari checks as finished (2026-12-01; devices and versions not recorded). The tests above were finished on Node 26 only after publishing; for the next release, run them before.
+4. The owner, in a terminal of their own (2FA needs one), from that checkout with Node 26. Check `git status -sb` and `git log --oneline -1` first: `changeset publish` skips pnpm's Git checks. Then `pnpm login` (Changesets publishes with pnpm), `pnpm whoami`, `pnpm build` (publishing does not build) and `pnpm changeset publish`, confirmed with 2FA.
+   - **If it stops partway,** some packages may be published. Do not run it again or change the version before checking npm.
+   - **Check that every package is public before pushing the tags:** `npm view @subfloor/<pkg>@<version> version`. Changesets makes the tags when pnpm reports success, which can be too early. For `0.1.0`, the tags were made at 08:39:19 (CET), but npm lists the three packages' `0.1.0` from 08:40:31 to 08:42:21, each after a `0.0.0-stage`, the placeholder npm uses when a new package is staged. Why they were staged, and how they were approved, is not recorded. npm still answered 404 a few minutes after the tags, also for a package already listed as released by then. Wait and look at the packages' pages on npm (also under Staged Packages); do not publish again.
+   - Push only the new tags: `git push origin refs/tags/@subfloor/core@X.Y.Z refs/tags/@subfloor/react@X.Y.Z refs/tags/@subfloor/astro@X.Y.Z`.
+   - Compare each package's `dist.integrity` on npm with the sha512 of a package made with `pnpm pack` from that build. Then install from npm, without overrides, in a small Next.js and Astro app, and build both.
+5. In one consuming project, upgrade and run its checks. pnpm waits one day before it uses a new version by default. If it is not strict and nothing older fits, pnpm 12.9.1 installs it anyway and adds it to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml` (seen on 2026-12-01). It is simplest to wait a day. Otherwise, review that change, and commit it with the lockfile only if it is wanted. Without it, CI may refuse the version (not tested).
 
 ## Roll back
 
@@ -45,5 +49,5 @@ A broken release: deprecate it (above), tell the consuming projects' threads, fi
    2. Create a token on your machine with `claude setup-token` (uses your Claude subscription).
    3. Add it as the Actions secret: `gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo Phunkhouse/subfloor` (paste it at the prompt, not on the command line).
    4. Comment `@claude review` on an open PR; the `Claude PR review` run should post a review comment. Only commenters with write access trigger it. No comment after a minute: open the run under Actions; a missing or expired secret fails there, not on the PR.
-4. ~~Check that the `@subfloor` npm scope is free and create the organisation~~ done 2026-12-01 (C-10). Before publishing: turn on 2FA for the npm account and save its recovery codes (not confirmed yet).
+4. ~~Check that the `@subfloor` npm scope is free and create the organisation~~ done 2026-12-01 (C-10). The owner confirmed on 2026-12-01 that 2FA is on.
 5. ~~Pages source: GitHub Actions~~ done 2026-11-27.
