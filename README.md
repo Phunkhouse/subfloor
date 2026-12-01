@@ -14,7 +14,7 @@ It has **Modal**, **Sidepanel/Sheet**, **Mobile nav**, **Popover**, **Menu**, **
 | `apps/playground`   | Docs and live demos of every component, and the Playwright test target.                                                                                                                                                                                                                                                                                                                                                        |
 | `apps/next-fixture` | A minimal Next.js App Router app proving the React components bring their own CSS (`pnpm test:next`).                                                                                                                                                                                                                                                                                                                          |
 
-**Live playground: https://phunkhouse.github.io/subfloor/**. Usage, markup, tokens and customisation for each component are there, starting with a visual overview of the components. GitHub Pages publishes it from `main` (`.github/workflows/pages.yml`). The packages are on npm (`0.2.0`).
+**Live playground: https://phunkhouse.github.io/subfloor/**. Usage, markup, tokens and customisation for each component are there, starting with a visual overview of the components. GitHub Pages publishes it from `main` (`.github/workflows/pages.yml`). The packages are on npm (`0.3.0`).
 
 ```css
 /* Once, in the global stylesheet or root layout: tokens and page-level rules.
