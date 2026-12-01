@@ -84,7 +84,8 @@ export function DateField({
       })
     }
   }, [])
-  // After every render: React sets a value without an event.
+  // After every render: React sets a value without an event. React 19.3 also sets the field's
+  // `name` and `type` again each time, which the core notices, but that is not to rely on.
   useLayoutEffect(() => controller.current?.sync())
 
   return (

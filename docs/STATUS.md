@@ -10,8 +10,9 @@ Updated: 2026-12-01 by Claude (agent)
 
 ## State
 
-- Built on branch `feat/date-field` from `main` at `3646a59`, for React, Astro and plain HTML, with its page, eject, docs and changeset. In review.
+- Built on branch `feat/date-field` from `main` at `3646a59`, for React, Astro and plain HTML, with its page, eject, docs and changeset. In review (#39).
 - A native date field keeps the value. Ours is over it: a day is typed, or chosen in a popover, or in a sheet on touch devices. Without JavaScript the native field is there.
+- Claude's review of [#39](https://github.com/Phunkhouse/subfloor/pull/39) found nothing blocking. Checking it found a bug, now fixed: our field did not follow the native one when something else filled it in.
 - On `main`: everything up to the fields of SUB-27 (#37) and CI in parallel jobs (#38). Live at https://phunkhouse.github.io/subfloor/. Not on npm. Done policy `verified`.
 - The owner checked SUB-27's fields on an iPhone on 2026-11-30 (C-09).
 
@@ -30,9 +31,11 @@ The owner reviews and merges the PR, and checks `DateField` on a real iPhone (be
 
 ## Last verified
 
-On the working tree just before the first commit after `3646a59`, 2026-12-01. Only this file changed after the runs.
+On the working tree just before the review follow-up, the first commit after `43e2c14`, 2026-12-01. Only this file changed after the runs.
 
-- On macOS: `pnpm verify` (47 unit tests), `pnpm test:e2e` (1882 passed, 133 skipped) and `pnpm test:next` (66 passed). The last two also in CI's image, with the same counts. No failed or flaky tests.
-- 61 mistakes made on purpose: 54 have a result, and all 54 are caught. 48 were caught at first. The tests for the other 6 were made stronger, and each of the 6 was then caught by its own test. Only those 6 were run again after that. The other 7 have no result, as that run was stopped: text under the button, native field visible, no gap in the ring, token ignored, React does not sync, React early sync missing, and Astro's `data-week-start` missing.
-- With temporary files, before the last test changes: all 12 ejected React components compile, alone and imported by a project.
-- Not run: the new tests again and again in CI's image. Not tested: a real phone, released Safari, a real screen reader, Windows.
+- On macOS: `pnpm verify` (47 unit tests), `pnpm test:e2e` (1917 passed, 133 skipped) and `pnpm test:next` (66 passed). No failed or flaky tests. Not run in CI's image.
+- Before the follow-up (the code of `43e2c14`): all three on macOS, and the last two in CI's image (1882 passed, 133 skipped; 66 passed). GitHub's CI passed.
+- The follow-up's fix: without it, its tests fail in all five projects. So does its test when the fix does not wait until the event is over.
+- 61 mistakes made on purpose for the rest: 60 are caught, 8 of them only after their tests were made stronger. Most ran only before the follow-up. **One is not caught:** `DateField.tsx` without its `sync()` after each render. React 19.3.1 sets `name` and `type` again on each update, which the core notices, so nothing differs. The code stays, as that is React's own detail.
+- With temporary files, before the follow-up: all 12 ejected React components compile, alone and imported by a project.
+- Not run: the new tests again and again in CI's image. Not tested: a real phone, released Safari, a real screen reader, Windows, and a browser's real autofill (only the events it would send).

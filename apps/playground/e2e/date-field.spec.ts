@@ -92,6 +92,7 @@ test.describe('R-64: the native field keeps the value', () => {
     const native = page.locator('#until')
     await expect(native).toHaveAttribute('aria-hidden', 'true')
     await expect(native).toHaveAttribute('tabindex', '-1')
+    await expect(native).toHaveCSS('opacity', '0')
     await expect(text(page, 'until')).toHaveAccessibleName('Valid until')
     await expect(text(page, 'until')).toHaveAttribute('aria-required', 'true')
     await expect(button(page, 'until')).toHaveAccessibleName('Choose a date')
@@ -239,6 +240,51 @@ test.describe('R-64: plain HTML and scripts', () => {
     await expect(text(page, 'plain')).toHaveValue(/2027/)
     await expect(message(page, 'plain')).toBeHidden()
     await expect(text(page, 'plain')).not.toHaveAttribute('aria-invalid')
+  })
+
+  // One event at a time: a second one would correct what the first got wrong.
+  for (const event of ['input', 'change'])
+    for (const [id, kept] of [
+      ['plain', '2027-01-15'],
+      // Its parent keeps its value, and does not render again.
+      ['react-ignored', '2026-11-30'],
+    ] as const)
+      test(`ours follows the native field when something else fills it in (${id}, ${event})`, async ({
+        page,
+      }) => {
+        await load(page)
+        await expect(text(page, id)).toHaveValue(/30/)
+        // As the browser or a script does it: not through our field.
+        await page.locator(`#${id}`).evaluate((el: HTMLInputElement, name) => {
+          Object.getOwnPropertyDescriptor(
+            HTMLInputElement.prototype,
+            'value',
+          )!.set!.call(el, '2027-01-15')
+          el.dispatchEvent(new Event(name, { bubbles: true }))
+        }, event)
+        // Long enough for a wrong value to be shown.
+        await page.waitForTimeout(50)
+        expect(await value(page, id)).toBe(kept)
+        await expect(text(page, id)).toHaveValue(
+          kept.startsWith('2027') ? /15.*2027/ : /30.*2026/,
+        )
+      })
+
+  test('it follows once the event is over, so also a value that a handler gives back', async ({
+    page,
+  }) => {
+    await load(page)
+    await page.locator('#plain').evaluate((el: HTMLInputElement) => {
+      // Around the field, so it runs after the field's own listeners. It changes no attribute.
+      el.parentElement!.addEventListener('input', () => {
+        el.value = '2026-11-30'
+      })
+      el.value = '2027-01-15'
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await page.waitForTimeout(50)
+    expect(await value(page, 'plain')).toBe('2026-11-30')
+    await expect(text(page, 'plain')).toHaveValue(/30.*2026/)
   })
 
   test('`destroy` gives the native field back, and it can be added again', async ({
@@ -753,6 +799,41 @@ test.describe('R-67: React', () => {
     await page.locator('#react-set').click()
     await expect(text(page, 'react-until')).toHaveValue(/2027/)
     await expect(message(page, 'react-until')).toBeHidden()
+  })
+
+  test('another render follows the language of the page', async ({ page }) => {
+    await load(page)
+    await expect(text(page, 'react-until')).toHaveValue('11/30/2026')
+    // Nothing changes on the field itself.
+    await page.evaluate(() => (document.documentElement.lang = 'cs'))
+    await page.locator('#react-render').click()
+    await expect(page.locator('#react-renders')).toHaveText('1')
+    await expect(text(page, 'react-until')).toHaveValue(/^30\D+11\D+2026$/)
+  })
+
+  test('shows the parent’s day after an early one, also without another render', async ({
+    page,
+  }) => {
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    await page.route(/ReactDateDemo.*\.js/, async (route) => {
+      await gate
+      await route.continue()
+    })
+    await page.goto('/date-field/', { waitUntil: 'commit' })
+    await expect(page.locator('#react-in-modal')).toBeAttached()
+    // Only here: an early day in another field is logged, which renders them all again.
+    await page
+      .locator('#react-ignored')
+      .evaluate((el: HTMLInputElement) => (el.value = '2026-12-08'))
+    release()
+    await expect(
+      page.getByRole('region', { name: 'React demo' }),
+    ).toHaveAttribute('data-hydrated', '')
+    await page.waitForTimeout(50)
+    await expect(log(page)).toHaveText('none')
+    expect(await value(page, 'react-ignored')).toBe('2026-11-30')
+    await expect(text(page, 'react-ignored')).toHaveValue('11/30/2026')
   })
 
   test('keeps a day from before it hydrated, or gives the parent’s back', async ({

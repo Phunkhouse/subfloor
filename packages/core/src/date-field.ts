@@ -44,7 +44,8 @@ export interface DateFieldController {
   readonly element: HTMLElement
   /**
    * Shows the native field's value, limits and state again. Call it after a script set its `value`
-   * or the page's language changed. It follows attributes and the form's reset itself.
+   * or the page's language changed. It follows attributes, the form's reset, and `input` and
+   * `change` events of the native field itself.
    */
   sync(): void
   /** Removes what the script added; the native field is shown again. */
@@ -241,6 +242,8 @@ function enhance(
     }
   }
 
+  /** While the native field's events are our own. */
+  let setting = false
   /** Changes the value, as if the user had changed the native field. */
   const set = (value: string) => {
     changed = true
@@ -250,8 +253,10 @@ function enhance(
         HTMLInputElement.prototype,
         'value',
       )?.set?.call(native, value)
+      setting = true
       native.dispatchEvent(new Event('input', { bubbles: true }))
       native.dispatchEvent(new Event('change', { bubbles: true }))
+      setting = false
     }
     sync()
   }
@@ -290,6 +295,19 @@ function enhance(
     },
     on,
   )
+  // Something else filled it in, such as the browser or a script.
+  for (const type of ['input', 'change'])
+    native.addEventListener(
+      type,
+      () => {
+        if (setting) return
+        // A handler further out may give the old value back, as React does for its parent.
+        setTimeout(() => {
+          if (!signal.aborted) sync()
+        })
+      },
+      on,
+    )
   // Its message is the text field's (`sync`).
   native.addEventListener('invalid', (event) => event.preventDefault(), on)
   document.addEventListener(

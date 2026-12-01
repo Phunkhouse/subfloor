@@ -32,7 +32,7 @@ The owner does not want the browsers' date and time pickers, also not on phones,
 - About 5.7 kB more script (gzipped, not minified) in `@subfloor/core` and 1.8 kB of styles, without language files: names and formats come from the browser.
 - A day far away, such as a date of birth, takes many taps on a phone, as it has no keyboard. A quick way to a year was left out of the scope.
 - A project sees two fields in the DOM. `ref`, `id` and native attributes are those of the hidden one; `className` is on both.
-- After a script sets the value, plain HTML must call `sync()`: setting `value` sends no event. React does it after each render.
+- After a script sets the value, plain HTML must call `sync()`: setting `value` sends no event. React does it after each render. When something else sends the native field's events, such as a browser that fills it in, our field follows by itself. It waits until they are over, as a React parent may give its value back.
 - The browser's own messages (required, limits) are in the browser's language, and the kit's are in English until `labels` translates them.
 - At 320px, a computer's popover has days about 39px wide: seven of 44px and its edges need 322px. The sheet on touch devices has 44px.
 - Other popovers in a part of the page with another direction still open in the wrong place in Firefox.

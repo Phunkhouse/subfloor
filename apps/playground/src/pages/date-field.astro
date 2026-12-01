@@ -202,7 +202,9 @@ const custom = `:root {
       On a computer, the button or Alt and the down arrow opens the calendar in
       a popover. On a phone or tablet (<code>(pointer: coarse)</code>), a tap on
       the field opens it in a sheet that can be swiped down, without the
-      keyboard. A day far away takes many taps there.
+      keyboard. A day far away takes many taps there. With a keyboard attached
+      to such a device, a day can be typed after moving to the field with Tab,
+      but a tap or click on it still opens the sheet.
     </li>
     <li>
       In the calendar, the arrow keys move by a day or a week, Home and End go
@@ -229,7 +231,19 @@ const custom = `:root {
     </li>
     <li>
       In plain HTML, call <code>sync()</code> after a script set the value. It
-      follows attributes and the form’s reset by itself.
+      follows attributes, the form’s reset, and <code>input</code> and{' '}
+      <code>change</code> events of the native field by itself. A value outside
+      the limits that a script sets shows its error below only once the user has
+      changed the field, but the form is not sent.
+    </li>
+    <li>
+      Put the label beside the field, with <code>for</code>, not around it:
+      around it, presses in the calendar would count as presses on the label,
+      and the calendar’s words as its name.
+    </li>
+    <li>
+      <code>autocomplete</code> stays on the native field. Ours is always{' '}
+      <code>off</code>, so it offers no dates such as a birthday.
     </li>
   </ul>
 
