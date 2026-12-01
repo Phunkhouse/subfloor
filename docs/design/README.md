@@ -5,7 +5,7 @@ Subfloor is the layer under each project's design: it fixes behaviour and gives 
 ## Interaction principles
 
 - Overlays: the page behind does not scroll, does not move sideways and cannot be focused or clicked. Escape, the close button and the backdrop close them. Focus returns to the opener. See R-01 to R-08 in [SPEC.md](../SPEC.md).
-- Motion: open from `@starting-style`, close with a shorter, accelerating transition; none under reduced motion.
+- Motion: open from `@starting-style` (popovers with a `@keyframes` animation, decision 0018), close with a shorter, accelerating transition; none under reduced motion.
 - Touch targets: at least `--sf-touch-target` (44 px).
 - Phone heights use `dvh`; edges respect `env(safe-area-inset-*)`.
 

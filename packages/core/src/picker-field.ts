@@ -187,11 +187,7 @@ function enhance<Labels extends PickerFieldLabels>(
   panel.id = `${id}-panel`
   panel.setAttribute('popover', 'auto')
   panel.setAttribute('role', 'dialog')
-  // Only for Firefox, which misplaces a popover whose parent has another direction than the page.
-  // It needs a box of its own: neither `dir` on the panel nor `display: contents` is enough.
-  const place = make('div', `${block}__place`)
-  place.append(panel)
-  ui.append(text, open, message, place)
+  ui.append(text, open, message, panel)
 
   root.style.setProperty('anchor-name', anchor)
   panel.style.setProperty('position-anchor', anchor)
@@ -406,11 +402,6 @@ function enhance<Labels extends PickerFieldLabels>(
   const show = () => {
     const direction = getComputedStyle(root).direction
     picker.element.dir = direction
-    // The popover's sides are those of the page, whose direction is that of its body.
-    const around = getComputedStyle(document.body).direction
-    place.dir = around
-    panel.dataset.placement =
-      direction === around ? 'bottom-start' : 'bottom-end'
     picker.show(view())
   }
 

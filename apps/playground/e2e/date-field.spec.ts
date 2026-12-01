@@ -1148,14 +1148,18 @@ test.describe('R-69: look', () => {
     expect(sizes.left).toBeGreaterThanOrEqual(0)
     expect(sizes.right).toBeLessThanOrEqual(320)
     // November 2026 has six weeks from Monday, February 2027 four.
-    // From the field: Playwright scrolls the page as it clicks, a person's click does not.
+    // From the field, with real presses: Playwright's click() scrolls the page first, which gives
+    // the calendar more or less room. A person's press does not.
     const footer = opened.locator('.sf-calendar__footer')
     const below = async () =>
       (await footer.boundingBox())!.y -
       (await field(page, 'czech').boundingBox())!.y
     const before = await below()
     const next = opened.getByRole('button', { name: 'Další měsíc' })
-    for (let i = 0; i < 3; i++) await next.click()
+    for (let i = 0; i < 3; i++) {
+      const at = (await next.boundingBox())!
+      await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2)
+    }
     await expect(title(page, 'czech')).toHaveText('únor 2027')
     expect(await below()).toBeCloseTo(before, 0)
     for (const part of [next, opened.locator('.sf-calendar__action').first()]) {
@@ -1280,5 +1284,7 @@ test.describe('R-69: look', () => {
         .split(',')
         .every((duration) => parseFloat(duration) === 0),
     ).toBe(true)
+    if (await opened.evaluate((el) => el.matches('[popover]')))
+      await expect(opened).toHaveCSS('animation-name', 'none')
   })
 })

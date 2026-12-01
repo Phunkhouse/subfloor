@@ -75,7 +75,7 @@
 
   /* As wide as its days, and tall enough for six weeks. */
   .sf-date .sf-date__popover {
-    --sf-popover-max-height: none;
+    --sf-popover-max-height: 100dvh;
 
     min-width: 0;
     padding: var(--sf-calendar-padding);

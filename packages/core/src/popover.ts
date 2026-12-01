@@ -15,7 +15,10 @@ export type { OpenChangeDetail } from './dialog'
  *   `tab`, `api`), and `aria-expanded` on the buttons that control it (R-20);
  * - `data-state="open|closing|closed"`, `closing` until the exit transition ends (R-20);
  * - focus back on the button after Escape or a choice, also in Safari, where a clicked button
- *   never took focus (R-18).
+ *   never took focus (R-18);
+ * - `--sf-popover-room`, the larger room above or below its anchor, which limits its height. CSS
+ *   alone cannot do that everywhere: Firefox places a panel stretched into that room wrongly on a
+ *   scrolled page, and Chromium tries too few places to have any for tall panels (R-17).
  */
 
 export type PopoverCloseReason =
@@ -38,6 +41,21 @@ export interface PopoverController {
 /** Toggle events in the parts the code uses (`ToggleEvent` is missing from older DOM libs). */
 interface ToggleLikeEvent extends Event {
   newState: 'open' | 'closed'
+}
+
+/**
+ * The element that `panel` is placed beside: one of `near`, or an element around one, with the
+ * `anchor-name` that the panel points at. Null without anchor positioning.
+ */
+function findAnchor(panel: HTMLElement, near: Iterable<Element>) {
+  const name = getComputedStyle(panel).getPropertyValue('position-anchor')
+  if (!name.startsWith('--')) return null
+  for (const start of near)
+    for (let el: Element | null = start; el; el = el.parentElement) {
+      const names = getComputedStyle(el).getPropertyValue('anchor-name')
+      if (names.split(',').some((own) => own.trim() === name)) return el
+    }
+  return null
 }
 
 const controllers = new WeakMap<HTMLElement, PopoverController>()
@@ -98,6 +116,33 @@ export function createPopover(element: HTMLElement): PopoverController {
     { capture: true, signal: abort.signal },
   )
 
+  // Its height limit (R-17): measured as it opens, and again while it is open.
+  const measureRoom = () => {
+    const near = invokers()
+    if (opener?.isConnected) near.unshift(opener)
+    const anchor = findAnchor(element, near)
+    if (!anchor) {
+      element.style.removeProperty('--sf-popover-room')
+      return
+    }
+    const { top, bottom } = anchor.getBoundingClientRect()
+    const height = document.documentElement.clientHeight
+    const room = Math.min(height, Math.max(top, height - bottom))
+    element.style.setProperty('--sf-popover-room', `${Math.floor(room)}px`)
+  }
+  const measureAgain = (event: Event) => {
+    if (!element.matches(':popover-open')) return
+    // Scrolling inside the panel moves nothing around it.
+    if (event.target instanceof Node && element.contains(event.target)) return
+    measureRoom()
+  }
+  window.addEventListener('resize', measureAgain, on)
+  window.addEventListener('scroll', measureAgain, {
+    capture: true,
+    passive: true,
+    signal: abort.signal,
+  })
+
   const recordOpen = () => {
     if (state === 'open') return
     run++
@@ -117,6 +162,7 @@ export function createPopover(element: HTMLElement): PopoverController {
         opener = explicitOpener ?? currentOpener()
         explicitOpener = null
         reason = null
+        measureRoom()
         return
       }
       // Opened and closed before the queued toggle event: report the opening first.
@@ -180,6 +226,7 @@ export function createPopover(element: HTMLElement): PopoverController {
       // The toggle event is no longer handled: reset what it would have.
       setExpanded(false)
       delete element.dataset.state
+      element.style.removeProperty('--sf-popover-room')
       controllers.delete(element)
       live.delete(controller)
     },
@@ -187,6 +234,7 @@ export function createPopover(element: HTMLElement): PopoverController {
 
   setState(state)
   setExpanded(state === 'open')
+  if (state === 'open') measureRoom()
   controllers.set(element, controller)
   live.add(controller)
   return controller

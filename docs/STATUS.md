@@ -6,38 +6,41 @@ Updated: 2026-12-01 by Claude (agent)
 
 ## Goal
 
-Use Subfloor in the owner's projects. `0.2.0` is released. This branch (`docs/after-0.2.0`, from `main` at `4c72635`) records it. Only docs change (SUB-35).
+Fix two bugs of all popovers in one PR (the owner's word, 2026-12-01): SUB-33 (in Firefox, they open in the wrong place in a part of the page that runs the other way) and SUB-36 (in Safari, they flicker as they open). Branch `fix/popover-place-and-flicker`, from `main` at `144ebda`. Two patch changesets, so `0.2.1`.
 
 ## State
 
-- `@subfloor/core`, `@subfloor/react` and `@subfloor/astro` `0.2.0` are public and `latest` (2026-12-01). It was the first release with `release.yml`: [every job passed](https://github.com/Phunkhouse/subfloor/actions/runs/46658089789), and the owner approved the packages on npm and the `tag` job ([runbook](runbook.md#release)).
-- `0.2.0` adds `TimeField` (SUB-32, Done) and removes `type="time"` from `TextField`, a breaking change. It also keeps the page still behind an open popover (R-15).
-- For it, the owner confirmed the time field on an iPhone (C-13), and the Safari checks on a Mac and an iPhone ("They are ok", 2026-12-01; devices and versions not recorded).
-- The owner reported that the trusted publishers are set up and that each package now disallows bypass 2FA tokens (2026-12-01). Agents cannot see these settings. Staging worked with the publishers; no release has been made since the second one changed.
+- `0.2.0` is on npm and `latest`. SUB-32 (TimeField) and SUB-35 (automated publishing) are Done.
+- Measured first, with the owner's OK (decision 0018). The owner chose that "start" follows the part's own direction. On their Mac, in Safari 27.2, the fix removed the flicker on a test page with a copy of the styles. It has not been tried on an iPhone.
+- `:dir()`, as first measured, was not kept: Next.js's CSS build replaces it with a list of languages. `inset-inline` with `anchor(inside)` replaced it: in the temporary page and in the tests that passed, lining up follows the direction in all browsers. DateField's arrows, Switch and Segmented still use `:dir()`, so in Next.js they can be wrong in a right-to-left part of a page in another language. Fixing them is proposed, not decided.
+- **Placement now uses corners and centred places with `anchor()` insets alone**, five fallbacks for each placement (Chromium (159) tries no more, not six as first written). On a scrolled page, Firefox (159) goes wrong when a place mixes `anchor()` with a fixed inset or `clamp()`, and the `position-area` versions tried were wrong there in a right-to-left part. So a tall panel has no place of its own: a small script in `popover.ts`, the owner's choice, limits its height to the larger room (`--sf-popover-room`); without it, CSS limits it to about half the screen.
+- DateField and TimeField have no wrapper: all their placement tests pass.
+- The opening is an animation. Firefox still reports opacity 0 after it for DateField and TimeField, though screenshots show both panels, so the test compares pictures there. Neither Firefox nor WebKit shows the closing fade, and Firefox did not with `main`'s code either: its test skips both.
+- Found, not fixed (proposed, not decided): as a menu opens near the top of the screen and focuses its first item, Chromium and WebKit scroll the page where `scroll-padding` is set (fixed bars). With `main`'s code too: a normal menu moved the page by 183px and 69px, Firefox by 0. The cause has not been confirmed. The new scrolled-page test sets `scroll-padding` to 0 to leave it out.
 
 ## Next step
 
-1. The owner reviews and merges this. Then SUB-35 can be closed.
-2. The owner starts using Subfloor in Job Assistant, in that project (reminder SUB-34, 2026-12-02 09:00). The prompt uses `0.1.0` and leaves the time field alone. pnpm's one-day delay for `0.2.0` is over after 14:50 that day. Moving to it, with `TimeField`, needs a scope of its own.
-3. After that, the owner chooses what is next from the backlog.
+1. The PR for both tasks: its CI, and Claude's review if the owner asks for one.
+2. The owner reviews and merges it, and looks at the real components in Safari once the docs are published.
+3. A `0.2.1` release, on the owner's word.
+
+The owner starts using Subfloor in Job Assistant, in that project (reminder SUB-34, 2026-12-02 09:00), with `0.1.0`. Moving it to a later version needs a scope of its own.
 
 ## Blockers and open questions
 
 - SUB-2: the scope and the support floor are confirmed. Its review of decisions 0001 to 0003 is still the owner's.
 - Manual iPhone check of the scroll lock (steps 1 to 5) not done yet (O-01, O-02; SUB-3).
 - O-07: `MobileNav` with `next/link` not yet tried in a Next.js app (SUB-5).
-- SUB-33 (Backlog): in Firefox, a Popover opens in the wrong place when its part of the page runs the other way than the page (Menu not measured).
 - Before Safari 26, popovers are a sheet along the bottom edge (decision 0004); no automated test covers that.
 - The owner wants to be asked before any local test run, as another project may be testing on the same machine.
 - GitHub also requires the five browser jobs and `next` for `main`, not only `check` and `playwright` as `AGENTS.md`, the runbook and `e2e.yml` say (seen on 2026-12-01). `playwright` covers those six. Removing them from the rule is proposed, not decided.
 - Not known: whether npm allows a rejected version to be staged again. Also not tried: `tag` waiting for a package that is not public yet, and running it again on GitHub.
-- SUB-36 (Backlog): WebKit may play the opening of a popover twice.
 
 ## Last verified
 
-On `4c72635` (2026-12-01). Only docs changed since.
+On 2026-12-01, on the code of this branch's commit (`144ebda` with its changes; only this file changed after the run), with no other project's tests running: `pnpm verify` (86 unit tests), `pnpm test:install`, `pnpm test:next` (74 passed) and `pnpm test:e2e` (all five projects: 2371 passed, 179 skipped, 0 failed). Checksums of every file outside `docs/` were the same before and after.
 
-- **The release run:** CI, all five browser jobs, the Next.js tests and the install check passed (Next.js and Astro apps that use DateField and Button, built from the packed `0.2.0`).
-- **After the release:** npm's sha512 and SHASUM of each package are those of its packed file. The provenance names this repository, `release.yml` on `main`, that run and `4c72635`, and has the same sha512 (contents read; its signatures were not verified separately). React and Astro need core `0.2.0` exactly. The three `0.2.0` tags are on `4c72635`, and those of `0.1.0` still on `5b1ffab`.
-- **Before it, locally** (macOS, Node 26.13.0): on `55420bb` `pnpm verify` (86 unit tests), `pnpm test:install`, `pnpm test:e2e` (2245 passed, 160 skipped) and `pnpm test:next` (72 passed). On `c1b15b3` (one test and two comments more) `pnpm verify` and the time field's tests (322 passed, 23 skipped); in CI's image (WebKit, no retries) its corrected test 30 of 30 times, and both fields' tests (127 passed, 4 skipped). How that test failed in CI is in #43.
-- **Not checked:** installing `0.2.0` from npm, `TimeField` in the install check's apps, a real project, Android, screen readers, and mistakes made on purpose for the time field. No test covers the bottom sheet that replaces popovers before Safari 26.
+- The new tests find the old bugs: with `main`'s popover code, 41 of 50 selected tests failed in Chromium and Firefox. In CI's WebKit, the opening test failed with `main`'s code (it started twice) and passed 12 of 12 with the new code.
+- Not checked: the finished components in Safari, on the Mac or on an iPhone. Only a copy of the flicker fix was tried in Safari 27.2 on the Mac. CI has not run on this branch.
+
+Before it, on `4c72635` (`0.2.0`): every job of [its release run](https://github.com/Phunkhouse/subfloor/actions/runs/46658089789) passed (CI, all browsers, Next.js and the install check). Only docs changed until `144ebda`.

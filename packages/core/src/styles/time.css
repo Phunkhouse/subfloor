@@ -72,7 +72,7 @@
 
   /* Only the lists scroll, not the popover around them. */
   .sf-time .sf-time__popover {
-    --sf-popover-max-height: none;
+    --sf-popover-max-height: 100dvh;
 
     padding: var(--sf-time-lists-padding);
   }

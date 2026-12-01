@@ -1,7 +1,7 @@
 # 0015. The kit's own calendar over a native date field
 
 Date: 2026-11-30  
-Status: accepted (scope approved by the owner, 2026-11-30; SUB-31). It replaces "date and time stay native" of [0014](0014-clear-button-and-early-field-values.md) for dates; times follow in [0017](0017-own-time-lists-over-a-native-time-field.md), which also moved the code that both share to `picker-field.ts`.
+Status: accepted (scope approved by the owner, 2026-11-30; SUB-31). It replaces "date and time stay native" of [0014](0014-clear-button-and-early-field-values.md) for dates; times follow in [0017](0017-own-time-lists-over-a-native-time-field.md), which also moved the code that both share to `picker-field.ts`. The popover's wrapper is superseded by [0018](0018-popovers-placed-with-anchor-insets.md).
 
 ## Context
 
@@ -35,5 +35,4 @@ The owner does not want the browsers' date and time pickers, also not on phones,
 - After a script sets the value, plain HTML must call `sync()`: setting `value` sends no event. React does it after each render. When something else sends the native field's events, such as a browser that fills it in, our field follows by itself. It waits until they are over, as a React parent may give its value back.
 - The browser's own messages (required, limits) are in the browser's language, and the kit's are in English until `labels` translates them.
 - At 320px, a computer's popover has days about 39px wide: seven of 44px and its edges need 322px. The sheet on touch devices has 44px.
-- Other popovers in a part of the page with another direction still open in the wrong place in Firefox.
 - No test browser is iOS Safari: the owner checked it on iOS on 2026-12-01 (C-11).
