@@ -7,19 +7,19 @@ Subfloor has no servers. Releasing means publishing the packages to npm; GitHub 
 - Local: `pnpm dev` (playground on http://localhost:4321).
 - CI: GitHub Actions `ci.yml` and `e2e.yml` on pull requests. `e2e.yml` runs each Playwright project and the Next.js tests side by side. Its last job, `playwright`, passes only when all of them did. `main` requires it and `check`. `release.yml`, started by hand, runs both too.
 - GitHub Pages: the playground at https://phunkhouse.github.io/subfloor/, deployed by `pages.yml` on every push to `main` (enabled 2026-11-27).
-- npm: `@subfloor/core`, `@subfloor/react`, `@subfloor/astro`. `0.1.0` since 2026-12-01, in the owner's `subfloor` organisation.
+- npm: `@subfloor/core`, `@subfloor/react`, `@subfloor/astro`. `0.2.0` is `latest` (2026-12-01; `0.1.0` is from the same day), in the owner's `subfloor` organisation.
 
 ## Release
 
 Only the owner releases, and only with an explicit go-ahead for that release. It covers one version. An agent needs it to start `release.yml` as a release or to approve its `tag` job. Agents never approve packages on npm. Why it works this way: [decision 0016](decisions/0016-staged-releases-from-github.md).
 
-**Unverified:** steps 4 to 6 have not been used for a release yet. A test run on 2026-12-01 passed everything up to `stage` (below), but not signing in to npm, staging, provenance, the environments or `tag`. `0.1.0` was published by hand (below).
+**First used for `0.2.0`** (2026-12-01, `4c72635`): [every job passed](https://github.com/Phunkhouse/subfloor/actions/runs/46658089789) on the first attempt. Signing in to npm without a token, staging, provenance, both environments, the owner's approvals and making the tags all worked. The three packages became public within 16 seconds, core first (14:49:13, 14:49:20 and 14:49:29 CET). On npm, each has the sha512 of its packed file, and provenance that names this repository, `release.yml` on `main`, that run and commit, and the same sha512 (contents read; its signatures were not verified separately). React and Astro need core `0.2.0` exactly. The tags are on `4c72635`, and those of `0.1.0` did not move. **Still unverified:** `tag` waiting for a package that is not public yet, running it again on GitHub, what to do when something goes wrong, rejecting and staging a version again, and installing `0.2.0` from npm.
 
 1. Every PR that changes a package carries a changeset (`pnpm changeset`). Before 1.0, a breaking change is a `minor` one, and its changeset starts with **Breaking** and says how to upgrade. From 1.0 it is a `major` one. (Decided by the owner with the merge of #40, 2026-12-01.)
-2. In a release PR: `pnpm changeset version`, review the version bumps and changelogs, commit `chore: release vX.Y.Z`. The owner merges it, with CI green on it. The changelog of `0.1.0` is written by hand: its 24 changesets described changes between versions that nobody could install. They are in Git history.
-3. Check the Form fields page in the released Safari, on a Mac and an iPhone: Playwright's WebKit can be ahead of it (decision 0007). The closed select has the kit's box and one caret; on a Mac its list may be Safari's own, on an iPhone it must be the phone's picker. On the Segmented page, a long row starts at its current choice and scrolls by touch, its fade is there or cleanly missing, and on a Mac the focus ring stays after arrow keys. For `0.1.0`, the owner reported these as finished (2026-12-01; devices and versions not recorded).
-4. On GitHub: Actions > Release > Run workflow, on `main`, with the version and **Test run off**. It tests, packs, installs and stages that commit. Its summary lists the checksums.
-5. On npm, under Staged Packages, the owner checks that there are three packages with that version, and approves them with 2FA, **core first**: React and Astro need that exact version. npm is adding approval of several at once, but does not say in which order it publishes them.
+2. In a release PR: `pnpm changeset version`, review the version bumps and changelogs (a breaking change must come first; they cannot be changed once published), commit `chore: release vX.Y.Z`. The owner merges it, with CI green on it. The changelog of `0.1.0` is written by hand: its 24 changesets described changes between versions that nobody could install. They are in Git history.
+3. Check the Form fields page in the released Safari, on a Mac and an iPhone: Playwright's WebKit can be ahead of it (decision 0007). The closed select has the kit's box and one caret; on a Mac its list may be Safari's own, on an iPhone it must be the phone's picker. On the Segmented page, a long row starts at its current choice and scrolls by touch, its fade is there or cleanly missing, and on a Mac the focus ring stays after arrow keys. The owner reported these as finished for `0.1.0` and as ok for `0.2.0` (2026-12-01; devices and versions not recorded).
+4. On GitHub: Actions > Release > Run workflow, on `main`, with the version and **Test run off**. It tests, packs, installs and stages that commit. Its summary lists the sha512 checksums. GitHub asks for the approval of `tag` as soon as `stage` is done: wait until step 5 is done. To read a job's log with `gh api`, save it to a file with `--allow-escape-sequences` and remove the control codes.
+5. On npm, under Staged Packages, the owner checks that each package is there once, with that version and the tag `latest`. npm's docs say that the page shows SHASUMs, a different checksum from sha512: compare them with those in the log of `stage`. Then they approve them one by one with 2FA, **core first**: React and Astro need that exact version. npm is adding approval of several at once, but does not say in which order it publishes them.
 6. In the same run, the owner approves the job `tag`. It waits up to ten minutes for npm to show all three. Then it compares their checksums with the packed files and makes the tags, all or none.
 7. Install the new version in one consuming project and run its checks. pnpm waits one day before it uses a new version by default. If it is not strict and nothing older fits, pnpm 12.9.1 installs it anyway and adds it to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml` (seen on 2026-12-01). It is simplest to wait a day. Otherwise, review that change, and commit it with the lockfile only if it is wanted. Without it, CI may refuse the version (not tested).
 
@@ -32,17 +32,17 @@ Only the owner releases, and only with an explicit go-ahead for that release. It
 - **`tag` says that a package is different:** make no tags. Find out why before anyone installs it: the public file is not the one this run packed.
 - **`tag` cannot run any more:** compare each package's `dist.integrity` on npm with the run's summary, then tag the run's commit by hand, as below.
 
-### Setting it up (SUB-35: npm is pending)
+### Setting it up (SUB-35, done 2026-12-01)
 
-In this order. Steps 1 to 3 are done (2026-12-01): the settings were made on the owner's word and read back. They are changed only with the owner's OK. Steps 4 and 5 are the owner's.
+Kept for a new package, or if something has to be set up again. In this order. The settings of steps 1 and 2 were made on the owner's word and read back. They are changed only with the owner's OK. Steps 4 and 5 are the owner's; agents cannot see npm's settings.
 
 1. **GitHub environments**, before the first real run: GitHub creates a missing one without any rules. Both allow only the branch `main`, and administrators cannot bypass their rules.
    - `npm`: no reviewers, as staging publishes nothing.
    - `release-tags`: the owner is the required reviewer. "Prevent self-review" stays off, or the owner could not approve a run they started.
 2. **A rule for tags** that match `@subfloor/*@*`: no updates, deletions or force pushes, and nobody can bypass it (`protect-release-tags`). Creating them stays allowed, for the `tag` job.
 3. **A test run** of `release.yml` on `main`, with the current version. The first one, of `0.1.0` on `6d85651` (2026-12-01), [passed](https://github.com/Phunkhouse/subfloor/actions/runs/46620889443) in about 5 minutes. `stage` and `tag` were skipped. The packed files had the same sha512 as `0.1.0` on npm, and the tags and npm's public versions did not change.
-4. **npm, by the owner, just before the first real release.** For each package, under Settings > Trusted publisher: GitHub Actions, organisation `Phunkhouse`, repository `subfloor`, workflow `release.yml`, environment `npm`. Only staging is allowed: leave direct publishing and dist-tags off. npm checks none of this when saving. The first successful publish must follow **within 2 days**. npm does not say whether staging counts, so approve the packages within that time too.
-5. **After the first release worked, by the owner:** for each package, under Settings > Publishing access, choose "Require two-factor authentication and disallow tokens". npm says that this does not affect trusted publishing.
+4. **npm, by the owner, just before the first real release of a package.** Under its Settings > Trusted Publisher > GitHub Actions: organisation `Phunkhouse`, repository `subfloor`, workflow `release.yml`, environment `npm`. Staging is always allowed: leave "Allow `npm publish`" and "Allow `npm dist-tag`" off. Then "Set up connection", reload, and check that it is listed: for core, the first try was not saved (the cause is not known), and the second one was. `npm trust list @subfloor/<pkg>` (npm 11.15+, after `npm login`) shows what is saved; check it before adding one again. npm checks none of the values when saving. The owner reported all three as set up (2026-12-01), and all three were staged with them. The first successful publish must follow **within 2 days**. npm does not say whether staging counts, so approve the packages within that time too.
+5. **After the first release worked, by the owner:** for each package, under Settings > Publishing access, choose "Require two-factor authentication and disallow bypass 2fa tokens (recommended)", and save with "Update Package Settings". npm says that this does not affect trusted publishing; no release has been made since. The owner reported it as done for all three (2026-12-01).
 
 ### By hand (a backup; used for `0.1.0` on 2026-12-01)
 
@@ -62,7 +62,7 @@ Only if the workflow cannot be used, and nothing of that version is staged. Step
 ## Secrets
 
 - `CLAUDE_CODE_OAUTH_TOKEN`: GitHub Actions secret for `claude.yml`, set by the owner (owner action 3) on 2026-11-27.
-- npm token: none. `release.yml` signs in with npm's trusted publishing (once set up, above), and the owner approves with 2FA.
+- npm token: none. `release.yml` signs in with npm's trusted publishing (above), and the owner approves with 2FA.
 
 ## Backup and restore
 
@@ -83,4 +83,4 @@ A broken release: deprecate it (above), tell the consuming projects' threads, fi
    4. Comment `@claude review` on an open PR; the `Claude PR review` run should post a review comment. Only commenters with write access trigger it. No comment after a minute: open the run under Actions; a missing or expired secret fails there, not on the PR.
 4. ~~Check that the `@subfloor` npm scope is free and create the organisation~~ done 2026-12-01 (C-10). The owner confirmed on 2026-12-01 that 2FA is on.
 5. ~~Pages source: GitHub Actions~~ done 2026-11-27.
-6. Automated releases (SUB-35): the settings under [Setting it up](#setting-it-up-sub-35-npm-is-pending).
+6. ~~Automated releases (SUB-35)~~ done 2026-12-01: the settings under [Setting it up](#setting-it-up-sub-35-done-2026-12-01).
