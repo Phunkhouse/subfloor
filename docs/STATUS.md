@@ -10,7 +10,7 @@ Release `0.2.0`, the first release with `release.yml` (owner, 2026-12-01: "Let's
 
 ## State
 
-- `0.1.0` is on npm and `latest`. `TimeField` (SUB-32, #43) is merged with CI green, and the docs are published. It removes `type="time"` from `TextField`, a breaking change.
+- `0.1.0` is on npm and `latest`. `TimeField` (SUB-32, #43) is merged with CI green, and the docs are published; it is Done, with its check on an iPhone. It removes `type="time"` from `TextField`, a breaking change.
 - This branch has the versions and changelogs of `0.2.0`, made by Changesets. The three changelogs were edited by hand: the breaking change comes first, as the runbook asks, and its note about `step` is clearer.
 - Nothing is staged or published. GitHub is set up for releases and a test run of `0.1.0` passed; npm is not set up yet ([runbook](runbook.md#setting-it-up-sub-35-npm-is-pending)).
 
@@ -18,12 +18,12 @@ Release `0.2.0`, the first release with `release.yml` (owner, 2026-12-01: "Let's
 
 In this order; only the owner does steps 1, 3 and 5.
 
-1. Before the release: the time field on an iPhone (O-11, [step 9](design/README.md#manual-check-on-a-phone)) and the Safari checks of the [runbook](runbook.md#release) (step 3). The owner said "Landed, looks good" about #43; whether that covers either is being asked, so neither is recorded as done.
+1. Before the release: the Safari checks of the [runbook](runbook.md#release) (step 3), on a Mac and an iPhone. They are not confirmed for `0.2.0`. The time field's check on an iPhone passed (C-13).
 2. The release PR is reviewed and merged, with CI green.
 3. npm: a trusted publisher for each package, limited to staging. The first successful publish must follow within 2 days.
 4. `release.yml` on `main` with `0.2.0` and the test run off, on the owner's word.
 5. The owner approves the three packages on npm, core first, and then the `tag` job. After that, tokens are disallowed for each package.
-6. A docs PR records how it went (SUB-35), and SUB-32 if its check is done.
+6. A docs PR records how it went (SUB-35).
 
 The owner starts using Subfloor in Job Assistant in that project (reminder SUB-34, 2026-12-02 09:00). A version less than a day old can be held back by pnpm, so it starts with `0.1.0`.
 

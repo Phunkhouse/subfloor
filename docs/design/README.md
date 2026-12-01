@@ -63,7 +63,7 @@ Playwright WebKit is not iOS Safari. Before a release that changes the scroll lo
    - "Open a sheet with a time": the lists open above that sheet. Choose an hour and a minute: only the lists close.
    - Turn the phone on its side: both lists can still be reached and scrolled.
 
-Last done by the owner on a real iPhone, 2026-11-30 (model and iOS version not recorded): step 6 (all of it worked), and step 7, still with the native date fields ("It's allright", C-09). Step 8: 2026-12-01 ("verified in iOS", C-11; model and iOS version not recorded). Steps 1 to 5, step 9, and an Android phone: not yet.
+Last done by the owner on a real iPhone, 2026-11-30 (model and iOS version not recorded): step 6 (all of it worked), and step 7, still with the native date fields ("It's allright", C-09). Step 8: 2026-12-01 ("verified in iOS", C-11; model and iOS version not recorded). Step 9: 2026-12-01 ("Yes, it passed", C-13; model and iOS version not recorded). Steps 1 to 5, and an Android phone: not yet.
 
 ## Open design questions
 
