@@ -1,7 +1,7 @@
 # 0017. The kit's own hour and minute lists over a native time field
 
 Date: 2026-12-01  
-Status: accepted (scope approved by the owner, 2026-11-30; SUB-32). How a choice is saved and which typed times are refused were decided while building, for the owner's review. It replaces "date and time stay native" of [0014](0014-clear-button-and-early-field-values.md) for times, as [0015](0015-own-calendar-over-a-native-date-field.md) did for dates.
+Status: accepted (scope approved by the owner, 2026-11-30; SUB-32). How a choice is saved and which typed times are refused were decided while building; the owner was asked to review them in #43, and merged it ("Landed, looks good", 2026-12-01). It replaces "date and time stay native" of [0014](0014-clear-button-and-early-field-values.md) for times, as [0015](0015-own-calendar-over-a-native-date-field.md) did for dates.
 
 ## Context
 
@@ -35,4 +35,4 @@ The owner does not want the browsers' date and time pickers, also not on phones 
 - Seconds are not supported. A value that has them keeps them until it is changed, but they are not shown.
 - The field's rules are in two stylesheets: change both.
 - The limits of the date field apply here too: the browser's messages are in its own language, plain HTML calls `sync()`, and the label is beside the field.
-- No test browser is iOS Safari: the owner checks it on an iPhone (O-11).
+- No test browser is iOS Safari: the owner checked it on an iPhone on 2026-12-01 (C-13).

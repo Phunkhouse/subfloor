@@ -18,6 +18,7 @@ Approving a plan does not confirm an assumption: it stays open until the owner c
 | C-10 | The `@subfloor` npm scope is the owner's (was O-04). | Owner created the `subfloor` organisation on npmjs.com, 2026-12-01 (screenshot: "subfloor was created with a default team called Developers!") | Package names |
 | C-11 | The date field works in iOS Safari (was O-10). | Owner, 2026-12-01, after being asked to do step 8 on an iPhone, about the step as a whole, not each point: "Landed, verified in iOS" ([design](design/README.md#manual-check-on-a-phone)); model and iOS version not recorded | R-64, R-66, R-69, decision 0015 |
 | C-12 | Browser support floor: Safari and iOS 17.4+, and the last two versions of Chromium and Firefox (was O-03). | Owner, 2026-12-01: "support safari and ios 17.4+", after being asked about the whole floor and told that popovers are a sheet along the bottom edge before Safari 26. Not checked against the consuming projects' audiences | `@starting-style`, `:has()`, `dvh`, `:modal` usage; decision 0004 |
+| C-13 | The time field works in iOS Safari (was O-11). | Owner, 2026-12-01, asked whether they did step 9 on an iPhone and it passed: "Yes, it passed", about the step as a whole, not each point ([design](design/README.md#manual-check-on-a-phone)); model and iOS version not recorded; nothing said about VoiceOver | R-70 to R-75, decision 0017 |
 
 ## Open
 
@@ -26,7 +27,6 @@ Approving a plan does not confirm an assumption: it stays open until the owner c
 | O-01 | iOS Safari ignores `overflow: hidden` on the root for touch scrolling, so body pinning is still needed. | R-01, decision 0002 | Manual phone check ([design](design/README.md#manual-check-on-a-phone)) with and without the script |
 | O-02 | Body pinning stops touch scrolling in iOS Safari as it did in Kultomat. | R-01 | Same manual check on an iPhone |
 | O-07 | `MobileNav` with `renderLink={(p) => <Link {...p} />}` behaves in the Next.js App Router as with the `pushState` stand-in: one `navigate` close, the new page at the top, focus on the toggle. | R-11, R-14 | Adopting it in a Next.js project (Kultomat or Systerna) and checking those three (SUB-5) |
-| O-11 | The time field works in iOS Safari: its lists scroll by touch in the sheet, without moving the page or the sheet. | R-70 to R-75, decision 0017 | Manual check on an iPhone, step 9 ([design](design/README.md#manual-check-on-a-phone)), by the owner |
 
 ## Disproved
 
