@@ -6,21 +6,26 @@ Updated: 2026-12-01 by Claude (agent)
 
 ## Goal
 
-`TimeField` (SUB-32, scope approved by the owner on 2026-11-30, started on their word on 2026-12-01). Branch `feat/time-field`, from `main` at `6d85651`. A breaking change, so `0.2.0`, the first release with the new workflow.
+Release `0.2.0`, the first release with `release.yml` (owner, 2026-12-01: "Let's release it"). Branch `chore/release-0.2.0`, from `main` at `b3a1946`.
 
 ## State
 
-- `0.1.0` is on npm and `latest`. #41 and #42 (the release workflow, SUB-35) are merged.
-- SUB-35: the two GitHub environments and the rule for tags are set, and a test run of `0.1.0` passed ([runbook](runbook.md#setting-it-up-sub-35-npm-is-pending)). It stays open until `0.2.0` was released this way and the packages disallow tokens.
-- Written on this branch: `TimeField` in the core, React, Astro and plain HTML, with its page, tests, requirements (R-70 to R-75) and changeset; decision 0017. `time` is removed from `TextField`. `DateField` and `TimeField` share `picker-field.ts` and, in React, `usePickerField.ts`; DateField's API, markup and class names are the same.
+- `0.1.0` is on npm and `latest`. `TimeField` (SUB-32, #43) is merged with CI green, and the docs are published. It removes `type="time"` from `TextField`, a breaking change.
+- This branch has the versions and changelogs of `0.2.0`, made by Changesets. The three changelogs were edited by hand: the breaking change comes first, as the runbook asks, and its note about `step` is clearer.
+- Nothing is staged or published. GitHub is set up for releases and a test run of `0.1.0` passed; npm is not set up yet ([runbook](runbook.md#setting-it-up-sub-35-npm-is-pending)).
 
 ## Next step
 
-1. [#43](https://github.com/Phunkhouse/subfloor/pull/43): CI must pass on the follow-up commit before the merge. The packages must not be released before step 2.
-2. The owner reviews it, also how a choice is saved and that `2:30` alone is refused with AM and PM (decision 0017), and checks it on an iPhone (O-11, [step 9](design/README.md#manual-check-on-a-phone)).
-3. On the owner's word, the `0.2.0` release PR. The owner sets npm up just before the release ([runbook](runbook.md#setting-it-up-sub-35-npm-is-pending)).
+In this order; only the owner does steps 1, 3 and 5.
 
-The owner starts using Subfloor in Job Assistant in that project (reminder SUB-34, 2026-12-02 09:00). It keeps its native time field until it takes `0.2.0`.
+1. Before the release: the time field on an iPhone (O-11, [step 9](design/README.md#manual-check-on-a-phone)) and the Safari checks of the [runbook](runbook.md#release) (step 3). The owner said "Landed, looks good" about #43; whether that covers either is being asked, so neither is recorded as done.
+2. The release PR is reviewed and merged, with CI green.
+3. npm: a trusted publisher for each package, limited to staging. The first successful publish must follow within 2 days.
+4. `release.yml` on `main` with `0.2.0` and the test run off, on the owner's word.
+5. The owner approves the three packages on npm, core first, and then the `tag` job. After that, tokens are disallowed for each package.
+6. A docs PR records how it went (SUB-35), and SUB-32 if its check is done.
+
+The owner starts using Subfloor in Job Assistant in that project (reminder SUB-34, 2026-12-02 09:00). A version less than a day old can be held back by pnpm, so it starts with `0.1.0`.
 
 ## Blockers and open questions
 
@@ -32,8 +37,11 @@ The owner starts using Subfloor in Job Assistant in that project (reminder SUB-3
 - The owner wants to be asked before any local test run, as another project may be testing on the same machine.
 - GitHub also requires the five browser jobs and `next` for `main`, not only `check` and `playwright` as `AGENTS.md`, the runbook and `e2e.yml` say (seen on 2026-12-01). `playwright` covers those six. Removing them from the rule is proposed, not decided.
 - Not known until `0.2.0`: signing in from GitHub, staging, provenance and the `tag` job. Also whether npm serves a staged file unchanged, and whether a rejected version can be staged again.
+- SUB-36 (Backlog): WebKit may play the opening of a popover twice.
 
 ## Last verified
+
+This branch: only formatted with Prettier. Its packages differ from `b3a1946` in their versions and changelogs. CI passed on `c1b15b3`, whose files are those of `b3a1946` (#43). The release run tests the release commit again.
 
 **The follow-up to `55420bb`** (one test and two comments in the core; only this file changed after the run), 2026-12-01:
 
