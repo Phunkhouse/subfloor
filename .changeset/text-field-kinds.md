@@ -6,7 +6,7 @@
 
 More for the form fields (R-59 to R-63, decision 0014).
 
-- `TextField` has the types `search`, `date` and `time`. A search field has its own clear button (`clearLabel`, "Clear" by default), in place of the browser's once the script runs. Date and time stay the browser's own, as tall as the other fields. Their iOS styles come from Job Assistant; remove your own.
+- `TextField` has the types `search` and `time`. A search field has its own clear button (`clearLabel`, "Clear" by default), in place of the browser's once the script runs. A time stays the browser's own, as tall as the other fields; so does a native date field in plain HTML. Their iOS styles come from Job Assistant; remove your own.
 - `TextField`: `suffix`, text beside the field that also describes it, and `short`, a field 6rem wide.
 - `TextField`, `TextArea` and `Select`: `hideLabel`, for a label that is only hidden on screen.
 - React `TextField`, `TextArea` and `Select`: `onValueChange`. It also gets, once, a value entered before React hydrated. `onChange` misses that one, and a controlled field loses it at its next render, so use `onValueChange` there.

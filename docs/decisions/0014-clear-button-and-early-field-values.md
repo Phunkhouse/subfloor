@@ -1,7 +1,7 @@
 # 0014. The kit's own clear button, and early field values through `onValueChange`
 
 Date: 2026-11-30  
-Status: accepted (scope approved by the owner, 2026-11-30, with both of these; SUB-27)
+Status: accepted (scope approved by the owner, 2026-11-30, with both of these; SUB-27). For dates, "date and time stay native" is superseded by [0015](0015-own-calendar-over-a-native-date-field.md).
 
 ## Context
 

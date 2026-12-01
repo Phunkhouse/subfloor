@@ -6,6 +6,7 @@
 import Sidepanel from '@subfloor/astro/Sidepanel.astro'
 import Button from '@subfloor/astro/Button.astro'
 import Checkbox from '@subfloor/astro/Checkbox.astro'
+import DateField from '@subfloor/astro/DateField.astro'
 import Menu from '@subfloor/astro/Menu.astro'
 import MobileNav from '@subfloor/astro/MobileNav.astro'
 import Modal from '@subfloor/astro/Modal.astro'
@@ -60,6 +61,12 @@ const built = [
     name: 'Form fields',
     text: 'Select, text field and text area in one look.',
     page: '/form-fields/',
+  },
+  {
+    id: 'date-field',
+    name: 'Date field',
+    text: 'A day, typed or chosen in the kit’s own calendar; a sheet on phones.',
+    page: '/date-field/',
   },
   {
     id: 'checkbox',
@@ -119,6 +126,14 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
                 { value: 'm', label: 'Medium' },
                 { value: 'l', label: 'Large' },
               ]}
+            />
+          </div>
+        ) : c.id === 'date-field' ? (
+          <div class="preview live">
+            <DateField
+              id="gallery-date"
+              label="Valid until"
+              value="2026-11-30"
             />
           </div>
         ) : c.id === 'checkbox' ? (
@@ -192,9 +207,14 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
           <a class="try" href={url(c.page)}>
             See all fields <span aria-hidden="true">→</span>
           </a>
-        ) : ['checkbox', 'radio', 'switch', 'segmented', 'button'].includes(
-            c.id,
-          ) ? (
+        ) : [
+            'date-field',
+            'checkbox',
+            'radio',
+            'switch',
+            'segmented',
+            'button',
+          ].includes(c.id) ? (
           <a class="try" href={url(c.page)}>
             See the docs <span aria-hidden="true">→</span>
           </a>

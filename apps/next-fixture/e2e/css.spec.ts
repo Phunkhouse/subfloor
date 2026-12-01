@@ -66,6 +66,7 @@ const all = [
   'sf-segmented',
   'sf-button',
   'sf-choice',
+  'sf-date',
 ]
 const pages = [
   { path: '/plain', what: 'no component', styles: [] },
@@ -94,6 +95,11 @@ const pages = [
     path: '/choices',
     what: 'a server component',
     styles: ['sf-field', 'sf-choice'],
+  },
+  {
+    path: '/date',
+    what: 'a server component',
+    styles: ['sf-dialog', 'sf-popover', 'sf-field', 'sf-date'],
   },
   {
     path: '/fields',

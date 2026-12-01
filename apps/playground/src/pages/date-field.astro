@@ -1,0 +1,268 @@
+---
+import { Code } from 'astro:components'
+import DateField from '@subfloor/astro/DateField.astro'
+import Sidepanel from '@subfloor/astro/Sidepanel.astro'
+import Docs from '../layouts/Docs.astro'
+import Filler from '../components/Filler.astro'
+import ReactDateDemo from '../components/ReactDateDemo'
+import TokenTable from '../components/TokenTable.astro'
+import { url } from '../lib/url'
+
+const czech = {
+  open: 'Vybrat datum',
+  close: 'Zavřít',
+  previous: 'Předchozí měsíc',
+  next: 'Další měsíc',
+  today: 'Dnes',
+  clear: 'Vymazat',
+  invalid: 'Zadejte datum, například {example}.',
+}
+
+const astro = `---
+import DateField from '@subfloor/astro/DateField.astro'
+---
+<DateField id="until" name="until" label="Valid until" value="2026-11-30"
+  min="2026-11-01" required />
+
+<!-- In another language: set it on the page or around the field, and translate our words. -->
+<div lang="cs">
+  <DateField id="do" name="do" label="Platí do" labels={{
+    open: 'Vybrat datum', close: 'Zavřít', previous: 'Předchozí měsíc',
+    next: 'Další měsíc', today: 'Dnes', clear: 'Vymazat',
+    invalid: 'Zadejte datum, například {example}.',
+  }} />
+</div>`
+
+const react = `import { DateField } from '@subfloor/react'
+
+// Always text such as '2026-11-30', or '' for none. Never a Date.
+<DateField label="Valid until" value={until} onValueChange={setUntil}
+  min="2026-11-01" weekStart={1} labels={labels} />`
+
+const markup = `<div class="sf-field">
+  <label class="sf-field__label" for="until">Valid until</label>
+  <!-- data-week-start: 1 (Monday) to 7 (Sunday); data-labels: our words as JSON -->
+  <div class="sf-date" data-sf-date>
+    <input class="sf-field__control sf-date__native" type="date" id="until"
+      name="until" value="2026-11-30">
+  </div>
+</div>
+
+<script type="module">
+  import { createDateField, initDateFields } from '@subfloor/core'
+  initDateFields()
+  // After a script set the value: createDateField(element).sync()
+</script>`
+
+const custom = `:root {
+  --sf-calendar-selected-bg: var(--brand); /* keep 3:1 against the surface */
+  --sf-calendar-selected-color: white;
+}`
+---
+
+<Docs
+  title="Date field"
+  description="A day, typed or chosen in the kit's own calendar, over a native date field that keeps the value."
+>
+  <form
+    class="demo fields"
+    id="demo-form"
+    aria-label="Demo"
+    action={url('/date-field/')}
+  >
+    <DateField
+      id="start"
+      name="start"
+      label="Start"
+      hint="A day that suits you."
+    />
+    <DateField
+      id="until"
+      name="until"
+      label="Valid until"
+      value="2026-11-30"
+      min="2026-11-10"
+      max="2027-01-20"
+      required
+    />
+    <div class="actions">
+      <button id="submit" class="primary">
+        Send
+      </button>
+      <button id="reset" type="reset">
+        Reset
+      </button>
+    </div>
+  </form>
+
+  <h2>States</h2>
+  <section class="demo fields" aria-label="States">
+    <DateField id="disabled" label="Disabled" value="2026-11-30" disabled />
+    <DateField id="readonly" label="Read-only" value="2026-11-30" readonly />
+    <DateField
+      id="invalid"
+      label="With an error"
+      hint="When we may call."
+      error="This day is taken."
+      value="2026-11-30"
+      aria-describedby="invalid-extra"
+    />
+    <p id="invalid-extra">You can change it later.</p>
+    <DateField id="hidden" label="A hidden label" hideLabel />
+    <div class="narrow">
+      <DateField id="narrow" label="Narrow" value="2026-11-30" />
+    </div>
+  </section>
+
+  <h2>Languages</h2>
+  <section class="demo fields" aria-label="Languages">
+    <div lang="cs">
+      <DateField
+        id="czech"
+        label="Platí do"
+        value="2026-11-30"
+        labels={czech}
+      />
+    </div>
+    <div lang="en-US">
+      <DateField id="american" label="American" value="2026-11-30" />
+    </div>
+    <div lang="ar-EG" dir="rtl">
+      <DateField id="arabic" label="التاريخ" value="2026-11-30" />
+    </div>
+    <DateField
+      id="wednesday"
+      label="Weeks from Wednesday"
+      value="2026-11-30"
+      weekStart={3}
+    />
+  </section>
+
+  <section class="demo" aria-label="In a sheet">
+    <button id="open-sheet" command="show-modal" commandfor="sheet">
+      Open a sheet with a date
+    </button>
+  </section>
+  <Sidepanel id="sheet" title="Order" placement="bottom">
+    <DateField id="in-sheet" label="Delivery" value="2026-11-30" />
+  </Sidepanel>
+
+  <h2>Plain HTML</h2>
+  <section class="demo fields" aria-label="Plain HTML">
+    <div class="sf-date" id="plain-root" data-sf-date>
+      <input
+        class="sf-field__control sf-date__native"
+        type="date"
+        id="plain"
+        aria-label="A day"
+        value="2026-11-30"
+      />
+    </div>
+    <div class="actions">
+      <button id="plain-set" type="button">
+        Set from a script
+      </button>
+      <button id="plain-destroy" type="button">
+        Remove the behaviour
+      </button>
+      <button id="plain-create" type="button">
+        Add it again
+      </button>
+    </div>
+  </section>
+
+  <h2>React</h2>
+  <ReactDateDemo client:load />
+
+  <h2>Usage</h2>
+  <p>Astro:</p>
+  <Code code={astro} lang="astro" />
+  <p>React:</p>
+  <Code code={react} lang="tsx" />
+
+  <h2>Markup</h2>
+  <Code code={markup} lang="html" />
+
+  <h2>Behaviour</h2>
+  <ul>
+    <li>
+      The value is always text such as <code>2026-11-30</code>, never a{' '}
+      <code>Date</code>, so no time zone can change the day. A native field,
+      hidden behind ours, keeps it: forms, reset, <code>required</code>,{' '}
+      <code>min</code> and <code>max</code> work as usual.
+    </li>
+    <li>
+      Type a day as the language of the page writes it (<code>lang</code>, also
+      around the field), or as <code>2026-11-30</code>, with the year first. The
+      year needs four digits. It is read on Enter and when the field is left.
+      Text that is no day stays and says so; until it is corrected, the field
+      has no value, and the form is not sent.
+    </li>
+    <li>
+      On a computer, the button or Alt and the down arrow opens the calendar in
+      a popover. On a phone or tablet (<code>(pointer: coarse)</code>), a tap on
+      the field opens it in a sheet that can be swiped down, without the
+      keyboard. A day far away takes many taps there.
+    </li>
+    <li>
+      In the calendar, the arrow keys move by a day or a week, Home and End go
+      to the ends of the week, Page Up and Page Down change the month, and with
+      Shift the year. Enter or Space chooses, Escape closes. Each day is read
+      out with its full date, and so is a month changed with a button.
+    </li>
+    <li>
+      Clear is there only when the field has a day and is not{' '}
+      <code>required</code>.
+    </li>
+    <li>
+      In React, use <code>onValueChange</code>. It also gets a day chosen before
+      React hydrated. <code>ref</code> is the native field; focusing it focuses
+      ours. <code>className</code> is on both.
+    </li>
+    <li>
+      Weeks start as the language has it, or on Monday where the browser cannot
+      tell. Set another day with <code>weekStart</code>: 1 for Monday to 7 for
+      Sunday. Our own words are English until you translate them with{' '}
+      <code>labels</code>. Names of days and months, and the browser’s own
+      messages, are already in a language: the first two in that of the page,
+      the messages in that of the browser.
+    </li>
+    <li>
+      In plain HTML, call <code>sync()</code> after a script set the value. It
+      follows attributes and the form’s reset by itself.
+    </li>
+  </ul>
+
+  <h2>Without JavaScript</h2>
+  <p>
+    The browser’s own date field and picker. The kit’s field also waits while
+    someone uses that one, and takes over when they leave it.
+  </p>
+
+  <h2>Customisation</h2>
+  <Code code={custom} lang="css" />
+  <TokenTable only={['calendar', 'field', 'popover', 'touch-target']} />
+
+  <h2>Background</h2>
+  <Filler />
+</Docs>
+
+<script>
+  import { createDateField } from '@subfloor/core'
+
+  const root = document.querySelector<HTMLElement>('#plain-root')!
+  const on = (id: string, listener: () => void) =>
+    document.getElementById(id)!.addEventListener('click', listener)
+  on('plain-set', () => {
+    root.querySelector('input')!.value = '2027-01-15'
+    createDateField(root)?.sync()
+  })
+  on('plain-destroy', () => createDateField(root)?.destroy())
+  on('plain-create', () => createDateField(root))
+</script>
+
+<style>
+  .narrow {
+    width: 10rem;
+  }
+</style>

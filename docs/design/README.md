@@ -42,12 +42,21 @@ Playwright WebKit is not iOS Safari. Before a release that changes the scroll lo
    - Scroll the list, also at its top: the sheet does not move.
    - Open "Open sheet (no swipe)": no bar, and it cannot be swiped.
    - With Reduce Motion on, it follows the finger and does not animate after it.
-7. On the Form fields page, under "Search, date and time, suffix" (R-60, R-61):
-   - Date, "Date, filled in" and Time: each stays inside the card, is as tall as the other fields, and has its text at the start. Do the same with "Narrow date". Tap each: the phone's picker opens, and the value you choose is shown.
+7. On the Form fields page, under "Search, time and suffix" (R-60, R-61; dates are in step 8 now):
+   - Time: it stays inside the card, is as tall as the other fields, and has its text at the start. Tap it: the phone's picker opens, and the value you choose is shown.
    - Type in the first search field: one × appears, and it is easy to tap. Tap it: the text goes, the × too, and the keyboard stays or comes back, so that you can type again.
    - Type a long text: it never runs under the ×. The page does not zoom in.
+8. On the Date field page (R-64 to R-69):
+   - Tap "Start", on the text and then on its icon: each time, a calendar opens in a sheet. The keyboard and the phone's own picker do not appear, and the page does not zoom in.
+   - Tap a day: the sheet closes, and the field shows it. Open it again: that day is filled. Tap Clear: the field is empty. Today works too.
+   - Tap the label "Start": nothing opens.
+   - Swipe the sheet down by its title, and close it with ×. The page behind does not move.
+   - "Valid until": days before 10 November 2026 and after 20 January 2027 cannot be chosen, and there is no Clear.
+   - "Open a sheet with a date": the calendar opens above that sheet. Choose a day: only the calendar closes.
+   - Languages: the Czech and Arabic calendars are in their language, and the Arabic one runs from right to left.
+   - Change months: the days are easy to tap, and the buttons do not move. Do it once more with the phone on its side.
 
-Last done: step 6 by the owner on a real iPhone, 2026-11-30 (all of it worked; model and iOS version not recorded). Steps 1 to 5, step 7, and an Android phone: not yet.
+Last done by the owner on a real iPhone, 2026-11-30 (model and iOS version not recorded): step 6 (all of it worked), and step 7, still with the native date fields ("It's allright", C-09). Steps 1 to 5, step 8, and an Android phone: not yet.
 
 ## Open design questions
 

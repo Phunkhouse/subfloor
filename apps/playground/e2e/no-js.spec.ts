@@ -231,16 +231,26 @@ test('choices: rows, links and the form work; partly ticked shows as not ticked'
   await expect(page).toHaveURL(/\?terms=on&days=mon&days=tue&plan=pro$/)
 })
 
-test('text fields: no clear button that does nothing; search, date, time and a suffix are sent', async ({
+test('text fields: no clear button that does nothing; search, time and a suffix are sent', async ({
   page,
 }) => {
   await page.goto('/form-fields/')
   await expect(page.locator('#search-plain + .sf-field__clear')).toBeHidden()
   await page.locator('#search').fill('carrots')
-  await page.locator('#date').fill('2026-12-24')
   await expect(page.locator('#budget')).toHaveAccessibleDescription(/Kč/)
   await page.locator('#kinds-submit').click()
-  await expect(page).toHaveURL(
-    /\?q=carrots&date=2026-12-24&time=14%3A30&budget=12O0$/,
-  )
+  await expect(page).toHaveURL(/\?q=carrots&time=14%3A30&budget=12O0$/)
+})
+
+test('date field: the browser’s own field is there, with its limits, and is sent', async ({
+  page,
+}) => {
+  await page.goto('/date-field/')
+  const start = page.locator('#start')
+  await expect(start).toBeVisible()
+  expect(await start.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
+  await expect(page.locator('.sf-date__text')).toHaveCount(0)
+  await start.fill('2026-12-24')
+  await page.locator('#submit').click()
+  await expect(page).toHaveURL(/\?start=2026-12-24&until=2026-11-30$/)
 })

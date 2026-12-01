@@ -10,6 +10,7 @@ export const pages: { href: string; label: string; kind?: Kind }[] = [
   { href: '/popover/', label: 'Popover and Menu', kind: 'top layer' },
   { href: '/snackbar/', label: 'Snackbar', kind: 'top layer' },
   { href: '/form-fields/', label: 'Form fields', kind: 'in flow' },
+  { href: '/date-field/', label: 'Date field', kind: 'in flow' },
   {
     href: '/choices/',
     label: 'Checkbox, radio and switch',

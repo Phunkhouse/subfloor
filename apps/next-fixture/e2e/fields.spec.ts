@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
 
-// Search, date and suffix (R-60 to R-63) in a Next.js server component: the playground covers the
+// Search and suffix (R-60 to R-63) in a Next.js server component: the playground covers the
 // browsers; this checks what Next.js makes of the script and the styles.
-test('the clear button, date and suffix work in a server component', async ({
+test('the clear button and suffix work in a server component', async ({
   page,
 }) => {
   await page.goto('/fields')
@@ -19,11 +19,31 @@ test('the clear button, date and suffix work in a server component', async ({
   expect((await page.locator('label[for="search"]').boundingBox())!.width).toBe(
     1,
   )
-  expect(
-    await page
-      .locator('#date')
-      .evaluate((el) => getComputedStyle(el).appearance),
-  ).toBe('none')
   await expect(page.locator('#budget')).toHaveAccessibleDescription('Kč')
   expect((await page.locator('#budget').boundingBox())!.width).toBe(96)
+})
+
+test('a date field has its calendar in a server component (R-64 to R-69)', async ({
+  page,
+}) => {
+  await page.goto('/date')
+  const field = page.locator('.sf-date')
+  await expect(field).toHaveAttribute('data-enhanced', '')
+  const text = page.getByRole('textbox', { name: 'Valid until' })
+  await expect(text).toHaveValue('11/30/2026')
+  await page.getByRole('button', { name: 'Choose a date' }).click()
+  const day = page.getByRole('gridcell', {
+    name: 'Thursday, November 12, 2026',
+  })
+  const box = (await day.boundingBox())!
+  expect([box.width, box.height]).toEqual([44, 44])
+  expect(
+    await page
+      .locator('[aria-selected="true"]')
+      .evaluate((el) => getComputedStyle(el).backgroundColor),
+  ).toBe('rgb(24, 24, 27)')
+  await day.click()
+  await expect(text).toHaveValue('11/12/2026')
+  await expect(text).toBeFocused()
+  await expect(page.locator('#until')).toHaveValue('2026-11-12')
 })

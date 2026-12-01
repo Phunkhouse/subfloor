@@ -100,6 +100,7 @@ describe('eject', () => {
     'select',
     'text-field',
     'text-area',
+    'date-field',
     'segmented',
     'button',
     'choice',

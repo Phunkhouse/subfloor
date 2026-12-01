@@ -38,6 +38,14 @@ export {
   type MenuSelectDetail,
 } from './menu'
 export { enhanceSegmented, initSegmented } from './segmented'
+export {
+  createDateField,
+  initDateFields,
+  destroyDateFields,
+  DATE_FIELD_LABELS,
+  type DateFieldController,
+  type DateFieldLabels,
+} from './date-field'
 export { initClearButtons } from './clear-button'
 export { initChoices, setIndeterminate } from './choice'
 export { initButtons, setButtonBusy, BUSY_ON_SUBMIT_TIMEOUT } from './button'

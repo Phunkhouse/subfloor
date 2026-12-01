@@ -1,0 +1,85 @@
+---
+/**
+ * A day, typed or chosen in the kit's calendar (decision 0015): a native `<input type="date">`, to
+ * which the core's `createDateField` adds the rest. Without the script, the native field and its
+ * picker stay. Native attributes go to the native field, which keeps the value; `class` also goes
+ * to the visible one.
+ */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/popover.css'
+import '@subfloor/core/styles/dialog.css'
+import '@subfloor/core/styles/date.css'
+import type { DateFieldLabels } from '@subfloor/core'
+import type { ComponentProps, HTMLAttributes } from 'astro/types'
+import Field from './Field.astro'
+
+type FieldProps = Omit<ComponentProps<typeof Field>, 'suffix' | 'short'>
+
+export type Props = FieldProps &
+  Omit<
+    HTMLAttributes<'input'>,
+    keyof FieldProps | 'type' | 'value' | 'min' | 'max' | 'step'
+  > & {
+    /** The day at first, as text such as `2026-11-30`. */
+    value?: string | undefined
+    /** The first day that can be chosen, such as `2026-11-01`. */
+    min?: string | undefined
+    /** The last day that can be chosen. */
+    max?: string | undefined
+    /** The first day of the week: 1 for Monday to 7 for Sunday. By default the page's language. */
+    weekStart?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | undefined
+    /** The kit's own words, in another language than English. */
+    labels?: Partial<DateFieldLabels> | undefined
+  }
+
+const {
+  id,
+  label,
+  hideLabel,
+  hint,
+  error,
+  fieldClass,
+  weekStart,
+  labels,
+  class: className,
+  'aria-describedby': describedBy,
+  'aria-invalid': invalid,
+  ...rest
+} = Astro.props
+const described = [hint && `${id}-hint`, error && `${id}-error`, describedBy]
+  .filter(Boolean)
+  .join(' ')
+---
+
+<Field
+  id={id}
+  label={label}
+  hideLabel={hideLabel}
+  hint={hint}
+  error={error}
+  fieldClass={fieldClass}
+>
+  <div
+    class="sf-date"
+    data-sf-date=""
+    data-week-start={weekStart}
+    data-labels={labels ? JSON.stringify(labels) : undefined}
+  >
+    <input
+      {...rest}
+      type="date"
+      id={id}
+      class:list={['sf-field__control', className, 'sf-date__native']}
+      aria-describedby={described || undefined}
+      aria-invalid={error ? 'true' : invalid}
+    />
+  </div>
+</Field>
+
+<script>
+  import { destroyDateFields, initDateFields } from '@subfloor/core'
+
+  initDateFields()
+  document.addEventListener('astro:before-swap', () => destroyDateFields())
+  document.addEventListener('astro:page-load', () => initDateFields())
+</script>
