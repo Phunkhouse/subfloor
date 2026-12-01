@@ -55,6 +55,7 @@ Our guess is that Firefox works out the insets before it takes scrolling into ac
 - Popover and Menu open at the other end in a part that runs the other way, in Chromium and WebKit too.
 - Without the script, a panel can be shorter than its room, and one beside a button taller than 4rem can still cross the screen's edge.
 - The script finds the anchor by its `anchor-name`, on the button that opened the panel, the buttons that control it, or an element around one of them. With an anchor anywhere else, the limit is the one without the script. It does not notice an anchor that moves without scrolling or resizing, until the next of those or the next opening.
+- On a 320px screen without the height for it, DateField's calendar scrolls inside. A scrollbar that takes up 15px (Linux; not one over the content, as on macOS) makes its days about 37px wide instead of 39px. The owner accepted that (2026-12-01, R-69).
 - The larger room is used for a tall panel, whatever `data-placement` asked.
 - The least height of 8rem is gone. `--sf-popover-max-height: none` leaves a panel with no limit, so it must be a length.
 - A project's own CSS for the place must now change `inset`, and for the opening `animation`.

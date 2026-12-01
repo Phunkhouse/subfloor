@@ -1136,7 +1136,20 @@ test.describe('R-69: look', () => {
     expect(box.height).toBe(44)
     // Seven days of 44px and the edges of a popover need 322px; a sheet has none at the sides.
     if (isPhone(info.project.name)) expect(box.width).toBe(44)
-    else expect(box.width).toBeGreaterThan(38)
+    else {
+      // Too tall for the room, it scrolls inside. A scrollbar that takes up room, as on Linux,
+      // takes it from the days; one over the content, as on macOS, takes none.
+      const bar = await opened.evaluate((el) => {
+        const { borderLeftWidth, borderRightWidth } = getComputedStyle(el)
+        return (
+          (el as HTMLElement).offsetWidth -
+          el.clientWidth -
+          parseFloat(borderLeftWidth) -
+          parseFloat(borderRightWidth)
+        )
+      })
+      expect(box.width).toBeGreaterThan(38 - bar / 7)
+    }
     const sizes = await opened.evaluate((el) => ({
       wide: el.scrollWidth - el.clientWidth,
       page: document.documentElement.scrollWidth - innerWidth,

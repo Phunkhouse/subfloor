@@ -20,7 +20,7 @@ Fix two bugs of all popovers in one PR (the owner's word, 2026-12-01): SUB-33 (i
 
 ## Next step
 
-1. The PR for both tasks: its CI, and Claude's review if the owner asks for one.
+1. [The PR](https://github.com/Phunkhouse/subfloor/pull/46) for both tasks: its CI on the new commit, and Claude's review if the owner asks for one.
 2. The owner reviews and merges it, and looks at the real components in Safari once the docs are published.
 3. A `0.2.1` release, on the owner's word.
 
@@ -38,9 +38,11 @@ The owner starts using Subfloor in Job Assistant, in that project (reminder SUB-
 
 ## Last verified
 
-On 2026-12-01, on the code of this branch's commit (`144ebda` with its changes; only this file changed after the run), with no other project's tests running: `pnpm verify` (86 unit tests), `pnpm test:install`, `pnpm test:next` (74 passed) and `pnpm test:e2e` (all five projects: 2371 passed, 179 skipped, 0 failed). Checksums of every file outside `docs/` were the same before and after.
+On 2026-12-01, on `52ce25e` (this file was changed after the run), on macOS, with no other project's tests running: `pnpm verify` (86 unit tests), `pnpm test:install`, `pnpm test:next` (74 passed) and `pnpm test:e2e` (all five projects: 2371 passed, 179 skipped, 0 failed). Checksums of every file outside `docs/` were the same before and after.
 
+- CI on `52ce25e`: every job passed except desktop Chromium, on one test (R-69, "44px days"), and so `playwright`. On a 320px screen, DateField's calendar now scrolls inside, and the 15px scrollbar on Linux makes its days 37px wide instead of 39px. The owner accepted that (R-69, decision 0018).
+- After that, only that test, SPEC, decision 0018 and this file changed. In CI's image (desktop Chromium), the old test failed at 37px, and all DateField tests passed with the new one (61 passed, 1 skipped). On macOS, `pnpm verify` passed, and so did the DateField tests on all five projects (287 passed, 23 skipped). CI has not run on the new commit.
 - The new tests find the old bugs: with `main`'s popover code, 41 of 50 selected tests failed in Chromium and Firefox. In CI's WebKit, the opening test failed with `main`'s code (it started twice) and passed 12 of 12 with the new code.
-- Not checked: the finished components in Safari, on the Mac or on an iPhone. Only a copy of the flicker fix was tried in Safari 27.2 on the Mac. CI has not run on this branch.
+- Not checked: the finished components in Safari, on the Mac or on an iPhone. Only a copy of the flicker fix was tried in Safari 27.2 on the Mac.
 
 Before it, on `4c72635` (`0.2.0`): every job of [its release run](https://github.com/Phunkhouse/subfloor/actions/runs/46658089789) passed (CI, all browsers, Next.js and the install check). Only docs changed until `144ebda`.
