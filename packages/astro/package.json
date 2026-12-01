@@ -14,6 +14,7 @@
     "./Snackbar.astro": "./src/Snackbar.astro",
     "./Select.astro": "./src/Select.astro",
     "./TextField.astro": "./src/TextField.astro",
+    "./DateField.astro": "./src/DateField.astro",
     "./TextArea.astro": "./src/TextArea.astro",
     "./Checkbox.astro": "./src/Checkbox.astro",
     "./CheckboxGroup.astro": "./src/CheckboxGroup.astro",

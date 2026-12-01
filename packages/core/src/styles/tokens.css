@@ -104,6 +104,12 @@
     --sf-switch-width: 44px;
     --sf-switch-height: 26px;
 
+    /* Date field. Seven days side by side must fit a 320px screen. */
+    --sf-calendar-day-size: var(--sf-touch-target);
+    --sf-calendar-padding: 6px;
+    --sf-calendar-selected-bg: var(--sf-button-primary-bg);
+    --sf-calendar-selected-color: var(--sf-button-primary-color);
+
     /* Fixed bars: set these to the heights of your fixed header and bottom bar, so Tab and
        in-page links keep focused controls and targets clear of them (R-15). */
     --sf-fixed-top: 0px;

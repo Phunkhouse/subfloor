@@ -146,6 +146,8 @@ for (const [id, entered, shown] of [
   ['kept', 'hi', ''],
   ['note', 'hi', 'hi'],
   ['unit', 'pcs', 'pcs'],
+  ['day', '2026-12-08', '2026-12-08'],
+  ['fixed', '2026-12-08', '2026-11-30'],
 ] as const) {
   test(`R-59: ${id}: a value entered before React is reported once, and shows what the parent wants`, async ({
     page,

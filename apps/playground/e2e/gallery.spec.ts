@@ -36,6 +36,15 @@ test('overview: "Try it" shows a snackbar', async ({ page }) => {
   await expect(page.locator('.sf-snackbar[data-state="open"]')).toBeVisible()
 })
 
+test('overview: the date field opens its calendar', async ({ page }) => {
+  await page.goto('/')
+  const field = page.locator('.sf-date:has(#gallery-date)')
+  await expect(field).toHaveAttribute('data-enhanced', '')
+  await field.locator('.sf-date__button').click()
+  await field.locator('[data-day="2026-11-12"]').click()
+  await expect(page.locator('#gallery-date')).toHaveValue('2026-11-12')
+})
+
 test('sheet: the line above the choices and the button name the choice', async ({
   page,
 }) => {

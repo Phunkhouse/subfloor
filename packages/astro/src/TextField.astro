@@ -12,9 +12,8 @@ type FieldProps = ComponentProps<typeof Field>
 export type Props = FieldProps &
   Omit<HTMLAttributes<'input'>, keyof FieldProps | 'type'> & {
     /**
-     * `search` has a clear button. `date` and `time` are the browser's own: it decides their
-     * format, icon and picker, and in WebKit an empty date shows today's in grey. Leave them
-     * enough room.
+     * `search` has a clear button. `time` is the browser's own: it decides its format, icon and
+     * picker. Leave it enough room. For a date, use DateField.
      */
     type?:
       | 'text'
@@ -23,7 +22,6 @@ export type Props = FieldProps &
       | 'tel'
       | 'url'
       | 'search'
-      | 'date'
       | 'time'
       | undefined
     /** Accessible name of a search field's clear button. */

@@ -2,6 +2,7 @@
 
 import {
   Checkbox,
+  DateField,
   Menu,
   MobileNav,
   Modal,
@@ -28,6 +29,7 @@ export function EarlyDemo({ startOpen }: { startOpen: boolean }) {
   const [ticked, setTicked] = useState(false)
   const [query, setQuery] = useState('')
   const [unit, setUnit] = useState('kg')
+  const [day, setDay] = useState('')
   const add = (line: string) => setLog((all) => [...all, line])
 
   return (
@@ -153,6 +155,21 @@ export function EarlyDemo({ startOpen }: { startOpen: boolean }) {
         label="Held by its parent"
         value=""
         onValueChange={(next) => add(`kept ${next}`)}
+      />
+      <DateField
+        id="day"
+        label="Day"
+        value={day}
+        onValueChange={(next) => {
+          add(`day ${next}`)
+          setDay(next)
+        }}
+      />
+      <DateField
+        id="fixed"
+        label="Held by its parent"
+        value="2026-11-30"
+        onValueChange={(next) => add(`fixed ${next}`)}
       />
       <TextArea
         id="note"

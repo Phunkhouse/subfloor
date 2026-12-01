@@ -13,6 +13,7 @@ export default defineConfig({
     'src/Snackbar.tsx',
     'src/Select.tsx',
     'src/TextField.tsx',
+    'src/DateField.tsx',
     'src/TextArea.tsx',
     'src/Checkbox.tsx',
     'src/CheckboxGroup.tsx',

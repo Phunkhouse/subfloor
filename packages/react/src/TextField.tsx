@@ -15,8 +15,8 @@ export interface TextFieldProps
     ValueChangeProps,
     Omit<ComponentPropsWithRef<'input'>, keyof FieldProps | 'type'> {
   /**
-   * `search` has a clear button. `date` and `time` are the browser's own: it decides their format,
-   * icon and picker, and in WebKit an empty date shows today's in grey. Leave them enough room.
+   * `search` has a clear button. `time` is the browser's own: it decides its format, icon and
+   * picker. Leave it enough room. For a date, use DateField.
    */
   type?:
     | 'text'
@@ -25,7 +25,6 @@ export interface TextFieldProps
     | 'tel'
     | 'url'
     | 'search'
-    | 'date'
     | 'time'
     | undefined
   /** Text beside the control, such as a unit. It also describes the control. */
