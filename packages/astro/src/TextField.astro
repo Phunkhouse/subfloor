@@ -11,19 +11,8 @@ type FieldProps = ComponentProps<typeof Field>
 
 export type Props = FieldProps &
   Omit<HTMLAttributes<'input'>, keyof FieldProps | 'type'> & {
-    /**
-     * `search` has a clear button. `time` is the browser's own: it decides its format, icon and
-     * picker. Leave it enough room. For a date, use DateField.
-     */
-    type?:
-      | 'text'
-      | 'email'
-      | 'password'
-      | 'tel'
-      | 'url'
-      | 'search'
-      | 'time'
-      | undefined
+    /** `search` has a clear button. For a date or a time, use DateField or TimeField. */
+    type?: 'text' | 'email' | 'password' | 'tel' | 'url' | 'search' | undefined
     /** Accessible name of a search field's clear button. */
     clearLabel?: string | undefined
   }

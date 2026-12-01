@@ -1,5 +1,5 @@
 import { MobileNav, type DialogCloseReason } from '@subfloor/react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 /**
  * Demo and test target for R-11 with a client-side router: the links change the URL with
@@ -11,6 +11,10 @@ export default function ReactNavDemo() {
   const record = (next: boolean, reason?: DialogCloseReason) =>
     setLog((lines) => [...lines, reason ? `${next} ${reason}` : String(next)])
 
+  // For the tests: React has hydrated everything here. Not by state, which would render it again.
+  const section = useRef<HTMLElement>(null)
+  useEffect(() => section.current?.setAttribute('data-hydrated', ''), [])
+
   const views = [
     { href: '?view=home', label: 'Home', view: 'home' },
     { href: '?view=settings', label: 'Settings', view: 'settings' },
@@ -18,7 +22,7 @@ export default function ReactNavDemo() {
 
   return (
     <>
-      <section className="demo" aria-label="React demo">
+      <section ref={section} className="demo" aria-label="React demo">
         <button
           id="react-open-nav"
           className="primary"

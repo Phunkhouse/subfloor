@@ -1,0 +1,215 @@
+/*
+ * Time field and its lists. Markup: see the playground's Time field page; the script adds the rest.
+ * It also needs field.css, popover.css and dialog.css. Requirements: docs/SPEC.md (R-70 to R-75),
+ * decision 0017.
+ *
+ * Up to the lists, the rules are those of date.css: keep both the same. Each file is whole, so that
+ * a page with one of the fields does not load the other's picker.
+ */
+@layer subfloor {
+  /* The native field and the text field share one cell; a message is below. */
+  .sf-time {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .sf-time__ui {
+    display: contents;
+  }
+
+  .sf-time > .sf-time__native,
+  .sf-time__text,
+  .sf-time__button {
+    grid-area: 1 / 1;
+  }
+
+  .sf-time[data-enhanced] > .sf-time__native {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* More specific than field.css, which may load later. The text never runs under the button. */
+  .sf-time .sf-time__text {
+    padding-inline-end: var(--sf-touch-target);
+  }
+
+  .sf-time .sf-time__error {
+    margin-block-start: var(--sf-field-gap);
+  }
+
+  .sf-time__button {
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    align-self: center;
+    justify-self: end;
+    width: var(--sf-touch-target);
+    height: var(--sf-touch-target);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--sf-radius-control);
+    background: transparent;
+    color: var(--sf-color-muted);
+    cursor: pointer;
+    font: inherit;
+  }
+
+  .sf-time__button:enabled:hover {
+    color: var(--sf-color-text);
+  }
+
+  .sf-time__button:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+
+  .sf-time__button:focus-visible {
+    outline: 2px solid var(--sf-color-focus);
+    outline-offset: -6px;
+  }
+
+  /* Only the lists scroll, not the popover around them. */
+  .sf-time .sf-time__popover {
+    --sf-popover-max-height: none;
+
+    padding: var(--sf-time-lists-padding);
+  }
+
+  .sf-time .sf-time__sheet > .sf-dialog__body {
+    padding: var(--sf-time-lists-padding) var(--sf-space-4) var(--sf-space-4);
+  }
+
+  /* --- The lists. */
+
+  .sf-time-lists {
+    display: grid;
+    gap: var(--sf-space-1);
+    color: var(--sf-color-text);
+  }
+
+  .sf-time-lists__columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sf-space-2);
+  }
+
+  .sf-time-lists__column {
+    min-width: 0;
+  }
+
+  .sf-time-lists__title {
+    height: 2rem;
+    overflow: hidden;
+    color: var(--sf-color-muted);
+    font-size: 0.875rem;
+    line-height: 2rem;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Half an option at the end shows that there are more. */
+  .sf-time-lists__list {
+    position: relative;
+    box-sizing: border-box;
+    max-height: min(
+      var(--sf-time-lists-rows) * var(--sf-time-lists-option-size),
+      50dvh
+    );
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .sf-time-lists__option,
+  .sf-time-lists__action {
+    box-sizing: border-box;
+    min-height: var(--sf-touch-target);
+    margin: 0;
+    padding: 0 var(--sf-space-3);
+    border: var(--sf-border-width) solid transparent;
+    border-radius: var(--sf-radius-control);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+  }
+
+  .sf-time-lists__option {
+    display: block;
+    width: 100%;
+    min-height: var(--sf-time-lists-option-size);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  /* There is always room for Clear, so nothing moves when it comes. */
+  .sf-time-lists__footer:not([hidden]) {
+    display: flex;
+    justify-content: flex-end;
+    min-height: var(--sf-touch-target);
+  }
+
+  .sf-time-lists__action {
+    min-width: var(--sf-touch-target);
+  }
+
+  .sf-time-lists__option:not([aria-disabled='true']):hover,
+  .sf-time-lists__action:hover {
+    background: var(--sf-color-hover);
+  }
+
+  .sf-time-lists__option[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.4;
+    text-decoration: line-through;
+  }
+
+  /* Selected: a filled shape, which no other option has. */
+  .sf-time-lists__option[aria-selected='true'],
+  .sf-time-lists__option[aria-selected='true']:not(
+      [aria-disabled='true']
+    ):hover {
+    background: var(--sf-time-lists-selected-bg);
+    color: var(--sf-time-lists-selected-color);
+    font-weight: var(--sf-title-weight);
+  }
+
+  :is(.sf-time-lists__option, .sf-time-lists__action):focus-visible {
+    outline: 2px solid var(--sf-color-focus);
+    outline-offset: -2px;
+  }
+
+  /* Inside the filled shape, the ring needs its own edge to be seen. */
+  .sf-time-lists__option[aria-selected='true']:focus-visible {
+    box-shadow: inset 0 0 0 4px var(--sf-color-surface);
+  }
+
+  /* Transparent borders are drawn here, and a box around each option would hide the selected one. */
+  @media (forced-colors: active) {
+    .sf-time-lists__option {
+      border-color: Canvas;
+    }
+
+    .sf-time-lists__option[aria-selected='true'],
+    .sf-time-lists__option[aria-selected='true']:not(
+        [aria-disabled='true']
+      ):hover {
+      background: Highlight;
+      border-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    .sf-time-lists__option:not([aria-disabled='true']):hover {
+      border-color: Highlight;
+    }
+
+    .sf-time__button:disabled,
+    .sf-time-lists__option[aria-disabled='true'] {
+      color: GrayText;
+      opacity: 1;
+    }
+  }
+}

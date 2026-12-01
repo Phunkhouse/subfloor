@@ -1,7 +1,7 @@
 # 0015. The kit's own calendar over a native date field
 
 Date: 2026-11-30  
-Status: accepted (scope approved by the owner, 2026-11-30; SUB-31). It replaces "date and time stay native" of [0014](0014-clear-button-and-early-field-values.md) for dates; times follow with SUB-32.
+Status: accepted (scope approved by the owner, 2026-11-30; SUB-31). It replaces "date and time stay native" of [0014](0014-clear-button-and-early-field-values.md) for dates; times follow in [0017](0017-own-time-lists-over-a-native-time-field.md), which also moved the code that both share to `picker-field.ts`.
 
 ## Context
 

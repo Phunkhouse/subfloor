@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Search, date and time, suffix, hidden labels and early values: requirements R-59 to R-63 in
+// Search, suffix, hidden labels and early values: requirements R-59 to R-63 in
 // docs/SPEC.md (no-JS in no-js.spec.ts).
 
 /**
@@ -110,7 +110,7 @@ test('R-59: a value that the browser shows differently is not taken for a change
 }) => {
   await load(page)
   // They do differ, or this proves nothing.
-  await expect(page.locator('#react-odd-time')).toHaveValue('')
+  await expect(page.locator('#react-odd-lines')).toHaveValue('threefour')
   await expect(page.locator('#react-odd-text')).toHaveValue('onetwo')
   await expect(page.locator('#react-odd-area')).toHaveValue('one\ntwo')
   expect(
@@ -126,14 +126,14 @@ test('R-59: a real early change to such a field is still reported', async ({
   page,
 }) => {
   const hydrate = await holdReact(page)
-  await enter(page, 'react-odd-time', '09:15')
+  await enter(page, 'react-odd-lines', 'five')
   await enter(page, 'react-odd-select', 'c')
   await hydrate()
   await expect(page.locator('#react-fields-log')).toHaveText(
-    'odd-time 09:15, odd-select c',
+    'odd-lines five, odd-select c',
   )
   // Their parents keep their own value, so each shows what that gives.
-  await expect(page.locator('#react-odd-time')).toHaveValue('')
+  await expect(page.locator('#react-odd-lines')).toHaveValue('threefour')
   expect(
     await page
       .locator('#react-odd-select')
@@ -318,7 +318,7 @@ test('R-60: the clear button shows only with text that can be changed', async ({
   for (const id of ['search-disabled', 'search-readonly'])
     await expect(clearOf(page, id)).toBeHidden()
   // No other field has one.
-  await expect(page.locator('#time + .sf-field__clear')).toHaveCount(0)
+  await expect(page.locator('#short + .sf-field__clear')).toHaveCount(0)
 })
 
 test('R-60: it clears the field, sends input and change, and gives focus back', async ({
@@ -484,37 +484,6 @@ for (const media of [
   })
 }
 
-test('R-61: a time is native, as tall as other fields, with the text at the start', async ({
-  page,
-}) => {
-  await load(page)
-  const height = (await size(page.locator('#name'))).height
-  expect(height).toBe(44)
-  for (const [id, type] of [
-    ['time', 'time'],
-    ['narrow-time', 'time'],
-    ['react-odd-time', 'time'],
-  ] as const) {
-    const field = page.locator(`#${id}`)
-    await expect(field).toHaveAttribute('type', type)
-    expect((await size(field)).height, id).toBe(height)
-    // iOS needs these three to keep the field inside its place, with its text at the start.
-    expect(await style(field, 'appearance'), id).toBe('none')
-    expect(await style(field, 'max-width'), id).toBe('100%')
-    expect(await style(field, 'text-align'), id).toBe('start')
-  }
-  expect((await size(page.locator('#narrow-time'))).width).toBe(160)
-  await page.locator('#time').fill('09:15')
-  await expect(page.locator('#time')).toHaveValue('09:15')
-})
-
-test('R-61: they still grow with larger text', async ({ page }) => {
-  await load(page)
-  await page.addStyleTag({ content: ':root { --sf-field-font-size: 40px }' })
-  for (const id of ['time'])
-    expect((await size(page.locator(`#${id}`))).height, id).toBeGreaterThan(50)
-})
-
 test('R-62: a suffix describes the field, after its hint and before its error', async ({
   page,
 }) => {
@@ -597,7 +566,7 @@ test('R-63: a hidden label takes no room, and is still the name', async ({
     expect(await style(field, 'position'), id).toBe('relative')
   }
   expect(
-    (await size(page.locator('label[for="time"]'))).height,
+    (await size(page.locator('label[for="short"]'))).height,
   ).toBeGreaterThan(15)
 })
 

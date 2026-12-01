@@ -46,6 +46,14 @@ export {
   type DateFieldController,
   type DateFieldLabels,
 } from './date-field'
+export {
+  createTimeField,
+  initTimeFields,
+  destroyTimeFields,
+  TIME_FIELD_LABELS,
+  type TimeFieldController,
+  type TimeFieldLabels,
+} from './time-field'
 export { initClearButtons } from './clear-button'
 export { initChoices, setIndeterminate } from './choice'
 export { initButtons, setButtonBusy, BUSY_ON_SUBMIT_TIMEOUT } from './button'

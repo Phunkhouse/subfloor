@@ -13,6 +13,7 @@ import {
   Switch,
   TextArea,
   TextField,
+  TimeField,
 } from '@subfloor/react'
 import { useState } from 'react'
 
@@ -30,6 +31,7 @@ export function EarlyDemo({ startOpen }: { startOpen: boolean }) {
   const [query, setQuery] = useState('')
   const [unit, setUnit] = useState('kg')
   const [day, setDay] = useState('')
+  const [time, setTime] = useState('')
   const add = (line: string) => setLog((all) => [...all, line])
 
   return (
@@ -170,6 +172,21 @@ export function EarlyDemo({ startOpen }: { startOpen: boolean }) {
         label="Held by its parent"
         value="2026-11-30"
         onValueChange={(next) => add(`fixed ${next}`)}
+      />
+      <TimeField
+        id="time"
+        label="Time"
+        value={time}
+        onValueChange={(next) => {
+          add(`time ${next}`)
+          setTime(next)
+        }}
+      />
+      <TimeField
+        id="held-time"
+        label="Held by its parent"
+        value="14:30"
+        onValueChange={(next) => add(`held-time ${next}`)}
       />
       <TextArea
         id="note"

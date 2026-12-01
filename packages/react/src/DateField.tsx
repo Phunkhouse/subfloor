@@ -4,14 +4,11 @@
 import '@subfloor/core/styles/popover.css'
 import '@subfloor/core/styles/dialog.css'
 import '@subfloor/core/styles/date.css'
-import {
-  createDateField,
-  type DateFieldController,
-  type DateFieldLabels,
-} from '@subfloor/core'
-import { useLayoutEffect, useRef, type ComponentPropsWithRef } from 'react'
+import { createDateField, type DateFieldLabels } from '@subfloor/core'
+import type { ComponentPropsWithRef } from 'react'
 import { Field, type FieldProps } from './Field'
 import { useFieldValue, type ValueChangeProps } from './useFieldValue'
+import { usePickerField } from './usePickerField'
 
 export interface DateFieldProps
   extends
@@ -58,9 +55,6 @@ export function DateField({
   onValueChange,
   ...input
 }: DateFieldProps) {
-  const root = useRef<HTMLDivElement>(null)
-  const controller = useRef<DateFieldController | undefined>(undefined)
-  const mounted = useRef(false)
   const changes = useFieldValue<HTMLInputElement>({
     ref: input.ref,
     value: input.value,
@@ -69,24 +63,8 @@ export function DateField({
     onValueChange,
   })
 
-  useLayoutEffect(() => {
-    if (!root.current) return
-    mounted.current = true
-    const created = createDateField(root.current)
-    controller.current = created
-    // A parent may give its value back instead of an early one, in the hook's microtask above.
-    queueMicrotask(() => created?.sync())
-    return () => {
-      mounted.current = false
-      // Strict Mode cleans up and sets up again at once: destroy only if it stays unmounted.
-      queueMicrotask(() => {
-        if (!mounted.current) created?.destroy()
-      })
-    }
-  }, [])
-  // After every render: React sets a value without an event. React 19.3 also sets the field's
-  // `name` and `type` again each time, which the core notices, but that is not to rely on.
-  useLayoutEffect(() => controller.current?.sync())
+  // After `useFieldValue`: effects run in the order of the hooks.
+  const root = usePickerField(createDateField)
 
   return (
     <Field

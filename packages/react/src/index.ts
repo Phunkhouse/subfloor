@@ -18,6 +18,7 @@ export { Menu, type MenuProps, type MenuItem, type MenuLinkProps } from './Menu'
 export { Snackbar, type SnackbarProps } from './Snackbar'
 export { Select, type SelectProps, type SelectOption } from './Select'
 export { DateField, type DateFieldProps } from './DateField'
+export { TimeField, type TimeFieldProps } from './TimeField'
 export { TextField, type TextFieldProps } from './TextField'
 export { TextArea, type TextAreaProps } from './TextArea'
 export { Checkbox, type CheckboxProps } from './Checkbox'
@@ -53,4 +54,5 @@ export type {
   SnackbarCloseReason,
   SnackbarTone,
   SnackbarAction,
+  TimeFieldLabels,
 } from '@subfloor/core'

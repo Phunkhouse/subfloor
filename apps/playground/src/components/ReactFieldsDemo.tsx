@@ -129,11 +129,10 @@ export default function ReactFieldsDemo() {
 
       {/* What these show at first differs from their value. No one changed them. */}
       <TextField
-        id="react-odd-time"
-        type="time"
-        label="Not a time"
-        value="soon"
-        onValueChange={(next) => add(`odd-time ${next}`)}
+        id="react-odd-lines"
+        label="Another two lines in one"
+        value={'three\nfour'}
+        onValueChange={(next) => add(`odd-lines ${next}`)}
       />
       <TextField
         id="react-odd-text"

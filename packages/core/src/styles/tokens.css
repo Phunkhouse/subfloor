@@ -110,6 +110,13 @@
     --sf-calendar-selected-bg: var(--sf-button-primary-bg);
     --sf-calendar-selected-color: var(--sf-button-primary-color);
 
+    /* Time field. The lists show this many rows before they scroll. */
+    --sf-time-lists-option-size: var(--sf-touch-target);
+    --sf-time-lists-rows: 5.5;
+    --sf-time-lists-padding: 6px;
+    --sf-time-lists-selected-bg: var(--sf-button-primary-bg);
+    --sf-time-lists-selected-color: var(--sf-button-primary-color);
+
     /* Fixed bars: set these to the heights of your fixed header and bottom bar, so Tab and
        in-page links keep focused controls and targets clear of them (R-15). */
     --sf-fixed-top: 0px;
