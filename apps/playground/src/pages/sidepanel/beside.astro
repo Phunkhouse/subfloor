@@ -48,6 +48,39 @@ const orders = ['Order 1', 'Order 2', 'Order 3']
       placement="bottom"
       inlineAt="(min-width: 768px)"
     >
+      <Fragment slot="header-actions">
+        <span id="item-position">1 of 3</span>
+        <button
+          type="button"
+          class="sf-dialog__action"
+          id="item-prev"
+          aria-label="Previous order"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="m15 6-6 6 6 6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            ></path>
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="sf-dialog__action"
+          id="item-next"
+          aria-label="Next order"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="m9 6 6 6-6 6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            ></path>
+          </svg>
+        </button>
+      </Fragment>
       <p id="item-shown">No order</p>
       <label>
         Note <input id="item-note" />
@@ -68,12 +101,26 @@ const orders = ['Order 1', 'Order 2', 'Order 3']
 </Docs>
 
 <script>
-  // The app's part: which order the panel shows.
-  for (const button of document.querySelectorAll<HTMLElement>('[data-item]'))
-    button.addEventListener('click', () => {
-      const shown = document.getElementById('item-shown')
-      if (shown) shown.textContent = button.dataset.item ?? ''
-    })
+  // The app's part: which order the panel shows, and the header's previous and next (R-94).
+  const items = [...document.querySelectorAll<HTMLElement>('[data-item]')]
+  const show = (index: number) => {
+    const at = Math.max(0, Math.min(items.length - 1, index))
+    const shown = document.getElementById('item-shown')
+    const position = document.getElementById('item-position')
+    if (shown) shown.textContent = items[at]?.dataset.item ?? ''
+    if (position) position.textContent = `${at + 1} of ${items.length}`
+    current = at
+  }
+  let current = 0
+  items.forEach((button, index) =>
+    button.addEventListener('click', () => show(index)),
+  )
+  document
+    .getElementById('item-prev')
+    ?.addEventListener('click', () => show(current - 1))
+  document
+    .getElementById('item-next')
+    ?.addEventListener('click', () => show(current + 1))
   const count = document.getElementById('list-count')
   const value = document.getElementById('list-count-value')
   count?.addEventListener('click', () => {

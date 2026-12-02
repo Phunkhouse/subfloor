@@ -905,3 +905,30 @@ test.describe('without JavaScript', () => {
     ).toEqual([true, 'none'])
   })
 })
+
+test('R-96: a touch that starts on a header action never moves the sheet; the title still swipes', async ({
+  page,
+}) => {
+  // The order panel of SUB-46/47 is a sheet below 768px, with ‹ › in its header.
+  await page.setViewportSize({ width: 390, height: 800 })
+  await load(page, '/sidepanel/beside/')
+  const dialog = await open(page, 'item-panel', '#order-2')
+  const top = await topOf(dialog)
+
+  const start = await middle(dialog.locator('#item-next'))
+  const finger = await touch(page, start)
+  await finger.move({ x: start.x, y: start.y + 60 })
+  expect(await topOf(dialog)).toBeCloseTo(top, 0)
+  await finger.move({ x: start.x, y: start.y + 200 })
+  await hold(page)
+  await finger.up()
+  await expectBack(dialog, top)
+
+  const title = await middle(header(dialog).locator('.sf-dialog__title'))
+  const swipe = await touch(page, title)
+  await swipe.move({ x: title.x, y: title.y + 200 })
+  await hold(page)
+  await swipe.up()
+  await expect(dialog).toHaveAttribute('data-state', 'closed')
+  expect(await changes(page)).toEqual(['true', 'false swipe'])
+})

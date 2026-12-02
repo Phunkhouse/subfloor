@@ -111,6 +111,7 @@ const isGroup = (item: MobileNavItem): item is MobileNavGroup => 'links' in item
     <slot />
   </nav>
   <slot name="footer" slot="footer" />
+  <slot name="header-actions" slot="header-actions" />
 </Dialog>
 
 <script>

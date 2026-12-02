@@ -22,9 +22,12 @@ const FLICK_DISTANCE = 24
 const FLICK_SPEED = 0.5
 const FLICK_TIME = 100
 
-/** Controls in a header that use the finger's movement themselves. */
+/**
+ * Where no swipe starts: controls in a header that use the finger's movement themselves, and the
+ * header's actions, where a press is always a press (R-96).
+ */
 const OWN_GESTURE =
-  'input, select, textarea, [contenteditable]:not([contenteditable="false"])'
+  'input, select, textarea, [contenteditable]:not([contenteditable="false"]), .sf-dialog__actions'
 
 export interface SheetSwipe {
   /** Lets go of the sheet, which then moves by its own transition from where it is. */

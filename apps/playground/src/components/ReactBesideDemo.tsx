@@ -53,6 +53,30 @@ export default function ReactBesideDemo() {
         placement="bottom"
         inlineAt="(min-width: 768px)"
         open={chosen !== null}
+        headerActions={
+          chosen && (
+            <>
+              <span id="react-position">
+                {orders.indexOf(chosen) + 1} of {orders.length}
+              </span>
+              <button
+                type="button"
+                className="sf-dialog__action"
+                id="react-next"
+                aria-label="Next order"
+                onClick={() =>
+                  setChosen(
+                    orders[
+                      Math.min(orders.length - 1, orders.indexOf(chosen) + 1)
+                    ],
+                  )
+                }
+              >
+                ›
+              </button>
+            </>
+          )
+        }
         onOpenChange={(next, reason) => {
           record(next, reason)
           if (!next) setChosen(null)
