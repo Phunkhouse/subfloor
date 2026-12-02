@@ -81,7 +81,10 @@ for (const id of ['actions-menu', 'react-menu']) {
     await expect(menu).toHaveAttribute('data-state', 'open')
     await expect(menu.getByRole('menuitem').first()).toBeFocused()
     expect(await scrolled(page)).toBe(at)
-    await menu.getByRole('menuitem').first().click()
+    // By the mouse at its place: a locator's click first scrolls the item into view itself, and
+    // that scroll honours the padding too, so it would move the page, not the menu.
+    const box = (await menu.getByRole('menuitem').first().boundingBox())!
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
     await expect(menu).toBeHidden()
     expect(await scrolled(page)).toBe(at)
   })
