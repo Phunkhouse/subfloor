@@ -197,16 +197,15 @@ test('the logo is the favicon', async ({ page, request }) => {
 })
 
 /** Loads the page with the visitor's text size: 16px, or larger. */
-/** Serves the page with this text size. */
-async function withText(page: Page, path: string, text: number) {
+/** Serves the page with this text size, and any `before` markup in front of the home page's lead. */
+async function withText(page: Page, path: string, text: number, before = '') {
   await page.route(
     (url) => url.pathname === path.split('#')[0],
     async (route) => {
       const response = await route.fetch()
-      const body = (await response.text()).replace(
-        '<html',
-        `<html style="font-size: ${text}px"`,
-      )
+      const body = (await response.text())
+        .replace('<html', `<html style="font-size: ${text}px"`)
+        .replace('<p class="lead"', `${before}<p class="lead"`)
       await route.fulfill({ response, body })
     },
   )
@@ -319,11 +318,15 @@ test.describe('a font that arrives after the browser scrolled to a target', () =
         await new Promise((resolve) => requestAnimationFrame(resolve))
     })
 
+  // Text above the target that the web font is sure to wrap again: the page's own copy may wrap
+  // the same in both fonts (it did after the home page's title changed).
+  const filler = `<p>${'Subfloor keeps the page still behind a modal, gives focus back to the button that opened it, and lets your own styles win without important. '.repeat(8)}</p>`
+
   /** Opens the page with its fonts held back, scrolled to the target by the browser. */
   async function loadHeld(page: Page, link: 'in the address' | 'followed') {
     await page.setViewportSize({ width: 390, height: 800 })
     const release = await holdFonts(page)
-    await withText(page, '/#gallery-title', 24)
+    await withText(page, '/#gallery-title', 24, filler)
     // Not the load event: it waits for the fonts.
     const path = link === 'followed' ? '/' : '/#gallery-title'
     await page.goto(path, { waitUntil: 'domcontentloaded' })
