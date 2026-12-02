@@ -1,14 +1,21 @@
 # Rules for projects that use Subfloor
 
-Paste this section into a project's `AGENTS.md` (or `CLAUDE.md`).
+These rules come with `@subfloor/core` and match the version installed beside them: `node_modules/@subfloor/core/consumer-rules.md`. Versions before 0.3.1 do not have this file.
 
----
+Point to them from the project's `AGENTS.md` (or `CLAUDE.md`) instead of copying them, so they cannot fall behind the installed version:
 
+```markdown
 ## UI foundation: Subfloor
+
+- Before building or changing UI, read `node_modules/@subfloor/core/consumer-rules.md`, the rules for the installed Subfloor version, and follow them.
+```
+
+## Rules
 
 - Overlays, menus, form fields, segmented controls and buttons come from Subfloor (`@subfloor/core` with `@subfloor/react` or `@subfloor/astro`): Modal, Sidepanel, Sheet, Mobile nav, Popover, Menu, Snackbar, Select, TextField, TextArea, DateField, TimeField, Checkbox, CheckboxGroup, RadioGroup, Switch, Segmented, SegmentedLinks, Button and ButtonLink today. Never hand-roll a modal, sidepanel, sheet, phone menu, dropdown, snackbar, or a label with its hint and error, never hand-roll a segmented control or a row of link tabs (a choice in place is Segmented; a choice with its own address is SegmentedLinks, without tab roles), never style a bare `<select>` or draw your own caret (use Select, or `caret` on Popover and Menu), never draw your own checkbox, radio button or switch or leave the browser's look on one, and never add a scroll lock, focus trap or `inert` handling of your own.
 - Import `@subfloor/core/base.css` once (root layout or global stylesheet). The React and Astro components bring their own styles; do not also import `components.css` unless you use the plain-script API (`showSnackbar`, `createDialog`) without them.
-- Customise with `--sf-*` tokens, the `sf-*__*` part classes and `data-*` attributes, in your own CSS. Subfloor's CSS is in `@layer subfloor`, so your CSS wins without `!important`. Keep global element rules (`button { … }`, `input { … }`, `label { … }`) scoped, or they restyle the kit's parts too.
+- Customise with `--sf-*` tokens, the `sf-*__*` part classes and `data-*` attributes, in your own CSS. Subfloor's CSS is in `@layer subfloor`, so your CSS wins without `!important`. Keep global element rules (`a { … }`, `button { … }`, `input { … }`, `label { … }`) scoped, or they restyle the kit's parts too.
+- A global reset outside a layer beats the kit as well. The `globals.css` that `create-next-app` writes has `* { padding: 0; margin: 0 }` and `a { color: inherit; text-decoration: none }`: they take the padding off buttons, move an open dialog to the top-left corner and change a `ButtonLink`'s colour. Keep only `box-sizing` from such a reset, or put it in a layer that is named before Subfloor's in the first CSS the page loads (`@layer reset, subfloor;`). A layer first named after `base.css` beats the kit too. Tailwind's preflight is fine when `tailwind.css` is imported before Tailwind.
 - Buttons: an action is `Button`, a link that looks like one is `ButtonLink`. While an action runs, set `busy` (React) or call `setButtonBusy()`, never `disabled`, which drops focus; say what is happening with `busyLabel`. Use `busyOnSubmit` (Astro, plain HTML) only for a form the browser sends, not one your script handles. Nothing is blocked without JavaScript, so the server must still handle duplicates safely.
 - A Sheet (`placement="bottom"`) closes when swiped down by its header on touch devices. Do not add a drag handle or swipe code of your own. Turn it off for one sheet with `swipeToClose={false}` (plain HTML: `data-swipe="off"`), for example where closing by accident would lose work; × and Escape still close it.
 - Fields: in React, use `onValueChange` for a controlled `TextField`, `TextArea` or `Select`: `onChange` misses what was entered before React hydrates, and it is then lost. Search is `type="search"`: it has a clear button, so do not add one or hide the browser's yourself. A date is `DateField` and a time is `TimeField` (from `0.2.0`, which removes `type="time"`), never a bare date or time field or a picker of your own. Keep their values as text (`2026-11-30`, `14:30`), never a `Date`. `minuteStep` is the step of the time list; any minute can be typed. Choosing an hour and a minute are two changes, so do not save or close anything on the first. Set `lang` on the page, and translate their words with `labels`. A script that sets a value in plain HTML or Astro calls `sync()`. Check the day or time on the server too. A unit is `suffix`, a field for a few characters is `short`. Use `hideLabel` only where the purpose is clear without the label; a placeholder does not replace one.
@@ -50,5 +57,4 @@ A modal, sheet, side panel or phone menu takes over the page while open, so chec
 - Patch: fixes only. Minor: new components, options, tokens or events; existing ones keep working. Major: something public removed or renamed; follow the migration notes in the package's `CHANGELOG.md`. **Before 1.0, such a change comes in a new minor version** (0.1 to 0.2), and a `^0.1.0` range does not take it by itself. Read the changelog before every new minor version.
 - Read the changelog for behaviour changes your own tests may notice (timing, focus), new peer dependencies, and CSS notes.
 - Ejected components do not update, and they use their own copy of the CSS; re-eject or port the fix by hand.
-- When Subfloor adds a component, refresh this rules section from Subfloor's `docs/consumer-rules.md`.
-
+- This file is updated with the package, so an upgrade brings its rules too. Read it again after every new minor version. A project that pasted an older copy into its `AGENTS.md` replaces it with the pointer at the top of this file.

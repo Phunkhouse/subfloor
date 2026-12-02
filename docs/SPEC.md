@@ -15,7 +15,7 @@ Users: the owner and the agents working in the owner's projects. Public on npm u
 - Monorepo: `@subfloor/core` (tokens, CSS, behaviour), `@subfloor/react`, `@subfloor/astro`, the playground (docs, demos, test target), Changesets, an `eject` command.
 - Tokens; **Modal** and **Sidepanel/Sheet** with core, React and Astro adapters and a playground page each.
 - Playwright on Chromium and WebKit, desktop and phone, proving R-01 to R-10 (R-11 to R-15 in Phase 2, R-16 to R-21 in Phase 3, R-22 to R-27 in Phase 4, R-28 to R-34 in Phase 5, R-35 to R-40 in Phase 6, R-41 for the colours, R-42 to R-47 for buttons, R-48 for web fonts that arrive late, R-49 to R-52 for swiping a sheet down, R-53 to R-58 for checkboxes, radio buttons and switches, R-59 to R-63 for more of the text fields, R-64 to R-69 for the date field, R-70 to R-75 for the time field). Desktop Firefox added 2026-11-27 (SUB-14).
-- `AGENTS.md` / `CLAUDE.md`, and a rules snippet for consuming projects ([consumer-rules.md](consumer-rules.md)).
+- `AGENTS.md` / `CLAUDE.md`, and a rules snippet for consuming projects ([consumer-rules.md](../packages/core/consumer-rules.md), in the `@subfloor/core` package).
 
 **Confirmed** (owner, 2026-11-27; plan approved the same day).
 
@@ -253,7 +253,7 @@ No data is stored and nothing runs on a server. The packages run in the consumin
 - The `navigate` close cannot tell a full page load from a client-side route before the URL changes. A router that changes the URL after the closing transition (slow data loading) gets the old offset back and then has to scroll to the top itself; Next.js is expected to (O-07).
 - Playwright WebKit is not iOS Safari. The phone tests prove the body is pinned (the page cannot move even by script) and the offset is restored, which is what stops iOS touch scrolling, but no test drives a real finger in iOS Safari. Mobile Chromium runs a real touch scroll gesture. The manual phone check is in [design/README.md](design/README.md#manual-check-on-a-phone).
 - On macOS, WebKit keeps overlay scrollbars even when styled, so R-02 is skipped there and proven in Chromium (and in WebKit on Linux CI if it shows classic scrollbars).
-- Global element styles in a project (`button { … }`) override the kit's parts, because unlayered CSS beats `@layer subfloor`. That is intended (R-09) but surprising; [consumer-rules.md](consumer-rules.md) says to scope them.
+- Global element styles in a project (`button { … }`) override the kit's parts, because unlayered CSS beats `@layer subfloor`. That is intended (R-09) but surprising; [consumer-rules.md](../packages/core/consumer-rules.md) says to scope them, and to keep a reset such as `* { padding: 0; margin: 0 }` out of the way.
 - The playground imports the packages' `dist/`, so `pnpm typecheck` and `pnpm test:e2e` build first.
 
 ## Planning and open questions

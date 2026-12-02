@@ -6,10 +6,12 @@ Updated: 2026-12-02 by Claude (agent)
 
 ## Goal
 
-The select's own list on phones too (decision 0019, R-30; scope approved by the owner, 2026-12-02, no Vikunja task). Wherever the browser supports `appearance: base-select`, phones open the kit's list as a popover instead of their own picker. `0.3.0` was released on 2026-12-01.
+Ship the rules for consuming projects in `@subfloor/core` (asked for by the owner, 2026-12-02, no Vikunja task), so a project reads `node_modules/@subfloor/core/consumer-rules.md` for its installed version instead of pasting them from `main`. The starter pack's Subfloor recipe will point to that file. Branch `feat/ship-consumer-rules`, from `main` at `c40fe0e`, with a patch changeset.
 
 ## State
 
+- On this branch: `docs/consumer-rules.md` moved to `packages/core/consumer-rules.md` and is in the package's `files`; it now opens with the pointer to paste into a project's `AGENTS.md`. New rule: an unlayered global reset (the one `create-next-app` writes) beats the kit. Measured in Chromium with `0.3.0`'s published CSS: `* { padding: 0; margin: 0 }` takes a button's padding from `8px 16px` to `0` and a modal's margins to `0`, `a { color: inherit }` changes a `ButtonLink`'s colour, and a layer first named after the kit's does not help. `pnpm test:install` now fails when the packed core lacks the file.
+- The select's list on phones (#49) is merged; its patch changeset waits for the next release.
 - `0.3.0` is on npm and `latest` for all three packages, from `70df272`, with provenance and tags. What was checked is in the [runbook](runbook.md#release). Installing it from npm has not been checked.
 - It is `0.3.0` and not `0.2.1` (the owner's choice, 2026-12-01): removing the classes `sf-date__place` and `sf-time__place` is a breaking change by `AGENTS.md`, and before 1.0 that is a minor version.
 - SUB-33 and SUB-36 are Done ([the PR](https://github.com/Phunkhouse/subfloor/pull/46)). After the merge the owner reported "tested" (devices and versions not recorded).
@@ -19,8 +21,9 @@ The select's own list on phones too (decision 0019, R-30; scope approved by the 
 
 ## Next step
 
-1. The owner reviews and merges the select PR (branch `feat/select-list-on-phones`, a patch changeset), then opens a select on an iPhone: Playwright's WebKit is not iOS Safari.
-2. Runbook step 7: install the new version in one consuming project and run its checks. It is not planned yet.
+1. The owner reviews and merges this PR. The next release (`0.3.1` with the two patch changesets) is the first with the file; the rules say so.
+2. The owner opens a select on an iPhone (#49): Playwright's WebKit is not iOS Safari.
+3. Runbook step 7: install the new version in one consuming project and run its checks. It is not planned yet.
 
 The owner starts using Subfloor in Job Assistant, in that project (reminder SUB-34, 2026-12-02 09:00), with `0.1.0`. Moving it to a later version needs a scope of its own.
 
@@ -35,6 +38,8 @@ The owner starts using Subfloor in Job Assistant, in that project (reminder SUB-
 - Not known: whether npm allows a rejected version to be staged again. Also not tried: `tag` waiting for a package that is not public yet, and running it again on GitHub.
 
 ## Last verified
+
+On branch `feat/ship-consumer-rules` before its commit (from `c40fe0e`), 2026-12-02, macOS: Prettier on the changed files, ESLint on `check-install.mjs`, and `npm pack --dry-run` in `packages/core` lists `consumer-rules.md`. Not run (the owner is asked before local test runs): `pnpm verify`, `pnpm test:install` (CI runs it only in `release.yml`) and the browser suites; this PR changes no code that they test.
 
 On branch `feat/select-list-on-phones`, 2026-12-02 on macOS: `pnpm verify` passed (86 unit tests) before the R-29 test was changed; after that, `form-fields.spec.ts` on all five projects had 98 passed and 2 skipped (one is R-30 in Firefox, which has no `base-select`), and Prettier and `astro check` passed. The same tree was committed as `0822676`. The R-29 test now hides the long value instead of shortening it, after it failed on mobile Chromium, where a shorter value unwraps the box. The Next.js check and the full browser suite were left to CI.
 

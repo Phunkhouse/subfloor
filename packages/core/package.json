@@ -33,6 +33,7 @@
     "dist",
     "src",
     "bin",
+    "consumer-rules.md",
     "CHANGELOG.md"
   ],
   "engines": {
