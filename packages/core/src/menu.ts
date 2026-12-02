@@ -61,10 +61,23 @@ export function createMenu(element: HTMLElement): MenuController {
     [...element.querySelectorAll<HTMLElement>(ITEM)].filter(
       (item) => item.getAttribute('aria-disabled') !== 'true',
     )
+  // Focus without the browser's own scroll, which also moves the page: where an item is inside the
+  // root's `scroll-padding` (a fixed bar), Chromium scrolled the page, and the menu with it (R-84).
+  // Only the menu scrolls, to show the item.
+  const reveal = (item: HTMLElement) => {
+    const box = item.getBoundingClientRect()
+    const top = element.getBoundingClientRect().top + element.clientTop
+    const bottom = top + element.clientHeight
+    if (box.top < top) element.scrollTop -= top - box.top
+    else if (box.bottom > bottom) element.scrollTop += box.bottom - bottom
+  }
   const focusAt = (index: number) => {
     const list = items()
     if (list.length === 0) return
-    list[(index + list.length) % list.length]?.focus()
+    const item = list[(index + list.length) % list.length]
+    if (!item) return
+    item.focus({ preventScroll: true })
+    reveal(item)
   }
   const currentIndex = () =>
     items().findIndex((item) => item === document.activeElement)

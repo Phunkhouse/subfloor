@@ -6,7 +6,7 @@ Updated: 2026-12-02 by Claude (agent)
 
 ## Goal
 
-`0.4.0` is released (2026-12-02). The owner picks what comes next; nothing is in progress.
+SUB-37 (plan approved by the owner, 2026-12-02; branch `fix/menu-focus-scroll`): a menu must not scroll the page as it focuses its items under a fixed bar's `scroll-padding` (R-84). `0.4.0` is released.
 
 ## State
 
@@ -15,12 +15,12 @@ Updated: 2026-12-02 by Claude (agent)
 - Santana can now move its confirm step onto `Modal` (SAN-38); that work is Santana's.
 - How popovers are placed and opened, with the measurements and limits: decision 0018.
 - DateField's arrows, Switch and possibly Segmented (its built CSS was not checked) still use `:dir()`, which Next.js's CSS build replaces with a list of languages. In Next.js they can be wrong in a right-to-left part of a page in another language. Saved as SUB-38 (Backlog).
-- Found, not fixed (SUB-37, Backlog): as a menu opens near the top of the screen and focuses its first item, Chromium and WebKit scroll the page where `scroll-padding` is set (fixed bars). A theme menu in a sticky bar shows it.
+- SUB-37, fixed on this branch, checks after the fix not run yet: the cause, confirmed by the new tests on unfixed `0.4.0` code, is `menu.ts` focusing items with a plain `focus()`; with the button in a fixed bar under a 200px `scroll-padding`, Chromium (desktop and phone) scrolled the page by 31px as the menu opened; Firefox and WebKit did not. The existing scrolled-page test, now with the site's own padding, failed the same way in Chromium. Items are now focused with `preventScroll`, and the menu scrolls itself. A popover's Escape and a date field's calendar kept the page already, so they are unchanged. Tests: `focus-scroll.spec.ts`; SPEC R-84; a patch changeset.
 
 ## Next step
 
-1. Runbook step 7: install `0.4.0` in one consuming project and run its checks. Santana's pilot (SAN-38) is the first candidate, then Job Assistant (SUB-34). pnpm waits a day before it uses a new version by default (runbook step 7).
-2. The owner picks the next work from the Backlog (for example SUB-37, SUB-38, SUB-7, SUB-26).
+1. Run the checks on the fix (asked first), then the PR for SUB-37 and the owner's review.
+2. Runbook step 7: install `0.4.0` in one consuming project and run its checks. Santana's pilot (SAN-38) is the first candidate, then Job Assistant (SUB-34).
 
 ## Blockers and open questions
 
@@ -34,4 +34,6 @@ Updated: 2026-12-02 by Claude (agent)
 
 ## Last verified
 
-`0.4.0` on `9850e88`, 2026-12-02: every job of its release run passed (CI, all browsers, Next.js, the install check, staging and tags); `npm view` shows `0.4.0` as `latest` for `@subfloor/core`, `@subfloor/react` and `@subfloor/astro`; the three tags are on GitHub and point at `9850e88`. No local checks were run for this STATUS update.
+On branch `fix/menu-focus-scroll` at `fc20c61` (the tests only, the code as in `0.4.0`), 2026-12-02, macOS, port 4392: `focus-scroll.spec.ts` with the button in a fixed bar failed in Chromium and mobile Chromium (menus: the page moved 1500 → 1469) and passed in Firefox and WebKit; the date field's check failed on phones only because it read the scroll position while the sheet's scroll lock held the page (the test now compares after closing). With the in-flow button of the first version of the test, `popover.spec.ts`'s scrolled-page test also failed in Chromium (the panel no longer fitted after the page moved). No run yet with the fix.
+
+Before that: `0.4.0` released from `9850e88`, every job of its release run passed.

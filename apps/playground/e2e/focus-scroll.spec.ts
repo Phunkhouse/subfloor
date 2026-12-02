@@ -7,19 +7,20 @@ import { expect, test, type Page } from '@playwright/test'
 const PADDING = 200
 
 /**
- * Makes the page long, sets a top `scroll-padding` that covers the button, scrolls until the
- * button's top is at `y`, and returns the page's scroll position.
+ * Makes the page long and scrolls it, sets a top `scroll-padding` as a page with a fixed bar does,
+ * and puts `part` in that bar: fixed, its top at `y`. Returns the page's scroll position.
  */
-const pin = (page: Page, trigger: string, y = 120) =>
+const pin = (page: Page, part: string, y = 120) =>
   page.evaluate(
-    ([trigger, y, padding]) => {
+    ([part, y, padding]) => {
       document.body.style.paddingBlock = '1500px'
       document.documentElement.style.scrollPaddingTop = `${padding}px`
-      const el = document.querySelector(trigger)!
-      scrollBy({ top: el.getBoundingClientRect().top - y, behavior: 'instant' })
+      scrollTo({ top: 1500, behavior: 'instant' })
+      const el = document.querySelector<HTMLElement>(part)!
+      el.style.cssText += `; position: fixed; top: ${y}px; left: 16px; z-index: 10; max-width: 300px`
       return scrollY
     },
-    [trigger, y, PADDING] as const,
+    [part, y, PADDING] as const,
   )
 
 const scrolled = (page: Page) => page.evaluate(() => scrollY)
@@ -131,7 +132,10 @@ test('R-84: Escape in a popover under a fixed bar gives focus back without movin
 
 test('R-84: a date field under a fixed bar: opening the calendar and moving through it keeps the page', async ({
   page,
-}) => {
+}, info) => {
+  // On phones the calendar is in a sheet, a modal dialog: the scroll lock holds the page while it
+  // is open (scrollY reads 0 there), so the page is compared once it has closed.
+  const sheet = info.project.name.startsWith('mobile-')
   await page.goto('/date-field/')
   await expect(
     page.getByRole('region', { name: 'React demo' }),
@@ -140,17 +144,17 @@ test('R-84: a date field under a fixed bar: opening the calendar and moving thro
     0,
   )
   const button = page.locator('.sf-date:has(> #start) .sf-date__button')
-  const at = await pin(page, '.sf-date:has(> #start) .sf-date__button')
+  const at = await pin(page, '.sf-date:has(> #start)')
   await button.click()
   const panel = page.locator(
     '.sf-date:has(> #start) :is(.sf-date__popover, .sf-date__sheet):has(.sf-calendar)',
   )
   await expect(panel).toBeVisible()
   await expect(panel.locator('[data-day]:focus')).toHaveCount(1)
-  expect(await scrolled(page)).toBe(at)
+  if (!sheet) expect(await scrolled(page)).toBe(at)
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('ArrowRight')
-  expect(await scrolled(page)).toBe(at)
+  if (!sheet) expect(await scrolled(page)).toBe(at)
   await page.keyboard.press('Escape')
   await expect(panel).toBeHidden()
   expect(await scrolled(page)).toBe(at)
