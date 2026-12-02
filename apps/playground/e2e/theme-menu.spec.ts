@@ -34,7 +34,9 @@ const stored = (page: Page) =>
 async function load(page: Page, path = '/theme-menu/') {
   await page.goto(path)
   if (path === '/theme-menu/')
-    await expect(item(page, 'System')).toHaveAttribute('aria-checked', 'true')
+    // The script has marked one choice. By attribute: the closed menu's items are hidden, so a
+    // role does not find them.
+    await expect(page.locator('#theme [aria-checked="true"]')).toHaveCount(1)
 }
 
 async function choose(page: Page, name: string) {
@@ -136,7 +138,7 @@ test('R-79: the current choice is marked, also on the button, and stays in step 
   await page.keyboard.press('Escape')
 
   // The row changes the menu, and the React demo's menu and row too.
-  await page.locator('#theme-row').getByText('Light', { exact: true }).click()
+  await page.locator('#theme-row input[value="light"]').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   await expect(icon('light')).toBeVisible()
   await expect(
@@ -172,6 +174,7 @@ test('R-80: the keyboard chooses, and focus goes back to the button', async ({
 
   // Typed letters reach a choice too.
   await page.keyboard.press('ArrowDown')
+  await expect(item(page, 'System')).toBeFocused()
   await page.keyboard.press('l')
   await expect(item(page, 'Light')).toBeFocused()
   await page.keyboard.press(' ')
