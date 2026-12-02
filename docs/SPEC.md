@@ -14,7 +14,7 @@ Users: the owner and the agents working in the owner's projects. Public on npm u
 
 - Monorepo: `@subfloor/core` (tokens, CSS, behaviour), `@subfloor/react`, `@subfloor/astro`, the playground (docs, demos, test target), Changesets, an `eject` command.
 - Tokens; **Modal** and **Sidepanel/Sheet** with core, React and Astro adapters and a playground page each.
-- Playwright on Chromium and WebKit, desktop and phone, proving R-01 to R-10 (R-11 to R-15 in Phase 2, R-16 to R-21 in Phase 3, R-22 to R-27 in Phase 4, R-28 to R-34 in Phase 5, R-35 to R-40 in Phase 6, R-41 for the colours, R-42 to R-47 for buttons, R-48 for web fonts that arrive late, R-49 to R-52 for swiping a sheet down, R-53 to R-58 for checkboxes, radio buttons and switches, R-59 to R-63 for more of the text fields, R-64 to R-69 for the date field, R-70 to R-75 for the time field, R-76 to R-80 for the theme menu). Desktop Firefox added 2026-11-27 (SUB-14).
+- Playwright on Chromium and WebKit, desktop and phone, proving R-01 to R-10 (R-11 to R-15 in Phase 2, R-16 to R-21 in Phase 3, R-22 to R-27 in Phase 4, R-28 to R-34 in Phase 5, R-35 to R-40 in Phase 6, R-41 for the colours, R-42 to R-47 for buttons, R-48 for web fonts that arrive late, R-49 to R-52 for swiping a sheet down, R-53 to R-58 for checkboxes, radio buttons and switches, R-59 to R-63 for more of the text fields, R-64 to R-69 for the date field, R-70 to R-75 for the time field, R-76 to R-80 for the theme menu, R-81 to R-83 for a dialog that cannot be closed while busy). Desktop Firefox added 2026-11-27 (SUB-14).
 - `AGENTS.md` / `CLAUDE.md`, and a rules snippet for consuming projects ([consumer-rules.md](../packages/core/consumer-rules.md), in the `@subfloor/core` package).
 
 **Confirmed** (owner, 2026-11-27; plan approved the same day).
@@ -72,6 +72,10 @@ Scope approved by the owner on 2026-11-30 and started on their word on 2026-12-0
 ### Theme menu (no Vikunja task, in review)
 
 Scope approved by the owner on 2026-12-02 ("Approve, build it"), with the choice stored in the browser. **Decided** ([0020](decisions/0020-theme-menu-stores-the-choice.md)). The user's choice of the device's theme, light or dark: a core module that stores it in `localStorage` and applies it to `<html>` (`data-theme` and `color-scheme`) before the first paint with an inline script, and keeps tabs in step; `ThemeMenu` in React and Astro, an icon button with a menu of three `menuitemradio` items, which the core Menu now supports; a playground page with a settings row made of `Segmented`, a Next.js fixture page, and Playwright tests on all five projects. Requirements R-76 to R-80 below. Not included: a cookie or anything on a server, a button that steps through the choices, picture cards, more themes than light and dark, the menu in the site's own header, and SUB-37.
+
+### Dialog: closing blocked while busy, and starting focus (SUB-25, in review)
+
+Scope approved by the owner on 2026-12-02 ("Approve, build it"), for Santana's confirm step (SAN-38), including what a blocked close shows: the close button stays, marked `aria-disabled` and dimmed, and nothing else is announced. `data-dismiss="off"` (React and Astro `dismissible={false}`) keeps the user from closing a dialog; `closeButton={false}` leaves out the ×; the core focuses `[data-autofocus]` on open, as React's `autoFocus` cannot reach a closed dialog. Playground demos in Astro and React, a Next.js fixture page, and Playwright tests on all five projects. Requirements R-81 to R-83 below. Not included: a confirm-dialog component, and blocking without JavaScript (where `closedby` is supported, `dismissible={false}` renders `closedby="none"`, but the × still closes it).
 
 ### Names
 
@@ -207,6 +211,9 @@ Each is tested in `apps/playground/e2e/` (test names start with the id) on Chrom
 - **R-78 Storage blocked.** Where `localStorage` throws, as in some private windows, a choice still applies to the page and nothing fails.
 - **R-79 Marked and in step.** The menu marks the current choice with `aria-checked`, the button shows its icon (by CSS, before any script), and both follow a choice made elsewhere: a settings row on the same page (`sf:theme-change`) and another tab of the same site (`storage`).
 - **R-80 Theme menu keyboard and without JavaScript.** It is the kit's Menu (R-19): Enter opens on the current choice, arrows and typed letters move, Enter or Space choose, close the menu and give focus back to the button. Without JavaScript the button opens and closes the menu (R-21), choosing does nothing and the page follows the device.
+- **R-81 Closing blocked while busy (dialog).** While a dialog has `data-dismiss="off"`, Escape (also pressed again and again), a press on the backdrop, the close button, a dialog form, `command="close"` buttons and a swipe down on a sheet leave it open, and no `sf:open-change` is sent, so a React parent's `open` stays in step. A dialog the browser closes anyway (a second Escape in Chromium, a phone's back gesture) opens again at once, with the page still locked. `close()` and React's `open` still close it. Tested in the playground on five projects and in Next.js, also in Strict Mode.
+- **R-82 What a blocked close shows.** The close button gets `aria-disabled="true"` and a dimmed look while closing is blocked, keeps its place and its focus, and is back as before when it is allowed again. `closeButton={false}` leaves it out.
+- **R-83 Starting focus.** On open, focus goes to the element with `data-autofocus`, after the browser's own choice (`autofocus`, otherwise the first control). React's `autoFocus` works where the element was in the server's HTML, as React writes the `autofocus` attribute there; on an element React adds only when the dialog opens, it focuses it while the dialog is still closed, and the first control gets focus instead (both tested). React projects use `data-autofocus`, which works in both.
 
 ## Data and trust boundaries
 
@@ -243,6 +250,7 @@ No data is stored and nothing runs on a server. The packages run in the consumin
 - D-18 Record [0017](decisions/0017-own-time-lists-over-a-native-time-field.md): the kit's own hour and minute lists over a native time field, and no `type="time"` in `TextField`. Scope approved by the owner, 2026-11-30.
 - D-19 Record [0018](decisions/0018-popovers-placed-with-anchor-insets.md): popovers placed with `anchor()` insets by their own direction, and opened with an animation; a small script limits the height of tall ones. Plan approved by the owner, 2026-12-01, who chose the direction and the script.
 - D-20 Record [0019](decisions/0019-select-list-styled-on-phones.md): the select's own list on phones too, wherever `base-select` is supported. Scope approved by the owner, 2026-12-02.
+- D-22 SUB-25: closing a dialog is blocked by a data attribute, `data-dismiss="off"`, that may change while it is open, rather than an event a project would have to cancel; the × is marked `aria-disabled`, not `disabled`, so its focus stays. Scope approved by the owner, 2026-12-02.
 - D-21 Record [0020](decisions/0020-theme-menu-stores-the-choice.md): a theme menu that stores the choice in `localStorage` and applies it before the first paint; Menu gains `menuitemradio` items. Scope approved by the owner, 2026-12-02.
 
 ## Known limitations and risks

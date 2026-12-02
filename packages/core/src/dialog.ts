@@ -17,7 +17,12 @@ import { transitionsDone } from './transitions'
  * - `data-state="open|closing|closed"`, waiting for the closing transition before the dialog
  *   leaves the top layer (R-06);
  * - focus back on the opener, also in Safari, where a clicked button does not take focus (R-07);
- * - a sheet closes when swiped down by touch, unless it has `data-swipe="off"` (R-49).
+ * - a sheet closes when swiped down by touch, unless it has `data-swipe="off"` (R-49);
+ * - `data-dismiss="off"` (while work runs) keeps the user from closing it: Escape, the backdrop,
+ *   the close button, `command="close"` buttons, a dialog form and a swipe do nothing, and a
+ *   dialog the browser closes anyway is opened again; `close()` still closes it (R-81);
+ * - focus starts on a `[data-autofocus]` element. React's `autoFocus` fails on content React adds
+ *   as the dialog opens: it focuses it while the dialog is still closed (R-83).
  *
  * Without JavaScript the same markup still works where the platform allows (R-10): `command` /
  * `commandfor` buttons open it, `<form method="dialog">` closes it, and CSS locks the page.
@@ -102,11 +107,17 @@ function listenOnDocument() {
       if (!controller) return
       const command = button.getAttribute('command')
       if (command === 'show-modal') controller.open(button)
-      else if (command === 'close' || command === 'request-close')
+      else if (
+        (command === 'close' || command === 'request-close') &&
+        dismissible(target)
+      )
         void controller.close('button')
     })
   }
 }
+
+/** Whether the user may close the dialog now (R-81): not while it has `data-dismiss="off"`. */
+const dismissible = (dialog: HTMLElement) => dialog.dataset.dismiss !== 'off'
 
 /** Whether a pointer event on the dialog landed on its backdrop rather than its box. */
 function onBackdrop(dialog: HTMLDialogElement, event: MouseEvent): boolean {
@@ -136,9 +147,32 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
   let closeRun = 0
   const swipe = trackSheetSwipe(dialog, {
     signal: abort.signal,
-    canSwipe: () => state === 'open',
+    canSwipe: () => state === 'open' && dismissible(dialog),
     close: () => void controller.close('swipe'),
   })
+
+  /** A close the user asked for: refused while closing is blocked (R-81). */
+  const dismiss = (reason: DialogCloseReason) => {
+    if (dismissible(dialog)) void controller.close(reason)
+  }
+  // The close button says when it does nothing: `aria-disabled`, not `disabled`, which would drop
+  // its focus (R-82).
+  const markCloseButtons = () => {
+    for (const button of dialog.querySelectorAll('.sf-dialog__close')) {
+      if (dismissible(dialog)) button.removeAttribute('aria-disabled')
+      else button.setAttribute('aria-disabled', 'true')
+    }
+  }
+  const watchDismiss = new MutationObserver(markCloseButtons)
+  watchDismiss.observe(dialog, { attributeFilter: ['data-dismiss'] })
+  abort.signal.addEventListener('abort', () => watchDismiss.disconnect())
+  markCloseButtons()
+
+  /** Focus on `[data-autofocus]`, after `showModal()` has run its own focusing (R-83). */
+  const autofocus = () => {
+    const target = dialog.querySelector<HTMLElement>('[data-autofocus]')
+    if (target && dialog.contains(target)) target.focus()
+  }
 
   const setState = (next: DialogState) => {
     state = next
@@ -193,7 +227,8 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
     open(opener) {
       if (state === 'open') return
       if (state === 'closing') {
-        // Opened again while closing: it never left the page.
+        // Opened again while closing: it never left the page, and focus never left it, so it stays
+        // where it is (no `autofocus()`).
         closeRun++
         closing = DEFAULT_CLOSE
         setState('open')
@@ -203,6 +238,7 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
       returnFocus = opener ?? currentOpener()
       release = lockScroll()
       dialog.showModal()
+      autofocus()
       setState('open')
       emit({ open: true })
     },
@@ -221,11 +257,20 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
   // The script handles the backdrop itself, so a drag that ends on it is not a click (R-03).
   dialog.removeAttribute('closedby')
 
+  // While blocked, Escape is stopped before it becomes a close request: Chromium honours a
+  // refused `cancel` only once per user action, and closes the dialog on the next Escape (R-81).
+  dialog.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape' && !dismissible(dialog)) event.preventDefault()
+    },
+    on,
+  )
   dialog.addEventListener(
     'cancel',
     (event) => {
       event.preventDefault()
-      void controller.close('escape')
+      dismiss('escape')
     },
     on,
   )
@@ -234,6 +279,14 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
     'close',
     () => {
       if (state === 'closed') return
+      // Blocked (R-81): back at once, as if it had never closed; the page is still locked.
+      if (state === 'open' && !dismissible(dialog)) {
+        // Not when it has left the document, which `showModal()` would throw on.
+        if (!dialog.isConnected) return
+        dialog.showModal()
+        autofocus()
+        return
+      }
       if (state === 'open') emit({ open: false, reason: 'api' })
       closeRun++
       finish()
@@ -250,8 +303,7 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
   dialog.addEventListener(
     'click',
     (event) => {
-      if (pressedOnBackdrop && onBackdrop(dialog, event))
-        void controller.close('backdrop')
+      if (pressedOnBackdrop && onBackdrop(dialog, event)) dismiss('backdrop')
       pressedOnBackdrop = false
     },
     on,
@@ -265,6 +317,7 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
       if (form.closest('dialog') !== dialog) return
       event.preventDefault()
       const submitter = (event as SubmitEvent).submitter
+      if (!dismissible(dialog)) return
       if (submitter instanceof HTMLButtonElement)
         dialog.returnValue = submitter.value
       void controller.close('button')
@@ -281,7 +334,7 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
         controller.open(source instanceof HTMLElement ? source : null)
       } else if (command === 'close' || command === 'request-close') {
         event.preventDefault()
-        void controller.close('button')
+        dismiss('button')
       }
     },
     on,

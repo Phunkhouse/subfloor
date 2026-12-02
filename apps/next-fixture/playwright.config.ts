@@ -16,7 +16,12 @@ export default defineConfig({
     // React Strict Mode, on only in development: it sets every component up twice (SUB-21).
     {
       name: 'strict-mode',
-      testMatch: ['early-open.spec.ts', 'button.spec.ts', 'theme-menu.spec.ts'],
+      testMatch: [
+        'early-open.spec.ts',
+        'button.spec.ts',
+        'theme-menu.spec.ts',
+        'dialog-busy.spec.ts',
+      ],
       use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:4324' },
     },
   ],
