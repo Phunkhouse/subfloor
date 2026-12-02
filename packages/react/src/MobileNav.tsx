@@ -113,7 +113,14 @@ export function MobileNav({
           <ul className="sf-mobile-nav__list">
             {links.map((item, index) =>
               isGroup(item) ? (
-                <li key={`group-${index}`}>
+                <li
+                  // By label where it is text, so a reordered list keeps each group's state.
+                  key={
+                    typeof item.label === 'string'
+                      ? `group:${item.label}`
+                      : `group-${index}`
+                  }
+                >
                   <details
                     className="sf-mobile-nav__group"
                     open={

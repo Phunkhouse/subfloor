@@ -143,7 +143,9 @@ const links = [
     unrolls from under your bar, which stays in view: a press on the bar, the
     toggle included, closes it. Put the toggle in the bar's{' '}
     <code>&lt;header&gt;</code>: the script measures where that header ends when
-    the menu opens. Opened from elsewhere, or without the script, it starts at{' '}
+    the menu opens. It takes the nearest <code>&lt;header&gt;</code> around the
+    toggle, so keep the toggle out of any other header inside the bar. Opened
+    from elsewhere, or without the script, it starts at{' '}
     <code>--sf-mobile-nav-top</code> (by default <code>--sf-fixed-top</code>).
     While it is open, the keyboard stays in the menu, so it has its own close
     button.
