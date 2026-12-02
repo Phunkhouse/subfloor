@@ -127,6 +127,10 @@
     --sf-duration-exit: 150ms;
     --sf-ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
     --sf-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+    /* Where a centred modal comes from as it fades in, and goes to as it fades out: a transform;
+       `none` for a fade only, as a full-screen modal wants (SUB-42). Sidepanels and sheets keep
+       their slide from the edge. */
+    --sf-dialog-enter-from: translate(0, 0.5rem);
   }
 
   /* Dark. The colours follow the page's `color-scheme`, so a project's own light or dark choice

@@ -15,7 +15,8 @@
   }
 
   .sf-dialog {
-    --_enter-from: translate(0, 0.5rem);
+    /* A modal's own; sidepanels and sheets set theirs below. */
+    --_enter-from: var(--sf-dialog-enter-from);
 
     box-sizing: border-box;
     display: none;

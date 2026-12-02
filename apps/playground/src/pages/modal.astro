@@ -102,6 +102,11 @@ const custom = `/* Your stylesheet, unlayered or in a layer after subfloor */
   --sf-dialog-width: 20rem;
   --sf-radius-overlay: 0;
   --sf-color-backdrop: rgb(37 99 235 / 35%);
+}
+
+/* A full-screen modal: it only fades; a slide would show the page at its edge. */
+.full-screen-modal {
+  --sf-dialog-enter-from: none;
 }`
 
 const events = `const dialog = document.getElementById('delete-project')
