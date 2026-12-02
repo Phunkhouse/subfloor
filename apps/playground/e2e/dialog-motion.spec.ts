@@ -58,12 +58,22 @@ test('SUB-42: with --sf-dialog-enter-from: none it only fades', async ({
     document.documentElement.style.setProperty('--sf-duration-exit', '4s'),
   )
   // Once it has finished opening.
-  await page.waitForTimeout(4000)
+  await expect
+    .poll(() =>
+      dialog.evaluate((el) =>
+        el.getAnimations().every((a) => a.playState === 'finished'),
+      ),
+    )
+    .toBe(true)
   await page.keyboard.press('Escape')
+  await expect(dialog).toHaveAttribute('data-state', 'closing')
+  // Polled: headless WebKit on Linux can start the transition late, when frames come late.
+  await expect
+    .poll(async () => (await moment(page, 'demo-modal')).opacity)
+    .toBeLessThan(1)
   await expect(dialog).toHaveAttribute('data-state', 'closing')
   const closing = await moment(page, 'demo-modal')
   expect([closing.x, closing.y]).toEqual([0, 0])
-  expect(closing.opacity).toBeLessThan(1)
 })
 
 test('SUB-42: a sidepanel keeps its slide from the edge, whatever the token says', async ({
