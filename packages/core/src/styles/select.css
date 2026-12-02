@@ -54,66 +54,71 @@
     }
   }
 
-  /* The open list in the kit's look (R-30). Only with a mouse or trackpad: a phone keeps its own
-     picker. Elsewhere the rules above stand. */
+  /* The open list in the kit's look (R-30), wherever the browser can style it: also on phones,
+     where it replaces their own picker (decision 0019). Elsewhere the rules above stand. */
   @supports (appearance: base-select) {
-    @media (hover: hover) and (pointer: fine) {
-      .sf-field__control.sf-select__control,
-      .sf-select__control::picker(select) {
-        appearance: base-select;
-      }
+    .sf-field__control.sf-select__control,
+    .sf-select__control::picker(select) {
+      appearance: base-select;
+    }
 
-      /* This select lays its value out as a flex item, which `text-overflow` does not cut: a long
-         value wraps and the box grows instead, still clear of the caret. */
-      .sf-field__control.sf-select__control {
-        align-items: center;
-        white-space: normal;
-        overflow-wrap: anywhere;
-      }
+    /* This select lays its value out as a flex item, which `text-overflow` does not cut: a long
+       value wraps and the box grows instead, still clear of the caret. */
+    .sf-field__control.sf-select__control {
+      align-items: center;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
 
-      .sf-select__control::picker-icon {
-        display: none;
-      }
+    .sf-select__control::picker-icon {
+      display: none;
+    }
 
-      .sf-select__control::picker(select) {
-        box-sizing: border-box;
-        /* Below when it fits, like a Popover (R-17), not on the side with more room. */
-        position-try-order: normal;
-        max-height: var(--sf-popover-max-height);
-        margin-block: var(--sf-popover-offset);
-        padding: var(--sf-space-1);
-        border: var(--sf-border-width) solid var(--sf-color-border);
-        border-radius: var(--sf-radius-popover);
-        background: var(--sf-color-surface);
-        box-shadow: var(--sf-shadow-popover);
-        color: var(--sf-color-text);
-      }
+    .sf-select__control::picker(select) {
+      box-sizing: border-box;
+      /* Below when it fits, like a Popover (R-17), not on the side with more room. */
+      position-try-order: normal;
+      max-height: var(--sf-popover-max-height);
+      margin-block: var(--sf-popover-offset);
+      padding: var(--sf-space-1);
+      border: var(--sf-border-width) solid var(--sf-color-border);
+      border-radius: var(--sf-radius-popover);
+      background: var(--sf-color-surface);
+      box-shadow: var(--sf-shadow-popover);
+      color: var(--sf-color-text);
+    }
 
-      .sf-select__control option {
-        box-sizing: border-box;
-        min-height: var(--sf-touch-target);
-        padding: var(--sf-space-2) var(--sf-space-3);
-        border-radius: calc(var(--sf-radius-popover) - var(--sf-space-1) / 2);
-      }
+    .sf-select__control option {
+      box-sizing: border-box;
+      min-height: var(--sf-touch-target);
+      padding: var(--sf-space-2) var(--sf-space-3);
+      border-radius: calc(var(--sf-radius-popover) - var(--sf-space-1) / 2);
+    }
 
-      .sf-select__control option:checked {
-        background-color: var(--sf-color-current);
-        font-weight: var(--sf-title-weight);
-      }
+    .sf-select__control option:checked {
+      background-color: var(--sf-color-current);
+      font-weight: var(--sf-title-weight);
+    }
 
-      .sf-select__control option:not(:disabled):is(:hover, :focus-visible) {
+    .sf-select__control option:not(:disabled):focus-visible {
+      background-color: var(--sf-color-hover);
+    }
+
+    /* Not by touch, where a tapped or scrolled option would keep its hover. */
+    @media (hover: hover) {
+      .sf-select__control option:not(:disabled):hover {
         background-color: var(--sf-color-hover);
       }
+    }
 
-      .sf-select__control option:focus-visible {
-        outline: 2px solid var(--sf-color-focus);
-        outline-offset: -2px;
-      }
+    .sf-select__control option:focus-visible {
+      outline: 2px solid var(--sf-color-focus);
+      outline-offset: -2px;
+    }
 
-      .sf-select__control option:disabled {
-        color: var(--sf-color-muted);
-        opacity: 0.6;
-      }
+    .sf-select__control option:disabled {
+      color: var(--sf-color-muted);
+      opacity: 0.6;
     }
   }
 }
