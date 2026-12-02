@@ -1,16 +1,25 @@
 ---
-/** A sidepanel along an edge (`end` by default), or a bottom sheet with `placement="bottom"`. */
+/**
+ * A sidepanel along an edge (`end` by default), or a bottom sheet with `placement="bottom"`. With
+ * `inlineAt`, where that media query matches, it opens beside the page's content instead: put it
+ * in your layout where it should show (R-90).
+ */
 import type { ComponentProps } from 'astro/types'
 import Dialog from './Dialog.astro'
 
 type Props = Omit<ComponentProps<typeof Dialog>, 'placement'> & {
   placement?: 'start' | 'end' | 'bottom'
+  /**
+   * A media query, e.g. `(min-width: 768px)`: where it matches, it opens beside the page's content
+   * (not modal, the page stays usable). Elsewhere, and without JavaScript, in its `placement`.
+   */
+  inlineAt?: string
 }
 
-const { placement = 'end', ...rest } = Astro.props
+const { placement = 'end', inlineAt, ...rest } = Astro.props
 ---
 
-<Dialog {...rest} placement={placement}>
+<Dialog {...rest} placement={placement} data-inline-at={inlineAt}>
   <slot />
   <slot name="footer" slot="footer" />
 </Dialog>

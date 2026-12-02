@@ -38,6 +38,8 @@
     --sf-overlay-gutter: var(--sf-space-4);
     --sf-dialog-width: 32rem;
     --sf-sidepanel-width: 24rem;
+    /* A sidepanel beside the page's content (R-90) sits on the page, so it has no overlay shadow. */
+    --sf-sidepanel-inline-shadow: none;
     --sf-sheet-max-height: 90dvh;
     --sf-sheet-bar-width: 44px;
     --sf-sheet-bar-height: 5px;

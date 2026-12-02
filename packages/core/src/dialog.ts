@@ -23,7 +23,11 @@ import { transitionsDone } from './transitions'
  *   the close button, `command="close"` buttons, a dialog form and a swipe do nothing, and a
  *   dialog the browser closes anyway is opened again; `close()` still closes it (R-81);
  * - focus starts on a `[data-autofocus]` element. React's `autoFocus` fails on content React adds
- *   as the dialog opens: it focuses it while the dialog is still closed (R-83).
+ *   as the dialog opens: it focuses it while the dialog is still closed (R-83);
+ * - `data-inline-at="<media query>"`: where it matches, a sidepanel opens beside the page's content
+ *   rather than over it, a non-modal dialog (`show()`) with no scroll lock or inert page; Escape
+ *   and focus, which the platform leaves to a modal one, come from here. It switches form when
+ *   the window crosses the query while open (R-90 to R-93).
  *
  * Without JavaScript the same markup still works where the platform allows (R-10): `command` /
  * `commandfor` buttons open it, `<form method="dialog">` closes it, and CSS locks the page.
@@ -51,6 +55,11 @@ export interface ClosedDetail {
   reason: DialogCloseReason
   /** Where focus would go back to; null if there is none, or it has left the page. */
   opener: HTMLElement | null
+  /**
+   * Whether focus goes back now. False only for a sidepanel beside the page (R-92) that focus had
+   * already left: the user has moved on, so nothing should take focus.
+   */
+  restoresFocus: boolean
 }
 
 declare global {
@@ -129,6 +138,19 @@ function listenOnDocument() {
   }
 }
 
+/** The controls a dialog can give focus to. */
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'
+
+/** Whether an element is in an open popover. `:popover-open` throws where popovers are missing. */
+function inOpenPopover(element: Element): boolean {
+  try {
+    return element.closest(':popover-open') !== null
+  } catch {
+    return false
+  }
+}
+
 /** Whether the user may close the dialog now (R-81): not while it has `data-dismiss="off"`. */
 const dismissible = (dialog: HTMLElement) => dialog.dataset.dismiss !== 'off'
 
@@ -159,9 +181,13 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
   let returnFocus: HTMLElement | null = null
   let pressedOnBackdrop = false
   let closeRun = 0
+  // R-90: open beside the page (`inline`) or over it (`modal`); the query is read at each opening.
+  let mode: 'modal' | 'inline' = 'modal'
+  let media: MediaQueryList | null = null
+  let besidePage: AbortController | null = null
   const swipe = trackSheetSwipe(dialog, {
     signal: abort.signal,
-    canSwipe: () => state === 'open' && dismissible(dialog),
+    canSwipe: () => state === 'open' && mode === 'modal' && dismissible(dialog),
     close: () => void controller.close('swipe'),
   })
 
@@ -188,6 +214,91 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
     if (target && dialog.contains(target)) target.focus()
   }
 
+  /** R-92: an inline sidepanel takes focus as a modal one does: its first control, if nothing else. */
+  const focusIn = () => {
+    autofocus()
+    if (dialog.contains(document.activeElement)) return
+    dialog.querySelector<HTMLElement>(FOCUSABLE)?.focus()
+  }
+
+  /** Where the query asks for the form beside the page. An invalid one never matches. */
+  const wantsInline = () => {
+    const query = dialog.dataset.inlineAt
+    if (!query || typeof matchMedia !== 'function') return false
+    return matchMedia(query).matches
+  }
+
+  /**
+   * R-92: beside the page, the user can move on to another item of the list while it stays open.
+   * "Back" is then the last control they used outside it, not the one that first opened it.
+   */
+  const followPage = () => {
+    besidePage?.abort()
+    besidePage = new AbortController()
+    const note = (event: Event) => {
+      const target = event.target instanceof Element ? event.target : null
+      const control = target?.closest<HTMLElement>(
+        'button, a[href], input, select, textarea, [tabindex]',
+      )
+      if (control && !dialog.contains(control)) returnFocus = control
+    }
+    const options = { capture: true, signal: besidePage.signal }
+    document.addEventListener('pointerdown', note, options)
+    document.addEventListener('focusin', note, options)
+  }
+  abort.signal.addEventListener('abort', () => besidePage?.abort())
+
+  /** Shows the dialog in a form: beside the page, or modal with the page locked (R-90). */
+  const showAs = (next: 'modal' | 'inline') => {
+    mode = next
+    dialog.dataset.mode = next
+    if (next === 'inline') {
+      dialog.show()
+      followPage()
+    } else {
+      besidePage?.abort()
+      besidePage = null
+      release = lockScroll()
+      dialog.showModal()
+    }
+  }
+
+  /** R-93: the window crossed the query while open; move to the other form and stay open. */
+  const switchForm = () => {
+    if (state !== 'open') return
+    const next = wantsInline() ? 'inline' : 'modal'
+    if (next === mode) return
+    const focused = document.activeElement
+    const inside = focused instanceof HTMLElement && dialog.contains(focused)
+    swipe.release()
+    // Out of the modal form: the page is released at the offset it was pinned at, so it does not
+    // move (R-93).
+    release?.({ restore: true })
+    release = null
+    // The browser's own focus restoring in `close()` is not the user's choice (R-92).
+    besidePage?.abort()
+    besidePage = null
+    const back = returnFocus
+    dialog.close()
+    returnFocus = back
+    showAs(next)
+    if (inside && focused.isConnected) focused.focus({ preventScroll: true })
+    else if (next === 'modal') focusIn()
+  }
+
+  /** Follows the query while open; stops when closed. */
+  const watchQuery = () => {
+    media?.removeEventListener('change', switchForm)
+    media = null
+    const query = dialog.dataset.inlineAt
+    if (!query || typeof matchMedia !== 'function' || state === 'closed') return
+    media = matchMedia(query)
+    media.addEventListener('change', switchForm)
+  }
+  abort.signal.addEventListener('abort', () =>
+    media?.removeEventListener('change', switchForm),
+  )
+
   const setState = (next: DialogState) => {
     state = next
     dialog.dataset.state = next
@@ -201,10 +312,20 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
     closing = DEFAULT_CLOSE
     swipe.release()
     setState('closed')
+    watchQuery()
     const restore = restoreScroll()
     release?.({ restore })
     release = null
+    // R-92: beside the page, focus goes back only if it was still in the sidepanel. A modal one
+    // holds focus, or Safari left it on the body: it always goes back.
+    const restoresFocus =
+      mode === 'modal' || dialog.contains(document.activeElement)
+    // Before `close()`: the browser's own focus restoring there is not the user's choice (R-92).
+    besidePage?.abort()
+    besidePage = null
     if (dialog.open) dialog.close()
+    delete dialog.dataset.mode
+    mode = 'modal'
     const target = returnFocus
     returnFocus = null
     const reason = closedBecause
@@ -215,13 +336,22 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
       !dialog.dispatchEvent(
         new CustomEvent('sf:closed', {
           cancelable: true,
-          detail: { reason, opener: target?.isConnected ? target : null },
+          detail: {
+            reason,
+            opener: target?.isConnected ? target : null,
+            restoresFocus,
+          },
         }),
       )
     )
       return
     // A page left at the top (a router moved on) must not scroll back to the opener.
-    if (focusBack && target?.isConnected && document.activeElement !== target)
+    if (
+      focusBack &&
+      restoresFocus &&
+      target?.isConnected &&
+      document.activeElement !== target
+    )
       target.focus({ preventScroll: !restore })
   }
 
@@ -264,10 +394,15 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
         return
       }
       returnFocus = opener ?? currentOpener()
-      release = lockScroll()
-      dialog.showModal()
-      autofocus()
+      if (wantsInline()) {
+        showAs('inline')
+        focusIn()
+      } else {
+        showAs('modal')
+        autofocus()
+      }
       setState('open')
+      watchQuery()
       emit({ open: true })
     },
     close(reason = 'api') {
@@ -290,7 +425,20 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
   dialog.addEventListener(
     'keydown',
     (event) => {
-      if (event.key === 'Escape' && !dismissible(dialog)) event.preventDefault()
+      if (event.key !== 'Escape') return
+      if (!dismissible(dialog)) {
+        event.preventDefault()
+        return
+      }
+      // R-91: a non-modal dialog gets no close request for Escape; this one closes itself, unless
+      // a popover, menu or dialog opened from it has the key.
+      if (mode !== 'inline' || state !== 'open' || event.defaultPrevented)
+        return
+      const target = event.target instanceof Element ? event.target : null
+      if (target?.closest('dialog') !== dialog) return
+      if (inOpenPopover(target)) return
+      event.preventDefault()
+      dismiss('escape')
     },
     on,
   )
@@ -314,7 +462,8 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
       if (state === 'open' && !dismissible(dialog)) {
         // Not when it has left the document, which `showModal()` would throw on.
         if (!dialog.isConnected) return
-        dialog.showModal()
+        if (mode === 'inline') dialog.show()
+        else dialog.showModal()
         autofocus()
         return
       }
@@ -334,7 +483,8 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
   dialog.addEventListener(
     'click',
     (event) => {
-      if (pressedOnBackdrop && onBackdrop(dialog, event)) dismiss('backdrop')
+      if (mode === 'modal' && pressedOnBackdrop && onBackdrop(dialog, event))
+        dismiss('backdrop')
       pressedOnBackdrop = false
     },
     on,

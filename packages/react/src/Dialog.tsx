@@ -6,6 +6,7 @@ import {
   createDialog,
   type DialogCloseReason,
   type DialogController,
+  type ClosedDetail,
 } from '@subfloor/core'
 import {
   useLayoutEffect,
@@ -123,7 +124,9 @@ export function Dialog({
     }
     element.addEventListener('sf:open-change', onChange)
     // R-85: the core asks once the page can take focus again.
-    const onClosed = (event: CustomEvent) => {
+    const onClosed = (event: CustomEvent<ClosedDetail>) => {
+      // R-92: a sidepanel beside the page that focus had left takes no focus back.
+      if (!event.detail.restoresFocus) return
       const choice = latestReturnFocus.current
       const target = typeof choice === 'function' ? choice() : choice
       if (!target?.isConnected) return
@@ -225,12 +228,24 @@ export function Modal(props: Omit<DialogProps, 'placement' | 'swipeToClose'>) {
   return <Dialog {...props} placement="center" />
 }
 
-/** A sidepanel along an edge (`end` by default), or a bottom sheet with `placement="bottom"`. */
+/**
+ * A sidepanel along an edge (`end` by default), or a bottom sheet with `placement="bottom"`; with
+ * `inlineAt`, beside the page's content where that query matches.
+ */
 export function Sidepanel({
   placement = 'end',
+  inlineAt,
   ...props
-}: Omit<DialogProps, 'placement'> & {
+}: SidepanelProps) {
+  return <Dialog {...props} placement={placement} data-inline-at={inlineAt} />
+}
+
+export interface SidepanelProps extends Omit<DialogProps, 'placement'> {
   placement?: 'start' | 'end' | 'bottom'
-}) {
-  return <Dialog {...props} placement={placement} />
+  /**
+   * A media query, e.g. `(min-width: 768px)`: where it matches, it opens beside the page's content,
+   * in its place in your layout (not modal, the page stays usable). Elsewhere, and before the
+   * script runs, in its `placement` (R-90).
+   */
+  inlineAt?: string
 }
