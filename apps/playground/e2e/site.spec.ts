@@ -318,9 +318,10 @@ test.describe('a font that arrives after the browser scrolled to a target', () =
         await new Promise((resolve) => requestAnimationFrame(resolve))
     })
 
-  // Text above the target that the web font is sure to wrap again: the page's own copy may wrap
-  // the same in both fonts (it did after the home page's title changed).
-  const filler = `<p>${'Subfloor keeps the page still behind a modal, gives focus back to the button that opened it, and lets your own styles win without important. '.repeat(8)}</p>`
+  // Text above the target that the web font is sure to wrap again. The page's own text does not
+  // do it reliably: in CI's Linux image, body text wraps the same in the fallback font as in
+  // Geist, and only the old title wrapped differently. A monospace fallback is much wider.
+  const filler = `<p style="font-family: 'Geist Variable', monospace">${'Subfloor keeps the page still behind a modal and gives focus back to the button that opened it. '.repeat(6)}</p>`
 
   /** Opens the page with its fonts held back, scrolled to the target by the browser. */
   async function loadHeld(page: Page, link: 'in the address' | 'followed') {
