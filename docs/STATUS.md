@@ -6,25 +6,19 @@ Updated: 2026-12-03 by Claude (agent)
 
 ## Goal
 
-Release `0.6.0` (owner, 2026-12-02: "prepare a release"): SUB-42, SUB-43 and SUB-45 (minor) with SUB-38 and SUB-44 (patches), none breaking. Branch `chore/release-v0.6.0`, from `main` at `fd96e68`. Santana's toast (SAN-39) and print preview wait for it.
+`0.6.0` is released (2026-12-03). The owner picks what comes next; nothing is in progress.
 
 ## State
 
-- On this branch: all three packages at `0.6.0`, their changelogs with the five entries, and the five changesets removed.
-- In it, on `main`:
-  - SUB-42 (#63, `a69aba3`): the token `--sf-dialog-enter-from` (`none` fades only). Done.
-  - SUB-45 (#66, `fd96e68`): a snackbar's action with `then: 'stay'` (the action goes, focus on the close button) or `'close'` (reason `action`). In Review until released.
-  - SUB-43 (#65, `d4685bd`): `timeout={Infinity}` keeps a `done` or `info` snackbar until closed. In Review until released.
-  - SUB-38 (#62, `0bd0305`): the switch, the segmented fade and the calendar's arrows follow right to left in Next.js builds; the switch's knob moves by `margin-inline-start`. Done.
-  - SUB-44 (#64, `f7cf026`): a snackbar's words changed in place are announced once more. In Review until released.
-- `0.5.0` is on npm and `latest`, from `8e56414`, with provenance and tags. Installing a release from npm in a consuming project has not been checked.
+- `0.6.0` is on npm and `latest` for all three packages, from `1ea3e55` (#67), with provenance and tags (`@subfloor/core@0.6.0`, `@subfloor/react@0.6.0`, `@subfloor/astro@0.6.0`). Every job of [its release run](https://github.com/Phunkhouse/subfloor/actions/runs/46921884614) passed. Installing it from npm in a consuming project has not been checked.
+- In it, none breaking: `--sf-dialog-enter-from` (SUB-42), a snackbar's action with `then: 'stay'` or `'close'` (SUB-45), `timeout={Infinity}` for a snackbar that stays (SUB-43), right to left in Next.js builds for the switch, segmented fade and calendar arrows (SUB-38), and a snackbar's words changed in place announced again (SUB-44). All five are Done.
+- Santana can now use them: its toast (`timeout={Infinity}`, `then: 'stay'`) and its print preview (`--sf-dialog-enter-from: none` instead of `transform: none`). That work is Santana's.
 - How popovers are placed and opened, with the measurements and limits: decision 0018.
 
 ## Next step
 
-1. The owner reviews and merges this PR, with CI green.
-2. Runbook [Release](runbook.md#release), steps 3 to 6, the owner's: Safari on a Mac and an iPhone (Form fields and Segmented pages as before; new in this release, the Snackbar page's "Stays until closed" and "Undo, then stays" buttons, the Modal page's full-screen example, and a Switch in a right-to-left part of a page), then `release.yml` on `main` with `0.6.0` and Test run off, the approvals on npm (core first) and of `tag`.
-3. After the release: SUB-43, SUB-44 and SUB-45 to Done. Runbook step 7: install `0.6.0` in one consuming project and run its checks (Santana).
+1. Runbook step 7: install `0.6.0` in one consuming project and run its checks. Santana's pilot is the first candidate, then Job Assistant (SUB-34). pnpm waits a day before it uses a new version by default (runbook step 7).
+2. The owner picks the next work from the Backlog (for example SUB-7 or SUB-26).
 
 ## Blockers and open questions
 
@@ -38,6 +32,4 @@ Release `0.6.0` (owner, 2026-12-02: "prepare a release"): SUB-42, SUB-43 and SUB
 
 ## Last verified
 
-On branch `chore/release-v0.6.0` (from `fd96e68`), 2026-12-03, macOS: `GITHUB_REF=refs/heads/main VERSION=0.6.0 TEST_RUN=false node scripts/release/release.mjs check` says "0.6.0 can be released" (npm has no `0.6.0`, no tags for it), and Prettier passes on the changelogs and manifests. Not run (the owner is asked before local test runs): `pnpm verify`, `pnpm test:install` and the browser suites; this branch changes only versions, changelogs and docs. CI runs on the PR, and `release.yml` runs everything again, `test:install` included, before staging.
-
-Before that: CI passed on #62 to #66 at their final commits, merged as `0bd0305`, `a69aba3`, `f7cf026`, `d4685bd` and `fd96e68`.
+`0.6.0` on `1ea3e55`, 2026-12-03: every job of its release run passed (CI, all browsers, Next.js, the install check, staging and tags); `npm view` shows `0.6.0` as `latest` for `@subfloor/core`, `@subfloor/react` and `@subfloor/astro`; the three tags are on GitHub and point at `1ea3e55`. No local checks were run for this STATUS update.
