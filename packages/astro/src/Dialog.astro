@@ -23,7 +23,9 @@ export interface Props extends Omit<HTMLAttributes<'dialog'>, 'title'> {
   closeLabel?: string
   /**
    * `false` keeps the user from closing it (Escape, the backdrop, the close button, a swipe).
-   * Change it while open with the `data-dismiss` attribute: `off`, or removed. Needs the script.
+   * Change it while open with the `data-dismiss` attribute: `off`, or removed. Blocking the close
+   * button needs the script; without it, browsers with `closedby` still ignore Escape and the
+   * backdrop (`closedby="none"`).
    */
   dismissible?: boolean
   /** `false` leaves out the close button; the footer must then have a way to cancel. */
@@ -65,7 +67,12 @@ const footer = Astro.slots.has('footer')
     </h2>
     {closeButton && (
       <form method="dialog" class="sf-dialog__close-form">
-        <button class="sf-dialog__close" value="close" aria-label={closeLabel}>
+        <button
+          class="sf-dialog__close"
+          value="close"
+          aria-label={closeLabel}
+          aria-disabled={dismissible ? undefined : 'true'}
+        >
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
             <path
               d="M6 6l12 12M18 6 6 18"

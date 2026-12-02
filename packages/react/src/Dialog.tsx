@@ -163,6 +163,9 @@ export function Dialog({
               className="sf-dialog__close"
               value="close"
               aria-label={closeLabel}
+              // The same as the core sets; rendered too, so it is right before the script runs
+              // and on a close button added while closing is blocked (R-82).
+              aria-disabled={dismissible ? undefined : 'true'}
             >
               <svg
                 width="20"

@@ -227,7 +227,8 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
     open(opener) {
       if (state === 'open') return
       if (state === 'closing') {
-        // Opened again while closing: it never left the page.
+        // Opened again while closing: it never left the page, and focus never left it, so it stays
+        // where it is (no `autofocus()`).
         closeRun++
         closing = DEFAULT_CLOSE
         setState('open')
@@ -280,6 +281,8 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
       if (state === 'closed') return
       // Blocked (R-81): back at once, as if it had never closed; the page is still locked.
       if (state === 'open' && !dismissible(dialog)) {
+        // Not when it has left the document, which `showModal()` would throw on.
+        if (!dialog.isConnected) return
         dialog.showModal()
         autofocus()
         return

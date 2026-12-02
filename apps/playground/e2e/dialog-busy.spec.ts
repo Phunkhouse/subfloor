@@ -231,3 +231,25 @@ test("R-83: React's autoFocus works where it is in the server's HTML, not where 
   await expect(page.locator('#react-late-input')).toBeVisible()
   await expect.poll(() => focused(page)).toBe('sf-dialog__close')
 })
+
+test('R-82: a close button React adds while closing is blocked is marked too', async ({
+  page,
+}) => {
+  await page.goto('/react/')
+  const dialog = page.locator('#react-blocked')
+  await expect
+    .poll(async () => {
+      await page.locator('#react-open-blocked').click()
+      return dialog.getAttribute('data-state')
+    })
+    .toBe('open')
+  await expect(dialog.locator('.sf-dialog__close')).toHaveCount(0)
+  await page.locator('#react-blocked-add').click()
+  const close = dialog.locator('.sf-dialog__close')
+  await expect(close).toHaveAttribute('aria-disabled', 'true')
+  await close.click({ force: true })
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveAttribute('data-state', 'open')
+  await page.locator('#react-blocked-done').click()
+  await expect(dialog).toHaveAttribute('data-state', 'closed')
+})
