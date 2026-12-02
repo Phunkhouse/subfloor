@@ -58,8 +58,10 @@ describe('lockScroll', () => {
 
     setScrollbar(0)
     release = lockScroll()
-    expect(html.style.overflowY).toBe('')
+    expect(html.style.overflowY).toBe('hidden')
+    expect(body.style.position).toBe('')
     release()
+    expect(html.style.overflow).toBe('')
   })
 
   it('restores at once even when the page scrolls smoothly, then gives the page its setting back', () => {
@@ -88,5 +90,56 @@ describe('lockScroll', () => {
     second()
     expect(body.style.position).toBe('')
     expect(window.scrollTo).toHaveBeenCalledTimes(1)
+  })
+
+  describe('without a classic scrollbar (phones, overlay scrollbars; SUB-49)', () => {
+    beforeEach(() => setScrollbar(0))
+
+    it('does not pin the body or move the page, and holds it with the root overflow', () => {
+      const release = lockScroll()
+      expect(body.style.position).toBe('')
+      expect(body.style.top).toBe('')
+      expect(html.style.overflow).toBe('hidden')
+      expect(html.dataset.sfScrollLock).toBe('')
+      release()
+      expect(html.style.overflow).toBe('')
+      expect(html.dataset.sfScrollLock).toBeUndefined()
+      // Nothing moved it, so nothing scrolls on release.
+      expect(window.scrollTo).not.toHaveBeenCalled()
+    })
+
+    it('puts back a scroll made by script while locked, and stops after release', () => {
+      const release = lockScroll()
+      Object.defineProperty(window, 'scrollY', {
+        value: 900,
+        configurable: true,
+      })
+      window.dispatchEvent(new Event('scroll'))
+      expect(window.scrollTo).toHaveBeenCalledWith(0, 320)
+      Object.defineProperty(window, 'scrollY', {
+        value: 320,
+        configurable: true,
+      })
+      release()
+      vi.mocked(window.scrollTo).mockClear()
+      Object.defineProperty(window, 'scrollY', {
+        value: 900,
+        configurable: true,
+      })
+      window.dispatchEvent(new Event('scroll'))
+      expect(window.scrollTo).not.toHaveBeenCalled()
+    })
+
+    it('leaves the page at the top when a router changed it (R-11)', () => {
+      const release = lockScroll()
+      release({ restore: false })
+      expect(window.scrollTo).toHaveBeenCalledWith(0, 0)
+    })
+
+    it('gives back an inline overflow the page had on the root', () => {
+      html.style.overflowY = 'auto'
+      lockScroll()()
+      expect(html.style.overflowY).toBe('auto')
+    })
   })
 })

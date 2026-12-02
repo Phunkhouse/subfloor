@@ -1,7 +1,7 @@
 # 0002. Scroll lock: CSS first, body pinning for touch
 
 Date: 2026-11-27  
-Status: accepted (agent; for the owner's review)
+Status: superseded by [0021](0021-pin-the-body-only-with-a-classic-scrollbar.md) (2026-12-02)
 
 ## Context
 

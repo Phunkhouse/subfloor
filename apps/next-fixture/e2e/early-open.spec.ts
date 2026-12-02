@@ -100,12 +100,18 @@ for (const when of ['before', 'after']) {
     await hydrate()
     if (when === 'after') await press(page, 'modal')
     await expect(page.locator('#modal')).toHaveAttribute('data-state', 'open')
-    const bodyPosition = () =>
-      page.evaluate(() => getComputedStyle(document.body).position)
-    expect(await bodyPosition()).toBe('fixed')
+    // Locked: the body is pinned only with a classic scrollbar (decision 0021), so the attribute
+    // and the root's overflow say it.
+    const locked = () =>
+      page.evaluate(() => [
+        document.documentElement.hasAttribute('data-sf-scroll-lock'),
+        getComputedStyle(document.documentElement).overflowY,
+        getComputedStyle(document.body).position,
+      ])
+    expect((await locked()).slice(0, 2)).toEqual([true, 'hidden'])
     await page.locator('#remove').click()
     await expect(page.locator('#modal')).toHaveCount(0)
-    await expect.poll(bodyPosition).toBe('static')
+    await expect.poll(locked).toEqual([false, 'visible', 'static'])
     // The rest of the page works again.
     await page.locator('#elsewhere').click()
     await expect(page.locator('#elsewhere')).toBeFocused()
