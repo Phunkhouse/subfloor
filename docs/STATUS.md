@@ -36,6 +36,6 @@ The owner starts using Subfloor in Job Assistant, in that project (reminder SUB-
 
 ## Last verified
 
-On `0822676` (branch `feat/select-list-on-phones`, clean), 2026-12-02 on macOS: `pnpm verify` passed (86 unit tests), and `form-fields.spec.ts` on all five projects had 98 passed and 2 skipped (R-30 in Firefox, which has no `base-select`). The R-29 test now hides the long value instead of shortening it, after it failed on mobile Chromium, where a shorter value unwraps the box. The Next.js check and the full browser suite were left to CI.
+On branch `feat/select-list-on-phones`, 2026-12-02 on macOS: `pnpm verify` passed (86 unit tests) before the R-29 test was changed; after that, `form-fields.spec.ts` on all five projects had 98 passed and 2 skipped (one is R-30 in Firefox, which has no `base-select`), and Prettier and `astro check` passed. The same tree was committed as `0822676`. The R-29 test now hides the long value instead of shortening it, after it failed on mobile Chromium, where a shorter value unwraps the box. The Next.js check and the full browser suite were left to CI.
 
 Before that, on `70df272` (`0.3.0`), 2026-12-01: every job of [its release run](https://github.com/Phunkhouse/subfloor/actions/runs/46749584532) passed on the first attempt (CI, all browsers, Next.js, the install check, staging and tags). The public packages were compared with the packed files.
