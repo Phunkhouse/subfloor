@@ -6,22 +6,21 @@ Updated: 2026-12-02 by Claude (agent)
 
 ## Goal
 
-Release `0.4.0` (owner, 2026-12-02: "these 2 are now batched for next release. Prepare it"): the theme menu (#54) and a dialog that nothing closes while its work runs (#55, SUB-25), both minor and without a breaking change. Branch `chore/release-v0.4.0`, from `main` at `5c44bdb`.
+`0.4.0` is released (2026-12-02). The owner picks what comes next; nothing is in progress.
 
 ## State
 
-- On this branch: all three packages at `0.4.0`, their changelogs with both entries, and the two changesets removed.
-- On `main` since `0.3.1`: the theme menu (#54, `0c08169`, decision 0020, R-76 to R-80; the owner checked it in iOS Safari, 2026-12-02, "ok") and SUB-25 (#55, `5c44bdb`, R-81 to R-83: `dismissible`, `closeButton`, `data-autofocus`). SUB-25 is Done. Santana moves its confirm step onto `Modal` (SAN-38) once `0.4.0` is out.
-- `0.3.1` is on npm and `latest` for all three packages, from `ce22191`, with provenance and tags. Installing a release from npm in a consuming project has not been checked yet.
+- `0.4.0` is on npm and `latest` for all three packages, from `9850e88` (#56), with provenance and tags (`@subfloor/core@0.4.0`, `@subfloor/react@0.4.0`, `@subfloor/astro@0.4.0`). Every job of [its release run](https://github.com/Phunkhouse/subfloor/actions/runs/46868167429) passed. Installing it from npm in a consuming project has not been checked.
+- In it, both minor and without a breaking change: the theme menu (#54, decision 0020, R-76 to R-80; the owner checked it in iOS Safari, 2026-12-02, "ok") and a dialog that nothing closes while its work runs, without the ×, with focus on `data-autofocus` (#55, SUB-25, R-81 to R-83; SUB-25 is Done).
+- Santana can now move its confirm step onto `Modal` (SAN-38); that work is Santana's.
 - How popovers are placed and opened, with the measurements and limits: decision 0018.
 - DateField's arrows, Switch and possibly Segmented (its built CSS was not checked) still use `:dir()`, which Next.js's CSS build replaces with a list of languages. In Next.js they can be wrong in a right-to-left part of a page in another language. Saved as SUB-38 (Backlog).
 - Found, not fixed (SUB-37, Backlog): as a menu opens near the top of the screen and focuses its first item, Chromium and WebKit scroll the page where `scroll-padding` is set (fixed bars). A theme menu in a sticky bar shows it.
 
 ## Next step
 
-1. The owner reviews and merges this PR, with CI green.
-2. Runbook [Release](runbook.md#release), steps 3 to 6, the owner's: Safari on a Mac and an iPhone (Form fields and Segmented pages as before; new in this release, the Theme menu page and the Modal page's "While it works" demos), then `release.yml` on `main` with `0.4.0` and Test run off, the approvals on npm (core first) and of `tag`.
-3. Runbook step 7: install `0.4.0` in one consuming project and run its checks. Santana's pilot (SAN-38) and Job Assistant (SUB-34) are the candidates.
+1. Runbook step 7: install `0.4.0` in one consuming project and run its checks. Santana's pilot (SAN-38) is the first candidate, then Job Assistant (SUB-34). pnpm waits a day before it uses a new version by default (runbook step 7).
+2. The owner picks the next work from the Backlog (for example SUB-37, SUB-38, SUB-7, SUB-26).
 
 ## Blockers and open questions
 
@@ -35,6 +34,4 @@ Release `0.4.0` (owner, 2026-12-02: "these 2 are now batched for next release. P
 
 ## Last verified
 
-On branch `chore/release-v0.4.0` before its commit (from `5c44bdb`), 2026-12-02, macOS: `GITHUB_REF=refs/heads/main VERSION=0.4.0 TEST_RUN=false node scripts/release/release.mjs check` says "0.4.0 can be released" (npm has no `0.4.0`, no tags for it), and Prettier passes on the changelogs and manifests. Not run (the owner is asked before local test runs): `pnpm verify`, `pnpm test:install` and the browser suites; this branch changes only versions, changelogs and docs. CI runs on the PR, and `release.yml` runs everything again, `test:install` included, before staging.
-
-Before that: CI passed on #54 and #55 at their final commits (`f4a5a2c`, `655c6da`), merged as `0c08169` and `5c44bdb`.
+`0.4.0` on `9850e88`, 2026-12-02: every job of its release run passed (CI, all browsers, Next.js, the install check, staging and tags); `npm view` shows `0.4.0` as `latest` for `@subfloor/core`, `@subfloor/react` and `@subfloor/astro`; the three tags are on GitHub and point at `9850e88`. No local checks were run for this STATUS update.
