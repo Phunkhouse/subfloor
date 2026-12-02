@@ -24,7 +24,7 @@ export interface SnackbarProps {
   /** One text button beside the message, such as Undo. */
   action?: SnackbarAction
   /**
-   * Called when the snackbar closed by itself or by the user (`timeout`, `button`, `escape`) or was
+   * Called when the snackbar closed by itself or by the user (`timeout`, `button`, `escape`, `action` for an action with `then: 'close'`) or was
    * replaced by a snackbar shown elsewhere (`replaced`); not when you unmount it or render a new
    * `key` here (that unmounts the old one first). Stop rendering it here.
    */
@@ -61,6 +61,7 @@ export function Snackbar({
       ? {
           label: action.label,
           onClick: () => latestAction.current?.onClick(),
+          ...(action.then ? { then: action.then } : {}),
         }
       : undefined
     const options: SnackbarOptions = { tone }

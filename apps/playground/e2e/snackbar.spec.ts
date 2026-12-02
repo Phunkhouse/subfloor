@@ -367,6 +367,79 @@ test('R-25: Astro timeout={Infinity}, rendered on the server, stays until closed
   await expect(page.locator('.sf-snackbar')).toHaveCount(0)
 })
 
+test("R-26: an action with then: 'stay' goes after a click, and focus is on the close button", async ({
+  page,
+}) => {
+  await load(page)
+  await page.locator('#snackbar-undo-stays').click()
+  const action = snackbar(page).locator('.sf-snackbar__action')
+  await expect(action).toBeVisible()
+  // A click where it is, as a pointer would.
+  const box = (await action.boundingBox())!
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await expect(action).toHaveCount(0)
+  await expect(snackbar(page)).toHaveCount(1)
+  await expect(snackbar(page).locator('.sf-snackbar__close')).toBeFocused()
+  await expect(snackbar(page).locator('.sf-snackbar__message')).toHaveText(
+    'Project restored.',
+  )
+  // Heard too (R-24, SUB-44).
+  await expect(snackbar(page).locator('.sf-snackbar__announce')).toHaveText(
+    'Project restored.',
+  )
+})
+
+test("R-26: an action with then: 'stay', by keyboard, leaves focus in the snackbar", async ({
+  page,
+}) => {
+  await load(page)
+  await page.locator('#snackbar-undo-stays').click()
+  await snackbar(page).locator('.sf-snackbar__action').focus()
+  await page.keyboard.press('Enter')
+  await expect(snackbar(page).locator('.sf-snackbar__action')).toHaveCount(0)
+  await expect(snackbar(page).locator('.sf-snackbar__close')).toBeFocused()
+  // Escape still closes it from there.
+  await page.keyboard.press('Escape')
+  await expect(snackbar(page)).toHaveCount(0)
+})
+
+test("R-26: an action with then: 'close' closes it with reason action, and focus goes back", async ({
+  page,
+}) => {
+  await load(page)
+  const opener = page.locator('#snackbar-undo-closes')
+  await opener.click()
+  await expect(snackbar(page)).toBeVisible()
+  // From the keyboard, as in the test above: WebKit does not focus a clicked button.
+  await opener.focus()
+  await snackbar(page).locator('.sf-snackbar__action').focus()
+  await page.keyboard.press('Enter')
+  await expect(snackbar(page)).toHaveCount(0)
+  await expect(page.locator('#snackbar-log')).toHaveText('action')
+  await expect(opener).toBeFocused()
+})
+
+test("R-26: React action with then: 'stay' (an undo in the cart)", async ({
+  page,
+}) => {
+  await load(page)
+  await expect
+    .poll(async () => {
+      await page.locator('#react-snackbar-cart').click()
+      return snackbar(page).count()
+    })
+    .toBe(1)
+  await snackbar(page).getByRole('button', { name: 'Undo' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(
+    snackbar(page).getByRole('button', { name: 'Undo' }),
+  ).toHaveCount(0)
+  await expect(snackbar(page).locator('.sf-snackbar__close')).toBeFocused()
+  await expect(snackbar(page).locator('.sf-snackbar__message')).toHaveText(
+    'Back in the cart.',
+  )
+})
+
 test('a server-rendered snackbar is shown with its behaviour', async ({
   page,
 }) => {
