@@ -1,0 +1,157 @@
+import { expect, test, type Page } from '@playwright/test'
+
+// R-84 (SUB-37): moving focus into a popover, through a menu and back to its button never scrolls
+// the page, also where the root's `scroll-padding` (fixed bars) covers the button. Chromium and
+// WebKit scrolled the page as a menu focused its first item beside the padded edge.
+
+const PADDING = 200
+
+/**
+ * Makes the page long, sets a top `scroll-padding` that covers the button, scrolls until the
+ * button's top is at `y`, and returns the page's scroll position.
+ */
+const pin = (page: Page, trigger: string, y = 120) =>
+  page.evaluate(
+    ([trigger, y, padding]) => {
+      document.body.style.paddingBlock = '1500px'
+      document.documentElement.style.scrollPaddingTop = `${padding}px`
+      const el = document.querySelector(trigger)!
+      scrollBy({ top: el.getBoundingClientRect().top - y, behavior: 'instant' })
+      return scrollY
+    },
+    [trigger, y, PADDING] as const,
+  )
+
+const scrolled = (page: Page) => page.evaluate(() => scrollY)
+
+/** Focuses the button without the browser's own focus scroll. */
+const focusQuietly = (page: Page, selector: string) =>
+  page
+    .locator(selector)
+    .evaluate((el: HTMLElement) => el.focus({ preventScroll: true }))
+
+async function loadPopovers(page: Page) {
+  await page.goto('/popover/')
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('[data-sf-popover], [data-sf-menu]')].every(
+      (el) => el.hasAttribute('data-state'),
+    ),
+  )
+  await expect(
+    page.getByRole('region', { name: 'React demo' }),
+  ).toHaveAttribute('data-hydrated', '')
+}
+
+for (const id of ['actions-menu', 'react-menu']) {
+  test(`R-84: ${id} opened by keyboard under a fixed bar: the page stays while focus moves in, through and back`, async ({
+    page,
+  }) => {
+    await loadPopovers(page)
+    const trigger = `#${id}-trigger`
+    const menu = page.locator(`#${id}`)
+    const at = await pin(page, trigger)
+    await focusQuietly(page, trigger)
+
+    await page.keyboard.press('Enter')
+    await expect(menu).toHaveAttribute('data-state', 'open')
+    await expect(menu.getByRole('menuitem').first()).toBeFocused()
+    expect(await scrolled(page)).toBe(at)
+
+    await page.keyboard.press('End')
+    await expect(menu.getByRole('menuitem').last()).toBeFocused()
+    await page.keyboard.press('Home')
+    await page.keyboard.press('ArrowDown')
+    expect(await scrolled(page)).toBe(at)
+
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeHidden()
+    await expect(page.locator(trigger)).toBeFocused()
+    expect(await scrolled(page)).toBe(at)
+  })
+
+  test(`R-84: ${id} opened by a click under a fixed bar: the page stays`, async ({
+    page,
+  }) => {
+    await loadPopovers(page)
+    const trigger = `#${id}-trigger`
+    const menu = page.locator(`#${id}`)
+    const at = await pin(page, trigger)
+    await page.locator(trigger).click()
+    await expect(menu).toHaveAttribute('data-state', 'open')
+    await expect(menu.getByRole('menuitem').first()).toBeFocused()
+    expect(await scrolled(page)).toBe(at)
+    await menu.getByRole('menuitem').first().click()
+    await expect(menu).toBeHidden()
+    expect(await scrolled(page)).toBe(at)
+  })
+}
+
+test('R-84: a menu too short for its items still scrolls itself to the focused one', async ({
+  page,
+}) => {
+  await loadPopovers(page)
+  const trigger = '#actions-menu-trigger'
+  const menu = page.locator('#actions-menu')
+  await menu.evaluate((el) =>
+    el.style.setProperty('--sf-popover-max-height', '100px'),
+  )
+  const at = await pin(page, trigger)
+  await focusQuietly(page, trigger)
+  await page.keyboard.press('Enter')
+  await expect(menu).toHaveAttribute('data-state', 'open')
+  await page.keyboard.press('End')
+  const last = menu.getByRole('menuitem').last()
+  await expect(last).toBeFocused()
+  // The focused item is inside the menu's visible part, and the page has not moved.
+  const inside = await last.evaluate((el) => {
+    const box = el.getBoundingClientRect()
+    const panel = el.closest('[popover]')!.getBoundingClientRect()
+    return box.top >= panel.top - 1 && box.bottom <= panel.bottom + 1
+  })
+  expect(inside).toBe(true)
+  expect(await menu.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
+  expect(await scrolled(page)).toBe(at)
+})
+
+test('R-84: Escape in a popover under a fixed bar gives focus back without moving the page', async ({
+  page,
+}) => {
+  await loadPopovers(page)
+  const trigger = '#filter-popover-trigger'
+  const panel = page.locator('#filter-popover')
+  const at = await pin(page, trigger)
+  await focusQuietly(page, trigger)
+  await page.keyboard.press('Enter')
+  await expect(panel).toHaveAttribute('data-state', 'open')
+  await page.keyboard.press('Escape')
+  await expect(panel).toBeHidden()
+  await expect(page.locator(trigger)).toBeFocused()
+  expect(await scrolled(page)).toBe(at)
+})
+
+test('R-84: a date field under a fixed bar: opening the calendar and moving through it keeps the page', async ({
+  page,
+}) => {
+  await page.goto('/date-field/')
+  await expect(
+    page.getByRole('region', { name: 'React demo' }),
+  ).toHaveAttribute('data-hydrated', '')
+  await expect(page.locator('[data-sf-date]:not([data-enhanced])')).toHaveCount(
+    0,
+  )
+  const button = page.locator('.sf-date:has(> #start) .sf-date__button')
+  const at = await pin(page, '.sf-date:has(> #start) .sf-date__button')
+  await button.click()
+  const panel = page.locator(
+    '.sf-date:has(> #start) :is(.sf-date__popover, .sf-date__sheet):has(.sf-calendar)',
+  )
+  await expect(panel).toBeVisible()
+  await expect(panel.locator('[data-day]:focus')).toHaveCount(1)
+  expect(await scrolled(page)).toBe(at)
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowRight')
+  expect(await scrolled(page)).toBe(at)
+  await page.keyboard.press('Escape')
+  await expect(panel).toBeHidden()
+  expect(await scrolled(page)).toBe(at)
+})

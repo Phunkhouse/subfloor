@@ -362,9 +362,6 @@ test.describe('R-17: on a scrolled page', () => {
     page.evaluate(
       ([trigger, y]) => {
         document.body.style.paddingBlock = '1000px'
-        // Else Chromium and WebKit scroll the page as a menu focuses an item beside the header's
-        // edge of the screen. That is another problem, which was there before (seen in 0.2.0).
-        document.documentElement.style.scrollPadding = '0'
         const el = document.querySelector(trigger)!
         scrollBy({
           top: el.getBoundingClientRect().top - y,
