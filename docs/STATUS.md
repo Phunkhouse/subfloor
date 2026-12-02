@@ -2,27 +2,29 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page; history lives in Git.
 
-Updated: 2026-12-02 by Claude (agent)
+Updated: 2026-12-03 by Claude (agent)
 
 ## Goal
 
-SUB-45 (scope approved by the owner, 2026-12-02; branch `feat/snackbar-action-then`): a snackbar's action with `then: 'stay'` or `'close'`, keeping focus in the snackbar when the action goes, for Santana's undo (SAN-39). `0.5.0` is released.
+Release `0.6.0` (owner, 2026-12-02: "prepare a release"): SUB-42, SUB-43 and SUB-45 (minor) with SUB-38 and SUB-44 (patches), none breaking. Branch `chore/release-v0.6.0`, from `main` at `fd96e68`. Santana's toast (SAN-39) and print preview wait for it.
 
 ## State
 
-- `0.5.0` is on npm and `latest` for all three packages, from `8e56414` (#61), with provenance and tags. Every job of [its release run](https://github.com/Phunkhouse/subfloor/actions/runs/46889595735) passed. In it: SUB-40 (`sf:closed`, `returnFocus`), SUB-39 (a dialog reopened right after closing stays open) and SUB-37 (a menu no longer scrolls the page under a fixed bar); all three are Done. Installing it from npm in a consuming project has not been checked; Santana's SAN-38 is the first.
-- Not released yet, on `main`: SUB-38 (#62, `0bd0305`), a patch: the switch, the segmented fade and the calendar's arrows follow right to left in Next.js builds (no `:dir()` the build breaks; the switch's knob moves by `margin-inline-start`). SUB-38 is Done.
-- Not released yet, on `main`: SUB-42 (#63, `a69aba3`), a minor: the token `--sf-dialog-enter-from` (`none` fades only). SUB-42 is Done.
-- Not released yet, on `main`: SUB-44 (#64, `f7cf026`), a patch: a snackbar's words changed in place are announced once more. SUB-44 stays in Review until released.
-- Not released yet, on `main`: SUB-43 (#65, `d4685bd`), a minor: `timeout={Infinity}` keeps a snackbar until closed. SUB-43 stays in Review until released.
-- SUB-45 on this branch, checked locally (below): `then` on the snackbar's action in `snackbar.ts` (`stay`: the action goes, focus on ×; `close`: reason `action`); React passes it through; demos (plain, React cart); four R-26 tests; SPEC R-26, consumer rules, a minor changeset.
+- On this branch: all three packages at `0.6.0`, their changelogs with the five entries, and the five changesets removed.
+- In it, on `main`:
+  - SUB-42 (#63, `a69aba3`): the token `--sf-dialog-enter-from` (`none` fades only). Done.
+  - SUB-45 (#66, `fd96e68`): a snackbar's action with `then: 'stay'` (the action goes, focus on the close button) or `'close'` (reason `action`). In Review until released.
+  - SUB-43 (#65, `d4685bd`): `timeout={Infinity}` keeps a `done` or `info` snackbar until closed. In Review until released.
+  - SUB-38 (#62, `0bd0305`): the switch, the segmented fade and the calendar's arrows follow right to left in Next.js builds; the switch's knob moves by `margin-inline-start`. Done.
+  - SUB-44 (#64, `f7cf026`): a snackbar's words changed in place are announced once more. In Review until released.
+- `0.5.0` is on npm and `latest`, from `8e56414`, with provenance and tags. Installing a release from npm in a consuming project has not been checked.
 - How popovers are placed and opened, with the measurements and limits: decision 0018.
 
 ## Next step
 
-1. The owner reviews the SUB-45 PR, with CI green.
-2. The next release (the owner's word): SUB-38, SUB-42, SUB-44, SUB-43 and SUB-45 (`0.6.0`). SUB-44, SUB-43 and SUB-45 are Done only once released.
-3. Runbook step 7: install a release in one consuming project and run its checks (Santana).
+1. The owner reviews and merges this PR, with CI green.
+2. Runbook [Release](runbook.md#release), steps 3 to 6, the owner's: Safari on a Mac and an iPhone (Form fields and Segmented pages as before; new in this release, the Snackbar page's "Stays until closed" and "Undo, then stays" buttons, the Modal page's full-screen example, and a Switch in a right-to-left part of a page), then `release.yml` on `main` with `0.6.0` and Test run off, the approvals on npm (core first) and of `tag`.
+3. After the release: SUB-43, SUB-44 and SUB-45 to Done. Runbook step 7: install `0.6.0` in one consuming project and run its checks (Santana).
 
 ## Blockers and open questions
 
@@ -36,6 +38,6 @@ SUB-45 (scope approved by the owner, 2026-12-02; branch `feat/snackbar-action-th
 
 ## Last verified
 
-On branch `feat/snackbar-action-then`, 2026-12-02, macOS, port 4392: `pnpm verify` on `5f0a52b` (92 unit tests); `snackbar.spec.ts` on five projects: 113 passed, 2 failed in WebKit and mobile WebKit (the `'close'` test: WebKit does not focus a clicked button, so focus had nowhere to go back to); the test now focuses the opener first, as the R-26 Escape test does, and then 115 passed. The rest of the suite is left to CI. On `feat/snackbar-stays` (#65): `pnpm verify` (92) and `snackbar.spec.ts` on five projects (95 passed); CI passed, merged as `d4685bd`.
+On branch `chore/release-v0.6.0` (from `fd96e68`), 2026-12-03, macOS: `GITHUB_REF=refs/heads/main VERSION=0.6.0 TEST_RUN=false node scripts/release/release.mjs check` says "0.6.0 can be released" (npm has no `0.6.0`, no tags for it), and Prettier passes on the changelogs and manifests. Not run (the owner is asked before local test runs): `pnpm verify`, `pnpm test:install` and the browser suites; this branch changes only versions, changelogs and docs. CI runs on the PR, and `release.yml` runs everything again, `test:install` included, before staging.
 
-Before that: `0.5.0` released from `8e56414`, every job of its release run passed; npm shows `0.5.0` as `latest`, and the tags point at `8e56414`.
+Before that: CI passed on #62 to #66 at their final commits, merged as `0bd0305`, `a69aba3`, `f7cf026`, `d4685bd` and `fd96e68`.
