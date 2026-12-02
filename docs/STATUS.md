@@ -6,22 +6,25 @@ Updated: 2026-12-02 by Claude (agent)
 
 ## Goal
 
-SUB-46 (scope approved by the owner, 2026-12-02; branch `feat/dialog-header-actions`): actions in a dialog's header between the title and the close button, for Santana's order panel (‹ › and "2 z 5"); R-94 to R-96. It goes out with the next release, together with SUB-41, SUB-7 and SUB-47; SUB-46 and SUB-47 stay in Review until then ("released" is in their Done when).
+Release `0.7.0` (the owner asked to prepare it, 2026-12-02): SUB-41, SUB-7, SUB-47 and SUB-46, all merged on `main`. SUB-46 and SUB-47 move to Done once it is on npm ("released" is in their Done when).
 
 ## State
 
 - `0.6.0` is on npm and `latest` for all three packages, from `1ea3e55` (#67), with provenance and tags (`@subfloor/core@0.6.0`, `@subfloor/react@0.6.0`, `@subfloor/astro@0.6.0`). Every job of [its release run](https://github.com/Phunkhouse/subfloor/actions/runs/46921884614) passed. Installing it from npm in a consuming project has not been checked.
 - In it, none breaking: `--sf-dialog-enter-from` (SUB-42), a snackbar's action with `then: 'stay'` or `'close'` (SUB-45), `timeout={Infinity}` for a snackbar that stays (SUB-43), right to left in Next.js builds for the switch, segmented fade and calendar arrows (SUB-38), and a snackbar's words changed in place announced again (SUB-44). All five are Done.
 - Santana can now use them: its toast (`timeout={Infinity}`, `then: 'stay'`) and its print preview (`--sf-dialog-enter-from: none` instead of `transform: none`). That work is Santana's.
-- On `main`, not released: SUB-41 (bundling settings for Astro and Vitest, #69, patch), SUB-7 (the mobile nav's top sheet and submenus, #70, minor) and SUB-47 (a sidepanel beside a list, `inlineAt`, #71, minor). SUB-41 and SUB-7 are Done; SUB-47 waits for the release.
-- SUB-46 on this branch, checked locally (see Last verified): `.sf-dialog__actions` and `.sf-dialog__action` in `dialog.css` (the title takes the room left and wraps), no swipe from the actions (`sheet-swipe.ts`), React `headerActions`, the Astro `header-actions` slot on Dialog, Modal, Sidepanel and MobileNav; previous and next on the order panel of `/sidepanel/beside/` (Astro and React); `e2e/dialog-header-actions.spec.ts` and R-96 in `e2e/swipe.spec.ts`; SPEC, consumer rules, the Modal page and a minor changeset.
+- The release PR (`chore/release-v0.7.0`): `pnpm changeset version` bumped all three packages to `0.7.0` and wrote their changelogs; `release.mjs check` says `0.7.0` can be released. None of it is breaking. In it:
+  - minor: actions in a dialog's header (SUB-46, #72), a sidepanel beside a list with `inlineAt` (SUB-47, #71), the mobile nav's top sheet and submenus (SUB-7, #70);
+  - patch: the bundling settings for Astro and Vitest in the consumer rules (SUB-41, #69).
+- Santana can then use the sidepanel beside its list with ‹ › in the header (its SidePanel), and the bundling settings it found. That work is Santana's.
 - How popovers are placed and opened, with the measurements and limits: decision 0018.
 
 ## Next step
 
-1. The owner reviews the SUB-46 PR, with CI green (the full Playwright suite runs there).
-2. The next release (SUB-41, SUB-7, SUB-47, SUB-46), on the owner's word. SUB-46 and SUB-47 move to Done after it.
-3. Runbook step 7: install the release in one consuming project and run its checks (Santana, which can then move its SidePanel over).
+1. The owner merges the release PR, with CI green.
+2. Runbook steps 3 to 6, the owner's: Safari checks of the Form fields and Segmented pages, then Actions > Release on `main` with `0.7.0` and Test run off, the npm approvals (core first), and `tag`.
+3. After it: check the run, npm and the tags, move SUB-46 and SUB-47 to Done, and record the release here.
+4. Runbook step 7: install `0.7.0` in one consuming project and run its checks (Santana).
 
 ## Blockers and open questions
 
@@ -35,8 +38,6 @@ SUB-46 (scope approved by the owner, 2026-12-02; branch `feat/dialog-header-acti
 
 ## Last verified
 
-On branch `feat/dialog-header-actions`, 2026-12-02, macOS, the working tree as committed for the SUB-46 PR: `pnpm verify` passed (92 unit tests). Playwright on five projects: dialog-header-actions, swipe (with R-96), sidepanel-inline, dialog, dialog-busy, dialog-reopen, return-focus, no-js, mobile-nav, mobile-nav-top and inline-spaces: 682 passed, 108 skipped, none failed. `test:next` was not run (no Next-specific change).
-
-`main` at `4baee30` (#71, SUB-47), 2026-12-02: CI passed in every job on its last commit (`ed7368b`). Locally on that branch: `pnpm verify`, the dialog, swipe, mobile nav and no-JS specs (651 passed), `sidepanel-inline` 40/40 and `pnpm test:next` 85/85. SUB-46's branch is not verified yet.
+`main` at `61d653c` (#72, SUB-46), 2026-12-02: CI passed in every job on its last commit (`6f51d1c`): check, next, the five browser jobs and playwright. On the release branch, `release.mjs check` for `0.7.0` passed; the release PR's own CI is its check.
 
 Before it: `0.6.0` on `1ea3e55`, every job of its release run passed; `npm view` shows `0.6.0` as `latest`; the tags point at `1ea3e55`.
