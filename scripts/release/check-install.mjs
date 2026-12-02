@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // Installs the packed packages in a small Next.js and a small Astro app and builds both. The apps
-// are outside the repository: inside, the workspace hides files that a package is missing.
+// are outside the repository: inside, the workspace hides files that a package is missing. They also
+// use the settings that the consumer rules give for bundling Subfloor (SUB-41): a React island in
+// the Astro app needs `vite.ssr.noExternal`, and Vitest in the Next.js app `server.deps.inline`, as
+// the React components import their own CSS, which Node cannot load.
 //
 //   check-install.mjs [folder with the packed packages]
 import { execFileSync } from 'node:child_process'
@@ -23,7 +26,9 @@ const { version } = readJson('packages/core/package.json')
 const { packageManager } = readJson('package.json')
 // The versions that our own apps are tested with.
 const next = readJson('apps/next-fixture/package.json')
-const { astro } = readJson('apps/playground/package.json').dependencies
+const playground = readJson('apps/playground/package.json').dependencies
+const { astro } = playground
+const { vitest } = readJson('package.json').devDependencies
 const types = readJson('package.json').devDependencies['@types/node']
 
 const tarball = (name) => join(folder, tarballName(name, version))
@@ -141,8 +146,22 @@ try {
       '@types/react': next.devDependencies['@types/react'],
       '@types/react-dom': next.devDependencies['@types/react-dom'],
       typescript: next.devDependencies.typescript,
+      vitest,
     },
     files: {
+      // The consumer rules' setting for Vitest.
+      'vitest.config.ts': `import { defineConfig } from 'vitest/config'
+export default defineConfig({
+  test: { server: { deps: { inline: [/@subfloor\\//] } } },
+})
+`,
+      'subfloor.test.ts': `import { Button, DateField } from '@subfloor/react'
+import { expect, test } from 'vitest'
+test('the React components load in Vitest', () => {
+  expect(typeof Button).toBe('function')
+  expect(typeof DateField).toBe('function')
+})
+`,
       'app/layout.tsx': `import '@subfloor/core/base.css'
 import type { ReactNode } from 'react'
 export default function Layout({ children }: { children: ReactNode }) {
@@ -190,24 +209,44 @@ export default function Page() {
   })
   run('pnpm', ['exec', 'next', 'build'], nextApp)
   checkBuild('Next.js', join(nextApp, '.next/static'))
+  run('pnpm', ['exec', 'vitest', 'run'], nextApp)
   eject(nextApp, 'react')
 
   const astroApp = app(work, 'astro-app', {
     dependencies: {
       '@subfloor/astro': `file:${tarball('@subfloor/astro')}`,
+      '@subfloor/react': `file:${tarball('@subfloor/react')}`,
+      '@astrojs/react': playground['@astrojs/react'],
       astro,
+      react: playground.react,
+      'react-dom': playground['react-dom'],
     },
     files: {
+      // The consumer rules' setting for React islands in Astro.
+      'astro.config.mjs': `import react from '@astrojs/react'
+import { defineConfig } from 'astro/config'
+export default defineConfig({
+  integrations: [react()],
+  vite: { ssr: { noExternal: ['@subfloor/core', '@subfloor/react'] } },
+})
+`,
+      'src/components/Island.tsx': `import { Button } from '@subfloor/react'
+export default function Island() {
+  return <Button>Saved from React</Button>
+}
+`,
       'src/pages/index.astro': `---
 import '@subfloor/core/base.css'
 import Button from '@subfloor/astro/Button.astro'
 import DateField from '@subfloor/astro/DateField.astro'
+import Island from '../components/Island'
 ---
 <html lang="en">
   <head><meta charset="utf-8" /><title>Check</title></head>
   <body>
     <DateField id="until" name="until" label="Valid until" />
     <Button>Save</Button>
+    <Island client:load />
   </body>
 </html>
 `,
@@ -219,6 +258,9 @@ import DateField from '@subfloor/astro/DateField.astro'
     'data-sf-date',
     'id="until"',
     'Valid until',
+    // The React island, rendered on the server.
+    'astro-island',
+    'Saved from React',
   ])
   eject(astroApp, 'astro')
 } finally {
@@ -228,4 +270,7 @@ import DateField from '@subfloor/astro/DateField.astro'
 if (missing.length) {
   console.error(`Missing:\n${missing.join('\n')}`)
   process.exitCode = 1
-} else console.log(`${version} installs and builds in both apps.`)
+} else
+  console.log(
+    `${version} installs and builds in both apps, with a React island in Astro and Vitest.`,
+  )

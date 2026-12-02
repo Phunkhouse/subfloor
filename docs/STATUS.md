@@ -6,19 +6,20 @@ Updated: 2026-12-03 by Claude (agent)
 
 ## Goal
 
-`0.6.0` is released (2026-12-03). The owner picks what comes next; nothing is in progress.
+SUB-41 (scope approved by the owner, 2026-12-03; branch `docs/bundling-astro-vitest`): the settings for bundling Subfloor in Astro with React islands and in Vitest, in the consumer rules and the README, checked by `pnpm test:install`. `0.6.0` is released.
 
 ## State
 
 - `0.6.0` is on npm and `latest` for all three packages, from `1ea3e55` (#67), with provenance and tags (`@subfloor/core@0.6.0`, `@subfloor/react@0.6.0`, `@subfloor/astro@0.6.0`). Every job of [its release run](https://github.com/Phunkhouse/subfloor/actions/runs/46921884614) passed. Installing it from npm in a consuming project has not been checked.
 - In it, none breaking: `--sf-dialog-enter-from` (SUB-42), a snackbar's action with `then: 'stay'` or `'close'` (SUB-45), `timeout={Infinity}` for a snackbar that stays (SUB-43), right to left in Next.js builds for the switch, segmented fade and calendar arrows (SUB-38), and a snackbar's words changed in place announced again (SUB-44). All five are Done.
 - Santana can now use them: its toast (`timeout={Infinity}`, `then: 'stay'`) and its print preview (`--sf-dialog-enter-from: none` instead of `transform: none`). That work is Santana's.
+- SUB-41 on this branch, checks not run yet: `scripts/release/check-install.mjs` gains a React island in its Astro app (`vite.ssr.noExternal`) and a Vitest test in its Next.js app (`test.server.deps.inline`); the settings in `consumer-rules.md`, the README and the docs home page; `AGENTS.md`'s `test:install` line; a patch changeset.
 - How popovers are placed and opened, with the measurements and limits: decision 0018.
 
 ## Next step
 
-1. Runbook step 7: install `0.6.0` in one consuming project and run its checks. Santana's pilot is the first candidate, then Job Assistant (SUB-34). pnpm waits a day before it uses a new version by default (runbook step 7).
-2. The owner picks the next work from the Backlog (for example SUB-7 or SUB-26).
+1. Run `pnpm test:install` (asked first): once without the two settings, to show the errors, then with them. Then the PR for SUB-41 and the owner's review.
+2. Runbook step 7: install `0.6.0` in one consuming project and run its checks (Santana).
 
 ## Blockers and open questions
 
@@ -32,4 +33,4 @@ Updated: 2026-12-03 by Claude (agent)
 
 ## Last verified
 
-`0.6.0` on `1ea3e55`, 2026-12-03: every job of its release run passed (CI, all browsers, Next.js, the install check, staging and tags); `npm view` shows `0.6.0` as `latest` for `@subfloor/core`, `@subfloor/react` and `@subfloor/astro`; the three tags are on GitHub and point at `1ea3e55`. No local checks were run for this STATUS update.
+Nothing run on branch `docs/bundling-astro-vitest` yet. Before it: `0.6.0` on `1ea3e55`, every job of its release run passed; `npm view` shows `0.6.0` as `latest`; the tags point at `1ea3e55`.

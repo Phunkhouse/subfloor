@@ -69,6 +69,21 @@ import Modal from '@subfloor/astro/Modal.astro'
 </Modal>
 ```
 
+The React components import their own CSS. Next.js bundles it by itself; elsewhere, tell Vite to bundle Subfloor rather than leave it to Node, or the build fails with `Unknown file extension ".css"`:
+
+```js
+// astro.config.mjs, with React islands
+export default defineConfig({
+  integrations: [react()],
+  vite: { ssr: { noExternal: ['@subfloor/core', '@subfloor/react'] } },
+})
+
+// vitest.config.ts, for tests that import @subfloor/react
+export default defineConfig({
+  test: { server: { deps: { inline: [/@subfloor\//] } } },
+})
+```
+
 Without React or Astro, use the behaviour from `@subfloor/core` (`createDialog`, `showSnackbar`, …) with the styles of what you use (`@subfloor/core/styles/snackbar.css`), or all of them (`@subfloor/core/components.css`).
 
 The three packages share one version; update them together. Before 1.0, a new minor version can contain breaking changes, so read the changelog first.

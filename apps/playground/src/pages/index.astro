@@ -7,6 +7,18 @@ import Gallery from '../components/Gallery.astro'
 const install = `pnpm add @subfloor/core @subfloor/astro   # Astro
 pnpm add @subfloor/core @subfloor/react   # React / Next.js`
 
+// SUB-41: the React components import their own CSS, which Node cannot load.
+const bundling = `// astro.config.mjs, with React islands: bundle Subfloor, as Next.js does by itself
+export default defineConfig({
+  integrations: [react()],
+  vite: { ssr: { noExternal: ['@subfloor/core', '@subfloor/react'] } },
+})
+
+// vitest.config.ts, for tests that import @subfloor/react
+export default defineConfig({
+  test: { server: { deps: { inline: [/@subfloor\\//] } } },
+})`
+
 const css = `/* Once, in the global stylesheet or layout. Each component brings its own styles. */
 @import '@subfloor/core/base.css';
 
@@ -137,6 +149,11 @@ const scheme = `:root { color-scheme: light dark; } /* follow the device */
 
   <h2>Install</h2>
   <Code code={install} lang="sh" />
+  <p>
+    React islands in Astro, and Vitest, need one setting each, or the build
+    fails with <code>Unknown file extension ".css"</code>:
+  </p>
+  <Code code={bundling} lang="js" />
   <Code code={css} lang="css" />
   <Code code={tailwind} lang="css" />
 
