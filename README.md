@@ -11,7 +11,6 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@subfloor/core"><img src="https://img.shields.io/npm/v/@subfloor/core?label=npm&color=3A4CF0" alt="npm version" /></a>
-  <a href="https://github.com/Phunkhouse/subfloor/actions/workflows/ci.yml"><img src="https://github.com/Phunkhouse/subfloor/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-3A4CF0" alt="MIT licence" /></a>
 </p>
 
