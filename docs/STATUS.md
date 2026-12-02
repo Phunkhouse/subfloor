@@ -6,24 +6,24 @@ Updated: 2026-12-02 by Claude (agent)
 
 ## Goal
 
-SUB-40 (scope approved by the owner, 2026-12-02; branch `feat/dialog-return-focus`): the page can say where focus goes after a dialog closes (R-85), for Santana's orders screen (SAN-38). The owner batches more before the next release.
+Release `0.5.0` (owner, 2026-12-02: "prepare release"): SUB-40 (minor) with SUB-37 and SUB-39 (patches), none breaking. Branch `chore/release-v0.5.0`, from `main` at `a6f6642`. Santana's SAN-38 waits for it.
 
 ## State
 
-- `0.4.0` is on npm and `latest` for all three packages, from `9850e88` (#56), with provenance and tags (`@subfloor/core@0.4.0`, `@subfloor/react@0.4.0`, `@subfloor/astro@0.4.0`). Every job of [its release run](https://github.com/Phunkhouse/subfloor/actions/runs/46868167429) passed. Installing it from npm in a consuming project has not been checked.
-- In it, both minor and without a breaking change: the theme menu (#54, decision 0020, R-76 to R-80; the owner checked it in iOS Safari, 2026-12-02, "ok") and a dialog that nothing closes while its work runs, without the ×, with focus on `data-autofocus` (#55, SUB-25, R-81 to R-83; SUB-25 is Done).
-- Santana can now move its confirm step onto `Modal` (SAN-38); that work is Santana's.
+- On this branch: all three packages at `0.5.0`, their changelogs with the three entries, and the three changesets removed.
+- In it, on `main`:
+  - SUB-40 (#60, `a6f6642`, R-85): `sf:closed` on every dialog once it has closed (cancel it to put focus elsewhere), React `returnFocus`. SUB-40 is Done.
+  - SUB-39 (#59, `e6e4955`, R-04): a dialog opened again right after it closed stays open; React's `Dialog` follows `open` after every render (a controlled dialog kept `open` reopens after Escape). SUB-39 stays in Review until this release is out, then moves to Done.
+  - SUB-37 (#58, `f5b580f`, R-84): a menu no longer scrolls the page under a fixed bar. SUB-37 is Done.
+- `0.4.0` is on npm and `latest`, from `9850e88`, with provenance and tags. Installing a release from npm in a consuming project has not been checked.
 - How popovers are placed and opened, with the measurements and limits: decision 0018.
 - DateField's arrows, Switch and possibly Segmented (its built CSS was not checked) still use `:dir()`, which Next.js's CSS build replaces with a list of languages. In Next.js they can be wrong in a right-to-left part of a page in another language. Saved as SUB-38 (Backlog).
-- Not released yet, on `main`: SUB-37 (#58, `f5b580f`, R-84), a patch: a menu no longer scrolls the page under a fixed bar. SUB-37 is Done.
-- Not released yet, on `main`: SUB-39 (#59, `e6e4955`, R-04), a patch: a dialog opened again right after it closed stays open; React's `Dialog` follows `open` after every render. SUB-39 stays in Review until it is released (its "Done when").
-- SUB-40 on this branch, checked locally (below): `sf:closed` (cancelable, `reason` and `opener`) in `dialog.ts` before focus goes back; React `returnFocus`; an "After closing" section on the Modal page (Astro and React orders); a Next.js fixture page; `return-focus.spec.ts` in the playground and Next.js; SPEC R-85 and D-23; a minor changeset, so the next release is `0.5.0`.
 
 ## Next step
 
-1. The owner reviews the SUB-40 PR, with CI green.
-2. The next release (the owner's word): SUB-37, SUB-39 and, if merged, SUB-40 (`0.5.0`). Santana's SAN-38 waits for SUB-39 and SUB-40.
-3. Runbook step 7: install that release in one consuming project and run its checks.
+1. The owner reviews and merges this PR, with CI green.
+2. Runbook [Release](runbook.md#release), steps 3 to 6, the owner's: Safari on a Mac and an iPhone (Form fields and Segmented pages as before; new in this release, the Modal page's "After closing" demos and a menu under the docs site's header), then `release.yml` on `main` with `0.5.0` and Test run off, the approvals on npm (core first) and of `tag`.
+3. After the release: SUB-39 to Done. Runbook step 7: install `0.5.0` in one consuming project and run its checks; Santana's SAN-38 is the first.
 
 ## Blockers and open questions
 
@@ -37,6 +37,6 @@ SUB-40 (scope approved by the owner, 2026-12-02; branch `feat/dialog-return-focu
 
 ## Last verified
 
-On branch `feat/dialog-return-focus`, 2026-12-02, macOS, browser tests on port 4392 (another project's server held 4322): `pnpm verify` passed on `d6e2b71` (92 unit tests). The return-focus, dialog, dialog-reopen, dialog-busy, swipe, mobile-nav and early-open specs on five projects: 518 passed, 32 skipped, 15 failed, all in `return-focus.spec.ts` from a test mistake (its log was kept in `window.closed`, a built-in that is always false); renamed, `return-focus.spec.ts` then passed on five projects (20). `pnpm test:next`: 80 passed (also Strict Mode). The rest of the suite is left to CI. After Claude's review (owner: "Yes, fix them"), on `d612f47`: `pnpm verify` (92) and `return-focus.spec.ts` on five projects (25 passed, with a target that cannot take focus).
+On branch `chore/release-v0.5.0` before its commit (from `a6f6642`), 2026-12-02, macOS: `GITHUB_REF=refs/heads/main VERSION=0.5.0 TEST_RUN=false node scripts/release/release.mjs check` says "0.5.0 can be released" (npm has no `0.5.0`, no tags for it), and Prettier passes on the changelogs and manifests. Not run (the owner is asked before local test runs): `pnpm verify`, `pnpm test:install` and the browser suites; this branch changes only versions, changelogs and docs. CI runs on the PR, and `release.yml` runs everything again, `test:install` included, before staging.
 
-Before that: #58 merged as `f5b580f` with CI green; `0.4.0` released from `9850e88`.
+Before that: CI passed on #58, #59 and #60 at their final commits, merged as `f5b580f`, `e6e4955` and `a6f6642`.

@@ -1,5 +1,26 @@
 # @subfloor/react
 
+## 0.5.0
+
+### Minor Changes
+
+- a6f6642: New: the page can say where focus goes after a dialog closes (R-85, SUB-40). No breaking change; by default focus still goes back to the button that opened it.
+  
+  - Every dialog (Modal, Sidepanel, Sheet, Mobile nav) sends `sf:closed` once it has left the page and the page can take focus again, with `detail.reason` and `detail.opener`. Like `sf:open-change`, it does not bubble. Cancel it (`event.preventDefault()`) and focus what you want instead, for example a heading when the opener's card is gone. While a dialog is still closing, the page is inert and `focus()` there does nothing.
+  - React: `returnFocus` on `Dialog`, `Modal` and `Sidepanel`, an element or a function called once it has closed. `null` keeps the default. It must take focus (a heading needs `tabindex="-1"`); if it does not, focus goes back to the opener. It is scrolled into view if need be.
+  - `@subfloor/core` exports the type `ClosedDetail`.
+
+### Patch Changes
+
+- e6e4955: A dialog opened again right after it closed now stays open (SUB-39). When closing finished, the browser's own `close` event for it came a moment later; if the dialog had been opened again in between (for example a React `Modal` reopened through `open` straight after Escape, most often with reduced motion), that late event closed it again and reported `open: false` with reason `api`, while the parent's `open` stayed `true`. It is now ignored once the dialog is open again.
+  
+  The React adapter had a second gap: a parent that set `open` to `false` on Escape and to `true` again at once rendered `open` as `true` both times, so the adapter never noticed that the dialog had closed. It now compares `open` with the dialog after every render. A controlled dialog therefore always follows `open`: a parent that keeps `open` true and ignores `onOpenChange` now gets the dialog opened again, instead of a closed dialog with `open` still true. No markup, token or API changed.
+- f5b580f: A menu no longer scrolls the page as it opens or as focus moves through its items (R-84, SUB-37). On a page with a fixed bar (`scroll-padding`, or `--sf-fixed-top`), Chromium scrolled the page when a menu's item came to rest under the bar's padding, for example a menu opened from a button in a sticky header; the menu moved with the page. Items are now focused without the browser's scroll, and only the menu scrolls itself to show an item that does not fit. A popover's button gets focus back the same way. No markup, token or API changed.
+- Updated dependencies [e6e4955]
+- Updated dependencies [a6f6642]
+- Updated dependencies [f5b580f]
+  - @subfloor/core@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes
