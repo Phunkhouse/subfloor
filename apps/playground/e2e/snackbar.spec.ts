@@ -409,6 +409,9 @@ test("R-26: an action with then: 'close' closes it with reason action, and focus
   await load(page)
   const opener = page.locator('#snackbar-undo-closes')
   await opener.click()
+  await expect(snackbar(page)).toBeVisible()
+  // From the keyboard, as in the test above: WebKit does not focus a clicked button.
+  await opener.focus()
   await snackbar(page).locator('.sf-snackbar__action').focus()
   await page.keyboard.press('Enter')
   await expect(snackbar(page)).toHaveCount(0)

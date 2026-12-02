@@ -15,12 +15,12 @@ SUB-45 (scope approved by the owner, 2026-12-02; branch `feat/snackbar-action-th
 - Not released yet, on `main`: SUB-42 (#63, `a69aba3`), a minor: the token `--sf-dialog-enter-from` (`none` fades only). SUB-42 is Done.
 - Not released yet, on `main`: SUB-44 (#64, `f7cf026`), a patch: a snackbar's words changed in place are announced once more. SUB-44 stays in Review until released.
 - Not released yet, on `main`: SUB-43 (#65, `d4685bd`), a minor: `timeout={Infinity}` keeps a snackbar until closed. SUB-43 stays in Review until released.
-- SUB-45 on this branch, checks not run yet: `then` on the snackbar's action in `snackbar.ts` (`stay`: the action goes, focus on ×; `close`: reason `action`); React passes it through; demos (plain, React cart); four R-26 tests; SPEC R-26, consumer rules, a minor changeset.
+- SUB-45 on this branch, checked locally (below): `then` on the snackbar's action in `snackbar.ts` (`stay`: the action goes, focus on ×; `close`: reason `action`); React passes it through; demos (plain, React cart); four R-26 tests; SPEC R-26, consumer rules, a minor changeset.
 - How popovers are placed and opened, with the measurements and limits: decision 0018.
 
 ## Next step
 
-1. Run the checks on SUB-45 (asked first), then its PR and the owner's review.
+1. The owner reviews the SUB-45 PR, with CI green.
 2. The next release (the owner's word): SUB-38, SUB-42, SUB-44, SUB-43 and SUB-45 (`0.6.0`). SUB-44, SUB-43 and SUB-45 are Done only once released.
 3. Runbook step 7: install a release in one consuming project and run its checks (Santana).
 
@@ -36,6 +36,6 @@ SUB-45 (scope approved by the owner, 2026-12-02; branch `feat/snackbar-action-th
 
 ## Last verified
 
-Nothing run on branch `feat/snackbar-action-then` yet. On `feat/snackbar-stays` (#65): `pnpm verify` (92) and `snackbar.spec.ts` on five projects (95 passed); CI passed, merged as `d4685bd`.
+On branch `feat/snackbar-action-then`, 2026-12-02, macOS, port 4392: `pnpm verify` on `5f0a52b` (92 unit tests); `snackbar.spec.ts` on five projects: 113 passed, 2 failed in WebKit and mobile WebKit (the `'close'` test: WebKit does not focus a clicked button, so focus had nowhere to go back to); the test now focuses the opener first, as the R-26 Escape test does, and then 115 passed. The rest of the suite is left to CI. On `feat/snackbar-stays` (#65): `pnpm verify` (92) and `snackbar.spec.ts` on five projects (95 passed); CI passed, merged as `d4685bd`.
 
 Before that: `0.5.0` released from `8e56414`, every job of its release run passed; npm shows `0.5.0` as `latest`, and the tags point at `8e56414`.
