@@ -1,0 +1,184 @@
+---
+// A page with a bar of its own, as a site with the top sheet has (R-86 to R-89, SUB-7). Not in the
+// Docs layout: the sheet starts under this page's bar, which holds the toggle.
+import '@fontsource-variable/geist/wght.css'
+import '@subfloor/core/base.css'
+import '../../styles/site.css'
+import MobileNav from '@subfloor/astro/MobileNav.astro'
+import { themeScript } from '@subfloor/core'
+import Filler from '../../components/Filler.astro'
+import ReactTopNavDemo from '../../components/ReactTopNavDemo'
+import { url } from '../../lib/url'
+
+const links = [
+  { href: url('/'), label: 'Overview' },
+  {
+    label: 'Components',
+    links: [
+      { href: url('/modal/'), label: 'Modal' },
+      { href: url('/sidepanel/'), label: 'Sidepanel and Sheet' },
+      { href: url('/popover/'), label: 'Popover and Menu' },
+    ],
+  },
+  {
+    label: 'Mobile nav',
+    links: [
+      { href: url('/mobile-nav/'), label: 'Mobile nav docs' },
+      { href: url('/mobile-nav/top/'), label: 'Top sheet', current: true },
+    ],
+  },
+  {
+    label: 'On this page',
+    links: [
+      { href: '#first', label: 'First section' },
+      { href: '#second', label: 'Second section' },
+    ],
+  },
+]
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline set:html={themeScript()} />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <title>Top sheet · Subfloor</title>
+    <meta
+      name="description"
+      content="The mobile nav as a top sheet under the bar, with submenus."
+    />
+  </head>
+  <body>
+    <header id="top-bar" class="top-bar">
+      <a class="top-brand" href={url('/mobile-nav/')}>
+        Subfloor
+      </a>
+      <button
+        id="open-top"
+        class="top-toggle"
+        type="button"
+        command="show-modal"
+        commandfor="top-nav"
+        aria-label="Menu"
+        aria-haspopup="dialog"
+      >
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <path
+            d="M3 6h14M3 10h14M3 14h14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          ></path>
+        </svg>
+      </button>
+    </header>
+
+    <MobileNav id="top-nav" placement="top" links={links} />
+
+    <main id="main" class="top-main">
+      <p>
+        <a href={url('/mobile-nav/')}>Back to the Mobile nav page</a>
+      </p>
+      <h1>Top sheet</h1>
+      <p>
+        The menu button in the bar opens the mobile nav with{' '}
+        <code>placement="top"</code>. It unrolls from under the bar, which stays
+        in view: a press on the bar closes it. Groups of links are native{' '}
+        <code>&lt;details&gt;</code>.
+      </p>
+      <p>
+        <button
+          id="open-top-outside"
+          type="button"
+          command="show-modal"
+          commandfor="top-nav"
+        >
+          Open it from the page
+        </button>
+        Opened from outside a <code>&lt;header&gt;</code>, it starts at
+        <code>--sf-mobile-nav-top</code> (the height of the fixed bar here).
+      </p>
+
+      <h2>React</h2>
+      <ReactTopNavDemo client:load />
+
+      <section id="first" aria-labelledby="first-title">
+        <h2 id="first-title">First section</h2>
+        <Filler paragraphs={6} label="First" />
+      </section>
+      <section id="second" aria-labelledby="second-title">
+        <h2 id="second-title">Second section</h2>
+        <label>
+          The first control here <input id="after-second" />
+        </label>
+        <Filler paragraphs={8} label="Second" />
+      </section>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --sf-fixed-top: 3.5rem;
+  }
+</style>
+
+<style>
+  .top-bar {
+    box-sizing: border-box;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    height: 3.5rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--sf-space-2) 0 var(--sf-space-4);
+    border-top: 3px solid var(--site-accent);
+    border-bottom: 1px solid var(--site-line);
+    background: var(--site-ground);
+  }
+
+  .top-brand {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .top-toggle {
+    display: inline-grid;
+    width: var(--sf-touch-target);
+    height: var(--sf-touch-target);
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--sf-radius-control);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .top-main {
+    box-sizing: border-box;
+    max-width: 70rem;
+    margin: 0 auto;
+    padding: var(--sf-space-4);
+  }
+
+  .top-main :global(.react-bar) {
+    display: flex;
+    height: 3rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--sf-space-3);
+    border: 1px solid var(--site-line);
+    border-radius: var(--sf-radius-control);
+    background: var(--site-card);
+  }
+</style>

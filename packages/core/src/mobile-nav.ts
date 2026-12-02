@@ -1,4 +1,9 @@
-import { closeDialog, createDialog, type DialogController } from './dialog'
+import {
+  closeDialog,
+  createDialog,
+  dialogOpener,
+  type DialogController,
+} from './dialog'
 import { keepFocusClear } from './focus-clearance'
 
 /**
@@ -14,9 +19,11 @@ import { keepFocusClear } from './focus-clearance'
  *   desktop layout applies (R-13);
  * - focused controls stay clear of fixed bars in WebKit too, which ignores `scroll-padding` when
  *   Tab scrolls (R-15, `keepFocusClear`).
+ * - a top sheet (`data-placement="top"`) starts where the `<header>` around its toggle ends,
+ *   which CSS cannot know: measured on opening and on resizing while open (R-86).
  *
  * Without JavaScript the dialog still opens and closes; links to other pages work, a link to this
- * page leaves the menu open, and it does not close when the window grows (R-10).
+ * page leaves the menu open, and it does not close when the window grows (R-10); a top sheet starts at `--sf-mobile-nav-top`.
  */
 
 export interface MobileNavController {
@@ -110,6 +117,35 @@ export function createMobileNav(
     )
   }
 
+  // R-86: the top sheet starts where the bar around its toggle ends, also when the bar is partly
+  // scrolled away. The body is pinned at its offset while open, so the bar stays where it was.
+  const placeBelowBar = () => {
+    const bar =
+      dialog.dataset.placement === 'top' && controller.state === 'open'
+        ? dialogOpener(controller)?.closest('header')
+        : null
+    if (bar) {
+      const bottom = Math.max(0, bar.getBoundingClientRect().bottom)
+      dialog.style.setProperty('--_bar-bottom', `${bottom}px`)
+    } else {
+      dialog.style.removeProperty('--_bar-bottom')
+    }
+  }
+  dialog.addEventListener(
+    'sf:open-change',
+    (event) => {
+      if (event.detail.open) placeBelowBar()
+    },
+    { signal: abort.signal },
+  )
+  window.addEventListener(
+    'resize',
+    () => {
+      if (controller.state === 'open') placeBelowBar()
+    },
+    { signal: abort.signal },
+  )
+
   const stopFocusClear = keepFocusClear()
 
   const nav: MobileNavController = {
@@ -117,6 +153,7 @@ export function createMobileNav(
     destroy() {
       abort.abort()
       stopFocusClear()
+      dialog.style.removeProperty('--_bar-bottom')
       controller.destroy()
       navs.delete(dialog)
       live.delete(nav)

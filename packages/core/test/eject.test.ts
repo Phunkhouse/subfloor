@@ -57,6 +57,7 @@ describe('eject', () => {
     expect(written.map((f) => f.split(/[\\/]/).at(-1)).sort()).toEqual([
       'Dialog.tsx',
       'MobileNav.tsx',
+      'caret.css',
       'dialog-core.ts',
       'dialog.css',
       'focus-clearance.ts',

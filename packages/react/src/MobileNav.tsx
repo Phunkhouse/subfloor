@@ -2,6 +2,7 @@
 
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/mobile-nav.css'
+import '@subfloor/core/styles/caret.css'
 import { createMobileNav } from '@subfloor/core'
 import {
   useEffect,
@@ -10,7 +11,7 @@ import {
   type AnchorHTMLAttributes,
   type ReactNode,
 } from 'react'
-import { Dialog, type DialogProps } from './Dialog'
+import { Dialog, type DialogPlacement, type DialogProps } from './Dialog'
 
 export interface MobileNavLink {
   href: string
@@ -18,6 +19,18 @@ export interface MobileNavLink {
   /** Marks the current page (`aria-current="page"`). */
   current?: boolean
 }
+
+/** A submenu: a native `<details>` with its label and links, open while one of them is current. */
+export interface MobileNavGroup {
+  label: ReactNode
+  links: MobileNavLink[]
+  /** Open from the start. Default: when one of its links is current. */
+  open?: boolean
+}
+
+export type MobileNavItem = MobileNavLink | MobileNavGroup
+
+const isGroup = (item: MobileNavItem): item is MobileNavGroup => 'links' in item
 
 export type MobileNavLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string
@@ -30,9 +43,10 @@ export interface MobileNavProps extends Omit<
 > {
   /** The heading; it also names the dialog and the `<nav>`. Default "Menu". */
   title?: ReactNode
-  /** `end` (default) or `start`. */
-  placement?: 'start' | 'end'
-  links?: MobileNavLink[]
+  /** `end` (default) or `start`, or `top`: full width under the `<header>` around its toggle. */
+  placement?: 'start' | 'end' | 'top'
+  /** Links, and groups of links (submenus, one level). */
+  links?: MobileNavItem[]
   /** Renders each link, e.g. `(props) => <Link {...props} />` for the Next.js router. */
   renderLink?: (props: MobileNavLinkProps) => ReactNode
   /** A media query; the menu closes once it matches, e.g. `(min-width: 768px)`. */
@@ -74,12 +88,21 @@ export function MobileNav({
     }
   }, [dialogId])
 
+  const link = (item: MobileNavLink) =>
+    renderLink({
+      href: item.href,
+      className: 'sf-mobile-nav__link',
+      'aria-current': item.current ? 'page' : undefined,
+      children: item.label,
+    })
+
   return (
     <Dialog
       {...rest}
       id={dialogId}
       title={title}
-      placement={placement}
+      // `top` is the mobile nav's own placement, styled by mobile-nav.css.
+      placement={placement as DialogPlacement}
       closeLabel={closeLabel}
       className={className ? `sf-mobile-nav ${className}` : 'sf-mobile-nav'}
       data-sf-mobile-nav=""
@@ -88,16 +111,30 @@ export function MobileNav({
       <nav className="sf-mobile-nav__nav" aria-labelledby={`${dialogId}-title`}>
         {links.length > 0 ? (
           <ul className="sf-mobile-nav__list">
-            {links.map((link) => (
-              <li key={link.href}>
-                {renderLink({
-                  href: link.href,
-                  className: 'sf-mobile-nav__link',
-                  'aria-current': link.current ? 'page' : undefined,
-                  children: link.label,
-                })}
-              </li>
-            ))}
+            {links.map((item, index) =>
+              isGroup(item) ? (
+                <li key={`group-${index}`}>
+                  <details
+                    className="sf-mobile-nav__group"
+                    open={
+                      item.open ?? item.links.some((child) => child.current)
+                    }
+                  >
+                    <summary className="sf-mobile-nav__summary">
+                      {item.label}
+                      <span className="sf-caret" aria-hidden="true" />
+                    </summary>
+                    <ul className="sf-mobile-nav__sublist">
+                      {item.links.map((child) => (
+                        <li key={child.href}>{link(child)}</li>
+                      ))}
+                    </ul>
+                  </details>
+                </li>
+              ) : (
+                <li key={item.href}>{link(item)}</li>
+              ),
+            )}
           </ul>
         ) : null}
         {children}
