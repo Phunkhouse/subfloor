@@ -1,5 +1,35 @@
 # @subfloor/react
 
+## 0.6.0
+
+### Minor Changes
+
+- a69aba3: New token: `--sf-dialog-enter-from` sets where a centred modal comes from as it fades in, and goes to as it fades out (SUB-42). It is a transform, `translate(0, 0.5rem)` by default, so nothing changes; `none` makes it only fade, as a full-screen modal wants. Set it on the modal's own class, or on `:root` for every modal. Sidepanels and sheets keep their slide from the edge. A project that set `transform: none` on a modal for this can use the token instead.
+- fd96e68: A snackbar's action can say what follows its press, with `then` (SUB-45). No breaking change: without it, the action and the snackbar stay, as before.
+  
+  - `then: 'stay'`: the action button goes, the snackbar stays, and focus moves to its close button. For an undo that says what it did: change the message in place, and the new words are announced.
+  - `then: 'close'`: the snackbar closes, with the new close reason `action`, and focus goes back where it came from.
+  
+  React: `action={{ label, onClick, then: 'stay' }}`; plain script: `showSnackbar(text, { action: { …, then: 'stay' } })`. `SnackbarCloseReason` gains `action`.
+- d4685bd: A `done` or `info` snackbar can now stay until it is closed: `timeout={Infinity}` in React and Astro, `{ timeout: Infinity }` in `showSnackbar` (SUB-43). It is still a polite status, not an alert, for users who need time (WCAG 2.2.1). Before, `Infinity` closed it at once, as `setTimeout` takes it for 0. A `timeout` of `0` or less now also keeps it, instead of closing it at once.
+
+### Patch Changes
+
+- 0bd0305: In a right-to-left part of a page built by Next.js, a Switch now slides, a Segmented row fades and the calendar's month arrows point the right-to-left way (SUB-38). Next.js's CSS build turned `:dir(rtl)` into a list of right-to-left languages, so `dir="rtl"` on a page in another language did not count.
+  
+  - Switch: the knob moves by `margin-inline-start` instead of `transform: translateX()`, so it follows the direction by itself. CSS that changed the knob's `transform` or its transition should change `margin-inline-start` instead.
+  - DateField: the month arrows follow the `dir` its script sets on the calendar.
+  - Segmented: its script sets `data-dir` (`ltr` or `rtl`) on the row, and the fade follows it; before the script runs, `:dir()` still counts outside Next.js.
+  
+  No token or API changed.
+- f7cf026: A snackbar whose words change while it is open, such as an undo that says what it did, now announces the new words once (R-24, SUB-44). For `done` and `info`, screen readers hear a hidden copy of the message, which was filled once, just after the snackbar opened; it now follows the message. A problem snackbar already announced changes, as its message is its live region. No markup, token or API changed.
+- Updated dependencies [a69aba3]
+- Updated dependencies [0bd0305]
+- Updated dependencies [fd96e68]
+- Updated dependencies [f7cf026]
+- Updated dependencies [d4685bd]
+  - @subfloor/core@0.6.0
+
 ## 0.5.0
 
 ### Minor Changes
