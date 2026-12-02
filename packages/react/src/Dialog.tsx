@@ -10,6 +10,7 @@ import {
 import {
   useLayoutEffect,
   useId,
+  useReducer,
   useRef,
   useState,
   type ComponentPropsWithoutRef,
@@ -79,6 +80,9 @@ export function Dialog({
   const ref = useRef<HTMLDialogElement>(null)
   const controller = useRef<DialogController | null>(null)
   const [uncontrolled, setUncontrolled] = useState(defaultOpen)
+  // Renders this component again when the core changed by itself, so the check below runs even if
+  // the parent's `open` ends where it was (SUB-39).
+  const [, rendered] = useReducer((n: number) => n + 1, 0)
   const isOpen = open ?? uncontrolled
   // The state this component last asked the core for: its echo is not the user's change.
   const wanted = useRef(false)
@@ -104,6 +108,7 @@ export function Dialog({
       if (event.detail.open === wanted.current) return
       wanted.current = event.detail.open
       setUncontrolled(event.detail.open)
+      rendered()
       latestOnOpenChange.current?.(event.detail.open, event.detail.reason)
     }
     element.addEventListener('sf:open-change', onChange)
@@ -122,13 +127,16 @@ export function Dialog({
     }
   }, [])
 
+  // After every render, not only when `open` changes: a parent that sets `open` to false on Escape
+  // and to true again at once has `open` true in both renders, while the core has closed. Comparing
+  // with what was last asked of the core opens it again (SUB-39).
   useLayoutEffect(() => {
     const current = controller.current
     if (!current || wanted.current === isOpen) return
     wanted.current = isOpen
     if (isOpen) current.open()
     else void current.close('api')
-  }, [isOpen])
+  })
 
   // Opened before React hydrated, by the browser or the core's script: the user's change, reported
   // now (R-04). After the effect above, which would take `open={false}` for a wish to close it.

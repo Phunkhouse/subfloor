@@ -6,7 +6,7 @@ Updated: 2026-12-02 by Claude (agent)
 
 ## Goal
 
-SUB-37 (plan approved by the owner, 2026-12-02; branch `fix/menu-focus-scroll`): a menu must not scroll the page as it focuses its items under a fixed bar's `scroll-padding` (R-84). `0.4.0` is released.
+SUB-39 (plan approved by the owner, 2026-12-02; branch `fix/dialog-reopen`): a dialog opened again right after it closed must stay open (R-04). Found by Santana's pilot on `0.4.0` (SAN-38). The owner batches more fixes before the next release (2026-12-02).
 
 ## State
 
@@ -15,12 +15,14 @@ SUB-37 (plan approved by the owner, 2026-12-02; branch `fix/menu-focus-scroll`):
 - Santana can now move its confirm step onto `Modal` (SAN-38); that work is Santana's.
 - How popovers are placed and opened, with the measurements and limits: decision 0018.
 - DateField's arrows, Switch and possibly Segmented (its built CSS was not checked) still use `:dir()`, which Next.js's CSS build replaces with a list of languages. In Next.js they can be wrong in a right-to-left part of a page in another language. Saved as SUB-38 (Backlog).
-- SUB-37, fixed on this branch and checked locally (below): the cause, confirmed by the new tests on unfixed `0.4.0` code, is `menu.ts` focusing items with a plain `focus()`; with the button in a fixed bar under a 200px `scroll-padding`, Chromium (desktop and phone) scrolled the page by 31px as the menu opened; Firefox and WebKit did not. Items are now focused with `preventScroll`, and the menu scrolls itself; a popover's button gets focus back the same way, as a precaution (no jump was seen there). A popover's Escape and a date field's calendar kept the page already. Tests: `focus-scroll.spec.ts`, and the scrolled-page test now keeps the site's padding; SPEC R-84; a patch changeset.
+- Not released yet, on `main`: SUB-37 (#58, `f5b580f`, R-84), a patch: a menu no longer scrolls the page under a fixed bar. SUB-37 is Done.
+- SUB-39 on this branch, checked locally (below). Two causes, both confirmed by `dialog-reopen.spec.ts`: (1) core: `finish()` closes the native dialog, whose `close` event comes a task later; a reopen in between was taken for the browser closing it and closed again (on unfixed code 20 of 30 failed, on all five projects, with and without reduced motion). Fix: the `close` listener ignores the event while the dialog is open again. (2) React: a parent setting `open` false on Escape and true again at once rendered `true` both times, so the adapter's effect (which ran only when `open` changed) never reopened the dialog (7 of 10 still failed after fix 1). Fix: the adapter compares after every render and renders itself when the core changes. Behaviour note: a controlled dialog now always follows `open`. SPEC R-04, a patch changeset.
 
 ## Next step
 
-1. The owner reviews the SUB-37 PR, with CI green.
-2. Runbook step 7: install `0.4.0` in one consuming project and run its checks. Santana's pilot (SAN-38) is the first candidate, then Job Assistant (SUB-34).
+1. The owner reviews the SUB-39 PR, with CI green.
+2. The next release (the owner's word): SUB-37 and SUB-39, both patches. Santana's SAN-38 waits for SUB-39 in it.
+3. Runbook step 7: install the release in one consuming project and run its checks.
 
 ## Blockers and open questions
 
@@ -34,9 +36,10 @@ SUB-37 (plan approved by the owner, 2026-12-02; branch `fix/menu-focus-scroll`):
 
 ## Last verified
 
-On branch `fix/menu-focus-scroll`, 2026-12-02, macOS, browser tests on port 4392 (another project's server held 4322):
+On branch `fix/dialog-reopen`, 2026-12-02, macOS, browser tests on port 4392 (another project's server held 4322):
 
-- At `fc20c61` (the tests only, the code as in `0.4.0`): `focus-scroll.spec.ts` failed in Chromium and mobile Chromium as the menu opened (page 1500 → 1469) and passed in Firefox and WebKit; that is the cause. The scrolled-page test with the site's padding failed in Chromium too.
-- With the fix: `pnpm verify` passed (92 unit tests). `focus-scroll.spec.ts`, `popover.spec.ts`, `theme-menu.spec.ts` and `site.spec.ts` on five projects: 439 passed, 22 skipped, 4 failed, all at the clicked choice in Chromium, from Playwright's own scroll before a locator's click; that click now goes by the mouse at the item's place, and `focus-scroll.spec.ts` then passed on five projects (35). The other three specs were not run again after that test-only change, nor after the comment-only change in `popover.ts`.
+- At `e47fc05` (tests only): `dialog-reopen.spec.ts`, five projects, both motion settings: 20 failed, 10 passed; the cause.
+- After the core fix: `pnpm verify` (92 unit tests); the whole playground suite on five projects: 2514 passed, 179 skipped, 7 failed, all the React reopen test (the second cause).
+- After the React fix: the dialog-reopen, dialog, dialog-busy, swipe, mobile-nav and early-open specs on five projects: 513 passed, 32 skipped; `pnpm test:next` 78 passed (also Strict Mode); `pnpm verify` 92 unit tests. The rest of the suite after the React fix is left to CI.
 
-Before that: `0.4.0` released from `9850e88`, every job of its release run passed.
+Before that: #58 merged as `f5b580f` with CI green; `0.4.0` released from `9850e88`.
