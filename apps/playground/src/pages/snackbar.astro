@@ -20,6 +20,19 @@ const snackbar = showSnackbar('Project archived', {
   action: { label: 'Undo', onClick: () => restore() },
   timeout: 8000,
 })
+
+// After Undo: 'stay' takes the action away and keeps focus in the snackbar; 'close' closes it.
+const archived = showSnackbar('Project archived', {
+  timeout: Infinity,
+  action: {
+    label: 'Undo',
+    onClick: () => {
+      restore()
+      archived.message.textContent = 'Project restored.'
+    },
+    then: 'stay',
+  },
+})
 snackbar.element.addEventListener('sf:snackbar-close', (event) => {
   console.log(event.detail.reason) // timeout | button | escape | replaced | api
 })`
@@ -78,6 +91,12 @@ const custom = `:root {
     </button>
     <button id="snackbar-stays" type="button">
       Stays until closed
+    </button>
+    <button id="snackbar-undo-stays" type="button">
+      Undo, then stays
+    </button>
+    <button id="snackbar-undo-closes" type="button">
+      Undo, then closes
     </button>
     <button
       id="open-snackbar-modal"
@@ -185,6 +204,7 @@ const custom = `:root {
       closed.push(event.detail.reason)
       document.getElementById('snackbar-log')!.textContent = closed.join(', ')
     })
+    return snackbar
   }
   const undo = {
     label: 'Undo',
@@ -202,6 +222,22 @@ const custom = `:root {
   )
   on('snackbar-undo', () => show('Project archived', { action: undo }))
   on('snackbar-short', () => show('Gone soon', { timeout: 2000 }))
+  on('snackbar-undo-stays', () => {
+    const shown = show('Project archived', {
+      timeout: Infinity,
+      action: {
+        label: 'Undo',
+        // The words change in place (and are heard again); the action goes, focus stays in it.
+        onClick: () => (shown.message.textContent = 'Project restored.'),
+        then: 'stay',
+      },
+    })
+  })
+  on('snackbar-undo-closes', () =>
+    show('Project archived', {
+      action: { label: 'Undo', onClick: () => {}, then: 'close' },
+    }),
+  )
   on('snackbar-stays', () =>
     show('Saved. Close this when you are ready.', { timeout: Infinity }),
   )

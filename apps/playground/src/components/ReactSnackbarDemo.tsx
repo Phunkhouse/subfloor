@@ -65,7 +65,11 @@ export default function ReactSnackbarDemo() {
       {cart && (
         <Snackbar
           timeout={60000}
-          action={{ label: 'Undo', onClick: () => setCart('back') }}
+          action={{
+            label: 'Undo',
+            onClick: () => setCart('back'),
+            then: 'stay',
+          }}
           onClose={() => setCart(null)}
         >
           {cart === 'removed'

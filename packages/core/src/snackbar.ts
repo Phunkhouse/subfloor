@@ -16,13 +16,15 @@ import { transitionsDone } from './transitions'
  * - time to read: `done` and `info` close after a timeout, paused while the pointer is over it or
  *   focus is in it; a `problem` stays, and so does one with `timeout: Infinity` (R-25);
  * - closing: the × button, Escape while focus is in it (not the dialog around it), focus back to
- *   where it came from, and one `sf:snackbar-close` with the reason (R-26);
+ *   where it came from, and one `sf:snackbar-close` with the reason (R-26); an action with
+ *   `then: 'close'` closes it too, and with `then: 'stay'` it goes and leaves focus on the ×;
  * - one at a time: a new snackbar replaces the current one (R-27).
  */
 
 export type SnackbarTone = 'done' | 'info' | 'problem'
+/** `action`: its action was pressed with `then: 'close'`. */
 export type SnackbarCloseReason =
-  'timeout' | 'button' | 'escape' | 'replaced' | 'api'
+  'timeout' | 'button' | 'escape' | 'replaced' | 'api' | 'action'
 
 export interface SnackbarCloseDetail {
   reason: SnackbarCloseReason
@@ -37,6 +39,12 @@ declare global {
 export interface SnackbarAction {
   label: string
   onClick: () => void
+  /**
+   * After `onClick`: `stay` removes the action and keeps the snackbar, with focus on its close
+   * button (an undo that says what it did); `close` closes it, and focus goes back. Without it, the
+   * action stays and the snackbar too.
+   */
+  then?: 'stay' | 'close'
 }
 
 export interface SnackbarOptions {
@@ -283,7 +291,23 @@ export function createSnackbar(
     on,
   )
   if (options.action && actionButton)
-    actionButton.addEventListener('click', () => options.action?.onClick(), on)
+    actionButton.addEventListener(
+      'click',
+      () => {
+        options.action?.onClick()
+        const then = options.action?.then
+        if (then === 'close') void controller.close('action')
+        else if (then === 'stay') {
+          // Its work is done, so it goes. Focus stays in the snackbar, on a real control: the
+          // message itself is hidden from screen readers for `done` and `info` (R-24, R-26).
+          const hadFocus = actionButton.contains(document.activeElement)
+          actionButton.remove()
+          if (hadFocus || document.activeElement === document.body)
+            closeButton?.focus()
+        }
+      },
+      on,
+    )
 
   const controller: SnackbarController = {
     element,
