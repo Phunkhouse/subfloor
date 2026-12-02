@@ -35,6 +35,6 @@ The theme menu (decision 0020, R-76 to R-80; scope approved by the owner, 2026-1
 
 ## Last verified
 
-CI passed on `493cdc7` (PR #54), 2026-12-02: `check`, `next`, all five browser jobs and `playwright`. Then, after Claude's review (owner: "Yes, all three"): Menu opens on the checked `menuitemradio` item, `themeScript` escapes `<` in the key, unit tests `packages/core/test/theme.test.ts`, and a line in `consumer-rules.md`. Not run yet on those changes (asked first).
+CI passed on `493cdc7` (PR #54), 2026-12-02: `check`, `next`, all five browser jobs and `playwright`. Then, after Claude's review (owner: "Yes, all three"): Menu opens on the checked `menuitemradio` item, `themeScript` escapes `<` in the key, unit tests `packages/core/test/theme.test.ts`, and a line in `consumer-rules.md`. On `aebd1f5`, macOS: `pnpm verify` passed (92 unit tests), and `theme-menu.spec.ts` with `popover.spec.ts` on all five projects passed (241, 19 skipped as on `main`; port 4392, as another project's server held 4322).
 
 Before that, on this branch on macOS: `pnpm verify` on `f250cce` (87 unit tests), `theme-menu.spec.ts` on all five projects, `popover.spec.ts` and `no-js.spec.ts`, and `pnpm test:next` (76 passed, also Strict Mode). `0.3.1` on `ce22191`: every job of its release run passed.
