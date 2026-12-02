@@ -71,7 +71,9 @@ export function setThemeChoice(
  * `suppressHydrationWarning`, as the script changes its attributes before React hydrates.
  */
 export function themeScript(storageKey: string = THEME_STORAGE_KEY): string {
-  return `(function(){var t;try{t=localStorage.getItem(${JSON.stringify(storageKey)})}catch(e){}var r=document.documentElement;if(t==="light"||t==="dark"){r.setAttribute("data-theme",t);r.style.colorScheme=t}else{r.removeAttribute("data-theme");r.style.colorScheme="light dark"}})()`
+  // `<` escaped, so a key can never end the inline <script> it is written into.
+  const key = JSON.stringify(storageKey).replaceAll('<', '\\u003c')
+  return `(function(){var t;try{t=localStorage.getItem(${key})}catch(e){}var r=document.documentElement;if(t==="light"||t==="dark"){r.setAttribute("data-theme",t);r.style.colorScheme=t}else{r.removeAttribute("data-theme");r.style.colorScheme="light dark"}})()`
 }
 
 const synced = new Map<string, { count: number; stop: () => void }>()

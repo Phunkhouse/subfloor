@@ -172,9 +172,9 @@ test('R-80: the keyboard chooses, and focus goes back to the button', async ({
   await expect(trigger(page)).toBeFocused()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 
-  // Typed letters reach a choice too.
+  // It opens on the current choice; typed letters reach another.
   await page.keyboard.press('ArrowDown')
-  await expect(item(page, 'System')).toBeFocused()
+  await expect(item(page, 'Dark')).toBeFocused()
   await page.keyboard.press('l')
   await expect(item(page, 'Light')).toBeFocused()
   await page.keyboard.press(' ')

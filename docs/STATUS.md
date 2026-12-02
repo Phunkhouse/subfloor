@@ -35,6 +35,6 @@ The theme menu (decision 0020, R-76 to R-80; scope approved by the owner, 2026-1
 
 ## Last verified
 
-On branch `feat/theme-menu`, 2026-12-02, macOS: `pnpm verify` passed (87 unit tests) on `f250cce`; then `theme-menu.spec.ts` on all five projects (30 passed, after three fixes to the test itself), `popover.spec.ts` and `no-js.spec.ts` (all passed, 19 skipped as on `main`), and `pnpm test:next` (76 passed, the theme menu also in Strict Mode, after `ThemeMenu.tsx` became its own build entry). The browser tests ran on port 4392, as another project's server held 4322. After the last two fixes, only Prettier and ESLint were run again on those files: another project was testing, so the full `pnpm verify` and the whole browser suite are left to CI.
+CI passed on `493cdc7` (PR #54), 2026-12-02: `check`, `next`, all five browser jobs and `playwright`. Then, after Claude's review (owner: "Yes, all three"): Menu opens on the checked `menuitemradio` item, `themeScript` escapes `<` in the key, unit tests `packages/core/test/theme.test.ts`, and a line in `consumer-rules.md`. Not run yet on those changes (asked first).
 
-Before that, `0.3.1` on `ce22191`: every job of its release run passed, and npm shows it as `latest`.
+Before that, on this branch on macOS: `pnpm verify` on `f250cce` (87 unit tests), `theme-menu.spec.ts` on all five projects, `popover.spec.ts` and `no-js.spec.ts`, and `pnpm test:next` (76 passed, also Strict Mode). `0.3.1` on `ce22191`: every job of its release run passed.
