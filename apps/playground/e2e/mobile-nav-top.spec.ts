@@ -64,7 +64,10 @@ test('R-86: the top sheet starts where the bar ends and fills the screen below i
   const box = (await dialog.boundingBox())!
   expect(Math.abs(box.y - (await barBottom(page)))).toBeLessThan(1)
   expect(box.x).toBe(0)
-  expect(Math.round(box.width)).toBe(390)
+  // The page's width: a classic scrollbar keeps its track while the menu is open (R-02).
+  expect(Math.round(box.width)).toBe(
+    await page.evaluate(() => document.documentElement.clientWidth),
+  )
   expect(Math.round(box.y + box.height)).toBe(800)
 })
 
