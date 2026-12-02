@@ -14,12 +14,12 @@ SUB-43 (scope approved by the owner, 2026-12-02; branch `feat/snackbar-stays`): 
 - Not released yet, on `main`: SUB-38 (#62, `0bd0305`), a patch: the switch, the segmented fade and the calendar's arrows follow right to left in Next.js builds (no `:dir()` the build breaks; the switch's knob moves by `margin-inline-start`). SUB-38 is Done.
 - Not released yet, on `main`: SUB-42 (#63, `a69aba3`), a minor: the token `--sf-dialog-enter-from` (`none` fades only). SUB-42 is Done.
 - Not released yet, on `main`: SUB-44 (#64, `f7cf026`), a patch: a snackbar's words changed in place are announced once more. SUB-44 stays in Review until released.
-- SUB-43 on this branch, checks not run yet: `stays` in `snackbar.ts` (`Infinity`, `0` or less); demos on the Snackbar page (plain, React) and a new page `/snackbar/stays/` (Astro, rendered on the server); three R-25 tests in `snackbar.spec.ts`; SPEC R-25, consumer rules, a minor changeset.
+- SUB-43 on this branch, checked locally (below): `stays` in `snackbar.ts` (`Infinity`, `0` or less); demos on the Snackbar page (plain, React) and a new page `/snackbar/stays/` (Astro, rendered on the server); three R-25 tests in `snackbar.spec.ts`; SPEC R-25, consumer rules, a minor changeset.
 - How popovers are placed and opened, with the measurements and limits: decision 0018.
 
 ## Next step
 
-1. Run the checks on SUB-43 (asked first), then its PR and the owner's review.
+1. The owner reviews the SUB-43 PR, with CI green.
 2. The next release (the owner's word): SUB-38, SUB-42, SUB-44 and SUB-43 (`0.6.0`). SUB-44 and SUB-43 are Done only once released.
 3. Runbook step 7: install a release in one consuming project and run its checks (Santana's SAN-38).
 
@@ -35,6 +35,6 @@ SUB-43 (scope approved by the owner, 2026-12-02; branch `feat/snackbar-stays`): 
 
 ## Last verified
 
-Nothing run on branch `feat/snackbar-stays` yet. On `fix/snackbar-announce-change` (#64): `pnpm verify` (92) and `snackbar.spec.ts` on five projects (80 passed); CI passed, merged as `f7cf026`.
+On branch `feat/snackbar-stays` at `517fffb`, 2026-12-02, macOS: `pnpm verify` (92 unit tests); `snackbar.spec.ts` on five projects, port 4392: 95 passed. The rest of the suite is left to CI. On `fix/snackbar-announce-change` (#64): `pnpm verify` (92) and `snackbar.spec.ts` on five projects (80 passed); CI passed, merged as `f7cf026`.
 
 Before that: `0.5.0` released from `8e56414`, every job of its release run passed; npm shows `0.5.0` as `latest`, and the tags point at `8e56414`.
