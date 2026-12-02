@@ -7,20 +7,20 @@ import { expect, test, type Page } from '@playwright/test'
 /** Records the `sf:closed` events of a dialog. */
 const record = (page: Page, id: string) =>
   page.locator(`#${id}`).evaluate((el) => {
-    const w = window as unknown as { closed: string[] }
-    w.closed = []
+    const w = window as unknown as { closings: string[] }
+    w.closings = []
     el.addEventListener('sf:closed', (event) => {
       const { reason, opener } = (event as CustomEvent).detail
       // It comes once the dialog is no longer modal, so the page can take focus.
       const modal = el.matches(':modal') ? ' still modal' : ''
-      w.closed.push(
+      w.closings.push(
         `${reason} ${opener?.dataset.order ?? opener?.id ?? 'none'}${modal}`,
       )
     })
   })
 
 const closed = (page: Page) =>
-  page.evaluate(() => (window as unknown as { closed: string[] }).closed)
+  page.evaluate(() => (window as unknown as { closings: string[] }).closings)
 
 test('R-85: sf:closed comes once it has closed, with the reason and the opener; by default focus goes back', async ({
   page,

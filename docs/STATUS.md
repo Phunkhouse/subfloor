@@ -17,11 +17,11 @@ SUB-40 (scope approved by the owner, 2026-12-02; branch `feat/dialog-return-focu
 - DateField's arrows, Switch and possibly Segmented (its built CSS was not checked) still use `:dir()`, which Next.js's CSS build replaces with a list of languages. In Next.js they can be wrong in a right-to-left part of a page in another language. Saved as SUB-38 (Backlog).
 - Not released yet, on `main`: SUB-37 (#58, `f5b580f`, R-84), a patch: a menu no longer scrolls the page under a fixed bar. SUB-37 is Done.
 - Not released yet, on `main`: SUB-39 (#59, `e6e4955`, R-04), a patch: a dialog opened again right after it closed stays open; React's `Dialog` follows `open` after every render. SUB-39 stays in Review until it is released (its "Done when").
-- SUB-40 on this branch, checks not run yet: `sf:closed` (cancelable, `reason` and `opener`) in `dialog.ts` before focus goes back; React `returnFocus`; an "After closing" section on the Modal page (Astro and React orders); a Next.js fixture page; `return-focus.spec.ts` in the playground and Next.js; SPEC R-85 and D-23; a minor changeset, so the next release is `0.5.0`.
+- SUB-40 on this branch, checked locally (below): `sf:closed` (cancelable, `reason` and `opener`) in `dialog.ts` before focus goes back; React `returnFocus`; an "After closing" section on the Modal page (Astro and React orders); a Next.js fixture page; `return-focus.spec.ts` in the playground and Next.js; SPEC R-85 and D-23; a minor changeset, so the next release is `0.5.0`.
 
 ## Next step
 
-1. Run the checks on SUB-40 (asked first), then its PR and the owner's review.
+1. The owner reviews the SUB-40 PR, with CI green.
 2. The next release (the owner's word): SUB-37, SUB-39 and, if merged, SUB-40 (`0.5.0`). Santana's SAN-38 waits for SUB-39 and SUB-40.
 3. Runbook step 7: install that release in one consuming project and run its checks.
 
@@ -37,6 +37,6 @@ SUB-40 (scope approved by the owner, 2026-12-02; branch `feat/dialog-return-focu
 
 ## Last verified
 
-Nothing run on branch `feat/dialog-return-focus` yet. On `fix/dialog-reopen` (#59): the whole playground suite after the core fix, then the dialog specs on five projects (513 passed), `pnpm test:next` (78) and `pnpm verify` (92) after the React fix; CI passed on `991ec7c`, merged as `e6e4955`.
+On branch `feat/dialog-return-focus`, 2026-12-02, macOS, browser tests on port 4392 (another project's server held 4322): `pnpm verify` passed on `d6e2b71` (92 unit tests). The return-focus, dialog, dialog-reopen, dialog-busy, swipe, mobile-nav and early-open specs on five projects: 518 passed, 32 skipped, 15 failed, all in `return-focus.spec.ts` from a test mistake (its log was kept in `window.closed`, a built-in that is always false); renamed, `return-focus.spec.ts` then passed on five projects (20). `pnpm test:next`: 80 passed (also Strict Mode). The rest of the suite is left to CI.
 
 Before that: #58 merged as `f5b580f` with CI green; `0.4.0` released from `9850e88`.
