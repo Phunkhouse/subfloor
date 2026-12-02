@@ -40,5 +40,6 @@ On branch `feat/dialog-dismiss`, 2026-12-02, macOS (browser tests on port 4392, 
 
 - The whole playground suite on five projects at `b17a8e3`: 2440 passed, 179 skipped; 11 failed, all in the new `dialog-busy.spec.ts`. Fixed after it: Escape is now stopped while blocked (mobile Chromium closed the dialog for a moment after repeated presses before it opened again), two test mistakes, and React's `autoFocus`, which works where the element is in the server's HTML and fails on content added as the dialog opens (SPEC R-83 corrected).
 - After the fixes: `dialog-busy.spec.ts`, `dialog.spec.ts` and `swipe.spec.ts` on five projects passed (then `dialog-busy.spec.ts` again: 35 passed), `pnpm test:next` 78 passed (also Strict Mode), and `pnpm verify` 92 unit tests. The rest of the suite after the fixes is left to CI.
+- CI passed on `c8f0d40` (#55). After Claude's review (owner: "Yes, fix them"), on `8d88839`: `pnpm verify` (92 unit tests), and `dialog-busy`, `dialog`, `swipe` and `site` specs on five projects (517 passed, 33 skipped).
 
 Before that: #54 merged as `0c08169` with CI green; `0.3.1` released from `ce22191`.
