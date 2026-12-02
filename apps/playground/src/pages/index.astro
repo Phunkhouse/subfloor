@@ -55,9 +55,7 @@ const scheme = `:root { color-scheme: light dark; } /* follow the device */
     <div>
       <p class="eyebrow">Component library for Astro and React</p>
       <h1>
-        Works well.
-        <br />
-        <span>Looks like yours.</span>
+        Accessible by default. <span>Styled by you.</span>
       </h1>
       <p class="lead">
         Subfloor gives a project components that already behave right, with
@@ -163,7 +161,9 @@ const scheme = `:root { color-scheme: light dark; } /* follow the device */
     text-wrap: balance;
   }
 
+  /* Its own block, so `text-wrap: balance` keeps "you." from a line of its own. */
   .hero h1 span {
+    display: block;
     color: var(--site-accent);
   }
 
