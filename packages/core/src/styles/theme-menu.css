@@ -1,0 +1,31 @@
+/*
+ * Theme menu: the menu (`menu.css`) of the three choices, opened by an icon button
+ * (`.sf-button.sf-theme-menu__trigger`, `button.css`). The button shows the icon of the current
+ * choice from `data-theme` on `<html>`, by CSS, so it is right before any script runs.
+ * Markup: see the playground's Theme menu page. Requirements: docs/SPEC.md (R-76 to R-80),
+ * decision 0020.
+ */
+@layer subfloor {
+  .sf-theme-menu__icon {
+    display: block;
+    flex: none;
+    width: 1.25em;
+    height: 1.25em;
+  }
+
+  .sf-theme-menu__trigger .sf-theme-menu__icon:not([data-choice='system']),
+  :root:is([data-theme='light'], [data-theme='dark'])
+    .sf-theme-menu__trigger
+    .sf-theme-menu__icon[data-choice='system'] {
+    display: none;
+  }
+
+  :root[data-theme='light']
+    .sf-theme-menu__trigger
+    .sf-theme-menu__icon[data-choice='light'],
+  :root[data-theme='dark']
+    .sf-theme-menu__trigger
+    .sf-theme-menu__icon[data-choice='dark'] {
+    display: block;
+  }
+}

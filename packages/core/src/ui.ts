@@ -70,3 +70,20 @@ export {
   type SnackbarCloseReason,
   type SnackbarCloseDetail,
 } from './snackbar'
+export {
+  getThemeChoice,
+  setThemeChoice,
+  syncTheme,
+  themeScript,
+  isThemeChoice,
+  THEME_CHOICES,
+  THEME_STORAGE_KEY,
+  type ThemeChoice,
+  type ThemeChangeDetail,
+} from './theme'
+export {
+  createThemeMenu,
+  initThemeMenus,
+  destroyThemeMenus,
+  type ThemeMenuController,
+} from './theme-menu'

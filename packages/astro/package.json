@@ -18,6 +18,7 @@
     "./MobileNav.astro": "./src/MobileNav.astro",
     "./Popover.astro": "./src/Popover.astro",
     "./Menu.astro": "./src/Menu.astro",
+    "./ThemeMenu.astro": "./src/ThemeMenu.astro",
     "./Snackbar.astro": "./src/Snackbar.astro",
     "./Select.astro": "./src/Select.astro",
     "./TextField.astro": "./src/TextField.astro",

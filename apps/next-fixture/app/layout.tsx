@@ -7,7 +7,8 @@ export const metadata = { title: 'Subfloor in Next.js' }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    // The theme script (app/theme-menu) changes <html> before React hydrates, as in a project.
+    <html lang="en" suppressHydrationWarning>
       <body>{children}</body>
     </html>
   )

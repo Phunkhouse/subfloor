@@ -1,5 +1,6 @@
 /*
- * Menu: a popover (`.sf-popover.sf-menu`, `role="menu"`) of `role="menuitem"` buttons or links.
+ * Menu: a popover (`.sf-popover.sf-menu`, `role="menu"`) of `role="menuitem"` buttons or links, or
+ * `role="menuitemradio"` buttons with `aria-checked`.
  * Markup: see the playground's Popover and Menu page. Requirements: docs/SPEC.md (R-19).
  */
 @layer subfloor {
@@ -52,6 +53,25 @@
 
   .sf-menu__item[aria-disabled='true']:hover {
     background: transparent;
+  }
+
+  /* One choice of several: a check mark before the chosen one, and its room before the others, so
+     the words line up. A border, not a colour, so it shows in forced colours too. */
+  .sf-menu__item[role='menuitemradio']::before {
+    content: '';
+    flex: none;
+    box-sizing: border-box;
+    width: 0.375em;
+    height: 0.75em;
+    margin: 0 0.3125em 0.1875em;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+    visibility: hidden;
+  }
+
+  .sf-menu__item[role='menuitemradio'][aria-checked='true']::before {
+    visibility: visible;
   }
 
   .sf-menu__separator {

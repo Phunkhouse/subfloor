@@ -24,7 +24,7 @@ Like a subfloor, it is the layer under the visible design. The components alread
 
 ## Components
 
-- **Overlays:** Modal, Sidepanel, Sheet, Mobile nav, Popover, Menu, Snackbar
+- **Overlays:** Modal, Sidepanel, Sheet, Mobile nav, Popover, Menu, Theme menu, Snackbar
 - **Form fields:** TextField, TextArea, Select, DateField, TimeField
 - **Choices:** Checkbox, CheckboxGroup, RadioGroup, Switch, Segmented, SegmentedLinks
 - **Actions:** Button, ButtonLink

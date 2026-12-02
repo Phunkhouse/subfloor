@@ -2,7 +2,8 @@ import { createPopover, type PopoverController } from './popover'
 
 /**
  * The action menu: a popover (`[popover][data-sf-menu]`, `role="menu"`) of `role="menuitem"`
- * buttons or links, opened by its `popovertarget` button. The popover gives the top layer,
+ * buttons or links, or `role="menuitemradio"` buttons (one choice of several, `aria-checked`),
+ * opened by its `popovertarget` button. The popover gives the top layer,
  * placement and light dismiss; this adds the WAI-ARIA menu button keyboard, which the platform
  * has no element for (R-19, docs/SPEC.md):
  *
@@ -41,6 +42,9 @@ const live = new Set<MenuController>()
 
 const TYPEAHEAD_RESET = 500
 
+/** The items a menu moves between and chooses: actions, links and choices of one of several. */
+const ITEM = '[role="menuitem"], [role="menuitemradio"]'
+
 /** Adds the menu behaviour (and the popover behaviour) to an element, or returns its controller. */
 export function createMenu(element: HTMLElement): MenuController {
   const existing = menus.get(element)
@@ -54,7 +58,7 @@ export function createMenu(element: HTMLElement): MenuController {
   let typedTimer = 0
 
   const items = () =>
-    [...element.querySelectorAll<HTMLElement>('[role="menuitem"]')].filter(
+    [...element.querySelectorAll<HTMLElement>(ITEM)].filter(
       (item) => item.getAttribute('aria-disabled') !== 'true',
     )
   const focusAt = (index: number) => {
@@ -156,7 +160,7 @@ export function createMenu(element: HTMLElement): MenuController {
     (event) => {
       const item =
         event.target instanceof Element
-          ? event.target.closest<HTMLElement>('[role="menuitem"]')
+          ? event.target.closest<HTMLElement>(ITEM)
           : null
       if (!item || !element.contains(item)) return
       if (item.getAttribute('aria-disabled') === 'true') {

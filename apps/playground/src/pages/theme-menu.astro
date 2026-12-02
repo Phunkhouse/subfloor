@@ -1,0 +1,241 @@
+---
+import { Code } from 'astro:components'
+import Segmented from '@subfloor/astro/Segmented.astro'
+import ThemeMenu from '@subfloor/astro/ThemeMenu.astro'
+import Docs from '../layouts/Docs.astro'
+import ReactThemeDemo from '../components/ReactThemeDemo'
+import TokenTable from '../components/TokenTable.astro'
+
+const head = `---
+import { themeScript } from '@subfloor/core'
+---
+<head>
+  <!-- First in <head>: the stored choice, before the page is drawn. -->
+  <script is:inline set:html={themeScript()} />
+  …
+</head>`
+
+const astro = `---
+import ThemeMenu from '@subfloor/astro/ThemeMenu.astro'
+---
+<header class="bar">
+  …
+  <ThemeMenu id="theme" labels={{ menu: 'Vzhled', system: 'Podle zařízení', light: 'Světlý', dark: 'Tmavý' }} />
+</header>`
+
+const next = `// app/layout.tsx (a server component)
+import { themeScript } from '@subfloor/core'
+
+export default function RootLayout({ children }) {
+  return (
+    // The script changes <html> before React hydrates.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript() }} />
+      </head>
+      <body>{children}</body>
+    </html>
+  )
+}
+
+// In a bar
+import { ThemeMenu } from '@subfloor/react'
+
+<ThemeMenu labels={{ menu: 'Theme' }} />`
+
+const settings = `'use client'
+import { Segmented } from '@subfloor/react'
+import { getThemeChoice, isThemeChoice, setThemeChoice } from '@subfloor/core'
+import { useSyncExternalStore } from 'react'
+
+const subscribe = (onChange) => {
+  document.addEventListener('sf:theme-change', onChange)
+  return () => document.removeEventListener('sf:theme-change', onChange)
+}
+
+export function Appearance() {
+  const choice = useSyncExternalStore(subscribe, getThemeChoice, () => 'system')
+  return (
+    <Segmented
+      label="Appearance"
+      value={choice}
+      onValueChange={(next) => isThemeChoice(next) && setThemeChoice(next)}
+      options={[
+        { value: 'system', label: 'System' },
+        { value: 'light', label: 'Light' },
+        { value: 'dark', label: 'Dark' },
+      ]}
+    />
+  )
+}`
+
+const markup = `<button type="button" class="sf-button sf-theme-menu__trigger" data-variant="quiet"
+  data-icon-only popovertarget="theme" aria-haspopup="menu" aria-controls="theme"
+  aria-label="Theme" style="anchor-name: --theme">
+  <span class="sf-button__label">
+    <svg class="sf-theme-menu__icon" data-choice="system" aria-hidden="true">…</svg>
+    <svg class="sf-theme-menu__icon" data-choice="light" aria-hidden="true">…</svg>
+    <svg class="sf-theme-menu__icon" data-choice="dark" aria-hidden="true">…</svg>
+  </span>
+</button>
+<div id="theme" popover="auto" role="menu" aria-label="Theme"
+  class="sf-popover sf-menu sf-theme-menu" data-sf-theme-menu data-placement="bottom-end"
+  style="position-anchor: --theme">
+  <button type="button" class="sf-menu__item" role="menuitemradio" aria-checked="false"
+    tabindex="-1" data-value="system">…System</button>
+  <button … data-value="light">…Light</button>
+  <button … data-value="dark">…Dark</button>
+</div>
+
+<script type="module">
+  import { initThemeMenus } from '@subfloor/core'
+  initThemeMenus()
+</script>`
+
+const custom = `/* Your own dark colours, beside the kit's (which follow color-scheme by themselves). */
+:root[data-theme='dark'] { --brand: #8ea2ff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { --brand: #8ea2ff; }
+}
+
+/* The button is the kit's quiet icon Button; triggerClass (Astro) or
+   triggerProps.className (React) adds your own classes to it. */
+.sf-theme-menu__trigger { --sf-radius-button: 999px; }`
+---
+
+<Docs
+  title="Theme menu"
+  description="The user's choice of light, dark or the device's, kept in this browser and applied before the page is drawn."
+>
+  <section class="demo stack" aria-label="Astro demo">
+    <div class="theme-bar">
+      <strong>Astro site</strong>
+      <ThemeMenu id="theme" />
+    </div>
+    <Segmented
+      id="theme-row"
+      label="Appearance"
+      name="theme-row"
+      value="system"
+      options={[
+        { value: 'system', label: 'System' },
+        { value: 'light', label: 'Light' },
+        { value: 'dark', label: 'Dark' },
+      ]}
+    />
+    <p class="hint">
+      Both change this whole site, and the choice stays when you reload or open
+      another page. Your own settings page can offer the same choice as a row.
+    </p>
+  </section>
+
+  <script>
+    // The settings row on this page: the project's own code, as in "Settings" below.
+    import {
+      getThemeChoice,
+      isThemeChoice,
+      setThemeChoice,
+    } from '@subfloor/core'
+
+    const row = document.querySelector<HTMLElement>('#theme-row')
+    const show = () => {
+      const input = row?.querySelector<HTMLInputElement>(
+        `input[value="${getThemeChoice()}"]`,
+      )
+      if (input) input.checked = true
+    }
+    row?.addEventListener('change', (event) => {
+      const value = (event.target as HTMLInputElement).value
+      if (isThemeChoice(value)) setThemeChoice(value)
+    })
+    document.addEventListener('sf:theme-change', show)
+    show()
+  </script>
+
+  <h2>React</h2>
+  <ReactThemeDemo client:load />
+
+  <h2>Usage</h2>
+  <p>
+    Put the script first in <code>&lt;head&gt;</code> of every page. Without it,
+    a stored choice is applied only when the menu's script runs, so the page can
+    flash in the other theme.
+  </p>
+  <p>Astro:</p>
+  <Code code={head} lang="astro" />
+  <Code code={astro} lang="astro" />
+  <p>Next.js:</p>
+  <Code code={next} lang="tsx" />
+
+  <h2>Settings</h2>
+  <p>
+    The same choice as a row of choices, for a settings page. It stays in step
+    with the menu and with other tabs.
+  </p>
+  <Code code={settings} lang="tsx" />
+
+  <h2>Markup</h2>
+  <Code code={markup} lang="html" />
+
+  <h2>Behaviour</h2>
+  <ul>
+    <li>
+      A choice sets <code>color-scheme</code> on <code>&lt;html&gt;</code>, so
+      the kit's colours follow it, and <code>data-theme="light"</code> or{' '}
+      <code>"dark"</code> for your own CSS. <em>System</em> removes{' '}
+      <code>data-theme</code> and sets <code>color-scheme: light dark</code>:
+      the device decides, also when it changes later.
+    </li>
+    <li>
+      It is stored in <code>localStorage</code> under <code>sf-theme</code>, and{' '}
+      <em>System</em> removes the key. Pass <code>storageKey</code> (and the
+      same key to <code>themeScript</code>) to keep a key your project already
+      uses for <code>light</code> and <code>dark</code>.
+    </li>
+    <li>
+      Where storage is blocked, as in some private windows, the choice still
+      holds on the page until it is left.
+    </li>
+    <li>
+      Other tabs of the same site follow a new choice at once. Every change
+      dispatches <code>sf:theme-change</code> on <code>document</code>.
+    </li>
+    <li>
+      The button shows the current choice's icon, set by CSS from{' '}
+      <code>data-theme</code>, so it is right before any script runs. The menu
+      is the kit's Menu: arrow keys, typed letters, Escape and Tab, with{' '}
+      <code>aria-checked</code> on the current choice.
+    </li>
+    <li>
+      It stores nothing on a server: the server renders the page before it knows
+      the choice.
+    </li>
+  </ul>
+
+  <h2>Without JavaScript</h2>
+  <p>
+    The button opens and closes the menu, but choosing needs the script, as
+    there is nowhere to keep the choice. The page follows the device.
+  </p>
+
+  <h2>Customisation</h2>
+  <Code code={custom} lang="css" />
+  <TokenTable only={['button', 'popover', 'color-hover', 'color-focus']} />
+</Docs>
+
+<style>
+  /* Also the React demo's. */
+  :global(.theme-bar) {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.25rem 0.25rem 0.25rem 1rem;
+    border: 1px solid var(--site-line);
+    border-radius: 12px;
+  }
+
+  .hint {
+    color: var(--site-muted);
+  }
+</style>

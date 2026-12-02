@@ -15,6 +15,12 @@ export {
 } from './MobileNav'
 export { Popover, type PopoverProps, type PopoverPlacement } from './Popover'
 export { Menu, type MenuProps, type MenuItem, type MenuLinkProps } from './Menu'
+export {
+  ThemeMenu,
+  THEME_MENU_LABELS,
+  type ThemeMenuProps,
+  type ThemeMenuLabels,
+} from './ThemeMenu'
 export { Snackbar, type SnackbarProps } from './Snackbar'
 export { Select, type SelectProps, type SelectOption } from './Select'
 export { DateField, type DateFieldProps } from './DateField'
@@ -54,5 +60,6 @@ export type {
   SnackbarCloseReason,
   SnackbarTone,
   SnackbarAction,
+  ThemeChoice,
   TimeFieldLabels,
 } from '@subfloor/core'
