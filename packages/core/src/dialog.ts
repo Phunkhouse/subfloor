@@ -279,6 +279,9 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
     'close',
     () => {
       if (state === 'closed') return
+      // Late: the event of an earlier `dialog.close()` (ours at `finish`), which comes a task after
+      // it. The dialog has been opened again since, so it is not closing now (SUB-39).
+      if (dialog.open) return
       // Blocked (R-81): back at once, as if it had never closed; the page is still locked.
       if (state === 'open' && !dismissible(dialog)) {
         // Not when it has left the document, which `showModal()` would throw on.
