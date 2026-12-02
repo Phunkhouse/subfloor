@@ -195,8 +195,12 @@
     box-shadow: inset 0 0 0 4px var(--sf-color-surface);
   }
 
-  .sf-calendar__move:dir(rtl) > svg {
-    transform: scaleX(-1);
+  /* In `@supports`, so Next.js's CSS build keeps `:dir()`; bare, it turned it into a list of
+     languages, and `dir="rtl"` on an English page did not count (SUB-38). */
+  @supports selector(:dir(rtl)) {
+    .sf-calendar__move:dir(rtl) > svg {
+      transform: scaleX(-1);
+    }
   }
 
   /* Transparent borders are drawn here, and a box around each day would hide the selected one. */

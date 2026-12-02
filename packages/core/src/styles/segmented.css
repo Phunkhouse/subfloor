@@ -160,14 +160,18 @@
         calc(100% - var(--sf-segmented-fade)) 100%;
     }
 
-    .sf-segmented__row:dir(rtl) {
-      mask-image: linear-gradient(
-        to left,
-        transparent,
-        #000 var(--sf-segmented-fade-start),
-        #000 calc(100% - var(--sf-segmented-fade-end)),
-        transparent
-      );
+    /* In `@supports`, so Next.js's CSS build keeps `:dir()`; bare, it turned it into a list of
+       languages, and `dir="rtl"` on an English page did not count (SUB-38). */
+    @supports selector(:dir(rtl)) {
+      .sf-segmented__row:dir(rtl) {
+        mask-image: linear-gradient(
+          to left,
+          transparent,
+          #000 var(--sf-segmented-fade-start),
+          #000 calc(100% - var(--sf-segmented-fade-end)),
+          transparent
+        );
+      }
     }
 
     @media (pointer: coarse) {

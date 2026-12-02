@@ -39,7 +39,7 @@ test("the calendar's month arrows point the right-to-left way", async ({
   page,
 }) => {
   await page.goto('/rtl')
-  await expect(page.locator('[data-sf-date][data-enhanced]')).toHaveCount(1)
+  await expect(page.locator('#rtl .sf-date[data-enhanced]')).toHaveCount(1)
   await page.locator('#rtl .sf-date__button').click()
   const arrow = page.locator('#rtl .sf-calendar__move svg').first()
   await expect(arrow).toBeVisible()

@@ -182,8 +182,12 @@
     transform: translateX(var(--_travel));
   }
 
-  .sf-choice__input[role='switch']:checked:dir(rtl)::before {
-    transform: translateX(calc(-1 * var(--_travel)));
+  /* In `@supports`, so Next.js's CSS build keeps `:dir()`; bare, it turned it into a list of
+     languages, and `dir="rtl"` on an English page did not count (SUB-38). */
+  @supports selector(:dir(rtl)) {
+    .sf-choice__input[role='switch']:checked:dir(rtl)::before {
+      transform: translateX(calc(-1 * var(--_travel)));
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
