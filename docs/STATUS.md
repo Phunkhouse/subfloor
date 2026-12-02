@@ -6,24 +6,18 @@ Updated: 2026-12-02 by Claude (agent)
 
 ## Goal
 
-Release `0.5.0` (owner, 2026-12-02: "prepare release"): SUB-40 (minor) with SUB-37 and SUB-39 (patches), none breaking. Branch `chore/release-v0.5.0`, from `main` at `a6f6642`. Santana's SAN-38 waits for it.
+SUB-38 (plan approved by the owner, 2026-12-02; branch `fix/dir-in-next`): `dir="rtl"` on a part of a page counts after Next.js's CSS build, for the Switch, the Segmented row's fade and the calendar's arrows. `0.5.0` is released.
 
 ## State
 
-- On this branch: all three packages at `0.5.0`, their changelogs with the three entries, and the three changesets removed.
-- In it, on `main`:
-  - SUB-40 (#60, `a6f6642`, R-85): `sf:closed` on every dialog once it has closed (cancel it to put focus elsewhere), React `returnFocus`. SUB-40 is Done.
-  - SUB-39 (#59, `e6e4955`, R-04): a dialog opened again right after it closed stays open; React's `Dialog` follows `open` after every render (a controlled dialog kept `open` reopens after Escape). SUB-39 stays in Review until this release is out, then moves to Done.
-  - SUB-37 (#58, `f5b580f`, R-84): a menu no longer scrolls the page under a fixed bar. SUB-37 is Done.
-- `0.4.0` is on npm and `latest`, from `9850e88`, with provenance and tags. Installing a release from npm in a consuming project has not been checked.
+- `0.5.0` is on npm and `latest` for all three packages, from `8e56414` (#61), with provenance and tags. Every job of [its release run](https://github.com/Phunkhouse/subfloor/actions/runs/46889595735) passed. In it: SUB-40 (`sf:closed`, `returnFocus`), SUB-39 (a dialog reopened right after closing stays open) and SUB-37 (a menu no longer scrolls the page under a fixed bar); all three are Done. Installing it from npm in a consuming project has not been checked; Santana's SAN-38 is the first.
+- SUB-38 on this branch, checked locally (below). The fixture's build output had no `:dir()` left in the switch, segmented and date CSS (each a `:lang(ae)`… list). `apps/next-fixture/e2e/rtl.spec.ts` on unfixed code: the right-to-left switch moved +18px (the wrong way) and the row's fade was `to right`. The first fix, the rules inside `@supports selector(:dir(rtl))`, did not help: the build kept the condition and still rewrote the selector inside (all three failed again). Fallback (owner: "Yes, the fallback"): the switch's knob by `margin-inline-start`; the calendar's arrows by the `dir` its script sets on `.sf-calendar`; the segmented fade by `data-dir`, set on the row by its script. A patch changeset.
 - How popovers are placed and opened, with the measurements and limits: decision 0018.
-- DateField's arrows, Switch and possibly Segmented (its built CSS was not checked) still use `:dir()`, which Next.js's CSS build replaces with a list of languages. In Next.js they can be wrong in a right-to-left part of a page in another language. Saved as SUB-38 (Backlog).
 
 ## Next step
 
-1. The owner reviews and merges this PR, with CI green.
-2. Runbook [Release](runbook.md#release), steps 3 to 6, the owner's: Safari on a Mac and an iPhone (Form fields and Segmented pages as before; new in this release, the Modal page's "After closing" demos and a menu under the docs site's header), then `release.yml` on `main` with `0.5.0` and Test run off, the approvals on npm (core first) and of `tag`.
-3. After the release: SUB-39 to Done. Runbook step 7: install `0.5.0` in one consuming project and run its checks; Santana's SAN-38 is the first.
+1. The owner reviews the SUB-38 PR, with CI green.
+2. Runbook step 7: install `0.5.0` in one consuming project and run its checks (Santana's SAN-38).
 
 ## Blockers and open questions
 
@@ -37,6 +31,6 @@ Release `0.5.0` (owner, 2026-12-02: "prepare release"): SUB-40 (minor) with SUB-
 
 ## Last verified
 
-On branch `chore/release-v0.5.0` before its commit (from `a6f6642`), 2026-12-02, macOS: `GITHUB_REF=refs/heads/main VERSION=0.5.0 TEST_RUN=false node scripts/release/release.mjs check` says "0.5.0 can be released" (npm has no `0.5.0`, no tags for it), and Prettier passes on the changelogs and manifests. Not run (the owner is asked before local test runs): `pnpm verify`, `pnpm test:install` and the browser suites; this branch changes only versions, changelogs and docs. CI runs on the PR, and `release.yml` runs everything again, `test:install` included, before staging.
+On branch `fix/dir-in-next`, 2026-12-02, macOS: `pnpm test:next` at `a494169` (the test only): 80 passed, 3 failed in `rtl.spec.ts` (switch +18px, fade `to right`, the date test's own selector, since fixed). With the `@supports` fix (`5f4420b`): the same 3 failed (the date arrows now reached: not mirrored). With the fallback (`dba56ad`, then the Next.js choices test reading the knob's margin instead of its transform): `pnpm test:next` 83 passed; `pnpm verify` (92 unit tests); `choices.spec.ts`, `segmented.spec.ts` and `date-field.spec.ts` on five projects, port 4392: 631 passed, 29 skipped. The rest of the suite is left to CI.
 
-Before that: CI passed on #58, #59 and #60 at their final commits, merged as `f5b580f`, `e6e4955` and `a6f6642`.
+Before that: `0.5.0` released from `8e56414`, every job of its release run passed; npm shows `0.5.0` as `latest`, and the tags point at `8e56414`.

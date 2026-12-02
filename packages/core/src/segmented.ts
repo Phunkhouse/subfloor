@@ -117,6 +117,10 @@ function bringIntoView(
  */
 export function enhanceSegmented(element: HTMLElement): void {
   listen()
+  // The fade's side, for CSS that cannot rely on `:dir()` after Next.js's build (SUB-38).
+  const row = element.querySelector<HTMLElement>('.sf-segmented__row')
+  if (row)
+    row.dataset.dir = getComputedStyle(row).direction === 'rtl' ? 'rtl' : 'ltr'
   showCurrent(element)
 }
 

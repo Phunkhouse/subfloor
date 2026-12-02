@@ -195,7 +195,10 @@
     box-shadow: inset 0 0 0 4px var(--sf-color-surface);
   }
 
-  .sf-calendar__move:dir(rtl) > svg {
+  /* By the `dir` the script sets on the calendar from its field's direction. Not `:dir(rtl)`:
+     Next.js's CSS build turns it into a list of languages, so `dir="rtl"` on a page in another
+     language did not count (SUB-38). The calendar needs the script anyway. */
+  .sf-calendar[dir='rtl'] .sf-calendar__move > svg {
     transform: scaleX(-1);
   }
 

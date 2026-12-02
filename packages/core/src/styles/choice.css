@@ -174,16 +174,15 @@
     height: calc(var(--sf-switch-height) - 2 * var(--_border) - 4px);
     border-radius: 50%;
     clip-path: none;
-    transition: transform var(--sf-duration-exit) var(--sf-ease-enter);
+    transition: margin-inline-start var(--sf-duration-exit) var(--sf-ease-enter);
     visibility: visible;
   }
 
+  /* A logical margin, so it slides toward the end of its own direction, also right to left. Not
+     `translateX` with `:dir(rtl)`: Next.js's CSS build turns `:dir()` into a list of languages, so
+     `dir="rtl"` on a page in another language did not count (SUB-38). */
   .sf-choice__input[role='switch']:checked::before {
-    transform: translateX(var(--_travel));
-  }
-
-  .sf-choice__input[role='switch']:checked:dir(rtl)::before {
-    transform: translateX(calc(-1 * var(--_travel)));
+    margin-inline-start: var(--_travel);
   }
 
   @media (prefers-reduced-motion: reduce) {
