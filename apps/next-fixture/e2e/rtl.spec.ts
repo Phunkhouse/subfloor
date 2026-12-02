@@ -16,14 +16,22 @@ const shift = (page: Page, selector: string, pseudo: string | null = null) =>
         })()
   }, pseudo)
 
-test('a checked switch slides to the start side of its part of the page', async ({
+test('a checked switch slides to the end of its part of the page', async ({
   page,
 }) => {
   await page.goto('/rtl')
-  const ltr = await shift(page, '#ltr-switch', '::before')
-  const rtl = await shift(page, '#rtl-switch', '::before')
-  expect(ltr.x).toBeGreaterThan(0)
-  expect(rtl.x).toBeLessThan(0)
+  // Its knob's margin, left and right: a logical margin, so on the right when right to left.
+  const margins = (id: string) =>
+    page.locator(id).evaluate((el) => {
+      const s = getComputedStyle(el, '::before')
+      return [parseFloat(s.marginLeft), parseFloat(s.marginRight)]
+    })
+  const [ltrLeft, ltrRight] = await margins('#ltr-switch')
+  const [rtlLeft, rtlRight] = await margins('#rtl-switch')
+  expect(ltrLeft).toBeGreaterThan(0)
+  expect(ltrRight).toBe(0)
+  expect(rtlLeft).toBe(0)
+  expect(rtlRight).toBeGreaterThan(0)
 })
 
 test("a segmented row's fade runs right to left", async ({ page }) => {

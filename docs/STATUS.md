@@ -11,7 +11,7 @@ SUB-38 (plan approved by the owner, 2026-12-02; branch `fix/dir-in-next`): `dir=
 ## State
 
 - `0.5.0` is on npm and `latest` for all three packages, from `8e56414` (#61), with provenance and tags. Every job of [its release run](https://github.com/Phunkhouse/subfloor/actions/runs/46889595735) passed. In it: SUB-40 (`sf:closed`, `returnFocus`), SUB-39 (a dialog reopened right after closing stays open) and SUB-37 (a menu no longer scrolls the page under a fixed bar); all three are Done. Installing it from npm in a consuming project has not been checked; Santana's SAN-38 is the first.
-- SUB-38 on this branch, checks after the fix not run yet. The fixture's build output had no `:dir()` left in the switch, segmented and date CSS (each a `:lang(ae)`… list). `apps/next-fixture/e2e/rtl.spec.ts` on unfixed code: the right-to-left switch moved +18px (the wrong way) and the row's fade was `to right`; the date test stopped at a wrong selector of the test (fixed). Fix: the three rules inside `@supports selector(:dir(rtl))`, as for `light-dark()` (decision 0010). A patch changeset.
+- SUB-38 on this branch, checks on the fallback not run yet. The fixture's build output had no `:dir()` left in the switch, segmented and date CSS (each a `:lang(ae)`… list). `apps/next-fixture/e2e/rtl.spec.ts` on unfixed code: the right-to-left switch moved +18px (the wrong way) and the row's fade was `to right`. The first fix, the rules inside `@supports selector(:dir(rtl))`, did not help: the build kept the condition and still rewrote the selector inside (all three failed again). Fallback (owner: "Yes, the fallback"): the switch's knob by `margin-inline-start`; the calendar's arrows by the `dir` its script sets on `.sf-calendar`; the segmented fade by `data-dir`, set on the row by its script. A patch changeset.
 - How popovers are placed and opened, with the measurements and limits: decision 0018.
 
 ## Next step
@@ -31,6 +31,6 @@ SUB-38 (plan approved by the owner, 2026-12-02; branch `fix/dir-in-next`): `dir=
 
 ## Last verified
 
-On branch `fix/dir-in-next` at `a494169` (the test only), 2026-12-02, macOS: `pnpm test:next`: 80 passed, 3 failed in `rtl.spec.ts` (switch +18px, fade `to right`, the date test's own selector). No run yet with the fix.
+On branch `fix/dir-in-next`, 2026-12-02, macOS: `pnpm test:next` at `a494169` (the test only): 80 passed, 3 failed in `rtl.spec.ts` (switch +18px, fade `to right`, the date test's own selector, since fixed). With the `@supports` fix (`5f4420b`): the same 3 failed (the date arrows now reached: not mirrored). No run yet with the fallback.
 
 Before that: `0.5.0` released from `8e56414`, every job of its release run passed; npm shows `0.5.0` as `latest`, and the tags point at `8e56414`.

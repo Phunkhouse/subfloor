@@ -658,18 +658,20 @@ test('R-58: the knob slides to the other end, also right to left, not under redu
   page,
 }) => {
   await load(page)
-  const knob = (id: string) =>
-    style(page.locator(`#${id}`), 'transform', '::before')
-  expect(await knob('switch-off')).toBe('none')
-  expect(await knob('switch-on')).toBe('matrix(1, 0, 0, 1, 18, 0)')
-  expect(await knob('rtl-off')).toBe('none')
-  expect(await knob('rtl-on')).toBe('matrix(1, 0, 0, 1, -18, 0)')
+  // Where it sits: its margin on the left and on the right. A logical margin, so right to left it
+  // is on the right (SUB-38: not `:dir()`, which Next.js's CSS build breaks).
+  const knob = async (id: string) =>
+    `${await style(page.locator(`#${id}`), 'margin-left', '::before')} ${await style(page.locator(`#${id}`), 'margin-right', '::before')}`
+  expect(await knob('switch-off')).toBe('0px 0px')
+  expect(await knob('switch-on')).toBe('18px 0px')
+  expect(await knob('rtl-off')).toBe('0px 0px')
+  expect(await knob('rtl-on')).toBe('0px 18px')
   expect(
     await style(page.locator('#switch-off'), 'transition-duration', '::before'),
   ).not.toBe('0s')
   await page.locator('#switch-off').click()
   await settled(page.locator('#switch-off'))
-  expect(await knob('switch-off')).toBe('matrix(1, 0, 0, 1, 18, 0)')
+  expect(await knob('switch-off')).toBe('18px 0px')
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const duration = await style(
