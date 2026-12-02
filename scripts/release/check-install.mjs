@@ -2,7 +2,7 @@
 // Installs the packed packages in a small Next.js and a small Astro app and builds both. The apps
 // are outside the repository: inside, the workspace hides files that a package is missing. They also
 // use the settings that the consumer rules give for bundling Subfloor (SUB-41): a React island in
-// the Astro app needs `vite.ssr.noExternal`, and Vitest in the Next.js app `server.deps.inline`, as
+// the Astro app needs `vite.resolve.noExternal`, and Vitest in the Next.js app `server.deps.inline`, as
 // the React components import their own CSS, which Node cannot load.
 //
 //   check-install.mjs [folder with the packed packages]
@@ -227,7 +227,7 @@ export default function Page() {
 import { defineConfig } from 'astro/config'
 export default defineConfig({
   integrations: [react()],
-  vite: { ssr: { noExternal: ['@subfloor/core', '@subfloor/react'] } },
+  vite: { resolve: { noExternal: ['@subfloor/core', '@subfloor/react'] } },
 })
 `,
       'src/components/Island.tsx': `import { Button } from '@subfloor/react'

@@ -75,7 +75,7 @@ The React components import their own CSS. Next.js bundles it by itself; elsewhe
 // astro.config.mjs, with React islands
 export default defineConfig({
   integrations: [react()],
-  vite: { ssr: { noExternal: ['@subfloor/core', '@subfloor/react'] } },
+  vite: { resolve: { noExternal: ['@subfloor/core', '@subfloor/react'] } },
 })
 
 // vitest.config.ts, for tests that import @subfloor/react

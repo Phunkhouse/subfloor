@@ -13,12 +13,12 @@ SUB-41 (scope approved by the owner, 2026-12-03; branch `docs/bundling-astro-vit
 - `0.6.0` is on npm and `latest` for all three packages, from `1ea3e55` (#67), with provenance and tags (`@subfloor/core@0.6.0`, `@subfloor/react@0.6.0`, `@subfloor/astro@0.6.0`). Every job of [its release run](https://github.com/Phunkhouse/subfloor/actions/runs/46921884614) passed. Installing it from npm in a consuming project has not been checked.
 - In it, none breaking: `--sf-dialog-enter-from` (SUB-42), a snackbar's action with `then: 'stay'` or `'close'` (SUB-45), `timeout={Infinity}` for a snackbar that stays (SUB-43), right to left in Next.js builds for the switch, segmented fade and calendar arrows (SUB-38), and a snackbar's words changed in place announced again (SUB-44). All five are Done.
 - Santana can now use them: its toast (`timeout={Infinity}`, `then: 'stay'`) and its print preview (`--sf-dialog-enter-from: none` instead of `transform: none`). That work is Santana's.
-- SUB-41 on this branch, checks not run yet: `scripts/release/check-install.mjs` gains a React island in its Astro app (`vite.ssr.noExternal`) and a Vitest test in its Next.js app (`test.server.deps.inline`); the settings in `consumer-rules.md`, the README and the docs home page; `AGENTS.md`'s `test:install` line; a patch changeset.
+- SUB-41 on this branch: `scripts/release/check-install.mjs` gains a React island in its Astro app (`vite.resolve.noExternal`) and a Vitest test in its Next.js app (`test.server.deps.inline`); the settings in `consumer-rules.md`, the README and the docs home page; `AGENTS.md`'s `test:install` line; a patch changeset. `vite.ssr.noExternal`, first documented, did not help with Astro 7 on Vite 8; Astro's own error names `vite.resolve.noExternal`, which Santana uses.
 - How popovers are placed and opened, with the measurements and limits: decision 0018.
 
 ## Next step
 
-1. Run `pnpm test:install` (asked first): once without the two settings, to show the errors, then with them. Then the PR for SUB-41 and the owner's review.
+1. Run `pnpm test:install` once more, with `vite.resolve.noExternal` (asked first), then the PR for SUB-41 and the owner's review.
 2. Runbook step 7: install `0.6.0` in one consuming project and run its checks (Santana).
 
 ## Blockers and open questions
@@ -33,4 +33,6 @@ SUB-41 (scope approved by the owner, 2026-12-03; branch `docs/bundling-astro-vit
 
 ## Last verified
 
-Nothing run on branch `docs/bundling-astro-vitest` yet. Before it: `0.6.0` on `1ea3e55`, every job of its release run passed; `npm view` shows `0.6.0` as `latest`; the tags point at `1ea3e55`.
+On branch `docs/bundling-astro-vitest`, 2026-12-03, macOS, `pnpm test:install`: without the two settings (a temporary local edit), Vitest failed with `Unknown file extension ".css"` and `astro build` with `ERR_UNKNOWN_FILE_EXTENSION`, as Santana saw. With them (`c827eb3`): the Vitest test passed; `astro build` still failed with `vite.ssr.noExternal`, and its hint named `vite.resolve.noExternal`. Not run yet with `vite.resolve.noExternal`.
+
+Before it: `0.6.0` on `1ea3e55`, every job of its release run passed; `npm view` shows `0.6.0` as `latest`; the tags point at `1ea3e55`.

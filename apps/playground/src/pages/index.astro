@@ -11,7 +11,7 @@ pnpm add @subfloor/core @subfloor/react   # React / Next.js`
 const bundling = `// astro.config.mjs, with React islands: bundle Subfloor, as Next.js does by itself
 export default defineConfig({
   integrations: [react()],
-  vite: { ssr: { noExternal: ['@subfloor/core', '@subfloor/react'] } },
+  vite: { resolve: { noExternal: ['@subfloor/core', '@subfloor/react'] } },
 })
 
 // vitest.config.ts, for tests that import @subfloor/react
