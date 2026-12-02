@@ -1,0 +1,111 @@
+---
+import Sidepanel from '@subfloor/astro/Sidepanel.astro'
+import Docs from '../../layouts/Docs.astro'
+import Filler from '../../components/Filler.astro'
+import ReactBesideDemo from '../../components/ReactBesideDemo'
+import { url } from '../../lib/url'
+
+const orders = ['Order 1', 'Order 2', 'Order 3']
+---
+
+<Docs
+  title="Beside a list"
+  description="A sidepanel that opens beside the list on a wide screen, leaving the list usable, and as a sheet on a phone (SUB-47)."
+>
+  <p>
+    <a href={url('/sidepanel/')}>Back to the Sidepanel page</a>
+  </p>
+  <p>
+    From 768px wide the panel opens beside the list, not over it. The list stays
+    usable: count presses with the button below while it is open. On a narrower
+    screen, and without JavaScript, it is a sheet from the bottom.
+  </p>
+
+  <h2>Astro</h2>
+  <section class="beside" aria-label="Astro demo">
+    <div class="beside-list">
+      <ul>
+        {orders.map((order) => (
+          <li>
+            <button
+              id={order.replace(' ', '-').toLowerCase()}
+              command="show-modal"
+              commandfor="item-panel"
+              data-item={order}
+            >
+              {order}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <button id="list-count" type="button">
+        Pressed <output id="list-count-value">0</output> times
+      </button>
+    </div>
+    <Sidepanel
+      id="item-panel"
+      title="Order"
+      placement="bottom"
+      inlineAt="(min-width: 768px)"
+    >
+      <p id="item-shown">No order</p>
+      <label>
+        Note <input id="item-note" />
+      </label>
+      <form method="dialog" slot="footer">
+        <button id="item-done" value="done">
+          Done
+        </button>
+      </form>
+    </Sidepanel>
+  </section>
+
+  <h2>React</h2>
+  <ReactBesideDemo client:load />
+
+  <h2>Background</h2>
+  <Filler paragraphs={10} />
+</Docs>
+
+<script>
+  // The app's part: which order the panel shows.
+  for (const button of document.querySelectorAll<HTMLElement>('[data-item]'))
+    button.addEventListener('click', () => {
+      const shown = document.getElementById('item-shown')
+      if (shown) shown.textContent = button.dataset.item ?? ''
+    })
+  const count = document.getElementById('list-count')
+  const value = document.getElementById('list-count-value')
+  count?.addEventListener('click', () => {
+    if (value) value.textContent = String(Number(value.textContent) + 1)
+  })
+</script>
+
+<style is:global>
+  /* The page's layout gives the panel its place: a second column while it is open. */
+  .beside {
+    display: grid;
+    gap: var(--sf-space-4);
+    align-items: start;
+  }
+
+  @media (min-width: 768px) {
+    .beside:has(> dialog[open]) {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+    }
+
+    .beside > dialog[data-mode='inline'] {
+      position: sticky;
+      top: var(--sf-fixed-top);
+      height: min(24rem, 70dvh);
+    }
+  }
+
+  .beside-list ul {
+    display: grid;
+    gap: var(--sf-space-2);
+    margin: 0 0 var(--sf-space-3);
+    padding: 0;
+    list-style: none;
+  }
+</style>

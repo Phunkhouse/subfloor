@@ -6,6 +6,7 @@ export {
   Sidepanel,
   type DialogProps,
   type DialogPlacement,
+  type SidepanelProps,
 } from './Dialog'
 export {
   MobileNav,

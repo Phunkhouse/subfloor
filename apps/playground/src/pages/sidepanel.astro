@@ -24,6 +24,26 @@ const custom = `.wide-sidepanel {
   --sf-sheet-bar-color: rebeccapurple;
 }`
 
+const beside = `---
+import Sidepanel from '@subfloor/astro/Sidepanel.astro'
+---
+<div class="orders">
+  <ul>…<button command="show-modal" commandfor="order">Order 2</button>…</ul>
+  <!-- beside the list from 768px; a sheet below that, and without JavaScript -->
+  <Sidepanel id="order" title="Order" placement="bottom"
+    inlineAt="(min-width: 768px)">
+    …
+  </Sidepanel>
+</div>
+
+<style>
+  /* your layout gives it its place and height */
+  @media (min-width: 768px) {
+    .orders:has(> dialog[open]) { display: grid; grid-template-columns: 1fr 20rem; }
+    .orders > dialog { position: sticky; top: 0; height: 80dvh; }
+  }
+</style>`
+
 const items = Array.from({ length: 30 }, (_, i) => `Option ${i + 1}`)
 ---
 
@@ -162,6 +182,31 @@ const items = Array.from({ length: 30 }, (_, i) => `Option ${i + 1}`)
       swiped sheet follows the finger but does not animate after it.
     </li>
   </ul>
+
+  <h2 id="beside">Beside a list</h2>
+  <p>
+    With <code>inlineAt</code> (a media query; <code>data-inline-at</code> in
+    plain HTML) the sidepanel opens beside the page's content where the query
+    matches, in its own place in your layout. It is still a dialog, but not
+    modal: no backdrop, no scroll lock, and the page stays usable, so a user can
+    pick another item of the list while it is open. Escape (with focus in it)
+    and the close button close it; a press beside it does not. Opening moves
+    focus in. Closing gives it back only if it was still in the panel, to the
+    last control used beside it. Where the query does not match it opens in its{' '}
+    <code>placement</code>, for example as a sheet on a phone, and it switches
+    form if the window crosses the query while it is open.
+  </p>
+  <p>
+    Without JavaScript the button opens the modal form at every width. In React,
+    keep the component mounted and drive <code>open</code> from the chosen item:
+    choosing another one changes the content, and the panel stays open.
+  </p>
+  <Code code={beside} lang="astro" />
+  <p>
+    <a id="beside-demo-link" href={url('/sidepanel/beside/')}>
+      Try it beside a list
+    </a>
+  </p>
 
   <h2>Customisation</h2>
   <Code code={custom} lang="css" />
