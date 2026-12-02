@@ -174,6 +174,23 @@ test('R-49: a swipe down by the title closes it once, with focus and the page as
   await expectBack(dialog, top)
 })
 
+test('R-81: while closing is blocked, a swipe does not move or close it', async ({
+  page,
+}) => {
+  await load(page)
+  const dialog = await open(page)
+  await dialog.evaluate((el) => (el.dataset.dismiss = 'off'))
+  const at = await middle(dialog.locator('.sf-dialog__title'))
+  const top = await topOf(dialog)
+  const finger = await touch(page, at)
+  await finger.move({ x: at.x, y: at.y + 130 })
+  await hold(page)
+  expect(await topOf(dialog)).toBeCloseTo(top, 0)
+  await finger.up()
+  await expectBack(dialog, top)
+  expect(await changes(page)).toEqual(['true'])
+})
+
 test('R-49: the touch area is the top 44px, with a visible bar', async ({
   page,
 }) => {

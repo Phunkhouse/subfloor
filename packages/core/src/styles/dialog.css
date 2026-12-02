@@ -193,6 +193,18 @@
     outline-offset: 2px;
   }
 
+  /* While closing is blocked (`data-dismiss="off"`, R-82): it does nothing, and looks it. It keeps
+     its place, so the title does not move. */
+  .sf-dialog__close[aria-disabled='true'] {
+    color: var(--sf-color-muted);
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  .sf-dialog__close[aria-disabled='true']:hover {
+    background: transparent;
+  }
+
   /* A <form method="dialog"> holding the footer's buttons lays them out like direct children. */
   .sf-dialog__footer > form {
     display: contents;

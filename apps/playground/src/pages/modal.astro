@@ -3,6 +3,7 @@ import { Code } from 'astro:components'
 import Modal from '@subfloor/astro/Modal.astro'
 import Docs from '../layouts/Docs.astro'
 import Filler from '../components/Filler.astro'
+import ReactConfirmDemo from '../components/ReactConfirmDemo'
 import TokenTable from '../components/TokenTable.astro'
 
 const astroUsage = `---
@@ -36,6 +37,44 @@ const markup = `<button command="show-modal" commandfor="delete-project">Delete 
   import { initDialogs } from '@subfloor/core'
   initDialogs()
 </script>`
+
+const busyUsage = `<Modal id="delete" title="Delete project?" closeButton={false}>
+  <p>This removes the project and its history.</p>
+  <Fragment slot="footer">
+    <button id="delete-confirm" class="danger" data-autofocus>Delete</button>
+    <button command="close" commandfor="delete">Cancel</button>
+  </Fragment>
+</Modal>
+
+<script>
+  import { getDialog } from '@subfloor/core'
+  const dialog = document.getElementById('delete')
+  document.getElementById('delete-confirm').addEventListener('click', async () => {
+    dialog.dataset.dismiss = 'off' // nothing the user does closes it now
+    await deleteProject()
+    delete dialog.dataset.dismiss
+    getDialog(dialog)?.close()
+  })
+</script>`
+
+const reactBusy = `const [busy, setBusy] = useState(false)
+
+<Modal
+  title="Delete project?"
+  open={open}
+  onOpenChange={setOpen}
+  dismissible={!busy}
+  closeButton={false}
+  footer={
+    <>
+      {/* React's autoFocus runs while the dialog is closed: use data-autofocus. */}
+      <button data-autofocus aria-busy={busy} onClick={confirm}>Delete</button>
+      <button disabled={busy} onClick={() => setOpen(false)}>Cancel</button>
+    </>
+  }
+>
+  …
+</Modal>`
 
 const custom = `/* Your stylesheet, unlayered or in a layer after subfloor */
 .compact-modal {
@@ -96,6 +135,55 @@ dialog.addEventListener('sf:open-change', (event) => {
     </form>
   </Modal>
 
+  <section class="demo" aria-label="While it works">
+    <button id="open-busy-modal" command="show-modal" commandfor="busy-modal">
+      Delete, and wait
+    </button>
+  </section>
+
+  <Modal id="busy-modal" title="Delete project?" closeButton={false}>
+    <p>
+      Deleting takes two seconds. Until it is done, nothing closes this, and
+      Cancel is off.
+    </p>
+    <Fragment slot="footer">
+      <button id="busy-confirm" class="danger" data-autofocus>
+        Delete
+      </button>
+      <button id="busy-cancel" command="close" commandfor="busy-modal">
+        Cancel
+      </button>
+    </Fragment>
+  </Modal>
+
+  <script>
+    import { getDialog } from '@subfloor/core'
+
+    // The demo's work. The tests replace it with one they finish themselves.
+    const work = () =>
+      window.sfDemoWork?.() ??
+      new Promise<void>((done) => setTimeout(done, 2000))
+
+    const dialog = document.querySelector<HTMLDialogElement>('#busy-modal')
+    const confirm = document.querySelector<HTMLButtonElement>('#busy-confirm')
+    const cancel = document.querySelector<HTMLButtonElement>('#busy-cancel')
+    confirm?.addEventListener('click', async () => {
+      if (!dialog || !cancel) return
+      dialog.dataset.dismiss = 'off'
+      confirm.setAttribute('aria-busy', 'true')
+      confirm.textContent = 'Deleting…'
+      cancel.disabled = true
+      await work()
+      // Code may close it while closing is still blocked for the user.
+      const closed = getDialog(dialog)?.close()
+      delete dialog.dataset.dismiss
+      confirm.removeAttribute('aria-busy')
+      confirm.textContent = 'Delete'
+      cancel.disabled = false
+      await closed
+    })
+  </script>
+
   <Modal id="long-modal" title="Terms">
     <Filler paragraphs={20} label="Term" />
   </Modal>
@@ -116,6 +204,22 @@ dialog.addEventListener('sf:open-change', (event) => {
     its <code>returnValue</code>.
   </p>
 
+  <h2>While it works</h2>
+  <p>
+    A confirm step whose action takes a moment must not close halfway. With{' '}
+    <code>dismissible=&#123;false&#125;</code> (<code>data-dismiss="off"</code>
+    ), Escape, the backdrop, the close button, <code>command="close"</code>{' '}
+    buttons and swiping a sheet do nothing, and nothing is reported. Close it
+    yourself when the work is done. <code>closeButton=&#123;false&#125;</code>{' '}
+    leaves out the close button when the footer has its own Cancel.
+  </p>
+  <Code code={busyUsage} lang="astro" />
+  <p>
+    React, with <code>open</code> kept by the parent:
+  </p>
+  <Code code={reactBusy} lang="tsx" />
+  <ReactConfirmDemo client:load />
+
   <h2>Markup</h2>
   <p>What the adapters render, for any other framework or plain HTML.</p>
   <Code code={markup} lang="html" />
@@ -135,6 +239,18 @@ dialog.addEventListener('sf:open-change', (event) => {
       starts inside and ends on the backdrop does not.
     </li>
     <li>
+      Focus starts on the element with <code>autofocus</code> or{' '}
+      <code>data-autofocus</code>, otherwise on the first one that takes focus,
+      often the close button. In React use <code>data-autofocus</code>: React's{' '}
+      <code>autoFocus</code> runs while the dialog is still closed.
+    </li>
+    <li>
+      While closing is blocked, the close button is marked{' '}
+      <code>aria-disabled</code> and dimmed. If the browser closes the dialog
+      anyway (a second Escape in Chromium, a phone's back gesture), it opens
+      again at once.
+    </li>
+    <li>
       Everything behind it is inert. <code>data-state</code> is{' '}
       <code>open</code>, <code>closing</code> or <code>closed</code>; the
       closing transition plays before it leaves.
@@ -144,7 +260,10 @@ dialog.addEventListener('sf:open-change', (event) => {
       opens, Escape and the close button close it, the page does not scroll
       (except by touch in iOS Safari), and the backdrop closes it where{' '}
       <code>closedby</code> is supported. The closing transition needs the
-      script.
+      script. Blocking a close needs it too: with{' '}
+      <code>dismissible=&#123;false&#125;</code>, browsers with{' '}
+      <code>closedby</code> still ignore Escape and the backdrop, but the close
+      button closes it.
     </li>
   </ul>
 

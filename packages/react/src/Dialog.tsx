@@ -43,6 +43,14 @@ export interface DialogProps extends Omit<
   footer?: ReactNode
   /** Accessible name of the close button. */
   closeLabel?: string
+  /**
+   * `false` keeps the user from closing it, for example while its action runs: Escape, the
+   * backdrop, the close button and a swipe do nothing, and `onOpenChange` is not called. Closing
+   * through `open` still works. Needs JavaScript.
+   */
+  dismissible?: boolean
+  /** `false` leaves out the close button; the footer must then have a way to cancel. */
+  closeButton?: boolean
 }
 
 /**
@@ -58,6 +66,8 @@ export function Dialog({
   swipeToClose = true,
   footer,
   closeLabel = 'Close',
+  dismissible = true,
+  closeButton = true,
   className,
   id,
   children,
@@ -140,28 +150,36 @@ export function Dialog({
       data-sf-dialog=""
       data-placement={placement}
       data-swipe={swipeToClose ? undefined : 'off'}
+      data-dismiss={dismissible ? undefined : 'off'}
       aria-labelledby={titleId}
     >
       <header className="sf-dialog__header">
         <h2 id={titleId} className="sf-dialog__title">
           {title}
         </h2>
-        <form method="dialog" className="sf-dialog__close-form">
-          <button
-            className="sf-dialog__close"
-            value="close"
-            aria-label={closeLabel}
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M6 6l12 12M18 6 6 18"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              />
-            </svg>
-          </button>
-        </form>
+        {closeButton ? (
+          <form method="dialog" className="sf-dialog__close-form">
+            <button
+              className="sf-dialog__close"
+              value="close"
+              aria-label={closeLabel}
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  d="M6 6l12 12M18 6 6 18"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                />
+              </svg>
+            </button>
+          </form>
+        ) : null}
       </header>
       <div className="sf-dialog__body">{children}</div>
       {footer ? <footer className="sf-dialog__footer">{footer}</footer> : null}
