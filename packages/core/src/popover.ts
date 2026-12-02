@@ -195,7 +195,9 @@ export function createPopover(element: HTMLElement): PopoverController {
         opener?.isConnected &&
         (focused === document.body || element.contains(focused))
       )
-        opener.focus()
+        // Without the browser's scroll, as the menu's items (R-84): the button is beside the panel,
+        // so already on screen.
+        opener.focus({ preventScroll: true })
       void transitionsDone(element).then(() => {
         if (current === run && state === 'closing') setState('closed')
       })
