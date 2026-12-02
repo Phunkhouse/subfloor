@@ -52,6 +52,13 @@ export interface DialogProps extends Omit<
   dismissible?: boolean
   /** `false` leaves out the close button; the footer must then have a way to cancel. */
   closeButton?: boolean
+  /**
+   * Where focus goes once the dialog has closed, instead of the button that opened it: an element,
+   * or a function called then (so it can find what the change left, such as the page's heading).
+   * `null` or nothing keeps the default, the opener. It must take focus (a heading needs
+   * `tabindex="-1"`); if it does not, focus goes back to the opener. It is scrolled into view.
+   */
+  returnFocus?: HTMLElement | null | (() => HTMLElement | null | undefined)
 }
 
 /**
@@ -69,6 +76,7 @@ export function Dialog({
   closeLabel = 'Close',
   dismissible = true,
   closeButton = true,
+  returnFocus,
   className,
   id,
   children,
@@ -89,11 +97,13 @@ export function Dialog({
   const mounted = useRef(false)
   const reportedEarly = useRef(false)
   const latestOnOpenChange = useRef(onOpenChange)
+  const latestReturnFocus = useRef(returnFocus)
   // Layout effects, not effects: they run in the same commit as the render. A passive effect runs
   // later, so a dialog the user opened and closed in between got an effect for the old state,
   // which reopened it (R-04). React 19 runs them on the client only, without a server warning.
   useLayoutEffect(() => {
     latestOnOpenChange.current = onOpenChange
+    latestReturnFocus.current = returnFocus
   })
 
   useLayoutEffect(() => {
@@ -112,8 +122,20 @@ export function Dialog({
       latestOnOpenChange.current?.(event.detail.open, event.detail.reason)
     }
     element.addEventListener('sf:open-change', onChange)
+    // R-85: the core asks once the page can take focus again.
+    const onClosed = (event: CustomEvent) => {
+      const choice = latestReturnFocus.current
+      const target = typeof choice === 'function' ? choice() : choice
+      if (!target?.isConnected) return
+      // Scrolled into view if need be: the page chose it. Only if it took focus (a heading needs
+      // `tabindex="-1"`) is the core kept from giving focus back to the opener.
+      target.focus()
+      if (document.activeElement === target) event.preventDefault()
+    }
+    element.addEventListener('sf:closed', onClosed)
     return () => {
       element.removeEventListener('sf:open-change', onChange)
+      element.removeEventListener('sf:closed', onClosed)
       controller.current = null
       wanted.current = false
       mounted.current = false

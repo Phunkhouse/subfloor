@@ -4,6 +4,7 @@ import Modal from '@subfloor/astro/Modal.astro'
 import Docs from '../layouts/Docs.astro'
 import Filler from '../components/Filler.astro'
 import ReactConfirmDemo from '../components/ReactConfirmDemo'
+import ReactOrdersDemo from '../components/ReactOrdersDemo'
 import TokenTable from '../components/TokenTable.astro'
 
 const astroUsage = `---
@@ -75,6 +76,26 @@ const reactBusy = `const [busy, setBusy] = useState(false)
 >
   …
 </Modal>`
+
+const closedUsage = `<script>
+  const dialog = document.getElementById('cancel-order')
+  dialog.addEventListener('sf:closed', (event) => {
+    // { reason, opener }: once the page can take focus again, before focus goes back.
+    if (dialog.returnValue !== 'cancel') return // the default: back to the opener
+    event.detail.opener?.closest('li')?.remove()
+    event.preventDefault()
+    document.getElementById('orders-title').focus()
+  })
+</script>`
+
+const reactReturn = `<Modal
+  title="Cancel the order?"
+  open={open}
+  onOpenChange={setOpen}
+  // Called once it has closed; null keeps the default, the button that opened it.
+  returnFocus={() => (cancelled.current ? heading.current : null)}
+  …
+/>`
 
 const custom = `/* Your stylesheet, unlayered or in a layer after subfloor */
 .compact-modal {
@@ -220,6 +241,73 @@ dialog.addEventListener('sf:open-change', (event) => {
   <Code code={reactBusy} lang="tsx" />
   <ReactConfirmDemo client:load />
 
+  <h2>After closing</h2>
+  <p>
+    Focus goes back to the button that opened the dialog. When the page wants it
+    elsewhere, for example because that button is gone, it says so once the
+    dialog has closed: the page cannot take focus while the dialog is still
+    open.
+  </p>
+  <section class="demo stack" aria-labelledby="orders-title">
+    <h3 id="orders-title" tabindex="-1">
+      Orders
+    </h3>
+    <ul class="orders">
+      {['Order 201', 'Order 202'].map((order) => (
+        <li>
+          <span>{order}</span>
+          <button
+            command="show-modal"
+            commandfor="cancel-order"
+            data-order={order}
+          >
+            Cancel {order}
+          </button>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <Modal id="cancel-order" title="Cancel the order?">
+    <p>The customer is told by email.</p>
+    <form method="dialog" slot="footer">
+      <button id="cancel-order-confirm" value="cancel" class="danger">
+        Cancel the order
+      </button>
+      <button id="cancel-order-keep" value="keep">
+        Keep it
+      </button>
+    </form>
+  </Modal>
+
+  <script>
+    const dialog = document.querySelector<HTMLDialogElement>('#cancel-order')
+    dialog?.addEventListener('sf:open-change', (event) => {
+      if (event.detail.open) dialog.returnValue = ''
+    })
+    dialog?.addEventListener('sf:closed', (event) => {
+      if (dialog.returnValue !== 'cancel') return
+      event.detail.opener?.closest('li')?.remove()
+      event.preventDefault()
+      document.querySelector<HTMLElement>('#orders-title')?.focus()
+    })
+  </script>
+
+  <p>
+    Any dialog sends <code>sf:closed</code> with the reason and the opener.
+    Cancel it to keep focus from going back, and focus something that can take
+    it (a heading needs <code>tabindex="-1"</code>). Like{' '}
+    <code>sf:open-change</code>, it does not bubble: listen on the dialog.
+  </p>
+  <Code code={closedUsage} lang="html" />
+  <p>
+    In React, <code>returnFocus</code> takes an element, or a function called
+    once the dialog has closed. If it cannot take focus, focus goes back to the
+    opener; it is scrolled into view if need be:
+  </p>
+  <Code code={reactReturn} lang="tsx" />
+  <ReactOrdersDemo client:load />
+
   <h2>Markup</h2>
   <p>What the adapters render, for any other framework or plain HTML.</p>
   <Code code={markup} lang="html" />
@@ -287,6 +375,23 @@ dialog.addEventListener('sf:open-change', (event) => {
 </Docs>
 
 <style is:global>
+  .orders {
+    display: grid;
+    gap: 0.5rem;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .orders li {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0;
+  }
+
   .compact-modal {
     --sf-dialog-width: 20rem;
     --sf-radius-overlay: 0;

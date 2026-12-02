@@ -56,6 +56,7 @@ export {
 export type {
   DateFieldLabels,
   DialogCloseReason,
+  ClosedDetail,
   PopoverCloseReason,
   SnackbarCloseReason,
   SnackbarTone,

@@ -16,7 +16,8 @@ import { transitionsDone } from './transitions'
  *   browser closes the dialog itself (R-04);
  * - `data-state="open|closing|closed"`, waiting for the closing transition before the dialog
  *   leaves the top layer (R-06);
- * - focus back on the opener, also in Safari, where a clicked button does not take focus (R-07);
+ * - focus back on the opener, also in Safari, where a clicked button does not take focus (R-07),
+ *   unless a listener of `sf:closed` cancels it to put focus elsewhere (R-85);
  * - a sheet closes when swiped down by touch, unless it has `data-swipe="off"` (R-49);
  * - `data-dismiss="off"` (while work runs) keeps the user from closing it: Escape, the backdrop,
  *   the close button, `command="close"` buttons, a dialog form and a swipe do nothing, and a
@@ -42,8 +43,19 @@ export interface OpenChangeDetail<R extends string = DialogCloseReason> {
   reason?: R
 }
 
+/**
+ * The detail of `sf:closed`, sent once the dialog has left the page (no longer modal, the page no
+ * longer inert) and before focus goes back to the opener. Cancel the event to put focus elsewhere.
+ */
+export interface ClosedDetail {
+  reason: DialogCloseReason
+  /** Where focus would go back to; null if there is none, or it has left the page. */
+  opener: HTMLElement | null
+}
+
 declare global {
   interface HTMLElementEventMap {
+    'sf:closed': CustomEvent<ClosedDetail>
     // Typed with the dialog's reasons; a popover's carry `PopoverCloseReason`
     // (`OpenChangeDetail<PopoverCloseReason>`). Widening this would break narrowly typed listeners.
     'sf:open-change': CustomEvent<OpenChangeDetail>
@@ -142,6 +154,7 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
   let state: DialogState = dialog.open ? 'open' : 'closed'
   let release: ReturnType<typeof lockScroll> | null = null
   let closing: CloseOptions = DEFAULT_CLOSE
+  let closedBecause: DialogCloseReason = 'api'
   let returnFocus: HTMLElement | null = null
   let pressedOnBackdrop = false
   let closeRun = 0
@@ -181,8 +194,8 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
   const emit = (detail: OpenChangeDetail) =>
     dialog.dispatchEvent(new CustomEvent('sf:open-change', { detail }))
 
-  /** The dialog leaves the page: release the page, then give focus back. */
-  const finish = () => {
+  /** The dialog leaves the page: release the page, then give focus back. `announce`: send `sf:closed`. */
+  const finish = (announce = true) => {
     const { returnFocus: focusBack, restoreScroll } = closing
     closing = DEFAULT_CLOSE
     swipe.release()
@@ -193,6 +206,19 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
     if (dialog.open) dialog.close()
     const target = returnFocus
     returnFocus = null
+    const reason = closedBecause
+    closedBecause = 'api'
+    // The page can take focus now. A listener that cancels this puts it where the page wants (R-85).
+    if (
+      announce &&
+      !dialog.dispatchEvent(
+        new CustomEvent('sf:closed', {
+          cancelable: true,
+          detail: { reason, opener: target?.isConnected ? target : null },
+        }),
+      )
+    )
+      return
     // A page left at the top (a router moved on) must not scroll back to the opener.
     if (focusBack && target?.isConnected && document.activeElement !== target)
       target.focus({ preventScroll: !restore })
@@ -205,6 +231,7 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
     if (state !== 'open') return
     const run = ++closeRun
     closing = options
+    closedBecause = reason
     // However it closes, it moves on from where a finger holds it, with no jump (R-51).
     swipe.release()
     setState('closing')
@@ -247,7 +274,7 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
     },
     destroy() {
       abort.abort()
-      if (state !== 'closed') finish()
+      if (state !== 'closed') finish(false)
       delete dialog.dataset.state
       controllers.delete(dialog)
       live.delete(controller)
