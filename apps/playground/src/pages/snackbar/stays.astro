@@ -1,0 +1,17 @@
+---
+import Snackbar from '@subfloor/astro/Snackbar.astro'
+import Docs from '../../layouts/Docs.astro'
+import { url } from '../../lib/url'
+---
+
+<Docs
+  title="Saved, take your time"
+  description="A server-rendered snackbar that stays until it is closed, for users who need time (SUB-43)."
+>
+  <p>
+    <a href={url('/snackbar/')}>Back to the Snackbar page</a>
+  </p>
+  <Snackbar id="stays-snackbar" timeout={Infinity}>
+    Saved. Close this when you are ready.
+  </Snackbar>
+</Docs>

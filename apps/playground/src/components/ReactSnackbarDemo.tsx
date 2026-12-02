@@ -9,6 +9,7 @@ export default function ReactSnackbarDemo() {
   const [log, setLog] = useState<string[]>([])
   // SUB-44: an undo that says what it did, in the same snackbar.
   const [cart, setCart] = useState<'removed' | 'back' | null>(null)
+  const [stays, setStays] = useState(false)
   const [renders, setRenders] = useState(0)
   const show = (text: string) =>
     setSnackbar((t) => ({ id: (t?.id ?? 0) + 1, text }))
@@ -25,6 +26,9 @@ export default function ReactSnackbarDemo() {
         </button>
         <button id="react-snackbar-again" onClick={() => show('Saved again')}>
           Another React snackbar
+        </button>
+        <button id="react-snackbar-stays" onClick={() => setStays(true)}>
+          React, stays until closed
         </button>
         <button id="react-snackbar-cart" onClick={() => setCart('removed')}>
           Remove from the cart
@@ -51,6 +55,11 @@ export default function ReactSnackbarDemo() {
           }}
         >
           {snackbar.text}
+        </Snackbar>
+      )}
+      {stays && (
+        <Snackbar timeout={Infinity} onClose={() => setStays(false)}>
+          Saved from React. Close this when you are ready.
         </Snackbar>
       )}
       {cart && (

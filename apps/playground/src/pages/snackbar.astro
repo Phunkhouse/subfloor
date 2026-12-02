@@ -14,6 +14,7 @@ const script = `import { showSnackbar } from '@subfloor/core'
 showSnackbar('Changes saved')
 showSnackbar('Already being collected', { tone: 'info' })
 showSnackbar('Could not save. Try again.', { tone: 'problem' }) // stays until closed
+showSnackbar('Saved', { timeout: Infinity }) // stays too, as a status: for users who need time
 
 const snackbar = showSnackbar('Project archived', {
   action: { label: 'Undo', onClick: () => restore() },
@@ -74,6 +75,9 @@ const custom = `:root {
     </button>
     <button id="snackbar-short" type="button">
       Short (2 s)
+    </button>
+    <button id="snackbar-stays" type="button">
+      Stays until closed
     </button>
     <button
       id="open-snackbar-modal"
@@ -198,6 +202,9 @@ const custom = `:root {
   )
   on('snackbar-undo', () => show('Project archived', { action: undo }))
   on('snackbar-short', () => show('Gone soon', { timeout: 2000 }))
+  on('snackbar-stays', () =>
+    show('Saved. Close this when you are ready.', { timeout: Infinity }),
+  )
   on('snackbar-in-modal', () => show('Item removed', { action: undo }))
 </script>
 

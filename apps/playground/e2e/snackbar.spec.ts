@@ -320,6 +320,53 @@ test('R-27: under reduced motion there is no transition', async ({ page }) => {
   expect(duration.split(',').every((d) => parseFloat(d) === 0)).toBe(true)
 })
 
+test('R-25: with timeout Infinity a done snackbar stays until closed, still a status (plain script)', async ({
+  page,
+}) => {
+  await page.clock.install()
+  await load(page)
+  await page.locator('#snackbar-stays').click()
+  await expect(snackbar(page)).toHaveText(/Close this when you are ready/)
+  await expect(snackbar(page)).toHaveAttribute('role', 'status')
+  // Ten minutes on: still there. `setTimeout` alone would have taken Infinity for 0.
+  await page.clock.fastForward('10:00')
+  await expect(snackbar(page)).toHaveCount(1)
+  // Escape in it closes it, as for any snackbar.
+  await snackbar(page).locator('.sf-snackbar__close').focus()
+  await page.keyboard.press('Escape')
+  await expect(snackbar(page)).toHaveCount(0)
+})
+
+test('R-25: React timeout={Infinity} stays until closed', async ({ page }) => {
+  await page.clock.install()
+  await load(page)
+  await expect
+    .poll(async () => {
+      await page.locator('#react-snackbar-stays').click()
+      return snackbar(page).count()
+    })
+    .toBe(1)
+  await expect(snackbar(page)).toHaveAttribute('role', 'status')
+  await page.clock.fastForward('10:00')
+  await expect(snackbar(page)).toHaveText(/Saved from React. Close this/)
+  await snackbar(page).locator('.sf-snackbar__close').click()
+  await expect(snackbar(page)).toHaveCount(0)
+})
+
+test('R-25: Astro timeout={Infinity}, rendered on the server, stays until closed', async ({
+  page,
+}) => {
+  await page.clock.install()
+  await page.goto('/snackbar/stays/')
+  const t = page.locator('#stays-snackbar')
+  await expect(t).toHaveAttribute('data-state', 'open')
+  await expect(t).toHaveAttribute('data-timeout', 'Infinity')
+  await page.clock.fastForward('10:00')
+  await expect(t).toHaveAttribute('data-state', 'open')
+  await t.locator('.sf-snackbar__close').click()
+  await expect(page.locator('.sf-snackbar')).toHaveCount(0)
+})
+
 test('a server-rendered snackbar is shown with its behaviour', async ({
   page,
 }) => {
