@@ -22,4 +22,5 @@ const { placement = 'end', inlineAt, ...rest } = Astro.props
 <Dialog {...rest} placement={placement} data-inline-at={inlineAt}>
   <slot />
   <slot name="footer" slot="footer" />
+  <slot name="header-actions" slot="header-actions" />
 </Dialog>

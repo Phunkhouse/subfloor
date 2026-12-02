@@ -6,6 +6,7 @@ import Filler from '../components/Filler.astro'
 import ReactConfirmDemo from '../components/ReactConfirmDemo'
 import ReactOrdersDemo from '../components/ReactOrdersDemo'
 import TokenTable from '../components/TokenTable.astro'
+import { url } from '../lib/url'
 
 const astroUsage = `---
 import Modal from '@subfloor/astro/Modal.astro'
@@ -96,6 +97,26 @@ const reactReturn = `<Modal
   returnFocus={() => (cancelled.current ? heading.current : null)}
   …
 />`
+
+const headerActions = `<!-- Astro: the header-actions slot (Modal, Sidepanel, Mobile nav) -->
+<Sidepanel id="order" title="Order" placement="bottom">
+  <Fragment slot="header-actions">
+    <span>2 of 5</span>
+    <button type="button" class="sf-dialog__action" aria-label="Previous order">‹</button>
+    <button type="button" class="sf-dialog__action" aria-label="Next order">›</button>
+  </Fragment>
+  …
+</Sidepanel>
+
+// React: headerActions
+<Sidepanel title="Order" headerActions={<>…</>}>…</Sidepanel>
+
+<!-- Plain HTML: between the title and the close button's form -->
+<header class="sf-dialog__header">
+  <h2 id="order-title" class="sf-dialog__title">Order</h2>
+  <div class="sf-dialog__actions">…</div>
+  <form method="dialog" class="sf-dialog__close-form">…</form>
+</header>`
 
 const custom = `/* Your stylesheet, unlayered or in a layer after subfloor */
 .compact-modal {
@@ -312,6 +333,21 @@ dialog.addEventListener('sf:open-change', (event) => {
   </p>
   <Code code={reactReturn} lang="tsx" />
   <ReactOrdersDemo client:load />
+
+  <h2 id="header-actions">Actions in the header</h2>
+  <p>
+    Every dialog's header can hold actions between the title and the close
+    button, such as previous and next for the item it shows. Give an icon button
+    the class <code>sf-dialog__action</code> for the close button's size and
+    look, and an <code>aria-label</code>. Text such as "2 of 5" can go there
+    too, or in the title, which then names the dialog with it. The title takes
+    the room left and wraps. On a sheet, a touch that starts on the actions
+    never swipes it: swipe by the title. On opening, the browser focuses the
+    first control, so the first action if there is one; set{' '}
+    <code>data-autofocus</code> to choose another. See it on the{' '}
+    <a href={url('/sidepanel/beside/')}>order panel beside a list</a>.
+  </p>
+  <Code code={headerActions} lang="astro" />
 
   <h2>Markup</h2>
   <p>What the adapters render, for any other framework or plain HTML.</p>

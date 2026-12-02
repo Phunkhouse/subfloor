@@ -43,6 +43,12 @@ export interface DialogProps extends Omit<
    */
   swipeToClose?: boolean
   footer?: ReactNode
+  /**
+   * Actions in the header, between the title and the close button (R-94): icon buttons with
+   * `className="sf-dialog__action"` and an `aria-label`, or text such as "2 of 5". A touch on them
+   * never swipes a sheet.
+   */
+  headerActions?: ReactNode
   /** Accessible name of the close button. */
   closeLabel?: string
   /**
@@ -74,6 +80,7 @@ export function Dialog({
   placement = 'center',
   swipeToClose = true,
   footer,
+  headerActions,
   closeLabel = 'Close',
   dismissible = true,
   closeButton = true,
@@ -190,6 +197,9 @@ export function Dialog({
         <h2 id={titleId} className="sf-dialog__title">
           {title}
         </h2>
+        {headerActions ? (
+          <div className="sf-dialog__actions">{headerActions}</div>
+        ) : null}
         {closeButton ? (
           <form method="dialog" className="sf-dialog__close-form">
             <button

@@ -191,8 +191,12 @@
     border-bottom: var(--sf-border-width) solid var(--sf-color-border);
   }
 
+  /* The title takes the room left and wraps; actions and the × keep their size (R-94). */
   .sf-dialog__title {
+    flex: 1 1 auto;
+    min-width: 0;
     margin: 0;
+    overflow-wrap: anywhere;
     font-size: var(--sf-title-size);
     font-weight: var(--sf-title-weight);
     line-height: var(--sf-title-line-height);
@@ -202,6 +206,16 @@
     display: contents;
   }
 
+  /* Actions between the title and the × (R-94): the project's buttons, or text such as "2 of 5". */
+  .sf-dialog__actions {
+    display: flex;
+    flex: none;
+    gap: var(--sf-space-1);
+    align-items: center;
+  }
+
+  /* An icon button with the ×'s look. */
+  .sf-dialog__action,
   .sf-dialog__close {
     display: inline-grid;
     flex: none;
@@ -216,10 +230,12 @@
     cursor: pointer;
   }
 
+  .sf-dialog__action:hover,
   .sf-dialog__close:hover {
     background: var(--sf-color-hover);
   }
 
+  .sf-dialog__action:focus-visible,
   .sf-dialog__close:focus-visible {
     outline: 2px solid var(--sf-color-focus);
     outline-offset: 2px;
