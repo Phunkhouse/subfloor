@@ -149,6 +149,11 @@ for (const c of cases) {
         })
       }
       await page.waitForTimeout(150)
+      // Without a classic scrollbar the lock puts a script's scroll back from the `scroll` event
+      // (decision 0021), which a browser sends as it draws a frame. Headless WebKit on Linux (CI)
+      // draws none, so the event never comes there (as for R-15): send it as a browser would. Where
+      // the page is pinned, or already put back, it changes nothing.
+      await page.evaluate(() => window.dispatchEvent(new Event('scroll')))
       expect(await top(page, filler)).toBe(fillerTop)
       await expect(page.locator('html')).toHaveAttribute(
         'data-sf-scroll-lock',
