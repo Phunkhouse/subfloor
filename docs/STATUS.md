@@ -18,7 +18,7 @@ SUB-41 (scope approved by the owner, 2026-12-03; branch `docs/bundling-astro-vit
 
 ## Next step
 
-1. Run `pnpm test:install` once more, with `vite.resolve.noExternal` (asked first), then the PR for SUB-41 and the owner's review.
+1. The owner reviews the SUB-41 PR, with CI green. CI does not run `test:install`; `release.yml` runs it again before staging.
 2. Runbook step 7: install `0.6.0` in one consuming project and run its checks (Santana).
 
 ## Blockers and open questions
@@ -33,6 +33,6 @@ SUB-41 (scope approved by the owner, 2026-12-03; branch `docs/bundling-astro-vit
 
 ## Last verified
 
-On branch `docs/bundling-astro-vitest`, 2026-12-03, macOS, `pnpm test:install`: without the two settings (a temporary local edit), Vitest failed with `Unknown file extension ".css"` and `astro build` with `ERR_UNKNOWN_FILE_EXTENSION`, as Santana saw. With them (`c827eb3`): the Vitest test passed; `astro build` still failed with `vite.ssr.noExternal`, and its hint named `vite.resolve.noExternal`. Not run yet with `vite.resolve.noExternal`.
+On branch `docs/bundling-astro-vitest`, 2026-12-03, macOS, `pnpm test:install`: without the two settings (a temporary local edit), Vitest failed with `Unknown file extension ".css"` and `astro build` with `ERR_UNKNOWN_FILE_EXTENSION`, as Santana saw. With them (`c827eb3`): the Vitest test passed; `astro build` still failed with `vite.ssr.noExternal`, and its hint named `vite.resolve.noExternal`. With `vite.resolve.noExternal` (`6908768`): passed, the Vitest test and `astro build` with the React island ("0.6.0 installs and builds in both apps, with a React island in Astro and Vitest").
 
 Before it: `0.6.0` on `1ea3e55`, every job of its release run passed; `npm view` shows `0.6.0` as `latest`; the tags point at `1ea3e55`.
