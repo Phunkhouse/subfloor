@@ -6,12 +6,12 @@ Updated: 2026-12-02 by Claude (agent)
 
 ## Goal
 
-Ship the rules for consuming projects in `@subfloor/core` (asked for by the owner, 2026-12-02, no Vikunja task), so a project reads `node_modules/@subfloor/core/consumer-rules.md` for its installed version instead of pasting them from `main`. The starter pack's Subfloor recipe will point to that file. Branch `feat/ship-consumer-rules`, from `main` at `c40fe0e`, with a patch changeset.
+Release `0.3.1` (owner, 2026-12-02: "0.3.1", then "merged, prepare the release"). Branch `chore/release-v0.3.1`, from `main` at `fffefc6`: `pnpm changeset version` with the two patch changesets, the select's list on phones (#49) and the rules for consuming projects in the package (#51).
 
 ## State
 
-- On this branch: `docs/consumer-rules.md` moved to `packages/core/consumer-rules.md` and is in the package's `files`; it now opens with the pointer to paste into a project's `AGENTS.md`. New rule: an unlayered global reset (the one `create-next-app` writes) beats the kit. Measured in Chromium with `0.3.0`'s published CSS: `* { padding: 0; margin: 0 }` takes a button's padding from `8px 16px` to `0` and a modal's margins to `0`, `a { color: inherit }` changes a `ButtonLink`'s colour, and a layer first named after the kit's does not help. `pnpm test:install` now fails when the packed core lacks the file.
-- The select's list on phones (#49) is merged; its patch changeset waits for the next release.
+- #51 is merged (`fffefc6`): `packages/core/consumer-rules.md` is in the package's `files` and opens with the pointer to paste into a project's `AGENTS.md`. The starter pack's Subfloor recipe will point to it, from `0.3.1`. New rule: an unlayered global reset (the one `create-next-app` writes) beats the kit. Measured in Chromium with `0.3.0`'s published CSS: `* { padding: 0; margin: 0 }` takes a button's padding from `8px 16px` to `0` and a modal's margins to `0`, `a { color: inherit }` changes a `ButtonLink`'s colour, and a layer first named after the kit's does not help. `pnpm test:install` now fails when the packed core lacks the file.
+- On this branch: all three packages at `0.3.1`, their changelogs with both entries, and the two changesets removed. No breaking change. Projects on `^0.3.0` get it by themselves, phones' Select included.
 - `0.3.0` is on npm and `latest` for all three packages, from `70df272`, with provenance and tags. What was checked is in the [runbook](runbook.md#release). Installing it from npm has not been checked.
 - It is `0.3.0` and not `0.2.1` (the owner's choice, 2026-12-01): removing the classes `sf-date__place` and `sf-time__place` is a breaking change by `AGENTS.md`, and before 1.0 that is a minor version.
 - SUB-33 and SUB-36 are Done ([the PR](https://github.com/Phunkhouse/subfloor/pull/46)). After the merge the owner reported "tested" (devices and versions not recorded).
@@ -21,11 +21,9 @@ Ship the rules for consuming projects in `@subfloor/core` (asked for by the owne
 
 ## Next step
 
-1. The owner reviews and merges this PR. The next release (`0.3.1` with the two patch changesets) is the first with the file; the rules say so.
-2. The owner opens a select on an iPhone (#49): Playwright's WebKit is not iOS Safari.
-3. Runbook step 7: install the new version in one consuming project and run its checks. It is not planned yet.
-
-The owner starts using Subfloor in Job Assistant, in that project (reminder SUB-34, 2026-12-02 09:00), with `0.1.0`. Moving it to a later version needs a scope of its own.
+1. The owner reviews and merges this PR, with CI green.
+2. Runbook [Release](runbook.md#release), steps 3 to 6, the owner's: Safari on a Mac and an iPhone (the select's list on phones is new there, #49), then `release.yml` on `main` with `0.3.1` and Test run off, the approvals on npm (core first) and of `tag`.
+3. Runbook step 7: install `0.3.1` in one consuming project and run its checks. Job Assistant, the first planned, should start on `0.3.1`, the first version with the rules in the package.
 
 ## Blockers and open questions
 
@@ -39,8 +37,6 @@ The owner starts using Subfloor in Job Assistant, in that project (reminder SUB-
 
 ## Last verified
 
-On branch `feat/ship-consumer-rules` before its commit (from `c40fe0e`), 2026-12-02, macOS: Prettier on the changed files, ESLint on `check-install.mjs`, and `npm pack --dry-run` in `packages/core` lists `consumer-rules.md`. Not run (the owner is asked before local test runs): `pnpm verify`, `pnpm test:install` (CI runs it only in `release.yml`) and the browser suites; this PR changes no code that they test.
-
-On branch `feat/select-list-on-phones`, 2026-12-02 on macOS: `pnpm verify` passed (86 unit tests) before the R-29 test was changed; after that, `form-fields.spec.ts` on all five projects had 98 passed and 2 skipped (one is R-30 in Firefox, which has no `base-select`), and Prettier and `astro check` passed. The same tree was committed as `0822676`. The R-29 test now hides the long value instead of shortening it, after it failed on mobile Chromium, where a shorter value unwraps the box. The Next.js check and the full browser suite were left to CI.
+On branch `chore/release-v0.3.1` before its commit (from `fffefc6`), 2026-12-02, macOS: `VERSION=0.3.1 node scripts/release/release.mjs check` says it can be released. Not run (the owner is asked before local test runs): `pnpm verify`, `pnpm test:install` and the browser suites; this branch changes only versions, changelogs and docs. CI runs on the PR, and `release.yml` runs everything again, `test:install` included, before staging.
 
 Before that, on `70df272` (`0.3.0`), 2026-12-01: every job of [its release run](https://github.com/Phunkhouse/subfloor/actions/runs/46749584532) passed on the first attempt (CI, all browsers, Next.js, the install check, staging and tags). The public packages were compared with the packed files.

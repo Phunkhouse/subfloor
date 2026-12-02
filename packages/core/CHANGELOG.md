@@ -1,5 +1,12 @@
 # @subfloor/core
 
+## 0.3.1
+
+### Patch Changes
+
+- ca995c3: `Select` now opens the kit's list on phones too, wherever the browser supports `appearance: base-select` (Chrome 135+, including Android, and Safari 27+), instead of the phone's own picker (R-30). It is a popover below the select, or above it where there is no room. An option is highlighted on hover only where the device can hover. Firefox, and browsers without `base-select`, keep their own list or picker. No markup or token changed.
+- fffefc6: `@subfloor/core` now includes `consumer-rules.md`, the rules for projects that use Subfloor, matching the installed version. Point to `node_modules/@subfloor/core/consumer-rules.md` from a project's `AGENTS.md` instead of pasting the rules. They also warn about a global reset such as `* { padding: 0; margin: 0 }` (the one `create-next-app` writes), which takes the padding off buttons and the margins that centre a dialog.
+
 ## 0.3.0
 
 ### Minor Changes

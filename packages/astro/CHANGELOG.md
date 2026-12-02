@@ -1,5 +1,14 @@
 # @subfloor/astro
 
+## 0.3.1
+
+### Patch Changes
+
+- ca995c3: `Select` now opens the kit's list on phones too, wherever the browser supports `appearance: base-select` (Chrome 135+, including Android, and Safari 27+), instead of the phone's own picker (R-30). It is a popover below the select, or above it where there is no room. An option is highlighted on hover only where the device can hover. Firefox, and browsers without `base-select`, keep their own list or picker. No markup or token changed.
+- Updated dependencies [ca995c3]
+- Updated dependencies [fffefc6]
+  - @subfloor/core@0.3.1
+
 ## 0.3.0
 
 ### Minor Changes
