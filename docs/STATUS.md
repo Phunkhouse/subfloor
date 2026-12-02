@@ -37,6 +37,6 @@ SUB-40 (scope approved by the owner, 2026-12-02; branch `feat/dialog-return-focu
 
 ## Last verified
 
-On branch `feat/dialog-return-focus`, 2026-12-02, macOS, browser tests on port 4392 (another project's server held 4322): `pnpm verify` passed on `d6e2b71` (92 unit tests). The return-focus, dialog, dialog-reopen, dialog-busy, swipe, mobile-nav and early-open specs on five projects: 518 passed, 32 skipped, 15 failed, all in `return-focus.spec.ts` from a test mistake (its log was kept in `window.closed`, a built-in that is always false); renamed, `return-focus.spec.ts` then passed on five projects (20). `pnpm test:next`: 80 passed (also Strict Mode). The rest of the suite is left to CI.
+On branch `feat/dialog-return-focus`, 2026-12-02, macOS, browser tests on port 4392 (another project's server held 4322): `pnpm verify` passed on `d6e2b71` (92 unit tests). The return-focus, dialog, dialog-reopen, dialog-busy, swipe, mobile-nav and early-open specs on five projects: 518 passed, 32 skipped, 15 failed, all in `return-focus.spec.ts` from a test mistake (its log was kept in `window.closed`, a built-in that is always false); renamed, `return-focus.spec.ts` then passed on five projects (20). `pnpm test:next`: 80 passed (also Strict Mode). The rest of the suite is left to CI. After Claude's review (owner: "Yes, fix them"), on `d612f47`: `pnpm verify` (92) and `return-focus.spec.ts` on five projects (25 passed, with a target that cannot take focus).
 
 Before that: #58 merged as `f5b580f` with CI green; `0.4.0` released from `9850e88`.
