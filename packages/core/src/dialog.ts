@@ -238,7 +238,7 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
     const note = (event: Event) => {
       const target = event.target instanceof Element ? event.target : null
       const control = target?.closest<HTMLElement>(
-        'button, a[href], input, select, textarea, [tabindex]',
+        'button, a[href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])',
       )
       if (control && !dialog.contains(control)) returnFocus = control
     }
