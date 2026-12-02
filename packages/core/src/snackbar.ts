@@ -11,7 +11,8 @@ import { transitionsDone } from './transitions'
  * - the announcement: `role="status"` (or `alert` for a problem). The visible words are there from
  *   the first frame (so the snackbar appears at its final size) but hidden from screen readers; a
  *   visually hidden copy inside the live region gets them just after, so screen readers that ignore
- *   a region inserted with its text still read them. Focus never moves to it (R-24);
+ *   a region inserted with its text still read them, and follows words changed in place. Focus
+ *   never moves to it (R-24);
  * - time to read: `done` and `info` close after a timeout, paused while the pointer is over it or
  *   focus is in it; a `problem` stays (R-25);
  * - closing: the × button, Escape while focus is in it (not the dialog around it), focus back to
@@ -184,10 +185,22 @@ export function createSnackbar(
     const copy = document.createElement('span')
     copy.className = 'sf-snackbar__announce'
     element.append(copy)
-    announce = window.setTimeout(
-      () => (copy.textContent = message.textContent),
-      ANNOUNCE_DELAY,
-    )
+    announce = window.setTimeout(() => {
+      announce = 0
+      copy.textContent = message.textContent
+    }, ANNOUNCE_DELAY)
+    // Words changed in place (an undo that says what it did): the copy follows, so they are heard
+    // once more. Before the first announcement, that one reads the latest words (SUB-44).
+    const follow = new MutationObserver(() => {
+      if (announce || copy.textContent === message.textContent) return
+      copy.textContent = message.textContent
+    })
+    follow.observe(message, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    })
+    abort.signal.addEventListener('abort', () => follow.disconnect())
   }
   // Shown by the script: the close button (hidden without it) and the top layer.
   if (closeButton) closeButton.hidden = false
