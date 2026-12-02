@@ -1,7 +1,7 @@
 # 0007. A native select with the kit's look, its open list styled where supported
 
 Date: 2026-11-29  
-Status: accepted (scope approved by the owner, 2026-11-29; SUB-12)
+Status: accepted (scope approved by the owner, 2026-11-29; SUB-12); the list on phones superseded by [0019](0019-select-list-styled-on-phones.md)
 
 ## Context
 

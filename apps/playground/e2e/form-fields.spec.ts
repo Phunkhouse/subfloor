@@ -18,13 +18,9 @@ const style = (locator: Locator, property: string) =>
     property,
   )
 
-/** Whether this browser, with this pointer, gets the styled open list. */
+/** Whether this browser gets the styled open list, with any pointer (decision 0019). */
 const styledList = (page: Page) =>
-  page.evaluate(
-    () =>
-      CSS.supports('appearance: base-select') &&
-      matchMedia('(hover: hover) and (pointer: fine)').matches,
-  )
+  page.evaluate(() => CSS.supports('appearance: base-select'))
 
 const caretOf = (select: Locator) => select.locator('+ .sf-caret')
 
@@ -97,15 +93,17 @@ test('R-29: a long value never runs under the caret', async ({ page }) => {
   await load(page)
   const select = page.locator('#long-select')
   await select.scrollIntoViewIfNeeded()
-  // The caret's own pixels must be the same with a long value and with one letter.
+  // The caret's own pixels must be the same with the long value shown and hidden. Hiding it
+  // keeps the box's size: a shorter value would unwrap it where `base-select` applies, move the
+  // caret by part of a pixel and change its edges.
   const under = async () => {
     const caret = (await caretOf(select).boundingBox())!
     return page.screenshot({ clip: caret })
   }
-  const long = await under()
-  await select.selectOption('short')
-  const short = await under()
-  expect(long.equals(short)).toBe(true)
+  const shown = await under()
+  await select.evaluate((el) => (el.style.color = 'transparent'))
+  const hidden = await under()
+  expect(shown.equals(hidden)).toBe(true)
 })
 
 for (const last of [['select'], ['field', 'caret']]) {
@@ -145,14 +143,17 @@ for (const last of [['select'], ['field', 'caret']]) {
   })
 }
 
-test('R-30: the open list has the kit look where supported, below when it fits; phones keep theirs', async ({
+test('R-30: the open list has the kit look where supported, also on phones, below when it fits', async ({
   page,
 }, info) => {
   await load(page)
   const styled = await styledList(page)
-  // Phones never get it, whatever the engine supports.
-  if (info.project.name.startsWith('mobile-')) expect(styled).toBe(false)
-  if (info.project.name === 'chromium') expect(styled).toBe(true)
+  // Phones get it too where the engine supports it (decision 0019); Firefox does not.
+  if (
+    ['chromium', 'mobile-chromium', 'mobile-webkit'].includes(info.project.name)
+  )
+    expect(styled).toBe(true)
+  if (info.project.name === 'firefox') expect(styled).toBe(false)
   test.skip(!styled, "the browser's own list here: nothing to style")
 
   const select = page.locator('#group')
@@ -174,6 +175,15 @@ test('R-30: the open list has the kit look where supported, below when it fits; 
       (el) => getComputedStyle(el, '::picker(select)').borderTopLeftRadius,
     ),
   ).toBe('10px') // --sf-radius-control, as the playground sets it
+
+  // A device that cannot hover does not highlight an option by hover (decision 0019).
+  const hover = await page.evaluate(() => matchMedia('(hover: hover)').matches)
+  const other = select.locator('option', { hasText: 'Public' })
+  const plain = await style(other, 'background-color')
+  await other.hover()
+  const hovered = await style(other, 'background-color')
+  if (hover) expect(hovered).not.toBe(plain)
+  else expect(hovered).toBe(plain)
 
   await option.click()
   await expect(select).toHaveValue('shops')

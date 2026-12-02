@@ -2,11 +2,11 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page; history lives in Git.
 
-Updated: 2026-12-01 by Claude (agent)
+Updated: 2026-12-02 by Claude (agent)
 
 ## Goal
 
-None in progress. `0.3.0`, with the two fixes of all popovers (SUB-33 and SUB-36), was released on 2026-12-01 on the owner's explicit word. The owner decides what comes next.
+The select's own list on phones too (decision 0019, R-30; scope approved by the owner, 2026-12-02, no Vikunja task). Wherever the browser supports `appearance: base-select`, phones open the kit's list as a popover instead of their own picker. `0.3.0` was released on 2026-12-01.
 
 ## State
 
@@ -19,7 +19,7 @@ None in progress. `0.3.0`, with the two fixes of all popovers (SUB-33 and SUB-36
 
 ## Next step
 
-1. The owner reviews and merges the PR that records this release (docs only).
+1. The owner reviews and merges the select PR (branch `feat/select-list-on-phones`, a patch changeset), then opens a select on an iPhone: Playwright's WebKit is not iOS Safari.
 2. Runbook step 7: install the new version in one consuming project and run its checks. It is not planned yet.
 
 The owner starts using Subfloor in Job Assistant, in that project (reminder SUB-34, 2026-12-02 09:00), with `0.1.0`. Moving it to a later version needs a scope of its own.
@@ -36,4 +36,6 @@ The owner starts using Subfloor in Job Assistant, in that project (reminder SUB-
 
 ## Last verified
 
-On `70df272` (`0.3.0`), 2026-12-01: every job of [its release run](https://github.com/Phunkhouse/subfloor/actions/runs/46749584532) passed on the first attempt (CI, all browsers, Next.js, the install check, staging and tags). The public packages were compared with the packed files. Since then only docs changed: `README.md`, the runbook, decision 0016 and this file. No tests were run on these docs changes.
+On branch `feat/select-list-on-phones`, 2026-12-02 on macOS: `pnpm verify` passed (86 unit tests) before the R-29 test was changed; after that, `form-fields.spec.ts` on all five projects had 98 passed and 2 skipped (one is R-30 in Firefox, which has no `base-select`), and Prettier and `astro check` passed. The same tree was committed as `0822676`. The R-29 test now hides the long value instead of shortening it, after it failed on mobile Chromium, where a shorter value unwraps the box. The Next.js check and the full browser suite were left to CI.
+
+Before that, on `70df272` (`0.3.0`), 2026-12-01: every job of [its release run](https://github.com/Phunkhouse/subfloor/actions/runs/46749584532) passed on the first attempt (CI, all browsers, Next.js, the install check, staging and tags). The public packages were compared with the packed files.
