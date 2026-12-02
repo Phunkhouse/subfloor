@@ -239,7 +239,7 @@ const [overview, ...others] = links.filter((link) => !link.kind)
         }
         let place = placeOfTarget()
         const follow = () => {
-          // Under an open dialog the page is pinned, so it has no scroll position of its own.
+          // Under an open dialog the page is locked, and its scroll position is the lock's.
           if (root.hasAttribute('data-sf-scroll-lock')) return
           const before = place
           place = placeOfTarget()

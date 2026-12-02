@@ -163,6 +163,27 @@ for (const c of cases) {
       )
     })
 
+    test('R-01: without a classic scrollbar, opening leaves the page and its scroll position where they are (SUB-49)', async ({
+      page,
+    }) => {
+      const classic = await page.evaluate(
+        () => window.innerWidth - document.documentElement.clientWidth > 0,
+      )
+      test.skip(classic, 'a classic scrollbar: the body is pinned (R-02)')
+      await page.locator(c.trigger).scrollIntoViewIfNeeded()
+      const before = await page.evaluate(() => window.scrollY)
+      expect(before).toBeGreaterThan(0)
+      // Pinning the body set the page's scroll position to 0, which iOS Safari drew late: the page
+      // jumped to the top and back as the modal opened.
+      await open(page, c)
+      expect(
+        await page.evaluate(() => [
+          getComputedStyle(document.body).position,
+          window.scrollY,
+        ]),
+      ).toEqual(['static', before])
+    })
+
     test('R-02: the content does not move sideways when the scrollbar goes', async ({
       page,
     }, info) => {

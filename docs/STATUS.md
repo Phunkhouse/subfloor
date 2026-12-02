@@ -6,25 +6,19 @@ Updated: 2026-12-02 by Claude (agent)
 
 ## Goal
 
-Release `0.7.0` (the owner asked to prepare it, 2026-12-02): SUB-41, SUB-7, SUB-47 and SUB-46, all merged on `main`. SUB-46 and SUB-47 move to Done once it is on npm ("released" is in their Done when).
+SUB-49 (the owner asked to plan and do it, 2026-12-02; branch `fix/ios-scroll-jump`): opening a modal on an iPhone made the page jump to the top and back for a moment. The scroll lock pins the body only where a classic scrollbar needs its track; elsewhere `overflow: hidden` on the root holds the page (decision 0021, replacing 0002).
 
 ## State
 
-- `0.6.0` is on npm and `latest` for all three packages, from `1ea3e55` (#67), with provenance and tags (`@subfloor/core@0.6.0`, `@subfloor/react@0.6.0`, `@subfloor/astro@0.6.0`). Every job of [its release run](https://github.com/Phunkhouse/subfloor/actions/runs/46921884614) passed. Installing it from npm in a consuming project has not been checked.
-- In it, none breaking: `--sf-dialog-enter-from` (SUB-42), a snackbar's action with `then: 'stay'` or `'close'` (SUB-45), `timeout={Infinity}` for a snackbar that stays (SUB-43), right to left in Next.js builds for the switch, segmented fade and calendar arrows (SUB-38), and a snackbar's words changed in place announced again (SUB-44). All five are Done.
-- Santana can now use them: its toast (`timeout={Infinity}`, `then: 'stay'`) and its print preview (`--sf-dialog-enter-from: none` instead of `transform: none`). That work is Santana's.
-- The release PR (`chore/release-v0.7.0`): `pnpm changeset version` bumped all three packages to `0.7.0` and wrote their changelogs; `release.mjs check` says `0.7.0` can be released. None of it is breaking. In it:
-  - minor: actions in a dialog's header (SUB-46, #72), a sidepanel beside a list with `inlineAt` (SUB-47, #71), the mobile nav's top sheet and submenus (SUB-7, #70);
-  - patch: the bundling settings for Astro and Vitest in the consumer rules (SUB-41, #69).
-- Santana can then use the sidepanel beside its list with ‹ › in the header (its SidePanel), and the bundling settings it found. That work is Santana's.
+- `0.7.0` is on npm and `latest` for all three packages, from `47b6dde` (#73), with tags; [its release run](https://github.com/Phunkhouse/subfloor/actions/runs/46964146405) passed. In it: header actions (SUB-46), a sidepanel beside a list (SUB-47), the mobile nav's top sheet and submenus (SUB-7), the bundling settings (SUB-41). All four are Done.
+- SUB-49, measured in the iOS 27.0 simulator: pinning the body drew the page 1164px too low for two frames (110 and 158 ms), then Safari's toolbar grew; a page with only `html { overflow: hidden }` neither jumped nor scrolled under touch. On this branch, checked locally (see Last verified): `scroll-lock.ts` pins only with a classic scrollbar, else sets `overflow: hidden` on the root, puts back script scrolls while locked, and on release restores or goes to the top (R-11); unit tests for both paths; a Playwright test (R-01, SUB-49) that opening leaves `scrollY` and the body alone; the Next.js `early-open` check by the lock attribute instead of `position: fixed`; SPEC (R-01, R-10, the pitfall, the limitation), decision 0021 (0002 superseded), the Modal page, a patch changeset.
 - How popovers are placed and opened, with the measurements and limits: decision 0018.
 
 ## Next step
 
-1. The owner merges the release PR, with CI green.
-2. Runbook steps 3 to 6, the owner's: Safari checks of the Form fields and Segmented pages, then Actions > Release on `main` with `0.7.0` and Test run off, the npm approvals (core first), and `tag`.
-3. After it: check the run, npm and the tags, move SUB-46 and SUB-47 to Done, and record the release here.
-4. Runbook step 7: install `0.7.0` in one consuming project and run its checks (Santana).
+1. The owner reviews the SUB-49 PR, with CI green, and checks it on an iPhone (the docs site after the merge).
+2. A patch release on the owner's word; SUB-49 is Done after it ("released" is in its Done when).
+3. Runbook step 7: install the release in one consuming project and run its checks (Santana).
 
 ## Blockers and open questions
 
@@ -38,6 +32,8 @@ Release `0.7.0` (the owner asked to prepare it, 2026-12-02): SUB-41, SUB-7, SUB-
 
 ## Last verified
 
-`main` at `61d653c` (#72, SUB-46), 2026-12-02: CI passed in every job on its last commit (`6f51d1c`): check, next, the five browser jobs and playwright. On the release branch, `release.mjs check` for `0.7.0` passed; the release PR's own CI is its check.
+On branch `fix/ios-scroll-jump`, 2026-12-02, macOS, the working tree as committed for the SUB-49 PR. The new R-01 test (SUB-49) on the old lock, mobile Chromium and mobile WebKit: failed in all 10 cases (body `fixed`, `scrollY` 120 → 0), as it should. On the fix: `pnpm verify` passed (96 unit tests); Playwright on five projects, the dialog, overlay, swipe, mobile nav, sidepanel, no-JS, focus-scroll, date and time field specs: 1432 passed, 78 skipped, none failed; `pnpm test:next` 85 of 85. Not run: the rest of the e2e suite (CI runs it), and iOS 17.4 to 26.
+
+`0.7.0` on `47b6dde`: its release run passed, `latest` on npm, tags on `47b6dde`.
 
 Before it: `0.6.0` on `1ea3e55`, every job of its release run passed; `npm view` shows `0.6.0` as `latest`; the tags point at `1ea3e55`.

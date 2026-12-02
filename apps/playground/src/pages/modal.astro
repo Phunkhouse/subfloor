@@ -358,7 +358,8 @@ dialog.addEventListener('sf:open-change', (event) => {
     <li>
       The page does not scroll while it is open, including touch scrolling in
       iOS Safari, and does not shift sideways when its scrollbar goes. The
-      scroll position is the same after closing.
+      scroll position is the same after closing. Opening never moves the page:
+      the body is pinned only where a classic scrollbar has to keep its place.
     </li>
     <li>
       Focus moves in, stays in and goes back to the button that opened it.
@@ -387,10 +388,10 @@ dialog.addEventListener('sf:open-change', (event) => {
     </li>
     <li>
       <strong>Without JavaScript</strong>, in browsers with Invoker Commands: it
-      opens, Escape and the close button close it, the page does not scroll
-      (except by touch in iOS Safari), and the backdrop closes it where{' '}
-      <code>closedby</code> is supported. The closing transition needs the
-      script. Blocking a close needs it too: with{' '}
+      opens, Escape and the close button close it, the page does not scroll (by
+      touch in iOS Safari too, from iOS 27; older versions are untested), and
+      the backdrop closes it where <code>closedby</code> is supported. The
+      closing transition needs the script. Blocking a close needs it too: with{' '}
       <code>dismissible=&#123;false&#125;</code>, browsers with{' '}
       <code>closedby</code> still ignore Escape and the backdrop, but the close
       button closes it.
