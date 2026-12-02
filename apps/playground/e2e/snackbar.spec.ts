@@ -151,6 +151,56 @@ test('R-24: announced with the right role, the words just after, and focus never
   await expect(snackbar(page)).toHaveAttribute('role', 'alert')
 })
 
+test('R-24: words changed in place are announced once more, and the same words are not', async ({
+  page,
+}) => {
+  await load(page)
+  await expect(page.locator('section[aria-label="React demo"]')).toBeVisible()
+  // React has hydrated: the button reaches it.
+  await expect
+    .poll(async () => {
+      await page.locator('#react-snackbar-cart').click()
+      return snackbar(page).count()
+    })
+    .toBe(1)
+  const copy = snackbar(page).locator('.sf-snackbar__announce')
+  await expect(copy).toHaveText('Carrot: removed from the cart.')
+  // Count every change of the copy from here.
+  await copy.evaluate((el) => {
+    const w = window as unknown as { heard: string[] }
+    w.heard = []
+    new MutationObserver(() => w.heard.push(el.textContent ?? '')).observe(el, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    })
+  })
+  await snackbar(page).getByRole('button', { name: 'Undo' }).click()
+  await expect(snackbar(page).locator('.sf-snackbar__message')).toHaveText(
+    'Back in the cart.',
+  )
+  await expect(copy).toHaveText('Back in the cart.')
+  await page.locator('#react-snackbar-render').click()
+  await page.locator('#react-snackbar-render').click()
+  await page.waitForTimeout(200)
+  expect(
+    await page.evaluate(() => (window as unknown as { heard: string[] }).heard),
+  ).toEqual(['Back in the cart.'])
+})
+
+test('R-24: plain script: changing the message changes what is heard', async ({
+  page,
+}) => {
+  await load(page)
+  await page.locator('#snackbar-done').click()
+  const copy = snackbar(page).locator('.sf-snackbar__announce')
+  await expect(copy).toHaveText('Changes saved')
+  await snackbar(page)
+    .locator('.sf-snackbar__message')
+    .evaluate((el) => (el.textContent = 'Changes saved twice'))
+  await expect(copy).toHaveText('Changes saved twice')
+})
+
 test('R-24: it appears at its final size: the words do not arrive after the box', async ({
   page,
 }) => {
