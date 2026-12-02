@@ -1,5 +1,17 @@
 # @subfloor/core
 
+## 0.7.0
+
+### Minor Changes
+
+- 61d653c: Dialogs: actions in the header, between the title and the close button (React `headerActions`, the Astro `header-actions` slot on Modal, Sidepanel and MobileNav, plain HTML `.sf-dialog__actions`), with `.sf-dialog__action` for icon buttons that look like the close button. A touch that starts on them never swipes a sheet. The title now takes the room left and wraps (SUB-46).
+- 1cb399f: Mobile nav: `placement="top"`, a full-width sheet that unrolls from under the `<header>` around its toggle, with the bar left in view (a press on it closes the menu), and submenus as groups in `links` (`{ label, links }`) on native `<details>`. New parts `sf-mobile-nav__group`, `__summary` and `__sublist`, new tokens `--sf-mobile-nav-top` and `--sf-mobile-nav-indent`, and new React types `MobileNavGroup` and `MobileNavItem` (SUB-7).
+- 4baee30: Sidepanel: `inlineAt` (`data-inline-at`), a media query where the sidepanel opens beside the page's content, as a non-modal dialog in its place in your layout, leaving the page usable; Escape and the close button close it, focus moves in, and goes back only if it was still in the panel. Elsewhere it opens in its `placement`, and it switches form while open when the window crosses the query. New: `data-mode`, the token `--sf-sidepanel-inline-shadow`, `restoresFocus` on `sf:closed`, and React's `SidepanelProps` (SUB-47).
+
+### Patch Changes
+
+- 5d19e89: `consumer-rules.md` and the README now give the settings for bundling Subfloor outside Next.js (SUB-41). The React components import their own CSS, which Node cannot load, so an Astro project with React islands needs `vite: { resolve: { noExternal: ['@subfloor/core', '@subfloor/react'] } }`, and Vitest needs `test: { server: { deps: { inline: [/@subfloor\//] } } }`. Without them, the build or the tests fail with `Unknown file extension ".css"`. No code changed.
+
 ## 0.6.0
 
 ### Minor Changes
