@@ -105,7 +105,7 @@ pnpm --filter playground exec playwright install chromium webkit firefox   # onc
 pnpm test:e2e            # Playwright: Chromium, WebKit, Firefox, Pixel 7, iPhone 15, with and without JS
 ```
 
-All commands are in [AGENTS.md](AGENTS.md#commands). More: [status](docs/STATUS.md), [backlog](docs/BACKLOG.md), [assumptions](docs/assumptions.md), [releases](docs/runbook.md), [design](docs/design/README.md), and [rules to paste into projects that use Subfloor](docs/consumer-rules.md).
+All commands are in [AGENTS.md](AGENTS.md#commands). More: [status](docs/STATUS.md), [backlog](docs/BACKLOG.md), [assumptions](docs/assumptions.md), [releases](docs/runbook.md), [design](docs/design/README.md), and [rules for projects that use Subfloor](packages/core/consumer-rules.md), which come with `@subfloor/core`.
 
 ## Licence
 

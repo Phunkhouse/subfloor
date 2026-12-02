@@ -122,6 +122,12 @@ try {
       ['README.md', 'LICENSE', 'CHANGELOG.md'].map((file) => `package/${file}`),
     )
   }
+  // Consuming projects read the rules for their version from the installed core.
+  need(
+    '@subfloor/core',
+    run('tar', ['-tzf', tarball('@subfloor/core')], ROOT, 'pipe'),
+    ['package/consumer-rules.md'],
+  )
 
   const nextApp = app(work, 'next-app', {
     dependencies: {
