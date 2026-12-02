@@ -14,6 +14,7 @@ export {
   type DialogCloseReason,
   type DialogState,
   type OpenChangeDetail,
+  type ClosedDetail,
 } from './dialog'
 export {
   createMobileNav,

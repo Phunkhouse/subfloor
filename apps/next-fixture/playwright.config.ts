@@ -21,6 +21,7 @@ export default defineConfig({
         'button.spec.ts',
         'theme-menu.spec.ts',
         'dialog-busy.spec.ts',
+        'return-focus.spec.ts',
       ],
       use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:4324' },
     },
