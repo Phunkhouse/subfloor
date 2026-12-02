@@ -55,7 +55,8 @@ export interface DialogProps extends Omit<
   /**
    * Where focus goes once the dialog has closed, instead of the button that opened it: an element,
    * or a function called then (so it can find what the change left, such as the page's heading).
-   * `null` or nothing keeps the default, the opener.
+   * `null` or nothing keeps the default, the opener. It must take focus (a heading needs
+   * `tabindex="-1"`); if it does not, focus goes back to the opener. It is scrolled into view.
    */
   returnFocus?: HTMLElement | null | (() => HTMLElement | null | undefined)
 }
@@ -126,8 +127,10 @@ export function Dialog({
       const choice = latestReturnFocus.current
       const target = typeof choice === 'function' ? choice() : choice
       if (!target?.isConnected) return
-      event.preventDefault()
+      // Scrolled into view if need be: the page chose it. Only if it took focus (a heading needs
+      // `tabindex="-1"`) is the core kept from giving focus back to the opener.
       target.focus()
+      if (document.activeElement === target) event.preventDefault()
     }
     element.addEventListener('sf:closed', onClosed)
     return () => {

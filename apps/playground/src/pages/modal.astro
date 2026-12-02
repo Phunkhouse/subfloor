@@ -295,12 +295,15 @@ dialog.addEventListener('sf:open-change', (event) => {
 
   <p>
     Any dialog sends <code>sf:closed</code> with the reason and the opener.
-    Cancel it to keep focus from going back:
+    Cancel it to keep focus from going back, and focus something that can take
+    it (a heading needs <code>tabindex="-1"</code>). Like{' '}
+    <code>sf:open-change</code>, it does not bubble: listen on the dialog.
   </p>
   <Code code={closedUsage} lang="html" />
   <p>
     In React, <code>returnFocus</code> takes an element, or a function called
-    once the dialog has closed:
+    once the dialog has closed. If it cannot take focus, focus goes back to the
+    opener; it is scrolled into view if need be:
   </p>
   <Code code={reactReturn} lang="tsx" />
   <ReactOrdersDemo client:load />

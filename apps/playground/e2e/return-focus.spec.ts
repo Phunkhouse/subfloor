@@ -102,3 +102,36 @@ test('R-85: with no listener and the opener gone, nothing fails and the dialog c
   await expect(dialog).toHaveAttribute('data-state', 'closed')
   expect(await closed(page)).toEqual(['escape none'])
 })
+
+test('R-85: a returnFocus target that cannot take focus leaves the default in place', async ({
+  page,
+}) => {
+  await page.goto('/modal/')
+  const dialog = page.locator('#react-orders-modal')
+  const first = page.locator('[data-order="Order 101"]')
+  await expect
+    .poll(async () => {
+      await first.click()
+      return dialog.getAttribute('data-state')
+    })
+    .toBe('open')
+  // The heading can no longer take focus; a listener added after React's sees what it decided.
+  await page.locator('#react-orders-title').evaluate((el) => {
+    el.removeAttribute('tabindex')
+    const w = window as unknown as { prevented: boolean[] }
+    w.prevented = []
+    el.closest('section')!
+      .querySelector('dialog')!
+      .addEventListener('sf:closed', (event) =>
+        w.prevented.push(event.defaultPrevented),
+      )
+  })
+  await page.locator('#react-orders-confirm').click()
+  await expect(dialog).toHaveAttribute('data-state', 'closed')
+  await expect(page.locator('#react-orders-title')).not.toBeFocused()
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { prevented: boolean[] }).prevented,
+    ),
+  ).toEqual([false])
+})
