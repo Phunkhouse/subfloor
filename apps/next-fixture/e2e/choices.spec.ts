@@ -24,7 +24,8 @@ test('the choices look and work right in a server component', async ({
         appearance: own.appearance,
         background: own.backgroundColor,
         print: own.getPropertyValue('print-color-adjust'),
-        mark: [mark.visibility, mark.clipPath.split('(')[0], mark.transform],
+        // The switch's knob moves by a logical margin (SUB-38).
+        mark: [mark.visibility, mark.clipPath.split('(')[0], mark.marginLeft],
       }
     })
   expect(await look('#mon')).toEqual({
@@ -32,12 +33,12 @@ test('the choices look and work right in a server component', async ({
     appearance: 'none',
     background: 'rgb(24, 24, 27)',
     print: 'exact',
-    mark: ['visible', 'polygon', 'none'],
+    mark: ['visible', 'polygon', '0px'],
   })
-  expect((await look('#some')).mark).toEqual(['visible', 'inset', 'none'])
+  expect((await look('#some')).mark).toEqual(['visible', 'inset', '0px'])
   expect(await look('#alerts')).toMatchObject({
     size: [44, 26],
-    mark: ['visible', 'none', 'matrix(1, 0, 0, 1, 18, 0)'],
+    mark: ['visible', 'none', '18px'],
   })
   expect((await look('#plan-1')).mark[0]).toBe('hidden')
 
