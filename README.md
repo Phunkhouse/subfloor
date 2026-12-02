@@ -1,28 +1,60 @@
-# Subfloor
+<p align="center">
+  <img src="apps/playground/public/favicon.svg" width="72" height="72" alt="" />
+</p>
 
-A native-first UI foundation for the owner's projects (Next.js and Astro today). Like a subfloor, it is the layer under the visible design: overlays that do not let the page scroll behind them, keep focus where it belongs and work before JavaScript arrives. A fix made here reaches every project.
+<h1 align="center">Subfloor</h1>
 
-It has **Modal**, **Sidepanel/Sheet**, **Mobile nav**, **Popover**, **Menu**, **Snackbar**, form fields (**Select**, **TextField**, **TextArea**, **DateField**, **TimeField**, **Checkbox**, **CheckboxGroup**, **RadioGroup**, **Switch**), **Segmented** (radio buttons or links), and **Button** and **ButtonLink**. Later work is in the [backlog](docs/BACKLOG.md), in Vikunja.
+<p align="center">
+  <strong>Accessible by default. Styled by you.</strong><br />
+  Native-first UI components for React and Astro.
+</p>
 
-## Packages
+<p align="center">
+  <a href="https://www.npmjs.com/package/@subfloor/core"><img src="https://img.shields.io/npm/v/@subfloor/core?label=npm&color=3A4CF0" alt="npm version" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-3A4CF0" alt="MIT licence" /></a>
+</p>
 
-| Package             | What it is                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `@subfloor/core`    | `base.css`, per-component `styles/*.css`, `components.css`, `tokens.css`, optional `tailwind.css`, and the behaviour (`createDialog`, `initDialogs`, `createMobileNav`, `createPopover`, `createMenu`, `showSnackbar`, `initSegmented`, `initClearButtons`, `initDateFields`, `initTimeFields`, `initChoices`, `setIndeterminate`, `setButtonBusy`, `lockScroll`). No runtime dependencies. Also the `subfloor eject` command. |
-| `@subfloor/react`   | `Dialog`, `Modal`, `Sidepanel`, `MobileNav`, `Popover`, `Menu`, `Snackbar`, `Select`, `TextField`, `TextArea`, `DateField`, `TimeField`, `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Switch`, `Segmented`, `SegmentedLinks`, `Button`, `ButtonLink` for React 19; works in the Next.js App Router.                                                                                                                             |
-| `@subfloor/astro`   | `Dialog.astro`, `Modal.astro`, `Sidepanel.astro`, `MobileNav.astro`, `Popover.astro`, `Menu.astro`, `Snackbar.astro`, `Select.astro`, `TextField.astro`, `TextArea.astro`, `DateField.astro`, `TimeField.astro`, `Checkbox.astro`, `CheckboxGroup.astro`, `RadioGroup.astro`, `Switch.astro`, `Segmented.astro`, `SegmentedLinks.astro`, `Button.astro`, `ButtonLink.astro`, shipped as source.                                |
-| `apps/playground`   | Docs and live demos of every component, and the Playwright test target.                                                                                                                                                                                                                                                                                                                                                        |
-| `apps/next-fixture` | A minimal Next.js App Router app proving the React components bring their own CSS (`pnpm test:next`).                                                                                                                                                                                                                                                                                                                          |
+<p align="center">
+  <a href="https://phunkhouse.github.io/subfloor/"><strong>Documentation and live demos →</strong></a>
+</p>
 
-**Live playground: https://phunkhouse.github.io/subfloor/**. Usage, markup, tokens and customisation for each component are there, starting with a visual overview of the components. GitHub Pages publishes it from `main` (`.github/workflows/pages.yml`). The packages are on npm (`0.3.0`).
+---
+
+Like a subfloor, it is the layer under the visible design. The components already behave right (keyboard, focus, screen readers, scroll locking, touch) and have almost no look of their own, so a project puts its design on top. A fix made here reaches every project that uses it.
+
+## Components
+
+- **Overlays:** Modal, Sidepanel, Sheet, Mobile nav, Popover, Menu, Snackbar
+- **Form fields:** TextField, TextArea, Select, DateField, TimeField
+- **Choices:** Checkbox, CheckboxGroup, RadioGroup, Switch, Segmented, SegmentedLinks
+- **Actions:** Button, ButtonLink
+
+Each one has a page in the [documentation](https://phunkhouse.github.io/subfloor/) with a live demo, its markup, its tokens and how to customise it.
+
+## Install
+
+```sh
+pnpm add @subfloor/core @subfloor/react   # React 19 / Next.js
+pnpm add @subfloor/core @subfloor/astro   # Astro
+```
+
+Import the base styles once, in the root layout or global stylesheet. Each component brings its own styles, so a page loads only what it uses.
 
 ```css
-/* Once, in the global stylesheet or root layout: tokens and page-level rules.
-   Each component brings its own styles, so a page loads only what it uses. */
 @import '@subfloor/core/base.css';
 ```
 
-Plain script without the React or Astro components (`showSnackbar`, `createDialog`, …): import the component styles you use (`@subfloor/core/styles/snackbar.css`) or everything at once (`@subfloor/core/components.css`).
+```tsx
+'use client'
+
+import { DateField } from '@subfloor/react'
+import { useState } from 'react'
+
+export function ValidUntil() {
+  const [date, setDate] = useState('') // text such as 2026-11-30
+  return <DateField label="Valid until" value={date} onValueChange={setDate} />
+}
+```
 
 ```astro
 ---
@@ -37,47 +69,44 @@ import Modal from '@subfloor/astro/Modal.astro'
 </Modal>
 ```
 
-## Getting started
+Without React or Astro, use the behaviour from `@subfloor/core` (`createDialog`, `showSnackbar`, …) with the styles of what you use (`@subfloor/core/styles/snackbar.css`), or all of them (`@subfloor/core/components.css`).
 
-Prerequisites: Node 26 (`.nvmrc`), pnpm 12 (`packageManager`).
+The three packages share one version; update them together. Before 1.0, a new minor version can contain breaking changes, so read the changelog first.
+
+## Browser support
+
+Safari and iOS 17.4+, and the last two versions of Chromium-based browsers (Chrome, Edge) and Firefox. The tests run with Playwright in Chromium, WebKit and Firefox, at desktop and phone sizes, with and without JavaScript.
+
+## How it works
+
+- **Native first.** A modal `<dialog>` gives the top layer, the inert page, Escape and focus containment; `popover` and CSS anchor positioning place panels and menus; Invoker Commands (`command="show-modal"`) open them without script. TypeScript fills only what the platform lacks, such as the touch scroll lock on iOS, a backdrop click that ignores drags, focus back on the opener in Safari, real closing transitions, and the calendar and time lists.
+- **One core, thin adapters.** All behaviour and CSS live in `@subfloor/core`, which has no runtime dependencies. `@subfloor/react` and `@subfloor/astro` only render its markup.
+- **Customise without forking.** Every visual value is a `--sf-*` token, parts are `sf-<component>__<part>` classes and states are data attributes. All kit CSS is in `@layer subfloor`, so your CSS and Tailwind utilities win without `!important`. As a last resort, `pnpm exec subfloor eject <component>` copies a component's source into your project.
+- **Light and dark** follow the page's `color-scheme`.
+
+The requirements (R-01 to R-75) came mostly from pitfalls found in real projects. They and their tests are in the [specification](docs/SPEC.md), and the reasons behind the main choices are in the [decision records](docs/decisions/README.md).
+
+## Limitations
+
+- Playwright's WebKit is not iOS Safari. Real-finger checks on an iPhone are manual ([design](docs/design/README.md#manual-check-on-a-phone)).
+- Without JavaScript, there is no closing transition and no touch scroll lock in iOS Safari, and WebKit does not return focus. Opening needs Invoker Commands, and nothing blocks repeat presses on a button, so servers must still handle duplicates safely.
+- Select's open list has the kit's look where the browser supports `appearance: base-select` (Chrome 135+, Safari 27+). Firefox and older Safari show their own list or picker ([0019](docs/decisions/0019-select-list-styled-on-phones.md)).
+- Before Safari 26, popovers are a sheet along the bottom edge ([0004](docs/decisions/0004-native-popover-and-anchor-positioning.md)).
+
+## Development
+
+This repository holds the three packages, the documentation site (`apps/playground`, also the Playwright target) and a small Next.js app (`apps/next-fixture`) that checks the React components in a real build. You need Node 26 (`.nvmrc`) and pnpm 12 (`packageManager`).
 
 ```sh
 pnpm install
-pnpm dev                 # playground on http://localhost:4321
+pnpm dev                 # documentation on http://localhost:4321
 pnpm verify              # format, lint, typecheck, unit tests, build
 pnpm --filter playground exec playwright install chromium webkit firefox   # once
 pnpm test:e2e            # Playwright: Chromium, WebKit, Firefox, Pixel 7, iPhone 15, with and without JS
 ```
 
-All commands are listed in [AGENTS.md](AGENTS.md#commands).
-
-## How it works
-
-- **Native first.** A modal `<dialog>` gives the top layer, the inert page, Escape and focus containment. Invoker Commands (`command="show-modal"`) open it without script, `<form method="dialog">` closes it, and CSS (`:root:has(:modal)`) locks the page. About 440 lines of TypeScript (without comments) add what the platform lacks: body pinning for iOS touch scrolling, a backdrop click that ignores drags, one `sf:open-change` event per change, `data-state` with a real closing transition, focus back on the opener in Safari, and a sheet that closes when swiped down.
-- **One core, thin adapters.** Modal, Sidepanel and Sheet are one dialog with `data-placement`; the mobile nav is that dialog plus `createMobileNav` (links close it, in-page links land, `closeAt`). React and Astro only render the markup and call the core.
-- **Customise without forking.** Every value is a `--sf-*` token; all kit CSS is in `@layer subfloor`, so project CSS and Tailwind utilities win without `!important`. `subfloor eject dialog --adapter react` copies the source when a project truly must diverge.
-
-The requirements (R-01 to R-69) came mostly from pitfalls found in Kultomat, Systerna and the other projects; they and their tests are in the [specification](docs/SPEC.md).
-
-## Decisions and trade-offs
-
-- [0001](docs/decisions/0001-one-native-dialog.md) One native dialog for every placement.
-- [0002](docs/decisions/0002-scroll-lock.md) Scroll lock: CSS first, body pinning for touch; an empty scrollbar track instead of `scrollbar-gutter` while pinned.
-- [0003](docs/decisions/0003-native-focus-containment.md) Focus containment stays native: Tab may visit the browser UI, never the page.
-- Behaviour is tested only in real browsers (jsdom has no `showModal`); Vitest covers the scroll lock and eject.
-
-## Limitations
-
-- Playwright WebKit is not iOS Safari: the real-finger check on an iPhone is manual ([design](docs/design/README.md#manual-check-on-a-phone)).
-- Without JavaScript: no closing transition, no touch scroll lock in iOS Safari, and WebKit does not return focus. Opening needs Invoker Commands.
-- Select's open list has the kit's look only where the browser supports `appearance: base-select`, and never on phones ([0007](docs/decisions/0007-native-select-styled-where-supported.md)).
-- Without JavaScript, nothing blocks repeat presses on a button. Servers must still handle duplicates safely ([0011](docs/decisions/0011-button-and-buttonlink.md)).
-
-## Documentation
-
-- [Specification](docs/SPEC.md), [status](docs/STATUS.md), [backlog](docs/BACKLOG.md), [assumptions](docs/assumptions.md), [runbook and releases](docs/runbook.md), [design](docs/design/README.md), [decision records](docs/decisions/README.md).
-- [Rules to paste into consuming projects](docs/consumer-rules.md).
+All commands are in [AGENTS.md](AGENTS.md#commands). More: [status](docs/STATUS.md), [backlog](docs/BACKLOG.md), [assumptions](docs/assumptions.md), [releases](docs/runbook.md), [design](docs/design/README.md), and [rules to paste into projects that use Subfloor](docs/consumer-rules.md).
 
 ## Licence
 
-MIT
+[MIT](LICENSE)

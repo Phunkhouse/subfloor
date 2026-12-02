@@ -42,6 +42,9 @@ const [overview, ...others] = links.filter((link) => !link.kind)
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <!-- iOS ignores the SVG for the home screen and Safari's start page. This PNG fills its square,
+         as iOS rounds the corners itself (source: docs/design/assets/apple-touch-icon.svg). -->
+    <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
     <title>{title} · Subfloor</title>
     {description && <meta name="description" content={description} />}
     <!-- Without JavaScript the menu needs Invoker Commands, which older Safari lacks: phones get

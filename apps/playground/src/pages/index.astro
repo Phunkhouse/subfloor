@@ -27,16 +27,24 @@ const promises = [
   ['Restyle with tokens and part classes', '--sf-*'],
 ]
 
-// In short, the checklist in docs/consumer-rules.md.
+// In short, the two checklists in docs/consumer-rules.md.
 const checks = [
+  'It works with the keyboard, with the right roles and names.',
+  'Keyboard focus is always visible, and never lost when something closes.',
+  'It is sized for touch, and nothing is wider than a 320px screen.',
+  'Light and dark follow your page; states never rely on colour alone.',
+  'Reduced motion means no animation.',
+  'With JavaScript off, it works as far as the browser allows.',
+  'Tested in Chromium, WebKit and Firefox, at desktop and phone sizes.',
+]
+
+const modalChecks = [
   'The page behind does not scroll, on wheel, keys or touch.',
   'Nothing moves sideways when it opens.',
   'Focus moves in, stays in, and returns, also in Safari.',
   'Escape and a backdrop click close it; a drag does not.',
   'The page behind is inert.',
   'Long content scrolls inside, never past the screen.',
-  'Reduced motion means no animation.',
-  'With JavaScript off, it opens and closes where the browser allows.',
   'It renders closed on the server.',
 ]
 
@@ -55,9 +63,7 @@ const scheme = `:root { color-scheme: light dark; } /* follow the device */
     <div>
       <p class="eyebrow">Component library for Astro and React</p>
       <h1>
-        Works well.
-        <br />
-        <span>Looks like yours.</span>
+        Accessible by default. <span>Styled by you.</span>
       </h1>
       <p class="lead">
         Subfloor gives a project components that already behave right, with
@@ -80,14 +86,29 @@ const scheme = `:root { color-scheme: light dark; } /* follow the device */
 
   <section class="checks" aria-labelledby="checks-title">
     <div>
-      <h2 id="checks-title">What every overlay passes</h2>
+      <h2 id="checks-title">What every component passes</h2>
       <p>
-        Subfloor's own tests cover these nine checks. If you compose something
-        new on top, run through them again.
+        Subfloor's own tests check these for its components. If you compose
+        something new on top, run through them again.
       </p>
     </div>
     <ol>
       {checks.map((check) => (
+        <li>{check}</li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="checks modal" aria-labelledby="modal-checks-title">
+    <div>
+      <h2 id="modal-checks-title">What every modal adds</h2>
+      <p>
+        Modal, Sheet, Sidepanel and Mobile nav take over the page while open, so
+        they also pass these.
+      </p>
+    </div>
+    <ol>
+      {modalChecks.map((check) => (
         <li>{check}</li>
       ))}
     </ol>
@@ -163,7 +184,9 @@ const scheme = `:root { color-scheme: light dark; } /* follow the device */
     text-wrap: balance;
   }
 
+  /* Its own block, so `text-wrap: balance` keeps "you." from a line of its own. */
   .hero h1 span {
+    display: block;
     color: var(--site-accent);
   }
 
@@ -203,6 +226,12 @@ const scheme = `:root { color-scheme: light dark; } /* follow the device */
     margin-top: clamp(4rem, 8vw, 6rem);
     padding-top: 2.5rem;
     border-top: 2px solid var(--site-accent);
+  }
+
+  /* The second list belongs to the first: closer, under a thin line. */
+  .checks.modal {
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--site-line);
   }
 
   .checks :is(h2, p) {

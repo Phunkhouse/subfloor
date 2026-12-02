@@ -18,9 +18,21 @@ Paste this section into a project's `AGENTS.md` (or `CLAUDE.md`).
 - Fixed header or bottom bar: set `--sf-fixed-top` / `--sf-fixed-bottom` to their heights instead of your own `scroll-padding`.
 - Keep a dialog component mounted and drive it with `open`; unmounting skips its closing transition. Set `open` in `onOpenChange`.
 
-### Checklist for any new overlay-like UI
+### Checklist for any new UI piece
 
 Before it is done, check each of these (Subfloor's own tests cover them for its components; re-check if you compose something new):
+
+1. It works with the keyboard alone, with the right roles and names.
+2. Keyboard focus is always visible and never lost: when something closes, it goes back to what opened it, or stays where the user pressed.
+3. Touch targets are at least `--sf-touch-target` (44px), and nothing is wider than a 320px screen.
+4. Light and dark follow the page's `color-scheme`, and no state (error, selected, disabled) relies on colour alone.
+5. Reduced motion: no animation.
+6. With JavaScript off it works as far as the platform allows.
+7. It works in Chromium, WebKit and Firefox, on a computer and a phone.
+
+### And for a new modal overlay
+
+A modal, sheet, side panel or phone menu takes over the page while open, so check these as well:
 
 1. The page behind does not scroll: wheel, keyboard, and a finger on a real iPhone.
 2. Nothing moves sideways when it opens (desktop with a classic scrollbar).
@@ -28,7 +40,7 @@ Before it is done, check each of these (Subfloor's own tests cover them for its 
 4. Escape and a click on the backdrop close it; a drag that ends on the backdrop does not.
 5. The page behind is inert: no focus, no clicks.
 6. Long content scrolls inside it and never pushes it past the screen (`dvh`, safe areas).
-7. Reduced motion: no animation. Closing waits for its transition, not a timeout.
+7. Closing waits for its transition, not a timeout.
 8. With JavaScript off it opens and closes where the platform allows, and is hidden until opened.
 9. It renders closed on the server (no flash of open overlays).
 
