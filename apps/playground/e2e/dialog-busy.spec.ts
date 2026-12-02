@@ -130,6 +130,12 @@ test('R-82: the close button is marked and dimmed while blocked, and keeps its p
   await page.goto('/modal/')
   const dialog = await open(page, '#open-modal', 'demo-modal')
   const close = dialog.locator('.sf-dialog__close')
+  // Measured once it has stopped moving in.
+  await dialog.evaluate((el) =>
+    Promise.allSettled(
+      el.getAnimations({ subtree: true }).map((a) => a.finished),
+    ),
+  )
   await close.focus()
   const before = await close.boundingBox()
   const look = () =>
@@ -190,14 +196,38 @@ test('R-81 to R-83: the React confirm step, controlled by open', async ({
   )
 })
 
-test("R-83: React's autoFocus does not reach a closed dialog; the first control gets focus", async ({
+/** The element that has focus, named so a failure says which. */
+const focused = (page: Page) =>
+  page.evaluate(() => {
+    const el = document.activeElement
+    return el?.id || el?.className || el?.tagName
+  })
+
+test("R-83: React's autoFocus works where it is in the server's HTML, not where React adds it on open", async ({
   page,
 }) => {
   await page.goto('/modal/')
   await expect(page.locator('section[data-hydrated]')).toHaveCount(1)
+
+  // Server-rendered: React writes a real `autofocus` attribute, which the browser honours.
   await page.locator('#react-open-autofocus').click()
-  const dialog = page.locator('#react-autofocus')
-  await expect(dialog).toHaveAttribute('data-state', 'open')
-  await expect(dialog.locator('.sf-dialog__close')).toBeFocused()
-  await expect(page.locator('#react-autofocus-input')).not.toBeFocused()
+  await expect(page.locator('#react-autofocus')).toHaveAttribute(
+    'data-state',
+    'open',
+  )
+  await expect.poll(() => focused(page)).toBe('react-autofocus-input')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#react-autofocus')).toHaveAttribute(
+    'data-state',
+    'closed',
+  )
+
+  // Added on open: React focuses it while the dialog is still closed, so the first control wins.
+  await page.locator('#react-open-late').click()
+  await expect(page.locator('#react-late')).toHaveAttribute(
+    'data-state',
+    'open',
+  )
+  await expect(page.locator('#react-late-input')).toBeVisible()
+  await expect.poll(() => focused(page)).toBe('sf-dialog__close')
 })

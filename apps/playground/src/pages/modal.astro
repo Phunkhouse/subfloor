@@ -67,7 +67,7 @@ const reactBusy = `const [busy, setBusy] = useState(false)
   closeButton={false}
   footer={
     <>
-      {/* React's autoFocus runs while the dialog is closed: use data-autofocus. */}
+      {/* Not autoFocus: on content added as it opens, React focuses too early. */}
       <button data-autofocus aria-busy={busy} onClick={confirm}>Delete</button>
       <button disabled={busy} onClick={() => setOpen(false)}>Cancel</button>
     </>
@@ -242,7 +242,8 @@ dialog.addEventListener('sf:open-change', (event) => {
       Focus starts on the element with <code>autofocus</code> or{' '}
       <code>data-autofocus</code>, otherwise on the first one that takes focus,
       often the close button. In React use <code>data-autofocus</code>: React's{' '}
-      <code>autoFocus</code> runs while the dialog is still closed.
+      <code>autoFocus</code> works only where the element was in the server's
+      HTML, not on content React adds as the dialog opens.
     </li>
     <li>
       While closing is blocked, the close button is marked{' '}

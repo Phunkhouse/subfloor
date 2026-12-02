@@ -21,8 +21,8 @@ import { transitionsDone } from './transitions'
  * - `data-dismiss="off"` (while work runs) keeps the user from closing it: Escape, the backdrop,
  *   the close button, `command="close"` buttons, a dialog form and a swipe do nothing, and a
  *   dialog the browser closes anyway is opened again; `close()` still closes it (R-81);
- * - focus starts on a `[data-autofocus]` element, which React's `autoFocus` cannot do, as React
- *   focuses it while the dialog is still closed (R-83).
+ * - focus starts on a `[data-autofocus]` element. React's `autoFocus` fails on content React adds
+ *   as the dialog opens: it focuses it while the dialog is still closed (R-83).
  *
  * Without JavaScript the same markup still works where the platform allows (R-10): `command` /
  * `commandfor` buttons open it, `<form method="dialog">` closes it, and CSS locks the page.
@@ -256,6 +256,15 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
   // The script handles the backdrop itself, so a drag that ends on it is not a click (R-03).
   dialog.removeAttribute('closedby')
 
+  // While blocked, Escape is stopped before it becomes a close request: Chromium honours a
+  // refused `cancel` only once per user action, and closes the dialog on the next Escape (R-81).
+  dialog.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape' && !dismissible(dialog)) event.preventDefault()
+    },
+    on,
+  )
   dialog.addEventListener(
     'cancel',
     (event) => {

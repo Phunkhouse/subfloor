@@ -13,12 +13,14 @@ const work = () =>
 
 /**
  * Demo and test target (R-81 to R-83): a confirm step like Santana's, controlled by `open`, that
- * nothing closes while its work runs; and a modal with React's own `autoFocus`.
+ * nothing closes while its work runs; and React's own `autoFocus`, in the server's HTML and added
+ * only when the dialog opens.
  */
 export default function ReactConfirmDemo() {
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [autoOpen, setAutoOpen] = useState(false)
+  const [lateOpen, setLateOpen] = useState(false)
   const [log, setLog] = useState<string[]>([])
   const record = (next: boolean, reason?: DialogCloseReason) =>
     setLog((lines) => [...lines, reason ? `${next} ${reason}` : String(next)])
@@ -47,6 +49,9 @@ export default function ReactConfirmDemo() {
         </button>
         <button id="react-open-autofocus" onClick={() => setAutoOpen(true)}>
           React autoFocus
+        </button>
+        <button id="react-open-late" onClick={() => setLateOpen(true)}>
+          React autoFocus, added on open
         </button>
       </div>
       <p>
@@ -97,6 +102,20 @@ export default function ReactConfirmDemo() {
         <label>
           Name <input id="react-autofocus-input" autoFocus />
         </label>
+      </Modal>
+
+      <Modal
+        id="react-late"
+        title="React autoFocus, added on open"
+        open={lateOpen}
+        onOpenChange={setLateOpen}
+      >
+        {/* Not in the server's HTML: React adds it, and focuses it, before the dialog opens. */}
+        {lateOpen ? (
+          <label>
+            Name <input id="react-late-input" autoFocus />
+          </label>
+        ) : null}
       </Modal>
     </section>
   )
