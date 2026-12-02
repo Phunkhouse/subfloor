@@ -15,7 +15,10 @@ import type { HTMLAttributes } from 'astro/types'
 export interface Props extends HTMLAttributes<'div'> {
   /** `done` (default), `info` or `problem` (stays until closed). */
   tone?: 'done' | 'info' | 'problem'
-  /** Milliseconds before a `done` or `info` snackbar closes itself. Default 6000. */
+  /**
+   * Milliseconds before a `done` or `info` snackbar closes itself. Default 6000. `Infinity` (or `0`)
+   * keeps it until it is closed, for users who need time.
+   */
   timeout?: number
   /** Accessible name of the close button. */
   closeLabel?: string

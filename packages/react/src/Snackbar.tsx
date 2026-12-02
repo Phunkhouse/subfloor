@@ -16,7 +16,10 @@ import { createPortal } from 'react-dom'
 export interface SnackbarProps {
   /** `done` (default), `info` or `problem` (stays until closed). */
   tone?: SnackbarTone
-  /** Milliseconds before a `done` or `info` snackbar closes itself. Default 6000. */
+  /**
+   * Milliseconds before a `done` or `info` snackbar closes itself. Default 6000. `Infinity` (or `0`)
+   * keeps it until it is closed, for users who need time.
+   */
   timeout?: number
   /** One text button beside the message, such as Undo. */
   action?: SnackbarAction

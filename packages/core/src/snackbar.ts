@@ -14,7 +14,7 @@ import { transitionsDone } from './transitions'
  *   a region inserted with its text still read them, and follows words changed in place. Focus
  *   never moves to it (R-24);
  * - time to read: `done` and `info` close after a timeout, paused while the pointer is over it or
- *   focus is in it; a `problem` stays (R-25);
+ *   focus is in it; a `problem` stays, and so does one with `timeout: Infinity` (R-25);
  * - closing: the × button, Escape while focus is in it (not the dialog around it), focus back to
  *   where it came from, and one `sf:snackbar-close` with the reason (R-26);
  * - one at a time: a new snackbar replaces the current one (R-27).
@@ -42,7 +42,10 @@ export interface SnackbarAction {
 export interface SnackbarOptions {
   /** `done` (default), `info` or `problem`. */
   tone?: SnackbarTone
-  /** Milliseconds before a `done` or `info` snackbar closes itself. Default 6000. */
+  /**
+   * Milliseconds before a `done` or `info` snackbar closes itself. Default 6000. `Infinity` (or `0`)
+   * keeps it until it is closed, for users who need time.
+   */
   timeout?: number
   /** One text button beside the message, such as Undo. */
   action?: SnackbarAction
@@ -163,6 +166,9 @@ export function createSnackbar(
     '.sf-snackbar__action',
   )
   const lasts = tone === 'problem'
+  // Stays until closed: a problem, or no time to count down (`Infinity`, `0` or less), for users who
+  // need as long as they like (WCAG 2.2.1, SUB-43). `setTimeout` takes `Infinity` for 0.
+  const stays = lasts || !(timeout > 0 && Number.isFinite(timeout))
   const abort = new AbortController()
   const on = { signal: abort.signal }
   let timer = 0
@@ -216,7 +222,7 @@ export function createSnackbar(
       timer = 0
       remaining -= Date.now() - startedAt
     }
-    if (lasts || hovered || focused || closed) return
+    if (stays || hovered || focused || closed) return
     startedAt = Date.now()
     timer = window.setTimeout(
       () => void controller.close('timeout'),
