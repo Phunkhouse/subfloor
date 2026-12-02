@@ -44,6 +44,9 @@
     --sf-sheet-bar-offset: var(--sf-space-2);
     --sf-sheet-bar-color: var(--sf-field-border-color);
     --sf-mobile-nav-width: 20rem;
+    /* Where a top mobile nav starts when its toggle is not in a <header> (R-86). */
+    --sf-mobile-nav-top: var(--sf-fixed-top);
+    --sf-mobile-nav-indent: var(--sf-space-4);
     --sf-popover-min-width: 12rem;
     --sf-popover-max-width: min(22rem, 100vw - 2 * var(--sf-overlay-gutter));
     --sf-popover-max-height: min(22rem, 70dvh);

@@ -6,6 +6,7 @@
  */
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/mobile-nav.css'
+import '@subfloor/core/styles/caret.css'
 import type { ComponentProps } from 'astro/types'
 import Dialog from './Dialog.astro'
 
@@ -16,15 +17,26 @@ export interface MobileNavLink {
   current?: boolean
 }
 
+/** A submenu: a native `<details>` with its label and links, open while one of them is current. */
+export interface MobileNavGroup {
+  label: string
+  links: MobileNavLink[]
+  /** Open from the start. Default: when one of its links is current. */
+  open?: boolean
+}
+
+export type MobileNavItem = MobileNavLink | MobileNavGroup
+
 type Props = Omit<
   ComponentProps<typeof Dialog>,
   'placement' | 'title' | 'swipeToClose'
 > & {
   /** The heading; it also names the dialog and the `<nav>`. Default "Menu". */
   title?: string
-  /** `end` (default) or `start`. */
-  placement?: 'start' | 'end'
-  links?: MobileNavLink[]
+  /** `end` (default) or `start`, or `top`: full width under the `<header>` around its toggle. */
+  placement?: 'start' | 'end' | 'top'
+  /** Links, and groups of links (submenus, one level). */
+  links?: MobileNavItem[]
   /** A media query; the menu closes once it matches, e.g. `(min-width: 768px)`. */
   closeAt?: string
 }
@@ -39,13 +51,15 @@ const {
   class: className,
   ...rest
 } = Astro.props
+// `top` is the mobile nav's own placement (mobile-nav.css); Dialog only passes it on.
+const isGroup = (item: MobileNavItem): item is MobileNavGroup => 'links' in item
 ---
 
 <Dialog
   {...rest}
   id={id}
   title={title}
-  placement={placement}
+  placement={placement as 'start' | 'end'}
   closeLabel={closeLabel}
   class:list={['sf-mobile-nav', className]}
   data-sf-mobile-nav=""
@@ -54,17 +68,44 @@ const {
   <nav class="sf-mobile-nav__nav" aria-labelledby={`${id}-title`}>
     {links.length > 0 && (
       <ul class="sf-mobile-nav__list">
-        {links.map((link) => (
-          <li>
-            <a
-              class="sf-mobile-nav__link"
-              href={link.href}
-              aria-current={link.current ? 'page' : undefined}
-            >
-              {link.label}
-            </a>
-          </li>
-        ))}
+        {links.map((item) =>
+          isGroup(item) ? (
+            <li>
+              <details
+                class="sf-mobile-nav__group"
+                open={item.open ?? item.links.some((child) => child.current)}
+              >
+                <summary class="sf-mobile-nav__summary">
+                  {item.label}
+                  <span class="sf-caret" aria-hidden="true" />
+                </summary>
+                <ul class="sf-mobile-nav__sublist">
+                  {item.links.map((child) => (
+                    <li>
+                      <a
+                        class="sf-mobile-nav__link"
+                        href={child.href}
+                        aria-current={child.current ? 'page' : undefined}
+                      >
+                        {child.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </li>
+          ) : (
+            <li>
+              <a
+                class="sf-mobile-nav__link"
+                href={item.href}
+                aria-current={item.current ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ),
+        )}
       </ul>
     )}
     <slot />

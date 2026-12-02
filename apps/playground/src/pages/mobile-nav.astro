@@ -13,13 +13,20 @@ const path = Astro.url.pathname
 const links = [
   { href: '/', label: 'Home', current: path === '/' },
   { href: '/work/', label: 'Work', current: path === '/work/' },
-  { href: '#contact', label: 'Contact' },
+  // A group (submenu): open from the start when one of its links is current.
+  {
+    label: 'About',
+    links: [
+      { href: '/team/', label: 'Team', current: path === '/team/' },
+      { href: '#contact', label: 'Contact' },
+    ],
+  },
 ]
 ---
 <button class="menu-toggle" command="show-modal" commandfor="site-nav"
   aria-haspopup="dialog">Menu</button>
 
-<!-- placement: "end" (default) | "start" -->
+<!-- placement: "end" (default) | "start" | "top" -->
 <MobileNav id="site-nav" links={links} closeAt="(min-width: 768px)">
   <!-- optional: more content below the links -->
 </MobileNav>`
@@ -57,6 +64,16 @@ const markup = `<dialog id="site-nav" class="sf-dialog sf-mobile-nav" data-sf-di
     <nav class="sf-mobile-nav__nav" aria-labelledby="site-nav-title">
       <ul class="sf-mobile-nav__list">
         <li><a class="sf-mobile-nav__link" href="/" aria-current="page">Home</a></li>
+        <li>
+          <details class="sf-mobile-nav__group">
+            <summary class="sf-mobile-nav__summary">
+              About <span class="sf-caret" aria-hidden="true"></span>
+            </summary>
+            <ul class="sf-mobile-nav__sublist">
+              <li><a class="sf-mobile-nav__link" href="/team/">Team</a></li>
+            </ul>
+          </details>
+        </li>
       </ul>
     </nav>
   </div>
@@ -67,7 +84,15 @@ const custom = `:root {
   --sf-fixed-top: 4rem;
   --sf-fixed-bottom: 3.5rem;
   --sf-mobile-nav-width: 100%;
+  /* a top sheet opened from outside a <header> */
+  --sf-mobile-nav-top: 4rem;
 }
+
+/* your own CSS, for a top sheet: the toggle shows a cross while the menu is
+   open (a press on the bar closes it) */
+.menu-toggle .cross,
+:root:has(#site-nav[data-state='open']) .menu-toggle .bars { display: none; }
+:root:has(#site-nav[data-state='open']) .menu-toggle .cross { display: block; }
 
 /* your own CSS: hide the toggle where the desktop links show */
 @media (min-width: 768px) {
@@ -111,6 +136,34 @@ const links = [
   <MobileNav id="site-nav" links={links} closeAt="(min-width: 768px)">
     <p class="nav-note">Anything else goes below the links.</p>
   </MobileNav>
+
+  <h2>Top sheet and submenus</h2>
+  <p>
+    With <code>placement="top"</code> the menu is as wide as the screen and
+    unrolls from under your bar, which stays in view: a press on the bar, the
+    toggle included, closes it. Put the toggle in the bar's{' '}
+    <code>&lt;header&gt;</code>: the script measures where that header ends when
+    the menu opens. It takes the nearest <code>&lt;header&gt;</code> around the
+    toggle, so keep the toggle out of any other header inside the bar. Opened
+    from elsewhere, or without the script, it starts at{' '}
+    <code>--sf-mobile-nav-top</code> (by default <code>--sf-fixed-top</code>).
+    While it is open, the keyboard stays in the menu, so it has its own close
+    button.
+  </p>
+  <p>
+    A group in <code>links</code> (
+    <code>
+      {'{'} label, links {'}'}
+    </code>
+    ) is a submenu: a native <code>&lt;details&gt;</code> that opens by press,
+    Enter or Space, also without JavaScript. It is open from the start when one
+    of its links is the current page. One level only.
+  </p>
+  <p>
+    <a id="top-demo-link" href={url('/mobile-nav/top/')}>
+      Try the top sheet on a page with its own bar
+    </a>
+  </p>
 
   <h2>Astro</h2>
   <Code code={usage} lang="astro" />

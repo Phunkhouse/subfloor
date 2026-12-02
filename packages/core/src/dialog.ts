@@ -97,6 +97,7 @@ const closers = new WeakMap<
   DialogController,
   (reason: DialogCloseReason, options: CloseOptions) => Promise<void>
 >()
+const openers = new WeakMap<DialogController, () => HTMLElement | null>()
 const live = new Set<DialogController>()
 
 let documentListeners = false
@@ -376,6 +377,7 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
 
   controllers.set(dialog, controller)
   closers.set(controller, closeWith)
+  openers.set(controller, () => returnFocus)
   live.add(controller)
   return controller
 }
@@ -387,6 +389,11 @@ export function closeDialog(
   options: CloseOptions,
 ): Promise<void> {
   return closers.get(controller)?.(reason, options) ?? Promise.resolve()
+}
+
+/** The element that opened the dialog, while it is open. Not exported from the package. */
+export function dialogOpener(controller: DialogController): HTMLElement | null {
+  return openers.get(controller)?.() ?? null
 }
 
 /** The controller of a dialog, if it has one. */

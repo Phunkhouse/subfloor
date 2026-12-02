@@ -1,12 +1,50 @@
 /*
- * Mobile nav: the dialog (data-placement="start" | "end") holding a list of links.
- * Markup: see the playground's Mobile nav page. Requirements: docs/SPEC.md (R-11 to R-15).
+ * Mobile nav: the dialog (data-placement="start" | "end" | "top") holding a list of links, with
+ * groups of links in native <details>. Markup: see the playground's Mobile nav page.
+ * Requirements: docs/SPEC.md (R-11 to R-15, R-86 to R-89).
  */
 @layer subfloor {
   /* `[data-placement]` makes this more specific than the sidepanel's width in dialog.css: each
      component brings its own stylesheet, so either file may load last (decision 0006). */
   .sf-dialog.sf-mobile-nav[data-placement] {
     width: min(var(--sf-mobile-nav-width), 100%);
+  }
+
+  /* Top sheet (R-86 to R-88): full width from under the bar (measured by the script, else the
+     token) to the bottom of the screen. It unrolls from its top edge instead of fading or moving,
+     so it never covers the bar; the bar stays in view behind a clear backdrop. Later in this file
+     than the width above, with the same specificity, so it wins. */
+  .sf-dialog.sf-mobile-nav[data-placement='top'] {
+    inset: var(--_bar-bottom, var(--sf-mobile-nav-top)) 0 0;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    clip-path: inset(0);
+    transition: clip-path var(--sf-duration-enter) var(--sf-ease-enter);
+  }
+
+  .sf-dialog.sf-mobile-nav[data-placement='top']::backdrop {
+    background: transparent;
+  }
+
+  @starting-style {
+    .sf-dialog.sf-mobile-nav[data-placement='top'][open] {
+      clip-path: inset(0 0 100% 0);
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .sf-dialog.sf-mobile-nav[data-placement='top'][data-state='closing'] {
+    clip-path: inset(0 0 100% 0);
+    opacity: 1;
+    transform: none;
+    transition-duration: var(--sf-duration-exit);
+    transition-timing-function: var(--sf-ease-exit);
   }
 
   .sf-mobile-nav .sf-dialog__body {
@@ -44,5 +82,50 @@
   .sf-mobile-nav__link[aria-current='page'] {
     background: var(--sf-color-current);
     font-weight: var(--sf-title-weight);
+  }
+
+  /* Submenus (R-89): a <details> per group; its <summary> looks like a link, with the kit's caret
+     turned while open. One level. */
+  .sf-mobile-nav__summary {
+    display: flex;
+    min-height: var(--sf-touch-target);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--sf-space-2) var(--sf-space-3);
+    border-radius: var(--sf-radius-control);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .sf-mobile-nav__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .sf-mobile-nav__summary:hover {
+    background: var(--sf-color-hover);
+  }
+
+  .sf-mobile-nav__summary:focus-visible {
+    outline: 2px solid var(--sf-color-focus);
+    outline-offset: -2px;
+  }
+
+  .sf-mobile-nav__group[open] > .sf-mobile-nav__summary > .sf-caret {
+    rotate: 180deg;
+  }
+
+  .sf-mobile-nav__sublist {
+    display: grid;
+    gap: var(--sf-space-1);
+    margin: var(--sf-space-1) 0 0;
+    padding: 0;
+    padding-inline-start: var(--sf-mobile-nav-indent);
+    list-style: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sf-dialog.sf-mobile-nav[data-placement='top'] {
+      transition: none;
+    }
   }
 }

@@ -11,6 +11,8 @@ export {
   MobileNav,
   type MobileNavProps,
   type MobileNavLink,
+  type MobileNavGroup,
+  type MobileNavItem,
   type MobileNavLinkProps,
 } from './MobileNav'
 export { Popover, type PopoverProps, type PopoverPlacement } from './Popover'
