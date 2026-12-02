@@ -1,6 +1,6 @@
 {
   "name": "@subfloor/core",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Native-first overlay behaviour, tokens and CSS: the layer under the visible design.",
   "license": "MIT",
   "homepage": "https://phunkhouse.github.io/subfloor/",
