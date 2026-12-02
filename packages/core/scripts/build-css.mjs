@@ -25,6 +25,7 @@ const components = [
   'choice.css',
   'date.css',
   'time.css',
+  'theme-menu.css',
 ]
 
 await mkdir(new URL('styles/', dist), { recursive: true })

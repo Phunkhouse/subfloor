@@ -152,6 +152,23 @@ test('popover: the button opens it below itself, Escape and an outside press clo
   await expect(panel).toBeHidden()
 })
 
+test('theme menu: the button opens the three choices; the page follows the device (R-80)', async ({
+  page,
+}) => {
+  await page.goto('/theme-menu/')
+  const menu = page.locator('#theme')
+  await expect(menu).toBeHidden()
+  await page.locator('#theme-trigger').click()
+  await expect(menu).toBeVisible()
+  await expect(menu.getByRole('menuitemradio')).toHaveCount(3)
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', /./)
+  await expect(
+    page.locator('#theme-trigger [data-choice="system"]'),
+  ).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+})
+
 test('snackbar: a server-rendered snackbar shows at the bottom, without the close button', async ({
   page,
 }) => {

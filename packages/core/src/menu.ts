@@ -2,12 +2,13 @@ import { createPopover, type PopoverController } from './popover'
 
 /**
  * The action menu: a popover (`[popover][data-sf-menu]`, `role="menu"`) of `role="menuitem"`
- * buttons or links, opened by its `popovertarget` button. The popover gives the top layer,
+ * buttons or links, or `role="menuitemradio"` buttons (one choice of several, `aria-checked`),
+ * opened by its `popovertarget` button. The popover gives the top layer,
  * placement and light dismiss; this adds the WAI-ARIA menu button keyboard, which the platform
  * has no element for (R-19, docs/SPEC.md):
  *
- * - on the button: Enter, Space or a click opens with focus on the first item, ↓ too, ↑ on the
- *   last;
+ * - on the button: Enter, Space or a click opens with focus on the first item (or the chosen one
+ *   of `menuitemradio` items), ↓ too, ↑ on the last;
  * - in the menu: ↓ ↑ move and wrap, Home End jump, typed letters move to the next item that starts
  *   with them, Enter or Space chooses, Escape closes and returns to the button, Tab closes and
  *   moves on; disabled items (`aria-disabled="true"`) are skipped and cannot be chosen;
@@ -41,6 +42,9 @@ const live = new Set<MenuController>()
 
 const TYPEAHEAD_RESET = 500
 
+/** The items a menu moves between and chooses: actions, links and choices of one of several. */
+const ITEM = '[role="menuitem"], [role="menuitemradio"]'
+
 /** Adds the menu behaviour (and the popover behaviour) to an element, or returns its controller. */
 export function createMenu(element: HTMLElement): MenuController {
   const existing = menus.get(element)
@@ -54,7 +58,7 @@ export function createMenu(element: HTMLElement): MenuController {
   let typedTimer = 0
 
   const items = () =>
-    [...element.querySelectorAll<HTMLElement>('[role="menuitem"]')].filter(
+    [...element.querySelectorAll<HTMLElement>(ITEM)].filter(
       (item) => item.getAttribute('aria-disabled') !== 'true',
     )
   const focusAt = (index: number) => {
@@ -64,6 +68,16 @@ export function createMenu(element: HTMLElement): MenuController {
   }
   const currentIndex = () =>
     items().findIndex((item) => item === document.activeElement)
+  // Opening on the first item, or on the chosen one where the items are choices of one of several
+  // (`menuitemradio`), as a radio group does (R-19).
+  const focusStart = () => {
+    const chosen = items().findIndex(
+      (item) =>
+        item.getAttribute('role') === 'menuitemradio' &&
+        item.getAttribute('aria-checked') === 'true',
+    )
+    focusAt(Math.max(chosen, 0))
+  }
 
   // The button: ↓ and ↑ open it too, on the first or the last item.
   document.addEventListener(
@@ -85,7 +99,8 @@ export function createMenu(element: HTMLElement): MenuController {
     'toggle',
     (event) => {
       if ((event as Event & { newState: string }).newState !== 'open') return
-      focusAt(focusOnOpen === 'last' ? -1 : 0)
+      if (focusOnOpen === 'last') focusAt(-1)
+      else focusStart()
       focusOnOpen = 'first'
     },
     on,
@@ -156,7 +171,7 @@ export function createMenu(element: HTMLElement): MenuController {
     (event) => {
       const item =
         event.target instanceof Element
-          ? event.target.closest<HTMLElement>('[role="menuitem"]')
+          ? event.target.closest<HTMLElement>(ITEM)
           : null
       if (!item || !element.contains(item)) return
       if (item.getAttribute('aria-disabled') === 'true') {
@@ -199,7 +214,7 @@ export function createMenu(element: HTMLElement): MenuController {
       focused === document.body ||
       popover.invokers().some((button) => button.contains(focused))
     )
-      focusAt(0)
+      focusStart()
   }
 
   const menu: MenuController = {

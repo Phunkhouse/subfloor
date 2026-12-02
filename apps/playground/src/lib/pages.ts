@@ -9,6 +9,7 @@ export const pages: { href: string; label: string; kind?: Kind }[] = [
   { href: '/mobile-nav/', label: 'Mobile nav', kind: 'top layer' },
   { href: '/popover/', label: 'Popover and Menu', kind: 'top layer' },
   { href: '/snackbar/', label: 'Snackbar', kind: 'top layer' },
+  { href: '/theme-menu/', label: 'Theme menu', kind: 'top layer' },
   { href: '/form-fields/', label: 'Form fields', kind: 'in flow' },
   { href: '/date-field/', label: 'Date field', kind: 'in flow' },
   { href: '/time-field/', label: 'Time field', kind: 'in flow' },

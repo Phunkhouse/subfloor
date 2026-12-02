@@ -7,6 +7,7 @@ import '@subfloor/core/base.css'
 import '../styles/site.css'
 import MobileNav from '@subfloor/astro/MobileNav.astro'
 import Popover from '@subfloor/astro/Popover.astro'
+import { themeScript } from '@subfloor/core'
 import { type Kind, pages } from '../lib/pages'
 import { url } from '../lib/url'
 
@@ -37,6 +38,8 @@ const [overview, ...others] = links.filter((link) => !link.kind)
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- First: the choice made in the Theme menu, before the page is drawn (R-77). -->
+    <script is:inline set:html={themeScript()} />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
