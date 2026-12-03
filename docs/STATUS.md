@@ -17,7 +17,7 @@ SUB-26 (scope approved by the owner, 2026-12-03): a menu item's description (R-1
 ## Next step
 
 1. The owner reviews the PR with CI green, and merges it.
-2. Then SUB-26 waits in Review for the next release.
+2. Then SUB-26 moves to Done (its "Done when" does not wait for a release); the next release carries it.
 
 ## Blockers and open questions
 
