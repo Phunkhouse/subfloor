@@ -23,6 +23,7 @@ export default defineConfig({
         'dialog-busy.spec.ts',
         'return-focus.spec.ts',
         'beside.spec.ts',
+        'removed.spec.ts',
       ],
       use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:4324' },
     },

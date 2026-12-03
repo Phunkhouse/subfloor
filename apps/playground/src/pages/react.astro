@@ -3,6 +3,7 @@ import { Code } from 'astro:components'
 import Docs from '../layouts/Docs.astro'
 import Filler from '../components/Filler.astro'
 import ReactDemo from '../components/ReactDemo'
+import ReactRemoveDemo from '../components/ReactRemoveDemo'
 import { url } from '../lib/url'
 
 const usage = `'use client' // only in the component that holds the state
@@ -58,6 +59,17 @@ export function DeleteProject() {
       and give it an <code>id</code>.
     </li>
   </ul>
+
+  <h2 id="removed">Removed while open</h2>
+  <p>
+    A dialog that a route change removes while it is open gives focus back only
+    if focus was lost: to <code>returnFocus</code> when set, else to the button
+    that opened it. If the page has already put focus somewhere else, such as
+    the next thing to do, it stays there. Move focus in a layout effect or with{' '}
+    <code>autoFocus</code>: a <code>useEffect</code> runs after the dialog is
+    gone, so focus would visit the opener first.
+  </p>
+  <ReactRemoveDemo client:load />
 
   <h2>Background</h2>
   <Filler />

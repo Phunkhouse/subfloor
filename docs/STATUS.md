@@ -6,18 +6,19 @@ Updated: 2026-12-02 by Claude (agent)
 
 ## Goal
 
-SUB-49 (the owner asked to plan and do it, 2026-12-02; branch `fix/ios-scroll-jump`): opening a modal on an iPhone made the page jump to the top and back for a moment. The scroll lock pins the body only where a classic scrollbar needs its track; elsewhere `overflow: hidden` on the root holds the page (decision 0021, replacing 0002).
+SUB-48 (scope approved by the owner, 2026-12-03; branch `fix/focus-on-removal`): a dialog removed while open (a route closes Santana's panel) gives focus back only if it was lost, to `returnFocus` or the opener; R-97. Unreleased on `main`: SUB-49 (#74, the iOS jump, patch), which waits for a release on the owner's word.
 
 ## State
 
 - `0.7.0` is on npm and `latest` for all three packages, from `47b6dde` (#73), with tags; [its release run](https://github.com/Phunkhouse/subfloor/actions/runs/46964146405) passed. In it: header actions (SUB-46), a sidepanel beside a list (SUB-47), the mobile nav's top sheet and submenus (SUB-7), the bundling settings (SUB-41). All four are Done.
-- SUB-49, measured in the iOS 27.0 simulator: pinning the body drew the page 1164px too low for two frames (110 and 158 ms), then Safari's toolbar grew; a page with only `html { overflow: hidden }` neither jumped nor scrolled under touch. On this branch, checked locally (see Last verified): `scroll-lock.ts` pins only with a classic scrollbar, else sets `overflow: hidden` on the root, puts back script scrolls while locked, and on release restores or goes to the top (R-11); unit tests for both paths; a Playwright test (R-01, SUB-49) that opening leaves `scrollY` and the body alone; the Next.js `early-open` check by the lock attribute instead of `position: fixed`; SPEC (R-01, R-10, the pitfall, the limitation), decision 0021 (0002 superseded), the Modal page, a patch changeset.
+- SUB-49 is merged (#74, `8b56301`), CI green on its last commit, checked on the owner's iPhone ("iPhone OK", 2026-12-02, iOS version not given); in Review until released (`0.7.1`).
+- SUB-48 on this branch, checked locally (see Last verified): `destroy()` in `dialog.ts` gives focus back only if focus was lost (nowhere, the body, or the removed dialog) and sends `sf:closed` on removal too (R-85 changed); React's `Dialog` keeps its listeners until its deferred destroy, so `returnFocus` works there; a React demo on the React page and `e2e/dialog-removed.spec.ts` (modal and inline sidepanel); a Next.js page `/removed` with `e2e/removed.spec.ts` (also Strict Mode); SPEC (R-85, R-97), consumer rules, a minor changeset.
 - How popovers are placed and opened, with the measurements and limits: decision 0018.
 
 ## Next step
 
-1. The owner reviews the SUB-49 PR, with CI green, and checks it on an iPhone (the docs site after the merge).
-2. A patch release on the owner's word; SUB-49 is Done after it ("released" is in its Done when).
+1. The owner reviews the SUB-48 PR, with CI green.
+2. A release (SUB-49, SUB-48) on the owner's word; both are Done after it.
 3. Runbook step 7: install the release in one consuming project and run its checks (Santana).
 
 ## Blockers and open questions
@@ -32,7 +33,9 @@ SUB-49 (the owner asked to plan and do it, 2026-12-02; branch `fix/ios-scroll-ju
 
 ## Last verified
 
-On branch `fix/ios-scroll-jump`, 2026-12-02, macOS, the working tree as committed for the SUB-49 PR. The new R-01 test (SUB-49) on the old lock, mobile Chromium and mobile WebKit: failed in all 10 cases (body `fixed`, `scrollY` 120 → 0), as it should. On the fix: `pnpm verify` passed (96 unit tests); Playwright on five projects, the dialog, overlay, swipe, mobile nav, sidepanel, no-JS, focus-scroll, date and time field specs: 1432 passed, 78 skipped, none failed; `pnpm test:next` 85 of 85. Not run: the rest of the e2e suite (CI runs it), and iOS 17.4 to 26.
+On branch `fix/focus-on-removal`, 2026-12-03, macOS, the working tree as committed for the SUB-48 PR. The new `dialog-removed` tests on the old core (five projects): 20 failed, as they should (focus taken back after the page moved it; `returnFocus` not used; the inline sidepanel left focus on the body), 10 passed. On the fix: `pnpm verify` passed (96 unit tests); Playwright on five projects, the dialog, overlay, swipe, mobile nav, sidepanel, no-JS and inline-spaces specs: 842 passed, 108 skipped, none failed; `pnpm test:next` 89 of 89 (with `/removed`, also in Strict Mode).
+
+`main` at `8b56301` (#74, SUB-49), 2026-12-02: CI passed in every job on its last commit (`16f3079`); locally the new R-01 test failed on the old lock and passed on the fix, `pnpm verify`, 1432 Playwright tests and `pnpm test:next` passed. SUB-48's branch is not verified yet.
 
 `0.7.0` on `47b6dde`: its release run passed, `latest` on npm, tags on `47b6dde`.
 
