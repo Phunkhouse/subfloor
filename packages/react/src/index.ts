@@ -44,6 +44,7 @@ export {
   type ButtonLinkProps,
   type ButtonLinkRenderProps,
 } from './ButtonLink'
+export { ButtonLook, type ButtonLookProps } from './ButtonLook'
 export type { ButtonVariant } from './ButtonContent'
 export {
   Segmented,

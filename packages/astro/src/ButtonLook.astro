@@ -1,0 +1,36 @@
+---
+/**
+ * A Button's look, without being one, for inside a bigger link or button: the whole row or bar is
+ * the control, and a button or link cannot sit inside it (R-99). A `<span>`: no role, no focus. It
+ * shows its hover and pressed colours with the link around it. It needs no script.
+ */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/button.css'
+import type { HTMLAttributes } from 'astro/types'
+
+export type Props = HTMLAttributes<'span'> & {
+  /** `secondary` by default. */
+  variant?: 'primary' | 'secondary' | 'quiet' | 'danger' | undefined
+  /** Square, for an icon alone. The link around it carries the name. */
+  iconOnly?: boolean | undefined
+}
+
+const {
+  variant = 'secondary',
+  iconOnly = false,
+  class: className,
+  ...rest
+} = Astro.props
+---
+
+<span
+  {...rest}
+  class:list={['sf-button', className]}
+  data-look=""
+  data-variant={variant}
+  data-icon-only={iconOnly ? '' : undefined}
+>
+  <span class="sf-button__label">
+    <slot />
+  </span>
+</span>

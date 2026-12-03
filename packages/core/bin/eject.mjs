@@ -155,11 +155,17 @@ export const COMPONENTS = {
   button: {
     entry: './button',
     core: ['src/button.ts', 'src/styles/button.css'],
-    react: ['src/ButtonContent.tsx', 'src/Button.tsx', 'src/ButtonLink.tsx'],
+    react: [
+      'src/ButtonContent.tsx',
+      'src/Button.tsx',
+      'src/ButtonLink.tsx',
+      'src/ButtonLook.tsx',
+    ],
     astro: [
       'src/ButtonContent.astro',
       'src/Button.astro',
       'src/ButtonLink.astro',
+      'src/ButtonLook.astro',
     ],
   },
   // Select and TextArea are markup and CSS only: no core module, so no `entry`.
