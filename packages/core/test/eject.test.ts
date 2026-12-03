@@ -20,6 +20,7 @@ describe('eject', () => {
       [
         'src/subfloor/dialog/dialog-core.ts',
         'src/subfloor/dialog/dialog.css',
+        'src/subfloor/dialog/input-modality.ts',
         'src/subfloor/dialog/opener.ts',
         'src/subfloor/dialog/scroll-lock.ts',
         'src/subfloor/dialog/sheet-swipe.ts',
@@ -61,6 +62,7 @@ describe('eject', () => {
       'dialog-core.ts',
       'dialog.css',
       'focus-clearance.ts',
+      'input-modality.ts',
       'mobile-nav.css',
       'mobile-nav.ts',
       'opener.ts',

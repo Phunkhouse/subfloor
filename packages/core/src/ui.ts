@@ -23,6 +23,7 @@ export {
   type MobileNavController,
 } from './mobile-nav'
 export { keepFocusClear } from './focus-clearance'
+export { trackInput, lastInput, type InputKind } from './input-modality'
 export {
   createPopover,
   initPopovers,

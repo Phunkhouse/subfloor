@@ -31,8 +31,9 @@
     cursor: pointer;
   }
 
+  /* The focus highlight only after a key (R-98); the hover one always. */
   .sf-menu__item:hover,
-  .sf-menu__item:focus-visible {
+  :where(:root:not([data-sf-input='pointer'])) .sf-menu__item:focus-visible {
     background: var(--sf-color-hover);
   }
 

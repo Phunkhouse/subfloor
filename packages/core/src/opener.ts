@@ -6,11 +6,15 @@
  * dialog and the popover.
  */
 
+import { trackInput } from './input-modality'
+
 let lastPressed: HTMLElement | null = null
 let listening = false
 
 /** Starts tracking presses (once per page). */
 export function trackPresses(): void {
+  // The same overlays move focus by script, so their rings follow the last input (R-98).
+  trackInput()
   if (listening || typeof document === 'undefined') return
   listening = true
   document.addEventListener(

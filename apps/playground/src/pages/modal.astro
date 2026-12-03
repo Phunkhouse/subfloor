@@ -356,6 +356,11 @@ dialog.addEventListener('sf:open-change', (event) => {
   <h2>Behaviour</h2>
   <ul>
     <li>
+      Focus rings show after a key, not after a tap or click, also where iOS
+      Safari would count a focus moved by script as visible: the core keeps the
+      last input as <code>data-sf-input</code> on <code>&lt;html&gt;</code>.
+    </li>
+    <li>
       The page does not scroll while it is open, including touch scrolling in
       iOS Safari, and does not shift sideways when its scrollbar goes. The
       scroll position is the same after closing. Opening never moves the page:
