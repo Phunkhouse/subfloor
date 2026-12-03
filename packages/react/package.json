@@ -1,6 +1,6 @@
 {
   "name": "@subfloor/react",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Thin React wrappers for @subfloor/core. Works in the Next.js App Router.",
   "license": "MIT",
   "homepage": "https://phunkhouse.github.io/subfloor/",
