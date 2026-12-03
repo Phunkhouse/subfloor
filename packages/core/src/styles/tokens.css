@@ -86,6 +86,11 @@
     --sf-segmented-fade: 2rem;
     --sf-radius-segmented: var(--sf-radius-control);
 
+    /* Scroll row. Room for a focus ring of 2px outside a 2px gap, which the row would cut off. */
+    --sf-scroll-row-gap: var(--sf-space-2);
+    --sf-scroll-row-fade: 2rem;
+    --sf-scroll-row-ring: 4px;
+
     /* Button. The edge of a secondary or danger button needs a contrast of 3:1 (R-47). */
     --sf-button-bg: var(--sf-color-surface);
     --sf-button-color: var(--sf-color-text);

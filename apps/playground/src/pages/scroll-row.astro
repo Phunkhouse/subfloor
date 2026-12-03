@@ -1,0 +1,285 @@
+---
+import { Code } from 'astro:components'
+import ScrollRow from '@subfloor/astro/ScrollRow.astro'
+import Docs from '../layouts/Docs.astro'
+import Filler from '../components/Filler.astro'
+import ReactScrollRowDemo from '../components/ReactScrollRowDemo'
+import TokenTable from '../components/TokenTable.astro'
+
+const chips = [
+  'All',
+  'Bread',
+  'Rolls',
+  'Cakes',
+  'Pastries',
+  'Biscuits',
+  'Drinks',
+  'Sandwiches',
+  'Salads',
+  'Desserts',
+]
+const days = [
+  'Mon 7',
+  'Tue 8',
+  'Wed 9',
+  'Thu 10',
+  'Fri 11',
+  'Sat 12',
+  'Sun 13',
+  'Mon 14',
+  'Tue 15',
+  'Wed 16',
+  'Thu 17',
+  'Fri 18',
+]
+const rtl = [
+  'الكل',
+  'خبز',
+  'كعك',
+  'معجنات',
+  'مشروبات',
+  'حلويات',
+  'سلطات',
+  'شطائر',
+]
+
+const astro = `---
+import ScrollRow from '@subfloor/astro/ScrollRow.astro'
+---
+<!-- Chips: the pressed one is the current item. -->
+<ScrollRow role="group" label="Category">
+  {chips.map((chip) => (
+    <button type="button" class="chip" aria-pressed={chip === picked}>{chip}</button>
+  ))}
+</ScrollRow>
+
+<!-- A list of links: the one with aria-current. -->
+<ScrollRow as="ul" label="Days">
+  {days.map((day) => (
+    <li><a href={day.href} aria-current={day.picked ? 'date' : undefined}>{day.label}</a></li>
+  ))}
+</ScrollRow>`
+
+const react = `import { ScrollRow } from '@subfloor/react'
+
+<ScrollRow role="group" label="Category">
+  {chips.map((chip) => (
+    <button key={chip} type="button" className="chip"
+      aria-pressed={chip === picked} onClick={() => setPicked(chip)}>
+      {chip}
+    </button>
+  ))}
+</ScrollRow>`
+
+const markup = `<div class="sf-scroll-row" data-sf-scroll-row role="group" aria-label="Category">
+  <button type="button" class="chip" aria-pressed="false">All</button>
+  …
+  <button type="button" class="chip" aria-pressed="true">Desserts</button>
+</div>
+
+<script type="module">
+  import { initScrollRows } from '@subfloor/core'
+  initScrollRows()
+</script>`
+---
+
+<Docs
+  title="Scroll row"
+  description="Items in one row that scrolls sideways when it does not fit, with a fade on the side that has more. It starts at its current item and follows it, without moving the page."
+>
+  <section class="demo stack rows" aria-label="Demo">
+    <h3>Chips, the last one pressed</h3>
+    <ScrollRow id="chips" role="group" label="Category">
+      {chips.map((chip) => (
+        <button
+          type="button"
+          class="chip"
+          aria-pressed={chip === 'Desserts' ? 'true' : 'false'}
+        >
+          {chip}
+        </button>
+      ))}
+    </ScrollRow>
+
+    <h3>Days as links</h3>
+    <ScrollRow id="days" as="ul" label="Days">
+      {days.map((day) => (
+        <li>
+          <a
+            class="day"
+            href={`#${day.replace(' ', '-').toLowerCase()}`}
+            aria-current={day === 'Wed 16' ? 'date' : undefined}
+          >
+            {day}
+          </a>
+        </li>
+      ))}
+    </ScrollRow>
+    <div class="actions">
+      <button id="days-later" type="button">
+        Make Thu 10 current
+      </button>
+    </div>
+
+    <h3>Nothing to focus: a Tab stop</h3>
+    <ScrollRow id="tiles" label="Photos">
+      {Array.from({ length: 10 }, (_, index) => (
+        <div class="tile">{index + 1}</div>
+      ))}
+    </ScrollRow>
+
+    <h3>Right to left</h3>
+    <ScrollRow id="rtl" dir="rtl" lang="ar" role="group" label="الفئة">
+      {rtl.map((chip, index) => (
+        <button
+          type="button"
+          class="chip"
+          aria-pressed={index === rtl.length - 1 ? 'true' : 'false'}
+        >
+          {chip}
+        </button>
+      ))}
+    </ScrollRow>
+
+    <h3>Fits</h3>
+    <ScrollRow id="fits" label="Sizes">
+      {['S', 'M', 'L'].map((size) => (
+        <div class="tile small">{size}</div>
+      ))}
+    </ScrollRow>
+  </section>
+
+  <h2>React</h2>
+  <ReactScrollRowDemo client:load />
+
+  <h2>Usage</h2>
+  <p>Astro:</p>
+  <Code code={astro} lang="astro" />
+  <p>React:</p>
+  <Code code={react} lang="tsx" />
+
+  <h2>Markup</h2>
+  <Code code={markup} lang="html" />
+
+  <h2>Behaviour</h2>
+  <ul>
+    <li>
+      Its items stay in one row. When they do not fit, the row scrolls sideways;
+      it never widens its parent or the page, and scrolling it to an end does
+      not move the page. Focus rings around the items are not cut off.
+    </li>
+    <li>
+      A side that has more fades out, by CSS alone; there is no fade where the
+      browser lacks scroll-driven animations, or in forced colours.
+    </li>
+    <li>
+      The current item is the first that is, or holds, <code>aria-current</code>
+      , <code>aria-pressed="true"</code>, <code>aria-selected="true"</code> or a
+      checked input. The row starts with it in view, and follows when another
+      item becomes current, however that happens: React state, a router or a
+      script. It never scrolls the page, and a row the user scrolled stays.
+    </li>
+    <li>
+      With <code>label</code> the row is a <code>region</code> of that name, or
+      the <code>role</code> you give, such as <code>group</code> for chips or{' '}
+      <code>list</code>. A labelled row that scrolls with nothing focusable in
+      it becomes a Tab stop, so the arrow keys scroll it; a row with buttons or
+      links never is one itself.
+    </li>
+    <li>
+      Not <code>scrollIntoView</code>: it can scroll the page as well as the
+      row.
+    </li>
+  </ul>
+
+  <h2>Without JavaScript</h2>
+  <p>
+    The row scrolls and fades. It starts at its beginning, except where the
+    browser supports <code>scroll-initial-target</code>, and only some browsers
+    make a row with nothing focusable a Tab stop.
+  </p>
+
+  <h2>Customisation</h2>
+  <p>
+    The gap, the length of the fade and the room for focus rings are tokens. A
+    row that bleeds to the screen's edge on phones is your CSS, a negative
+    margin with the same padding; so is a row that wraps from some width (
+    <code>flex-wrap: wrap; overflow: visible</code>).
+  </p>
+  <TokenTable only={['scroll-row']} />
+
+  <h2>Background</h2>
+  <Filler />
+</Docs>
+
+<script>
+  // Changes the current item from outside, as a router would: the row follows by itself.
+  document.getElementById('days-later')!.addEventListener('click', () => {
+    const links = document.querySelectorAll<HTMLElement>('#days a')
+    for (const link of links)
+      if (link.textContent?.trim() === 'Thu 10')
+        link.setAttribute('aria-current', 'date')
+      else link.removeAttribute('aria-current')
+  })
+  // Chips: one pressed at a time.
+  for (const group of document.querySelectorAll<HTMLElement>('#chips, #rtl'))
+    group.addEventListener('click', (event) => {
+      const chip = (event.target as Element).closest('.chip')
+      if (!chip) return
+      for (const each of group.querySelectorAll('.chip'))
+        each.setAttribute('aria-pressed', String(each === chip))
+    })
+</script>
+
+<style is:global>
+  /* Each row as wide as the demo, as in a page. */
+  .demo.rows {
+    justify-items: stretch;
+  }
+
+  .rows .tile.small {
+    width: 3rem;
+  }
+
+  .rows h3 {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+  }
+
+  .rows .chip,
+  .rows .day,
+  .rows .tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--sf-touch-target);
+    padding: 0 1rem;
+    border: 1px solid var(--sf-color-border);
+    border-radius: 999px;
+    background: var(--sf-color-surface);
+    color: var(--sf-color-text);
+    font: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .rows .chip[aria-pressed='true'],
+  .rows .day[aria-current] {
+    border-color: var(--sf-color-text);
+    background: var(--sf-color-text);
+    color: var(--sf-color-surface);
+  }
+
+  .rows .chip:focus-visible,
+  .rows .day:focus-visible {
+    outline: 2px solid var(--sf-color-focus);
+    outline-offset: 2px;
+  }
+
+  .rows .tile {
+    width: 6rem;
+    height: 4rem;
+    border-radius: 8px;
+    background: var(--sf-color-hover);
+  }
+</style>

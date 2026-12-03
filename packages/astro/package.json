@@ -32,6 +32,7 @@
     "./Switch.astro": "./src/Switch.astro",
     "./Segmented.astro": "./src/Segmented.astro",
     "./SegmentedLinks.astro": "./src/SegmentedLinks.astro",
+    "./ScrollRow.astro": "./src/ScrollRow.astro",
     "./Button.astro": "./src/Button.astro",
     "./ButtonLink.astro": "./src/ButtonLink.astro",
     "./ButtonLook.astro": "./src/ButtonLook.astro",

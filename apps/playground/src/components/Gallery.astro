@@ -13,6 +13,7 @@ import Menu from '@subfloor/astro/Menu.astro'
 import MobileNav from '@subfloor/astro/MobileNav.astro'
 import Modal from '@subfloor/astro/Modal.astro'
 import Segmented from '@subfloor/astro/Segmented.astro'
+import ScrollRow from '@subfloor/astro/ScrollRow.astro'
 import RadioGroup from '@subfloor/astro/RadioGroup.astro'
 import Select from '@subfloor/astro/Select.astro'
 import Switch from '@subfloor/astro/Switch.astro'
@@ -105,6 +106,12 @@ const built = [
     name: 'Segmented',
     text: 'A short row of choices, as radio buttons or links.',
     page: '/segmented/',
+  },
+  {
+    id: 'scroll-row',
+    name: 'Scroll row',
+    text: 'Items in a row that scrolls sideways, fading where there is more.',
+    page: '/scroll-row/',
   },
   {
     id: 'button',
@@ -207,6 +214,18 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
               ]}
             />
           </div>
+        ) : c.id === 'scroll-row' ? (
+          <div class="preview live">
+            <ScrollRow id="gallery-scroll-row" class="gallery-chips">
+              {['All', 'Bread', 'Cakes', 'Pastries', 'Drinks', 'Desserts'].map(
+                (chip, index) => (
+                  <span class="gallery-chip" data-on={index === 0 || undefined}>
+                    {chip}
+                  </span>
+                ),
+              )}
+            </ScrollRow>
+          </div>
         ) : c.id === 'button' ? (
           <div class="preview live">
             <Button id="gallery-button" variant="primary" busyLabel="Working…">
@@ -246,6 +265,7 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
             'radio',
             'switch',
             'segmented',
+            'scroll-row',
             'button',
           ].includes(c.id) ? (
           <a class="try" href={url(c.page)}>
@@ -473,6 +493,24 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
 
   .live :global(:is(.sf-segmented, .sf-button)) {
     justify-self: center;
+  }
+
+  .live :global(.gallery-chips) {
+    width: 100%;
+  }
+
+  .preview .gallery-chip {
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--sf-color-border);
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+
+  .preview .gallery-chip[data-on] {
+    border-color: var(--sf-color-text);
+    background: var(--sf-color-text);
+    color: var(--sf-color-surface);
   }
 
   /* The fields keep 16px (R-33); only the label is smaller here. */

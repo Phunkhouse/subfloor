@@ -1,0 +1,122 @@
+/*
+ * Scroll row: items in one row that scrolls sideways when it does not fit, with a fade on a side
+ * that has more. Markup: see the playground's Scroll row page. Requirements: docs/SPEC.md (R-105
+ * to R-108). The fade is Segmented's (R-40), on the row itself.
+ */
+@layer subfloor {
+  /* How far each end of the row fades (R-106); registered, so a scroll timeline can animate them. */
+  @property --sf-scroll-row-fade-start {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --sf-scroll-row-fade-end {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  .sf-scroll-row {
+    box-sizing: border-box;
+    display: flex;
+    gap: var(--sf-scroll-row-gap);
+    /* Never wider than its place, and adds nothing to a flex or grid parent's least width (R-105). */
+    min-width: 0;
+    max-width: calc(100% + 2 * var(--sf-scroll-row-ring));
+    /* Room for focus rings, which a scrolling box cuts off, taken back from the layout. */
+    margin: calc(-1 * var(--sf-scroll-row-ring));
+    padding: var(--sf-scroll-row-ring);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    /* An item reached by Tab stops clear of the fade. */
+    scroll-padding-inline: var(--sf-scroll-row-fade);
+    scrollbar-width: thin;
+  }
+
+  /* List markup: no bullets or indent. */
+  :is(ul, ol).sf-scroll-row {
+    list-style: none;
+  }
+
+  .sf-scroll-row > * {
+    flex: none;
+  }
+
+  /* A row that is a Tab stop (R-108) shows it. */
+  .sf-scroll-row:focus-visible {
+    outline: 2px solid var(--sf-color-focus);
+    outline-offset: calc(-1 * var(--sf-scroll-row-ring) + 2px);
+  }
+
+  /* A fade on each side that has more (R-106), driven by the row's own scroll position: none at the
+     ends or when everything fits. A touch row then needs no scrollbar; a mouse keeps one. */
+  @supports (animation-timeline: scroll(self inline)) {
+    .sf-scroll-row {
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 var(--sf-scroll-row-fade-start),
+        #000 calc(100% - var(--sf-scroll-row-fade-end)),
+        transparent
+      );
+      animation:
+        sf-scroll-row-fade-start linear both,
+        sf-scroll-row-fade-end linear both;
+    }
+
+    /* Its own rule, more specific than the one above: in one rule, CSS minifiers fold the timeline
+       into `animation`, which browsers do not accept, and the fade is lost. */
+    .sf-scroll-row[data-sf-scroll-row] {
+      animation-timeline: scroll(self inline), scroll(self inline);
+      animation-range:
+        0 var(--sf-scroll-row-fade),
+        calc(100% - var(--sf-scroll-row-fade)) 100%;
+    }
+
+    /* Right to left: by `data-dir`, which the script sets from the row's direction, or by `:dir(rtl)`
+       before it runs (Next.js's build turns `:dir()` into a list of languages, SUB-38). */
+    .sf-scroll-row:dir(rtl):not([data-dir]),
+    .sf-scroll-row[data-dir='rtl'] {
+      mask-image: linear-gradient(
+        to left,
+        transparent,
+        #000 var(--sf-scroll-row-fade-start),
+        #000 calc(100% - var(--sf-scroll-row-fade-end)),
+        transparent
+      );
+    }
+
+    @media (pointer: coarse) {
+      .sf-scroll-row {
+        scrollbar-width: none;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .sf-scroll-row {
+        mask-image: none;
+      }
+    }
+  }
+
+  @keyframes sf-scroll-row-fade-start {
+    from {
+      --sf-scroll-row-fade-start: 0px;
+    }
+
+    to {
+      --sf-scroll-row-fade-start: var(--sf-scroll-row-fade);
+    }
+  }
+
+  @keyframes sf-scroll-row-fade-end {
+    from {
+      --sf-scroll-row-fade-end: var(--sf-scroll-row-fade);
+    }
+
+    to {
+      --sf-scroll-row-fade-end: 0px;
+    }
+  }
+}

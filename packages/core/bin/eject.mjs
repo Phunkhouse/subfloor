@@ -117,6 +117,7 @@ export const COMPONENTS = {
     entry: './segmented',
     core: [
       'src/segmented.ts',
+      'src/scroll-current.ts',
       'src/arrow-focus.ts',
       'src/styles/segmented.css',
     ],
@@ -167,6 +168,16 @@ export const COMPONENTS = {
       'src/ButtonLink.astro',
       'src/ButtonLook.astro',
     ],
+  },
+  'scroll-row': {
+    entry: './scroll-row',
+    core: [
+      'src/scroll-row.ts',
+      'src/scroll-current.ts',
+      'src/styles/scroll-row.css',
+    ],
+    react: ['src/ScrollRow.tsx'],
+    astro: ['src/ScrollRow.astro'],
   },
   // Select and TextArea are markup and CSS only: no core module, so no `entry`.
   select: {
