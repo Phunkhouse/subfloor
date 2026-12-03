@@ -6,19 +6,17 @@ Updated: 2026-12-03 by Claude (agent)
 
 ## Goal
 
-Release `0.10.0` of all three packages: SUB-26 (menu item descriptions, a Snackbar action that can be disabled) and SUB-52 (NumberField). Both are merged and Done.
+None in progress. `0.10.0` is released; the owner picks the next task from the Vikunja queue.
 
 ## State
 
-- `0.9.0` is on npm and `latest`. `main` is at `edd078c` (#85, SUB-52); CI passed on its last PR commit.
-- Branch `chore/release-v0.10.0`: `pnpm changeset version` bumped core, React and Astro to `0.10.0` (minor, nothing breaking) and wrote their changelogs; `release.mjs check` says "0.10.0 can be tried". Release PR open.
-- Santana can move its own ring rules onto `data-sf-input` and its cart bar and price rows onto `ButtonLook` (runbook step 7). That work is Santana's.
+- `0.10.0` is on npm and `latest` for all three packages, from `1a2da6e` (#86): SUB-26 (menu item descriptions, a Snackbar action that can be disabled) and SUB-52 (NumberField). Both tasks are Done.
+- Santana can move its own ring rules onto `data-sf-input`, its cart bar and price rows onto `ButtonLook`, and its `QuantityField` and `PercentField` onto `NumberField` (runbook step 7). That work is Santana's.
 
 ## Next step
 
-1. The owner reviews and merges the release PR with CI green.
-2. The owner's release, by the runbook (steps 3 to 7): Safari check of the Form fields and Segmented pages (the new Number field page too), then `release.yml` on `main` with `0.10.0` and Test run off, approve the staged packages on npm core first, then `tag`.
-3. After it: a STATUS PR that records the release.
+1. The owner chooses the next task.
+2. Runbook step 7: install `0.10.0` in one consuming project and run its checks (pnpm waits a day before using a new version).
 
 ## Blockers and open questions
 
@@ -32,6 +30,4 @@ Release `0.10.0` of all three packages: SUB-26 (menu item descriptions, a Snackb
 
 ## Last verified
 
-`main` at `edd078c`, 2026-12-03: CI on #85's last commit (`6d5d399`) passed (check, five browser jobs, next, playwright). Branch `chore/release-v0.10.0`: `VERSION=0.10.0 TEST_RUN=true node scripts/release/release.mjs check` passed; Prettier on the changelogs and manifests passed. The release run tests everything again.
-
-`0.9.0` on `221be81`: release run 47171774184 passed, `latest` on npm with provenance, tags on `221be81`.
+`0.10.0` on `1a2da6e`, 2026-12-03: release run 47202257681 passed (check, pack, ci, every e2e job, install, stage, tag). npm lists `0.10.0` as `latest` for core, React and Astro, with provenance; React and Astro need core `0.10.0` exactly. The tags `@subfloor/{core,react,astro}@0.10.0` are on `1a2da6e`.
