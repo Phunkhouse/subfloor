@@ -6,24 +6,23 @@ Updated: 2026-12-03 by Claude (agent)
 
 ## Goal
 
-SUB-51 (scope approved by the owner, 2026-12-03; branch `feat/button-look`): `ButtonLook`, a button's look inside a bigger link or row, for Santana's cart bar and price rows; R-99. It goes out in `0.9.0` with SUB-50 (merged, #80, checked on the owner's iPhone), on the owner's word.
+Release `0.9.0` (the owner asked to prepare it, 2026-12-03): SUB-50 and SUB-51, both merged on `main`. Both move to Done once it is on npm ("released" is in their Done when).
 
 ## State
 
-- `0.8.1` is on npm and `latest` for all three packages, from `18862f4` (#78), with provenance and tags (`@subfloor/core@0.8.1`, `@subfloor/react@0.8.1`, `@subfloor/astro@0.8.1`). [Its release run](https://github.com/Phunkhouse/subfloor/actions/runs/47139929063) passed. Installing it from npm in a consuming project has not been checked.
-- Released since `0.7.0`, none breaking:
-  - `0.8.0` (#76): a dialog removed while open gives focus back only when it is lost, and `sf:closed` is sent on removal too (SUB-48, #75); the scroll lock pins the body only with a classic scrollbar, so iOS Safari no longer jumps to the top when a modal opens (SUB-49, #74, decision 0021; checked on the owner's iPhone, iOS version not given).
-  - `0.8.1`: a dialog the user closes that the page removes while it is still closing no longer takes focus back to its opener (SUB-48 follow-up, #77, found by Santana on `0.8.0`).
-- SUB-48 and SUB-49 are Done.
-- SUB-50 is merged (#80, `bbda6a7`), CI green on its last commit, checked on the owner's iPhone ("iPhone OK", 2026-12-03); in Review until released.
-- SUB-51 on this branch, checked locally (see Last verified): `ButtonLook.tsx` and `ButtonLook.astro` (exported), `.sf-button[data-look]` in `button.css` following the hover and pressed state of the link or button around it; a demo on the Button page (Astro rows for every variant and icon only, a React row); `e2e/button-look.spec.ts`; the eject list, SPEC (R-99), consumer rules, a minor changeset.
+- `0.8.1` is on npm and `latest` for all three packages, from `18862f4` (#78), with tags. SUB-48 and SUB-49 are Done.
+- The release PR (`chore/release-v0.9.0`): `pnpm changeset version` bumped all three packages to `0.9.0` and wrote their changelogs; `release.mjs check` says `0.9.0` can be released. None of it is breaking. In it:
+  - minor: focus rings after keys only, also where a script moves focus after a tap, with `data-sf-input` on `<html>` and `trackInput()` (SUB-50, #80; checked on the owner's iPhone);
+  - minor: `ButtonLook`, a button's look inside a bigger link or row (SUB-51, #81).
+- Santana can then move its own ring rules onto `data-sf-input` and its cart bar and price rows onto `ButtonLook`. That work is Santana's.
 - How popovers are placed and opened, with the measurements and limits: decision 0018.
 
 ## Next step
 
-1. The owner reviews the SUB-51 PR, with CI green.
-2. Release `0.9.0` (SUB-50, SUB-51) on the owner's word; both are Done after it.
-3. Runbook step 7: install it in Santana.
+1. The owner merges the release PR, with CI green.
+2. Runbook steps 3 to 6, the owner's: Safari checks, then Actions > Release on `main` with `0.9.0` and Test run off, the npm approvals (core first), and `tag`.
+3. After it: check the run, npm and the tags, move SUB-50 and SUB-51 to Done, and record the release here.
+4. Runbook step 7: install `0.9.0` in Santana and run its checks.
 
 ## Blockers and open questions
 
@@ -37,8 +36,8 @@ SUB-51 (scope approved by the owner, 2026-12-03; branch `feat/button-look`): `Bu
 
 ## Last verified
 
-On branch `feat/button-look`, 2026-12-03, macOS, the working tree as committed for the SUB-51 PR: `pnpm verify` passed (96 unit tests); Playwright on five projects, the button, button-look, focus-ring, no-JS and inline-spaces specs: 265 passed, 9 failed, all in the new test and demo (the next row's name, a hover off screen, rows without a space between them); after fixing those, `button-look` and `inline-spaces` passed (37, 78 skipped); `pnpm test:next` 91 of 91.
+`main` at `3d3355c` (#81, SUB-51), 2026-12-03: CI passed in every job on its last commit (`051117e`); #80 (SUB-50) passed CI on `e455d55` and was checked on the owner's iPhone. On the release branch, `release.mjs check` for `0.9.0` passed; the release PR's own CI is its check.
 
-`main` at `bbda6a7` (#80, SUB-50): CI passed in every job on its last commit; checked on the owner's iPhone.
+`0.8.1` on `18862f4`: its release run passed, `latest` on npm, tags on `18862f4`.
 
 `0.8.0` on `c820761`: its release run passed, `latest` on npm, tags on `c820761`.

@@ -1,5 +1,18 @@
 # @subfloor/astro
 
+## 0.9.0
+
+### Minor Changes
+
+- 3d3355c: New: `ButtonLook`, a Button's look without being one, for where a whole row or bar is the link or button and a button is only drawn inside it (SUB-51). React `ButtonLook`, Astro `ButtonLook.astro`, plain HTML `<span class="sf-button" data-look data-variant="…">` with the words in `.sf-button__label`. It takes every variant, `iconOnly` and an icon; it has no role, focus or tab stop of its own, and its hover and pressed colours follow the link or button around it.
+- bbda6a7: Focus rings show after a key, not after a tap or click (SUB-50). iOS Safari and WebKit count a focus moved by script after a tap as `:focus-visible`, so rings showed for touch users on a dialog's first control when it opened, on the opener when it closed, and on a snackbar's close button after `then: 'stay'`. The core now keeps the last input on `<html>` as `data-sf-input` (`pointer` or `keyboard`; only navigation keys count, not typing in a text field), and the kit's parts show no ring after a press, the browser's own included. Text fields keep theirs. New exports: `trackInput()`, `lastInput()` and the type `InputKind`; dialogs, popovers, menus and the snackbar start the tracking. A project's own rings can follow the same attribute (see `consumer-rules.md`).
+
+### Patch Changes
+
+- Updated dependencies [3d3355c]
+- Updated dependencies [bbda6a7]
+  - @subfloor/core@0.9.0
+
 ## 0.8.1
 
 ### Patch Changes
