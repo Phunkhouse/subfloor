@@ -2,6 +2,7 @@
 import { Code } from 'astro:components'
 import Button from '@subfloor/astro/Button.astro'
 import ButtonLink from '@subfloor/astro/ButtonLink.astro'
+import ButtonLook from '@subfloor/astro/ButtonLook.astro'
 import Docs from '../layouts/Docs.astro'
 import Filler from '../components/Filler.astro'
 import ReactButtonDemo from '../components/ReactButtonDemo'
@@ -20,6 +21,16 @@ import ButtonLink from '@subfloor/astro/ButtonLink.astro'
 </form>
 
 <ButtonLink href="/projects/">Projects</ButtonLink>`
+
+const look = `---
+import ButtonLook from '@subfloor/astro/ButtonLook.astro'
+---
+<a class="cart-bar" href="/cart/">
+  <span>3 items · 412 Kč</span>
+  <!-- React: <ButtonLook variant="primary">; plain HTML: <span class="sf-button"
+       data-look data-variant="primary"><span class="sf-button__label">… -->
+  <ButtonLook variant="primary">Go to the cart <ArrowIcon /></ButtonLook>
+</a>`
 
 const react = `import { Button, ButtonLink } from '@subfloor/react'
 
@@ -113,6 +124,71 @@ const custom = `:root {
       </Button>
     </div>
   </section>
+
+  <h2 id="look">Inside a bigger link</h2>
+  <p>
+    Where the whole row or bar is the link, a button cannot sit inside it.{' '}
+    <code>ButtonLook</code> draws one without being one: no role, no focus, and
+    its hover and pressed colours follow the link around it. Point anywhere on a
+    row.
+  </p>
+  <section class="demo stack" aria-label="Inside a link">
+    <ul class="look-rows">
+      <li>
+        <a id="look-cart" class="look-row" href={url('/button/?cart')}>
+          <span>3 items · 412 Kč</span>
+          <ButtonLook id="look-cart-button" variant="primary">
+            Go to the cart
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M5 12h14M13 6l6 6-6 6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              ></path>
+            </svg>
+          </ButtonLook>
+        </a>
+      </li>
+      {variants.map((variant) => (
+        <li>
+          <a
+            id={`look-row-${variant}`}
+            class="look-row"
+            href={url(`/button/?row=${variant}`)}
+          >
+            <span>Price list, {variant}</span>
+            <ButtonLook
+              id={`look-${variant}`}
+              variant={variant}
+              aria-hidden="true"
+            >
+              Edit
+            </ButtonLook>
+          </a>
+        </li>
+      ))}
+      <li>
+        <a id="look-row-icon" class="look-row" href={url('/button/?row=icon')}>
+          <span>Margins</span>
+          <ButtonLook id="look-icon" iconOnly aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4 20h4L19 9l-4-4L4 16z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              ></path>
+            </svg>
+          </ButtonLook>
+        </a>
+      </li>
+    </ul>
+    <button id="look-after" type="button">
+      After the rows
+    </button>
+  </section>
+  <Code code={look} lang="astro" />
 
   <h2>Busy</h2>
   <form id="demo-form" class="demo stack" action={url('/button/')}>
@@ -229,3 +305,25 @@ const custom = `:root {
       document.getElementById('presses')!.textContent = String(presses)
     })
 </script>
+
+<style is:global>
+  .look-rows {
+    display: grid;
+    gap: var(--sf-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .look-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sf-space-3);
+    padding: var(--sf-space-2) var(--sf-space-3);
+    border: 1px solid var(--sf-color-border);
+    border-radius: var(--sf-radius-control);
+    color: inherit;
+    text-decoration: none;
+  }
+</style>

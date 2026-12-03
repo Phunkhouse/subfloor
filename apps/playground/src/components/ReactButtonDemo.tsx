@@ -1,4 +1,4 @@
-import { Button, ButtonLink } from '@subfloor/react'
+import { Button, ButtonLink, ButtonLook } from '@subfloor/react'
 import { useActionState, useState } from 'react'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -50,6 +50,12 @@ export default function ReactButtonDemo() {
           Keep it busy
         </Button>
       </div>
+      <a id="react-look-row" className="look-row" href="?react-row">
+        <span>React row</span>
+        <ButtonLook id="react-look" variant="danger" aria-hidden="true">
+          Edit the price
+        </ButtonLook>
+      </a>
       <p>
         Saves: <output id="react-saves">{saves}</output>, presses:{' '}
         <output id="react-held-presses">{heldPresses}</output>

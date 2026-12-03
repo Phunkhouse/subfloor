@@ -1,5 +1,6 @@
 /*
- * Button: a native `<button>`, or a link that looks like one (`<a>`, ButtonLink).
+ * Button: a native `<button>`, or a link that looks like one (`<a>`, ButtonLink), or only the look
+ * inside a bigger link or button (`<span data-look>`, ButtonLook, R-99).
  * Markup: see the playground's Button page. Requirements: docs/SPEC.md (R-42 to R-47), decision
  * 0011.
  */
@@ -142,6 +143,22 @@
   }
 
   .sf-button:not(:disabled, [aria-busy='true']):active {
+    background-color: color-mix(in srgb, var(--_bg), var(--_color) 14%);
+  }
+
+  /* Only the look (R-99): the link or button around it is the control. Its hover and pressed
+     colours follow that control, wherever the pointer is on it; its cursor is the control's. */
+  .sf-button[data-look] {
+    cursor: inherit;
+  }
+
+  :is(a[href], button:not(:disabled), [role='link'], [role='button']):hover
+    .sf-button[data-look] {
+    background-color: color-mix(in srgb, var(--_bg), var(--_color) 8%);
+  }
+
+  :is(a[href], button:not(:disabled), [role='link'], [role='button']):active
+    .sf-button[data-look] {
     background-color: color-mix(in srgb, var(--_bg), var(--_color) 14%);
   }
 

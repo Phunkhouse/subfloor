@@ -33,6 +33,7 @@
     "./SegmentedLinks.astro": "./src/SegmentedLinks.astro",
     "./Button.astro": "./src/Button.astro",
     "./ButtonLink.astro": "./src/ButtonLink.astro",
+    "./ButtonLook.astro": "./src/ButtonLook.astro",
     "./package.json": "./package.json"
   },
   "files": [
