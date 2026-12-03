@@ -13,6 +13,7 @@ export const pages: { href: string; label: string; kind?: Kind }[] = [
   { href: '/form-fields/', label: 'Form fields', kind: 'in flow' },
   { href: '/date-field/', label: 'Date field', kind: 'in flow' },
   { href: '/time-field/', label: 'Time field', kind: 'in flow' },
+  { href: '/number-field/', label: 'Number field', kind: 'in flow' },
   {
     href: '/choices/',
     label: 'Checkbox, radio and switch',

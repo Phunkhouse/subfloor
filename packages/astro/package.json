@@ -22,6 +22,7 @@
     "./Snackbar.astro": "./src/Snackbar.astro",
     "./Select.astro": "./src/Select.astro",
     "./TextField.astro": "./src/TextField.astro",
+    "./NumberField.astro": "./src/NumberField.astro",
     "./DateField.astro": "./src/DateField.astro",
     "./TimeField.astro": "./src/TimeField.astro",
     "./TextArea.astro": "./src/TextArea.astro",

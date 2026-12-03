@@ -172,3 +172,23 @@ for (const [id, entered, shown] of [
     await expect(control).toHaveValue(shown)
   })
 }
+
+for (const [id, line, shown] of [
+  ['qty', 'qty 2.5', '2,5'],
+  ['held-qty', 'held-qty 2.5', '1'],
+] as const) {
+  test(`R-102: ${id}: a number typed before React is reported once, and shows what the parent wants`, async ({
+    page,
+  }) => {
+    const hydrate = await holdScripts(page)
+    const control = page.locator(`#${id}`)
+    await control.evaluate((el) => {
+      ;(el as HTMLInputElement).value = '2,5'
+      for (const type of ['input', 'change'])
+        el.dispatchEvent(new Event(type, { bubbles: true }))
+    })
+    await hydrate()
+    await expect(page.locator('#log')).toHaveText(line)
+    await expect(control).toHaveValue(shown)
+  })
+}

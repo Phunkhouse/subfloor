@@ -48,7 +48,7 @@ export function Field({
   control,
   children,
 }: FieldProps & {
-  /** TextField's own. */
+  /** TextField's and NumberField's own. */
   suffix?: ReactNode
   short?: boolean | undefined
   control: ControlProps

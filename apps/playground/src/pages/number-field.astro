@@ -1,0 +1,214 @@
+---
+import { Code } from 'astro:components'
+import NumberField from '@subfloor/astro/NumberField.astro'
+import Docs from '../layouts/Docs.astro'
+import Filler from '../components/Filler.astro'
+import ReactNumberDemo from '../components/ReactNumberDemo'
+import TokenTable from '../components/TokenTable.astro'
+
+const astro = `---
+import NumberField from '@subfloor/astro/NumberField.astro'
+---
+<NumberField id="quantity" name="quantity" label="Množství" suffix="kg"
+  locale="cs" decimals={1} step={0.5} min={0} max={50} buttons
+  decreaseLabel="Ubrat" increaseLabel="Přidat"
+  invalidMessage="Zadejte číslo." rangeMessage="Zadejte {min} až {max}." />
+
+<!-- No buttons, no step: a number to type, such as an amount. -->
+<NumberField id="amount" name="amount" label="Částka" suffix="Kč"
+  locale="cs" max={100000} required />`
+
+const react = `import { NumberField } from '@subfloor/react'
+
+// A number, or null for an empty field. Never the text.
+<NumberField label="Množství" suffix="kg" locale="cs" decimals={1}
+  step={0.5} min={0} max={50} buttons value={qty} onValueChange={setQty}
+  decreaseLabel="Ubrat" increaseLabel="Přidat" />`
+
+const markup = `<div class="sf-field">
+  <label class="sf-field__label" for="quantity">Quantity</label>
+  <div class="sf-field__row">
+    <div class="sf-number" data-sf-number>
+      <button type="button" class="sf-number__button" data-step="down"
+        tabindex="-1" aria-label="Decrease: Quantity">…</button>
+      <input class="sf-field__control" type="text" id="quantity" name="quantity"
+        inputmode="decimal" autocomplete="off" value="1,5"
+        pattern="(?=.*\\d)\\s*[+\\-−]?[\\d\\s]*(?:[.,][\\d\\s]*)?%?\\s*"
+        aria-describedby="quantity-suffix" data-locale="cs" data-decimals="1"
+        data-min="0" data-max="50" data-step="0.5">
+      <button type="button" class="sf-number__button" data-step="up"
+        tabindex="-1" aria-label="Increase: Quantity">…</button>
+    </div>
+    <span class="sf-field__suffix" id="quantity-suffix">kg</span>
+  </div>
+</div>
+
+<script type="module">
+  import { initNumberFields } from '@subfloor/core'
+  initNumberFields()
+</script>`
+
+const server = `import { parseNumber } from '@subfloor/core'
+
+const amount = parseNumber(form.get('amount') ?? '')
+// null: empty. NaN: not a number. Check min and max here too.`
+---
+
+<Docs
+  title="Number field"
+  description="A number with a decimal comma or dot, typed or stepped with − and +. A text input with the right phone keyboard, never type=number: the wheel does not change it."
+>
+  <section class="demo fields" aria-label="Demo">
+    <NumberField
+      id="quantity"
+      label="Quantity"
+      suffix="kg"
+      locale="cs"
+      decimals={1}
+      step={0.5}
+      min={0}
+      max={50}
+      buttons
+    />
+    <NumberField
+      id="margin"
+      label="Margin"
+      hint="From −50 to 100."
+      suffix="%"
+      locale="cs"
+      step={1}
+      min={-50}
+      max={100}
+      value={0}
+      buttons
+    />
+    <NumberField
+      id="count"
+      label="Guests"
+      locale="en"
+      decimals={0}
+      step={1}
+      min={0}
+      max={20}
+      short
+      buttons
+    />
+    <NumberField
+      id="limit"
+      label="Limit"
+      locale="cs"
+      value={5}
+      error="Too low for this plan."
+    />
+    <div class="actions">
+      <button id="number-page-button" type="button">
+        A button on the page
+      </button>
+    </div>
+  </section>
+
+  <h2>In a form</h2>
+  <form class="demo fields" id="number-form" aria-label="In a form">
+    <NumberField
+      id="amount"
+      name="amount"
+      label="Amount"
+      suffix="Kč"
+      locale="cs"
+      max={100000}
+      required
+      rangeMessage="Enter at most {max} Kč."
+    />
+    <div class="actions">
+      <button id="number-submit" class="primary" type="submit">
+        Send
+      </button>
+    </div>
+  </form>
+  <p>
+    Sent: <output id="number-sent">nothing yet</output>
+  </p>
+
+  <h2>React</h2>
+  <ReactNumberDemo client:load />
+
+  <h2>Usage</h2>
+  <p>Astro:</p>
+  <Code code={astro} lang="astro" />
+  <p>React:</p>
+  <Code code={react} lang="tsx" />
+  <p>On the server, the form sends the text as shown:</p>
+  <Code code={server} lang="ts" />
+
+  <h2>Markup</h2>
+  <Code code={markup} lang="html" />
+
+  <h2>Behaviour</h2>
+  <ul>
+    <li>
+      A text input with <code>inputmode="decimal"</code> (<code>numeric</code>{' '}
+      for whole numbers that cannot be negative), never{' '}
+      <code>type="number"</code>: the mouse wheel never changes it, and text it
+      cannot read is still there to fix.
+    </li>
+    <li>
+      It reads <code>,</code> or <code>.</code> as the decimal mark, spaces as
+      thousands separators, <code>-</code> or <code>−</code> as a minus, a
+      leading <code>+</code> and a trailing <code>%</code>. When you leave it,
+      it rounds to <code>decimals</code> (2 by default) and writes the number in
+      its <code>locale</code>, with a real minus sign.
+    </li>
+    <li>
+      Text that is not a number, and a number outside <code>min</code> and{' '}
+      <code>max</code>, stay as typed and make the field invalid: the form does
+      not submit, and the message is <code>invalidMessage</code> or{' '}
+      <code>rangeMessage</code>. A typed number is never pulled into range.
+    </li>
+    <li>
+      With <code>step</code> it is a spinbutton: ↑ ↓ step it, Page Up and Page
+      Down by ten, to the next value on the step grid, never past{' '}
+      <code>min</code> or <code>max</code>; a number already out of range goes
+      to the nearer end, as a native spinbutton does. With <code>buttons</code>,
+      − and + do the same; they are not Tab stops, a press does not move focus
+      (a phone's keyboard stays closed), and at the ends they are{' '}
+      <code>aria-disabled</code>.
+    </li>
+    <li>
+      The iPhone's decimal keyboard has no minus key: a negative number comes
+      from the − button or a hardware keyboard.
+    </li>
+    <li>
+      React's <code>onValueChange</code> gets the number, or <code>null</code>{' '}
+      for an empty field, once per change, also for one typed before React
+      hydrated; text it cannot read is not reported.
+    </li>
+  </ul>
+
+  <h2>Without JavaScript</h2>
+  <p>
+    A text field with the right keyboard. Its <code>pattern</code> stops text
+    that is not a number; rounding, range checks, the arrow keys and the buttons
+    need the script, and the buttons are hidden.
+  </p>
+
+  <h2>Customisation</h2>
+  <p>
+    It is the kit's field: the field tokens set its look, and the buttons are{' '}
+    <code>--sf-touch-target</code> square.
+  </p>
+  <TokenTable only={['field', 'touch-target']} />
+
+  <h2>Background</h2>
+  <Filler />
+</Docs>
+
+<script>
+  const form = document.getElementById('number-form') as HTMLFormElement
+  form.addEventListener('submit', (event) => {
+    event.preventDefault()
+    const sent = [...new FormData(form)]
+      .map(([name, value]) => `${name}=${String(value)}`)
+      .join('&')
+    document.getElementById('number-sent')!.textContent = sent
+  })
+</script>

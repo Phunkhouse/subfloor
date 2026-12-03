@@ -7,6 +7,7 @@ import Sidepanel from '@subfloor/astro/Sidepanel.astro'
 import Button from '@subfloor/astro/Button.astro'
 import Checkbox from '@subfloor/astro/Checkbox.astro'
 import DateField from '@subfloor/astro/DateField.astro'
+import NumberField from '@subfloor/astro/NumberField.astro'
 import TimeField from '@subfloor/astro/TimeField.astro'
 import Menu from '@subfloor/astro/Menu.astro'
 import MobileNav from '@subfloor/astro/MobileNav.astro'
@@ -74,6 +75,12 @@ const built = [
     name: 'Time field',
     text: 'A time, typed or chosen from the kit’s own lists; a sheet on phones.',
     page: '/time-field/',
+  },
+  {
+    id: 'number-field',
+    name: 'Number field',
+    text: 'A number with a decimal comma or dot, typed or stepped with − and +.',
+    page: '/number-field/',
   },
   {
     id: 'checkbox',
@@ -146,6 +153,19 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
         ) : c.id === 'time-field' ? (
           <div class="preview live">
             <TimeField id="gallery-time" label="Start" value="14:30" />
+          </div>
+        ) : c.id === 'number-field' ? (
+          <div class="preview live">
+            <NumberField
+              id="gallery-number"
+              label="Quantity"
+              suffix="kg"
+              locale="cs"
+              value={1.5}
+              step={0.5}
+              min={0}
+              buttons
+            />
           </div>
         ) : c.id === 'checkbox' ? (
           <div class="preview live">
@@ -221,6 +241,7 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
         ) : [
             'date-field',
             'time-field',
+            'number-field',
             'checkbox',
             'radio',
             'switch',

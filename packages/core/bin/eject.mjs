@@ -250,6 +250,17 @@ export const COMPONENTS = {
     ],
     astro: ['src/Field.astro', 'src/TimeField.astro'],
   },
+  'number-field': {
+    entry: './number-field',
+    core: [
+      'src/number-field.ts',
+      'src/numbers.ts',
+      'src/styles/field.css',
+      'src/styles/number.css',
+    ],
+    react: ['src/useEarlyChange.ts', 'src/Field.tsx', 'src/NumberField.tsx'],
+    astro: ['src/Field.astro', 'src/NumberField.astro'],
+  },
   'text-area': {
     core: ['src/styles/field.css'],
     react: [
@@ -270,6 +281,7 @@ const ALIASES = {
   theme: 'theme-menu',
   date: 'date-field',
   time: 'time-field',
+  number: 'number-field',
   'segmented-links': 'segmented',
   'button-link': 'button',
   checkbox: 'choice',
