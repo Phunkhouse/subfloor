@@ -40,3 +40,18 @@ test('removed after the page moved focus: focus stays there', async ({
   await expect(page.locator('#stop')).toBeFocused()
   await expect(page.locator('html')).not.toHaveAttribute('data-sf-scroll-lock')
 })
+
+test('closed by the user, then removed as the page moves on: focus stays there', async ({
+  page,
+}) => {
+  // No closing transition: the close resumes after React removed the dialog and moved focus on,
+  // before React's deferred destroy (the order that took focus back on 0.8.0).
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/removed')
+  await open(page, '#open-route')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#removed')).toHaveCount(0)
+  await expect(page.locator('#stop')).toBeFocused()
+  await page.waitForTimeout(400)
+  await expect(page.locator('#stop')).toBeFocused()
+})

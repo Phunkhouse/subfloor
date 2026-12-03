@@ -325,8 +325,11 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
     // holds focus, or Safari left it on the body: it always goes back. R-97: removed while open
     // (a route closed it), only if focus is lost: nowhere, on the body, or in the dialog. Focus the
     // page has already put elsewhere stays there.
+    // A close the user started can finish after the page removed the dialog: removing it ends
+    // the closing transition early (a route that changed as it closed). That is a removal too.
+    const gone = removed || !dialog.isConnected
     const active = document.activeElement
-    const restoresFocus = removed
+    const restoresFocus = gone
       ? !active || active === document.body || dialog.contains(active)
       : mode === 'modal' || dialog.contains(active)
     // Before `close()`: the browser's own focus restoring there is not the user's choice (R-92).

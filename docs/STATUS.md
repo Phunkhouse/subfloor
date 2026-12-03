@@ -6,23 +6,19 @@ Updated: 2026-12-02 by Claude (agent)
 
 ## Goal
 
-Release `0.8.0` (the owner asked to prepare it, 2026-12-03): SUB-48 and SUB-49, both merged on `main`. Both move to Done once it is on npm ("released" is in their Done when).
+SUB-48 follow-up (found by Santana on `0.8.0`; fix approved by the owner, 2026-12-03; branch `fix/focus-after-close-removal`): a dialog the user closes that the route then removes while it is still closing took focus back to the opener from where the page had put it. A close that finishes after the dialog left the page now follows the removal rule (R-97). Patch release `0.8.1` after it; SUB-48 is Done then.
 
 ## State
 
-- `0.7.0` is on npm and `latest` for all three packages, from `47b6dde` (#73), with tags.
-- The release PR (`chore/release-v0.8.0`): `pnpm changeset version` bumped all three packages to `0.8.0` and wrote their changelogs; `release.mjs check` says `0.8.0` can be released. None of it is breaking. In it:
-  - minor: a dialog removed while open gives focus back only when it is lost, and `sf:closed` is sent on removal too (SUB-48, #75);
-  - patch: the scroll lock pins the body only with a classic scrollbar, so iOS Safari no longer jumps to the top when a modal opens (SUB-49, #74; checked on the owner's iPhone).
-- Santana can then rely on both for its panels that close with the route. That work is Santana's.
+- `0.8.0` is on npm and `latest` for all three packages, from `c820761` (#76), with tags; [its release run](https://github.com/Phunkhouse/subfloor/actions/runs/47125660675) passed. In it: SUB-48 (focus on removal, #75) and SUB-49 (no iOS jump, #74). SUB-49 is Done; SUB-48 is back In Progress for the follow-up.
+- On this branch, checked locally (see Last verified): `finish()` in `dialog.ts` treats a dialog no longer in the page as removed (focus back only if lost); the React demo gains dialogs closed by the user and removed by the "route" (modal, sheet, with `returnFocus`), with tests in `e2e/dialog-removed.spec.ts` (Escape and ×); the Next.js `/removed` page gains the same case; R-97 updated; a patch changeset.
 - How popovers are placed and opened, with the measurements and limits: decision 0018.
 
 ## Next step
 
-1. The owner merges the release PR, with CI green.
-2. Runbook steps 3 to 6, the owner's: Safari checks of the Form fields and Segmented pages, then Actions > Release on `main` with `0.8.0` and Test run off, the npm approvals (core first), and `tag`.
-3. After it: check the run, npm and the tags, move SUB-48 and SUB-49 to Done, and record the release here.
-4. Runbook step 7: install `0.8.0` in one consuming project and run its checks (Santana).
+1. The owner reviews the SUB-48 follow-up PR, with CI green.
+2. Patch release `0.8.1` on the owner's word; SUB-48 is Done after it.
+3. Runbook step 7: Santana installs it and runs its checks (its "S9" e2e found this).
 
 ## Blockers and open questions
 
@@ -36,7 +32,9 @@ Release `0.8.0` (the owner asked to prepare it, 2026-12-03): SUB-48 and SUB-49, 
 
 ## Last verified
 
-`main` at `a7502b8` (#75, SUB-48), 2026-12-03: CI passed in every job on its last commit (`b544045`). On the release branch, `release.mjs check` for `0.8.0` passed; the release PR's own CI is its check.
+On branch `fix/focus-after-close-removal`, 2026-12-03, macOS, the working tree as committed for the PR. `e2e/dialog-removed.spec.ts` on the `0.8.0` core (five projects): the plain-script case (a dialog removed while closing, the page moves focus) failed in all five, focus taken back to the opener; the React "closed, then removed" cases passed there too, as React's deferred destroy ran first in this demo, so they cover the flow but do not prove the fix. On the fix: the spec 80 of 80; `pnpm verify` (96 unit tests), Playwright on five projects (dialog, overlay, swipe, mobile nav, sidepanel, no-JS, inline-spaces specs: 867 passed, 108 skipped) and `pnpm test:next` (91 of 91) passed on the same core change, before the last test-only edits.
+
+`0.8.0` on `c820761`: its release run passed, `latest` on npm, tags on `c820761`.
 
 `0.7.0` on `47b6dde`: its release run passed, `latest` on npm, tags on `47b6dde`.
 
