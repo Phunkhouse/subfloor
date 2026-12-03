@@ -144,17 +144,20 @@ export function Dialog({
     }
     element.addEventListener('sf:closed', onClosed)
     return () => {
-      element.removeEventListener('sf:open-change', onChange)
-      element.removeEventListener('sf:closed', onClosed)
       controller.current = null
       wanted.current = false
       mounted.current = false
       // Strict Mode cleans up and sets up again at once; destroying in between would close what
-      // the user opened before React hydrated. Destroy only if it stays unmounted.
+      // the user opened before React hydrated. Destroy only if it stays unmounted. The listeners
+      // stay until then: removed while open, the core sends `sf:closed`, and `returnFocus` acts
+      // on it (R-97).
       queueMicrotask(() => {
-        if (mounted.current) return
-        created.destroy()
-        reportedEarly.current = false
+        if (!mounted.current) {
+          created.destroy()
+          reportedEarly.current = false
+        }
+        element.removeEventListener('sf:open-change', onChange)
+        element.removeEventListener('sf:closed', onClosed)
       })
     }
   }, [])

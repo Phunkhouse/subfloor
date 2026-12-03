@@ -49,15 +49,17 @@ export interface OpenChangeDetail<R extends string = DialogCloseReason> {
 
 /**
  * The detail of `sf:closed`, sent once the dialog has left the page (no longer modal, the page no
- * longer inert) and before focus goes back to the opener. Cancel the event to put focus elsewhere.
+ * longer inert) and before focus goes back to the opener, also when it is destroyed while open
+ * (reason `api`, R-97). Cancel the event to put focus elsewhere.
  */
 export interface ClosedDetail {
   reason: DialogCloseReason
   /** Where focus would go back to; null if there is none, or it has left the page. */
   opener: HTMLElement | null
   /**
-   * Whether focus goes back now. False only for a sidepanel beside the page (R-92) that focus had
-   * already left: the user has moved on, so nothing should take focus.
+   * Whether focus goes back now. False when focus is somewhere the user or the page chose: a
+   * sidepanel beside the page that focus had already left (R-92), or a dialog removed while open
+   * after the page put focus elsewhere (R-97). Then nothing should take focus.
    */
   restoresFocus: boolean
 }
@@ -306,8 +308,11 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
   const emit = (detail: OpenChangeDetail) =>
     dialog.dispatchEvent(new CustomEvent('sf:open-change', { detail }))
 
-  /** The dialog leaves the page: release the page, then give focus back. `announce`: send `sf:closed`. */
-  const finish = (announce = true) => {
+  /**
+   * The dialog leaves the page: release the page, send `sf:closed`, then give focus back.
+   * `removed`: it is being destroyed while open or closing (R-97).
+   */
+  const finish = (removed = false) => {
     const { returnFocus: focusBack, restoreScroll } = closing
     closing = DEFAULT_CLOSE
     swipe.release()
@@ -317,9 +322,13 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
     release?.({ restore })
     release = null
     // R-92: beside the page, focus goes back only if it was still in the sidepanel. A modal one
-    // holds focus, or Safari left it on the body: it always goes back.
-    const restoresFocus =
-      mode === 'modal' || dialog.contains(document.activeElement)
+    // holds focus, or Safari left it on the body: it always goes back. R-97: removed while open
+    // (a route closed it), only if focus is lost: nowhere, on the body, or in the dialog. Focus the
+    // page has already put elsewhere stays there.
+    const active = document.activeElement
+    const restoresFocus = removed
+      ? !active || active === document.body || dialog.contains(active)
+      : mode === 'modal' || dialog.contains(active)
     // Before `close()`: the browser's own focus restoring there is not the user's choice (R-92).
     besidePage?.abort()
     besidePage = null
@@ -331,8 +340,8 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
     const reason = closedBecause
     closedBecause = 'api'
     // The page can take focus now. A listener that cancels this puts it where the page wants (R-85).
+    // Also sent on removal, so React's `returnFocus` can act there (R-97).
     if (
-      announce &&
       !dialog.dispatchEvent(
         new CustomEvent('sf:closed', {
           cancelable: true,
@@ -410,7 +419,7 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
     },
     destroy() {
       abort.abort()
-      if (state !== 'closed') finish(false)
+      if (state !== 'closed') finish(true)
       delete dialog.dataset.state
       controllers.delete(dialog)
       live.delete(controller)
