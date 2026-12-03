@@ -11,13 +11,13 @@ SUB-52 (scope approved by the owner, 2026-12-03): a number field on a text input
 ## State
 
 - `0.9.0` is on npm and `latest`. SUB-26 is merged (#84) and Done; the next release carries it and SUB-52.
-- Branch `feat/number-field`: built, not yet checked or committed. Core: `numbers.ts` (parse, format, step, unit tests), `number-field.ts` (`createNumberField`, `initNumberFields`), `styles/number.css`. React `NumberField` (numbers in `value` and `onValueChange`, also for one typed before hydration via `useEarlyChange`), Astro `NumberField.astro`, eject `number-field`. Playground page `/number-field/` with a form and a React demo, `e2e/number-field.spec.ts`; Next fixture: two number fields in the early demo and R-102 tests in `e2e/early-open.spec.ts`. Consumer rule, minor changeset.
+- Branch `feat/number-field`, PR #85 (https://github.com/Phunkhouse/subfloor/pull/85): built and checked locally (see Last verified); SUB-52 is in Review. Core: `numbers.ts` (parse, format, step, unit tests), `number-field.ts` (`createNumberField`, `initNumberFields`), `styles/number.css`. React `NumberField` (numbers in `value` and `onValueChange`, also for one typed before hydration via `useEarlyChange`), Astro `NumberField.astro`, eject `number-field`. Playground page `/number-field/` with a form and a React demo, `e2e/number-field.spec.ts`; Next fixture: two number fields in the early demo and R-102 tests in `e2e/early-open.spec.ts`. Consumer rule, minor changeset.
 - Santana can move its own ring rules onto `data-sf-input` and its cart bar and price rows onto `ButtonLook` (runbook step 7). That work is Santana's.
 
 ## Next step
 
-1. With the owner's OK: `pnpm verify`, Playwright number-field, form-fields, no-js and inline-spaces on five projects, `pnpm test:next`.
-2. Commit, push, open the PR; the owner reviews and merges.
+1. The owner reviews PR #85 with CI green, and merges it.
+2. Then SUB-52 moves to Done (its "Done when" does not wait for a release); the next release carries SUB-26 and SUB-52.
 
 ## Blockers and open questions
 
@@ -31,6 +31,6 @@ SUB-52 (scope approved by the owner, 2026-12-03): a number field on a text input
 
 ## Last verified
 
-Not yet on `feat/number-field`. Last: `633de60` (SUB-26, #84), CI passed on merge; before that, on its branch, `pnpm verify`, Playwright and `pnpm test:next` passed.
+Branch `feat/number-field`, 2026-12-03, on `5adab3e`: `pnpm verify` passed (111 unit tests) before two test and page fixes; Playwright number-field, form-fields, no-js and inline-spaces on five projects 253 passed, 6 failed (an expectation of unformatted sent text, a missing space on the page; both fixed), then number-field and inline-spaces 76/76; `pnpm test:next` 95/95.
 
 `0.9.0` on `221be81`: release run 47171774184 passed, `latest` on npm with provenance, tags on `221be81`.
