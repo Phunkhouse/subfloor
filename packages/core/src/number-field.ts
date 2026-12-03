@@ -69,6 +69,7 @@ export function createNumberField(
   if (existing) return existing
   const input = root.querySelector<HTMLInputElement>('input')
   if (!input) return undefined
+  // Shows the buttons (hidden without the script). Never removed: a later field needs it too.
   document.documentElement.dataset.sfNumbers = ''
 
   const data = input.dataset
@@ -187,7 +188,15 @@ export function createNumberField(
   input.addEventListener(
     'keydown',
     (event) => {
-      if (!range || event.altKey || event.ctrlKey || event.metaKey) return
+      // Not while an input method composes text: its arrows choose among candidates.
+      if (
+        !range ||
+        event.isComposing ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      )
+        return
       const by = {
         ArrowUp: 1,
         ArrowDown: -1,

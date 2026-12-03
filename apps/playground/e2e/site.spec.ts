@@ -93,6 +93,7 @@ test('the Components panel lists the components by kind, with the current one ma
     'Form fields',
     'Date field',
     'Time field',
+    'Number field',
     'Checkbox, radio and switch',
     'Segmented',
     'Button',

@@ -5,10 +5,12 @@
  */
 
 /**
- * The field's `pattern`: what `parseNumber` reads, so without the script text that is not a number
- * is invalid too (R-103). For the `v` flag that browsers use for `pattern`.
+ * The field's `pattern`: what `parseNumber` reads, with at least one digit, so without the script
+ * text that is not a number (also a lone `-` or `,`) is invalid too (R-103). For the `v` flag that
+ * browsers use for `pattern`.
  */
-export const NUMBER_PATTERN = '\\s*[+\\-−]?[\\d\\s]*(?:[.,][\\d\\s]*)?%?\\s*'
+export const NUMBER_PATTERN =
+  '(?=.*\\d)\\s*[+\\-−]?[\\d\\s]*(?:[.,][\\d\\s]*)?%?\\s*'
 
 /** What `parseNumber` reads: a sign, digits with spaces, one decimal mark, a trailing `%`. */
 const NUMBER = /^([+\-−]?)(\d*)(?:[.,](\d*))?%?$/
@@ -44,10 +46,12 @@ function formatterFor(locale: string | undefined, decimals: number) {
   const key = `${locale ?? ''}|${decimals}`
   let format = formats.get(key)
   if (!format) {
-    const group = new Intl.NumberFormat(locale)
+    const group = new Intl.NumberFormat(locale, { numberingSystem: 'latn' })
       .formatToParts(1234567)
       .find((part) => part.type === 'group')?.value
     format = new Intl.NumberFormat(locale, {
+      // Latin digits whatever the locale (ar-EG would write ١٢٫٥): `parseNumber` reads only those.
+      numberingSystem: 'latn',
       maximumFractionDigits: decimals,
       ...(group !== undefined && /^\s$/.test(group)
         ? {}
@@ -67,9 +71,18 @@ export function formatNumber(value: number, options: NumberFormat): string {
   return rounded < 0 ? `−${text}` : text
 }
 
-/** Rounds to `decimals`, without a negative zero. */
+/**
+ * Rounds to `decimals`, half away from zero, without a negative zero. By the number as written, so
+ * 1.005 is 1.01, as for an amount (`toFixed` gives 1.00: the binary value is a little below).
+ */
 export function roundTo(value: number, decimals: number): number {
-  const rounded = Number(value.toFixed(Math.min(Math.max(decimals, 0), 100)))
+  const places = Math.min(Math.max(decimals, 0), 100)
+  const size = Math.abs(value)
+  // Shifts the decimal point in the text, not by multiplying, which brings the error back.
+  const shifted = String(size).includes('e')
+    ? Number(size.toFixed(places))
+    : Number(`${Math.round(Number(`${size}e${places}`))}e-${places}`)
+  const rounded = value < 0 ? 0 - shifted : shifted
   return rounded === 0 ? 0 : rounded
 }
 
@@ -101,7 +114,8 @@ export interface NumberRange {
 
 /**
  * `by` steps up (or down, below zero) to the next value on the step grid, which starts at `min` or
- * 0, and never past `min` or `max` (R-104). An empty field (`null`) counts as 0; where 0 is out of
+ * 0, and never past `min` or `max` (R-104). A number already out of range goes to the nearer end,
+ * whichever way the step goes, as a native spinbutton does: ↑ on 150 with `max` 100 gives 100. An empty field (`null`) counts as 0; where 0 is out of
  * range, it goes to the nearest end. `NaN` (text that cannot be read) stays `NaN`.
  */
 export function stepNumber(

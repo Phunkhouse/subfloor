@@ -33,7 +33,7 @@ const markup = `<div class="sf-field">
         tabindex="-1" aria-label="Decrease: Quantity">…</button>
       <input class="sf-field__control" type="text" id="quantity" name="quantity"
         inputmode="decimal" autocomplete="off" value="1,5"
-        pattern="\\s*[+\\-−]?[\\d\\s]*(?:[.,][\\d\\s]*)?%?\\s*"
+        pattern="(?=.*\\d)\\s*[+\\-−]?[\\d\\s]*(?:[.,][\\d\\s]*)?%?\\s*"
         aria-describedby="quantity-suffix" data-locale="cs" data-decimals="1"
         data-min="0" data-max="50" data-step="0.5">
       <button type="button" class="sf-number__button" data-step="up"
@@ -167,9 +167,10 @@ const amount = parseNumber(form.get('amount') ?? '')
     <li>
       With <code>step</code> it is a spinbutton: ↑ ↓ step it, Page Up and Page
       Down by ten, to the next value on the step grid, never past{' '}
-      <code>min</code> or <code>max</code>. With <code>buttons</code>, − and +
-      do the same; they are not Tab stops, a press does not move focus (a
-      phone's keyboard stays closed), and at the ends they are{' '}
+      <code>min</code> or <code>max</code>; a number already out of range goes
+      to the nearer end, as a native spinbutton does. With <code>buttons</code>,
+      − and + do the same; they are not Tab stops, a press does not move focus
+      (a phone's keyboard stays closed), and at the ends they are{' '}
       <code>aria-disabled</code>.
     </li>
     <li>

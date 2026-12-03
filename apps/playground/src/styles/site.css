@@ -126,6 +126,8 @@ main,
 /* The Components panel: the kit's popover, with a column per kind. */
 .components {
   --sf-popover-max-width: calc(100vw - 2rem);
+  /* Room for every component without a scrollbar, which Firefox would make a Tab stop. */
+  --sf-popover-max-height: min(32rem, 70dvh);
 }
 
 .components .groups {

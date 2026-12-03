@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  NUMBER_PATTERN,
   decimalsOf,
   formatNumber,
   inputModeOf,
   parseNumber,
+  roundTo,
   stepNumber,
 } from '../src/numbers'
 
@@ -52,6 +54,25 @@ describe('parseNumber', () => {
 })
 
 describe('formatNumber', () => {
+  it('writes Latin digits in every locale, which parseNumber reads back', () => {
+    for (const locale of ['ar-EG', 'fa', 'hi-IN-u-nu-deva']) {
+      const text = formatNumber(1234.5, { locale, decimals: 2 })
+      expect(text, locale).toMatch(/^[\d\s.,]+$/)
+      expect(parseNumber(text), locale).toBe(1234.5)
+    }
+  })
+
+  it('rounds half away from zero by the number as written', () => {
+    expect(roundTo(1.005, 2)).toBe(1.01)
+    expect(roundTo(-1.005, 2)).toBe(-1.01)
+    expect(roundTo(2.675, 2)).toBe(2.68)
+    expect(roundTo(1.25, 1)).toBe(1.3)
+    expect(roundTo(-0.004, 2)).toBe(0)
+    expect(Object.is(roundTo(-0.004, 2), -0)).toBe(false)
+    expect(roundTo(1e-7, 2)).toBe(0)
+    expect(roundTo(1e21, 2)).toBe(1e21)
+  })
+
   it('uses the locale’s decimal mark and a real minus sign', () => {
     expect(formatNumber(8.5, { locale: 'cs', decimals: 2 })).toBe('8,5')
     expect(formatNumber(-3.25, { locale: 'cs', decimals: 2 })).toBe('−3,25')
@@ -114,6 +135,12 @@ describe('stepNumber', () => {
     expect(stepNumber(80, 1, { step: 1, max: 50 })).toBe(50)
   })
 
+  it('takes a number out of range to the nearer end, whichever way it steps, as natively', () => {
+    expect(stepNumber(150, 1, { step: 1, max: 100 })).toBe(100)
+    expect(stepNumber(150, -1, { step: 1, max: 100 })).toBe(100)
+    expect(stepNumber(-5, -1, { step: 1, min: 0 })).toBe(0)
+  })
+
   it('counts an empty field as 0, or goes to the nearest end where 0 is out of range', () => {
     expect(stepNumber(null, 1, { step: 0.5 })).toBe(0.5)
     expect(stepNumber(null, -1, { step: 1 })).toBe(-1)
@@ -123,5 +150,40 @@ describe('stepNumber', () => {
 
   it('leaves text it cannot read alone', () => {
     expect(stepNumber(NaN, 1, { step: 1 })).toBeNaN()
+  })
+})
+
+describe('NUMBER_PATTERN', () => {
+  // As a browser uses `pattern`: the whole value, with the `v` flag.
+  const pattern = new RegExp(`^(?:${NUMBER_PATTERN})$`, 'v')
+
+  it('accepts what parseNumber reads', () => {
+    for (const text of [
+      '12',
+      ' 1 234,5 ',
+      '-3.25',
+      '−3,25',
+      '+7',
+      '15 %',
+      ',5',
+      '5.',
+    ])
+      expect(pattern.test(text), text).toBe(true)
+  })
+
+  it('refuses text without a digit, and text that is not a number', () => {
+    for (const text of [
+      '-',
+      '−',
+      '.',
+      ',',
+      '%',
+      '+',
+      ' ',
+      '1e5',
+      '8 kg',
+      '1,000.5',
+    ])
+      expect(pattern.test(text), text).toBe(false)
   })
 })

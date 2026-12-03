@@ -31,6 +31,6 @@ SUB-52 (scope approved by the owner, 2026-12-03): a number field on a text input
 
 ## Last verified
 
-Branch `feat/number-field`, 2026-12-03, on `5adab3e`: `pnpm verify` passed (111 unit tests) before two test and page fixes; Playwright number-field, form-fields, no-js and inline-spaces on five projects 253 passed, 6 failed (an expectation of unformatted sent text, a missing space on the page; both fixed), then number-field and inline-spaces 76/76; `pnpm test:next` 95/95.
+Branch `feat/number-field`, 2026-12-03, on the working tree of the review-fix commit (after `276868d`): `pnpm verify` passed (116 unit tests); Playwright site and number-field on five projects 218 passed. Earlier on `5adab3e`: Playwright number-field, form-fields, no-js and inline-spaces on five projects (after two test fixes) and `pnpm test:next` 95/95. CI on `276868d` failed in the site spec (the Components panel outgrew its height and Firefox tabbed to its scroller; the list lacked "Number field"); fixed in this commit.
 
 `0.9.0` on `221be81`: release run 47171774184 passed, `latest` on npm with provenance, tags on `221be81`.

@@ -279,8 +279,10 @@ test.describe('without JavaScript', () => {
     await expect(quantity).toBeVisible()
     await expect(button(page, 'quantity', 'up')).toBeHidden()
     await expect(button(page, 'quantity', 'down')).toBeHidden()
-    await quantity.fill('abc')
-    expect(await valid(quantity)).toBe(false)
+    for (const text of ['abc', '-', ',', '%']) {
+      await quantity.fill(text)
+      expect(await valid(quantity), text).toBe(false)
+    }
     for (const text of ['8,5', '−3.25', '12 345', '+5', '12,5 %']) {
       await quantity.fill(text)
       expect(await valid(quantity), text).toBe(true)
