@@ -92,11 +92,12 @@
     scroll-initial-target: nearest;
   }
 
-  /* Inside the choice: the row scrolls, and would cut a ring around it. */
-  .sf-segmented__item:is(
-    :focus-visible,
-    :has(:focus-visible, [data-sf-focus])
-  ) {
+  /* Inside the choice: the row scrolls, and would cut a ring around it. After a key only (R-98). */
+  :where(:root:not([data-sf-input='pointer']))
+    .sf-segmented__item:is(
+      :focus-visible,
+      :has(:focus-visible, [data-sf-focus])
+    ) {
     outline: 2px solid var(--sf-color-focus);
     outline-offset: -3px;
   }

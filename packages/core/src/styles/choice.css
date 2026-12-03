@@ -199,7 +199,9 @@
     }
   }
 
-  .sf-choice__input:is(:focus-visible, [data-sf-focus]) {
+  /* After a key only (R-98), also the mark of a focus taken before the script ran. */
+  :where(:root:not([data-sf-input='pointer']))
+    .sf-choice__input:is(:focus-visible, [data-sf-focus]) {
     outline: 2px solid var(--sf-color-focus);
     outline-offset: 2px;
   }
@@ -247,7 +249,8 @@
       --_bg: Canvas;
     }
 
-    .sf-choice__input:is(:focus-visible, [data-sf-focus]) {
+    :where(:root:not([data-sf-input='pointer']))
+      .sf-choice__input:is(:focus-visible, [data-sf-focus]) {
       outline-color: CanvasText;
     }
 

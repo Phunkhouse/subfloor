@@ -100,7 +100,9 @@
       font-weight: var(--sf-title-weight);
     }
 
-    .sf-select__control option:not(:disabled):focus-visible {
+    :where(:root:not([data-sf-input='pointer']))
+      .sf-select__control
+      option:not(:disabled):focus-visible {
       background-color: var(--sf-color-hover);
     }
 

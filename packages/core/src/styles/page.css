@@ -8,4 +8,31 @@
   :root {
     scroll-padding-block: var(--sf-fixed-top) var(--sf-fixed-bottom);
   }
+
+  /* After a press (`data-sf-input`, set by the core's script), no focus ring on the kit's parts,
+     the browser's own included: iOS Safari and WebKit count a focus moved by script after a tap
+     as visible (R-98). After a key, every ring shows. Text entry keeps its ring, as browsers do.
+     A project's own rings follow the same attribute (consumer-rules.md). */
+  :root[data-sf-input='pointer']
+    :is([class^='sf-'], [class*=' sf-']):focus-visible:not(
+      textarea,
+      [contenteditable]:not([contenteditable='false']),
+      input:is(
+        :not([type]),
+        [type='text'],
+        [type='search'],
+        [type='email'],
+        [type='url'],
+        [type='tel'],
+        [type='password'],
+        [type='number'],
+        [type='date'],
+        [type='time'],
+        [type='datetime-local'],
+        [type='month'],
+        [type='week']
+      )
+    ) {
+    outline: none;
+  }
 }

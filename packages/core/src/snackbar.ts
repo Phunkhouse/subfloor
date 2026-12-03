@@ -1,3 +1,4 @@
+import { trackInput } from './input-modality'
 import { transitionsDone } from './transitions'
 
 /**
@@ -162,6 +163,8 @@ export function createSnackbar(
   options: SnackbarOptions = {},
 ): SnackbarController {
   listen()
+  // Its close button can take focus by script (`then: 'stay'`): rings follow the last input (R-98).
+  trackInput()
   const tone: SnackbarTone =
     options.tone ?? (element.dataset.tone as SnackbarTone | undefined) ?? 'done'
   element.dataset.tone = tone
