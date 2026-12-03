@@ -1,5 +1,15 @@
 # @subfloor/core
 
+## 0.8.0
+
+### Minor Changes
+
+- a7502b8: A dialog removed while it is open, as when a route change unmounts a React panel, no longer takes focus back from where the page has already put it (SUB-48). It gives focus back only if focus was lost (nowhere, on the body, or still in the removed dialog): to React's `returnFocus` when set, else to the button that opened it. `sf:closed` is now also sent on removal while open, with reason `api` and `restoresFocus`; before, it was not sent then. The same for a sidepanel beside the page (`inlineAt`).
+
+### Patch Changes
+
+- 8b56301: Opening a modal, sidepanel, sheet or mobile nav on a phone no longer makes the page jump to the top and back for a moment in iOS Safari, or grow Safari's toolbar (SUB-49). The scroll lock now pins the body (`position: fixed`) only where the page has a classic scrollbar, to keep its track (desktop Windows and Linux). Elsewhere `overflow: hidden` on the root holds the page, its scroll position stays as it was, and a scroll made by script while it is locked is put back. `lockScroll()` also sets `overflow: hidden` on the root. No API changed.
+
 ## 0.7.0
 
 ### Minor Changes
