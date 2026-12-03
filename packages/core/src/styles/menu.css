@@ -56,10 +56,18 @@
     background: transparent;
   }
 
+  /* Forced colours ignore the opacity: the system's colour for disabled text says it instead. */
+  @media (forced-colors: active) {
+    .sf-menu__item[aria-disabled='true'] {
+      color: GrayText;
+    }
+  }
+
   /* One choice of several: a check mark before the chosen one, and its room before the others, so
      the words line up. A border, not a colour, so it shows in forced colours too. */
   .sf-menu__item[role='menuitemradio']::before {
     content: '';
+    /* Its end margin (0.3125em) is repeated for items with a description, below: keep both. */
     flex: none;
     box-sizing: border-box;
     width: 0.375em;
@@ -97,6 +105,7 @@
     grid-row: 1 / span 2;
     grid-column: lead;
     align-self: center;
+    /* The check mark's own end margin (0.3125em, above) plus the gap that flex gave. */
     margin-inline-end: calc(0.3125em + var(--sf-space-2));
   }
 
@@ -111,6 +120,7 @@
     font-size: var(--sf-menu-description-size);
   }
 
+  /* A danger item's line takes its danger colour, not --sf-menu-description-color. */
   .sf-menu__item[data-danger] > .sf-menu__description {
     color: inherit;
   }

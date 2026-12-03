@@ -208,7 +208,12 @@ const custom = `.compact-menu {
       <code>.sf-menu__description</code>: hidden from the item's name and linked
       by <code>aria-describedby</code>, so screen readers read it after the
       words. Typeahead matches the words, in <code>.sf-menu__label</code>, and
-      they are the value when there is no <code>data-value</code>.
+      they are the value when there is no <code>data-value</code>. The line is
+      quieter by <code>--sf-menu-description-color</code> and{' '}
+      <code>--sf-menu-description-size</code>; in a danger item it keeps the
+      danger colour, so only the size sets it apart. In React, an item's{' '}
+      <code>icon</code> is an element (an <code>&lt;svg&gt;</code> or a{' '}
+      <code>&lt;span&gt;</code>), not bare text, so it stands beside both lines.
     </li>
     <li>
       <code>sf:open-change</code> reports each change with a reason:{' '}

@@ -24,7 +24,10 @@ export type MenuItem =
       onSelect?: () => void
       /** A link instead of an action. */
       href?: string
-      /** A decorative icon before the words. */
+      /**
+       * A decorative icon before the words: an element (an `<svg>` or a `<span>`), not bare text, so
+       * that with a `description` it stands beside both lines.
+       */
       icon?: ReactNode
       /**
        * A quieter line under the words. Screen readers hear it after the item's name; typeahead and

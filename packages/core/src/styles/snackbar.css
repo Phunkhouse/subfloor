@@ -118,6 +118,13 @@
     background: transparent;
   }
 
+  /* Forced colours ignore the opacity: the system's colour for disabled text says it instead. */
+  @media (forced-colors: active) {
+    .sf-snackbar__action[aria-disabled='true'] {
+      color: GrayText;
+    }
+  }
+
   .sf-snackbar__action:focus-visible,
   .sf-snackbar__close:focus-visible {
     outline: 2px solid var(--sf-color-focus);
