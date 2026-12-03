@@ -6,20 +6,23 @@ Updated: 2026-12-02 by Claude (agent)
 
 ## Goal
 
-SUB-48 (scope approved by the owner, 2026-12-03; branch `fix/focus-on-removal`): a dialog removed while open (a route closes Santana's panel) gives focus back only if it was lost, to `returnFocus` or the opener; R-97. Unreleased on `main`: SUB-49 (#74, the iOS jump, patch), which waits for a release on the owner's word.
+Release `0.8.0` (the owner asked to prepare it, 2026-12-03): SUB-48 and SUB-49, both merged on `main`. Both move to Done once it is on npm ("released" is in their Done when).
 
 ## State
 
-- `0.7.0` is on npm and `latest` for all three packages, from `47b6dde` (#73), with tags; [its release run](https://github.com/Phunkhouse/subfloor/actions/runs/46964146405) passed. In it: header actions (SUB-46), a sidepanel beside a list (SUB-47), the mobile nav's top sheet and submenus (SUB-7), the bundling settings (SUB-41). All four are Done.
-- SUB-49 is merged (#74, `8b56301`), CI green on its last commit, checked on the owner's iPhone ("iPhone OK", 2026-12-02, iOS version not given); in Review until released (`0.7.1`).
-- SUB-48 on this branch, checked locally (see Last verified): `destroy()` in `dialog.ts` gives focus back only if focus was lost (nowhere, the body, or the removed dialog) and sends `sf:closed` on removal too (R-85 changed); React's `Dialog` keeps its listeners until its deferred destroy, so `returnFocus` works there; a React demo on the React page and `e2e/dialog-removed.spec.ts` (modal and inline sidepanel); a Next.js page `/removed` with `e2e/removed.spec.ts` (also Strict Mode); SPEC (R-85, R-97), consumer rules, a minor changeset.
+- `0.7.0` is on npm and `latest` for all three packages, from `47b6dde` (#73), with tags.
+- The release PR (`chore/release-v0.8.0`): `pnpm changeset version` bumped all three packages to `0.8.0` and wrote their changelogs; `release.mjs check` says `0.8.0` can be released. None of it is breaking. In it:
+  - minor: a dialog removed while open gives focus back only when it is lost, and `sf:closed` is sent on removal too (SUB-48, #75);
+  - patch: the scroll lock pins the body only with a classic scrollbar, so iOS Safari no longer jumps to the top when a modal opens (SUB-49, #74; checked on the owner's iPhone).
+- Santana can then rely on both for its panels that close with the route. That work is Santana's.
 - How popovers are placed and opened, with the measurements and limits: decision 0018.
 
 ## Next step
 
-1. The owner reviews the SUB-48 PR, with CI green.
-2. A release (SUB-49, SUB-48) on the owner's word; both are Done after it.
-3. Runbook step 7: install the release in one consuming project and run its checks (Santana).
+1. The owner merges the release PR, with CI green.
+2. Runbook steps 3 to 6, the owner's: Safari checks of the Form fields and Segmented pages, then Actions > Release on `main` with `0.8.0` and Test run off, the npm approvals (core first), and `tag`.
+3. After it: check the run, npm and the tags, move SUB-48 and SUB-49 to Done, and record the release here.
+4. Runbook step 7: install `0.8.0` in one consuming project and run its checks (Santana).
 
 ## Blockers and open questions
 
@@ -33,9 +36,7 @@ SUB-48 (scope approved by the owner, 2026-12-03; branch `fix/focus-on-removal`):
 
 ## Last verified
 
-On branch `fix/focus-on-removal`, 2026-12-03, macOS, the working tree as committed for the SUB-48 PR. The new `dialog-removed` tests on the old core (five projects): 20 failed, as they should (focus taken back after the page moved it; `returnFocus` not used; the inline sidepanel left focus on the body), 10 passed. On the fix: `pnpm verify` passed (96 unit tests); Playwright on five projects, the dialog, overlay, swipe, mobile nav, sidepanel, no-JS and inline-spaces specs: 842 passed, 108 skipped, none failed; `pnpm test:next` 89 of 89 (with `/removed`, also in Strict Mode).
-
-`main` at `8b56301` (#74, SUB-49), 2026-12-02: CI passed in every job on its last commit (`16f3079`); locally the new R-01 test failed on the old lock and passed on the fix, `pnpm verify`, 1432 Playwright tests and `pnpm test:next` passed. SUB-48's branch is not verified yet.
+`main` at `a7502b8` (#75, SUB-48), 2026-12-03: CI passed in every job on its last commit (`b544045`). On the release branch, `release.mjs check` for `0.8.0` passed; the release PR's own CI is its check.
 
 `0.7.0` on `47b6dde`: its release run passed, `latest` on npm, tags on `47b6dde`.
 
