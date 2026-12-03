@@ -16,11 +16,15 @@ import { createPopover, type PopoverController } from './popover'
  *   `sf:select` on the menu, with the item and its `data-value`.
  *
  * Items carry `tabindex="-1"`: Tab leaves the menu instead of walking through it.
+ *
+ * An item can have a quieter line under its words (R-100): the words in `.sf-menu__label`, the line
+ * in `.sf-menu__description` (`aria-hidden`, linked by `aria-describedby`). Typeahead and the
+ * default value use the words only.
  */
 
 export interface MenuSelectDetail {
   item: HTMLElement
-  /** The item's `data-value`, or its text. */
+  /** The item's `data-value`, or its words (its `.sf-menu__label` where it has a description). */
   value: string
 }
 
@@ -44,6 +48,12 @@ const TYPEAHEAD_RESET = 500
 
 /** The items a menu moves between and chooses: actions, links and choices of one of several. */
 const ITEM = '[role="menuitem"], [role="menuitemradio"]'
+
+/** An item's words: its `.sf-menu__label` where it has a description (R-100), else its text. */
+function itemLabel(item: HTMLElement): string {
+  const label = item.querySelector('.sf-menu__label') ?? item
+  return (label.textContent ?? '').trim()
+}
 
 /** Adds the menu behaviour (and the popover behaviour) to an element, or returns its controller. */
 export function createMenu(element: HTMLElement): MenuController {
@@ -161,9 +171,7 @@ export function createMenu(element: HTMLElement): MenuController {
       typedTimer = window.setTimeout(() => (typed = ''), TYPEAHEAD_RESET)
       typed += event.key.toLowerCase()
       const list = items()
-      const labels = list.map((item) =>
-        (item.textContent ?? '').trim().toLowerCase(),
-      )
+      const labels = list.map((item) => itemLabel(item).toLowerCase())
       // A repeated letter cycles through the items that start with it.
       const repeat = [...typed].every((c) => c === typed[0])
       const needle = repeat ? typed[0]! : typed
@@ -195,7 +203,7 @@ export function createMenu(element: HTMLElement): MenuController {
         new CustomEvent('sf:select', {
           detail: {
             item,
-            value: item.dataset.value ?? (item.textContent ?? '').trim(),
+            value: item.dataset.value ?? itemLabel(item),
           },
         }),
       )

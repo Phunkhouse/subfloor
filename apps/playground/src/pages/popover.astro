@@ -17,12 +17,19 @@ const items = [
   { label: 'Delete', value: 'delete', danger: true },
 ]
 
+const visibility = [
+  { label: 'Private', description: 'Only you can see it' },
+  { label: 'Team', description: 'Everyone in the project' },
+  { label: 'Public', description: 'Anyone with the link' },
+]
+
 const usage = `---
 import Menu from '@subfloor/astro/Menu.astro'
 import Popover from '@subfloor/astro/Popover.astro'
 ---
 <Menu id="project-actions" label="Actions" items={[
   { label: 'Edit', value: 'edit' },
+  { label: 'Share', value: 'share', description: 'Anyone with the link' },
   { label: 'Archive', value: 'archive', disabled: true },
   { label: 'Settings', href: '/settings/' },
   'separator',
@@ -47,6 +54,7 @@ import { Menu, Popover } from '@subfloor/react'
   menuLabel="Project actions"
   items={[
     { label: 'Edit', onSelect: edit },
+    { label: 'Move', onSelect: move, description: 'To another project' },
     { label: 'Settings', href: '/settings' },
     'separator',
     { label: 'Delete', onSelect: remove, danger: true },
@@ -67,6 +75,12 @@ const markup = `<button type="button" popovertarget="actions" aria-haspopup="men
   style="position-anchor: --sf-anchor-actions">
   <button type="button" class="sf-menu__item" role="menuitem" tabindex="-1"
     data-value="edit">Edit</button>
+  <button type="button" class="sf-menu__item" role="menuitem" tabindex="-1"
+    data-value="share" aria-describedby="actions-share-description">
+    <span class="sf-menu__label">Share</span>
+    <span class="sf-menu__description" id="actions-share-description"
+      aria-hidden="true">Anyone with the link</span>
+  </button>
   <a class="sf-menu__item" role="menuitem" tabindex="-1" href="/settings/">Settings</a>
   <hr class="sf-menu__separator" role="separator">
   <button type="button" class="sf-menu__item" role="menuitem" tabindex="-1"
@@ -107,6 +121,24 @@ const custom = `.compact-menu {
   </section>
   <p>
     Chosen: <output id="menu-log">none</output>
+  </p>
+
+  <h2>With descriptions</h2>
+  <p>
+    A quieter line under an item's words. Its name and typeahead are the words;
+    screen readers hear the line after them.
+  </p>
+  <section class="demo" aria-label="Menu with descriptions">
+    <Menu
+      id="visibility-menu"
+      label="Visibility"
+      menuLabel="Who can see it"
+      items={visibility}
+      caret
+    />
+  </section>
+  <p>
+    Chosen: <output id="visibility-log">none</output>
   </p>
 
   <h2>Inside a box that clips</h2>
@@ -172,6 +204,18 @@ const custom = `.compact-menu {
       Disabled items are skipped. A choice dispatches <code>sf:select</code>.
     </li>
     <li>
+      An item's <code>description</code> is a quieter line under its words, in{' '}
+      <code>.sf-menu__description</code>: hidden from the item's name and linked
+      by <code>aria-describedby</code>, so screen readers read it after the
+      words. Typeahead matches the words, in <code>.sf-menu__label</code>, and
+      they are the value when there is no <code>data-value</code>. The line is
+      quieter by <code>--sf-menu-description-color</code> and{' '}
+      <code>--sf-menu-description-size</code>; in a danger item it keeps the
+      danger colour, so only the size sets it apart. In React, an item's{' '}
+      <code>icon</code> is an element (an <code>&lt;svg&gt;</code> or a{' '}
+      <code>&lt;span&gt;</code>), not bare text, so it stands beside both lines.
+    </li>
+    <li>
       <code>sf:open-change</code> reports each change with a reason:{' '}
       <code>escape</code>, <code>outside</code>, <code>toggle</code>,{' '}
       <code>select</code>, <code>tab</code> or <code>api</code>.
@@ -193,7 +237,9 @@ const custom = `.compact-menu {
 
   <h2>Customisation</h2>
   <Code code={custom} lang="css" />
-  <TokenTable only={['popover', 'danger', 'overlay-gutter']} />
+  <TokenTable
+    only={['popover', 'menu-description', 'danger', 'overlay-gutter']}
+  />
 
   <h2>Background</h2>
   <Filler />
@@ -207,6 +253,12 @@ const custom = `.compact-menu {
     ?.addEventListener('sf:select', (e) => {
       chosen.push(e.detail.value)
       if (log) log.textContent = chosen.join(', ')
+    })
+  document
+    .getElementById('visibility-menu')
+    ?.addEventListener('sf:select', (e) => {
+      const out = document.getElementById('visibility-log')
+      if (out) out.textContent = e.detail.value
     })
 </script>
 

@@ -7,6 +7,7 @@ import {
   snackbarElement,
   type SnackbarAction,
   type SnackbarCloseReason,
+  type SnackbarController,
   type SnackbarOptions,
   type SnackbarTone,
 } from '@subfloor/core'
@@ -38,7 +39,7 @@ export interface SnackbarProps {
  * A snackbar: render at most one; a new `key` replaces it. The core builds the element, places it
  * (inside an open modal dialog when there is one) and owns the timing and closing; this renders
  * the children into its message through a portal, so the core can move it without React noticing.
- * Options are read when it mounts.
+ * Options are read when it mounts, except `action.disabled`, which follows the prop (R-101).
  */
 export function Snackbar({
   tone = 'done',
@@ -51,6 +52,7 @@ export function Snackbar({
   const [message, setMessage] = useState<HTMLElement | null>(null)
   const latestOnClose = useRef(onClose)
   const latestAction = useRef(action)
+  const controller = useRef<SnackbarController | null>(null)
   useLayoutEffect(() => {
     latestOnClose.current = onClose
     latestAction.current = action
@@ -62,6 +64,7 @@ export function Snackbar({
           label: action.label,
           onClick: () => latestAction.current?.onClick(),
           ...(action.then ? { then: action.then } : {}),
+          ...(action.disabled ? { disabled: true } : {}),
         }
       : undefined
     const options: SnackbarOptions = { tone }
@@ -80,7 +83,9 @@ export function Snackbar({
     // dialog): keep its message node so the children can be portalled into it.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMessage(snackbar.message)
+    controller.current = snackbar
     return () => {
+      controller.current = null
       element.removeEventListener('sf:snackbar-close', onSnackbarClose)
       void snackbar.close('api')
       setMessage(null)
@@ -88,6 +93,12 @@ export function Snackbar({
     // Options are read once; render a new `key` to change them.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // `action.disabled` follows the prop on the snackbar already shown (R-101): it keeps focus.
+  const actionDisabled = !!action?.disabled
+  useLayoutEffect(() => {
+    controller.current?.setActionDisabled(actionDisabled)
+  }, [actionDisabled])
 
   return message ? createPortal(children, message) : null
 }

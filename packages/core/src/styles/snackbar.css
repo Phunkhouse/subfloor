@@ -1,6 +1,6 @@
 /*
  * Snackbar: `.sf-snackbar[data-sf-snackbar][data-tone]` with `__message`, `__action` and `__close`.
- * Markup: see the playground's Snackbar page. Requirements: docs/SPEC.md (R-22 to R-27).
+ * Markup: see the playground's Snackbar page. Requirements: docs/SPEC.md (R-22 to R-27, R-101).
  */
 @layer subfloor {
   /* Bottom centre, clear of a fixed bottom bar (`--sf-fixed-bottom`) and the home indicator
@@ -106,6 +106,23 @@
   .sf-snackbar__action:hover,
   .sf-snackbar__close:hover {
     background: rgb(127 127 127 / 20%);
+  }
+
+  /* Disabled while its work runs (R-101): `aria-disabled`, so it keeps focus. */
+  .sf-snackbar__action[aria-disabled='true'] {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  .sf-snackbar__action[aria-disabled='true']:hover {
+    background: transparent;
+  }
+
+  /* Forced colours ignore the opacity: the system's colour for disabled text says it instead. */
+  @media (forced-colors: active) {
+    .sf-snackbar__action[aria-disabled='true'] {
+      color: GrayText;
+    }
   }
 
   .sf-snackbar__action:focus-visible,

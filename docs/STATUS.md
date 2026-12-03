@@ -6,21 +6,18 @@ Updated: 2026-12-03 by Claude (agent)
 
 ## Goal
 
-`0.9.0` is released. Nothing is in progress here; the owner picks the next task from the Vikunja queue.
+SUB-26 (scope approved by the owner, 2026-12-03): a menu item's description (R-100) and a Snackbar action that can be disabled and keeps focus (R-101).
 
 ## State
 
-- `0.9.0` is on npm and `latest` for all three packages, from `221be81` (#82), with provenance and tags. In it:
-  - minor: focus rings after keys only, also where a script moves focus after a tap, with `data-sf-input` on `<html>` and `trackInput()` (SUB-50, #80);
-  - minor: `ButtonLook`, a button's look inside a bigger link or row (SUB-51, #81).
-- SUB-50 and SUB-51 are Done, with the evidence in their status comments.
-- Santana can now move its own ring rules onto `data-sf-input` and its cart bar and price rows onto `ButtonLook`. That work is Santana's.
-- How popovers are placed and opened, with the measurements and limits: decision 0018.
+- `0.9.0` is on npm and `latest` for all three packages, from `221be81` (#82). SUB-50 and SUB-51 are Done.
+- Branch `feat/menu-description-snackbar-disabled`: built and checked locally (see Last verified), PR open. Core: `.sf-menu__label` and `.sf-menu__description` (typeahead and the default value use the words), two tokens; `action.disabled` and `setActionDisabled()` on the Snackbar. React and Astro `description` on menu items; React `action.disabled` follows the prop. Demos on the Popover and Menu and Snackbar pages, consumer rules, a minor changeset, tests `e2e/menu-description.spec.ts` and `e2e/snackbar-disabled.spec.ts`.
+- Santana can move its own ring rules onto `data-sf-input` and its cart bar and price rows onto `ButtonLook` (runbook step 7). That work is Santana's.
 
 ## Next step
 
-1. Runbook step 7: install `0.9.0` in Santana and run its checks (Santana's work).
-2. The owner picks the next Subfloor task.
+1. The owner reviews the PR with CI green, and merges it.
+2. Then SUB-26 moves to Done (its "Done when" does not wait for a release); the next release carries it.
 
 ## Blockers and open questions
 
@@ -34,6 +31,6 @@ Updated: 2026-12-03 by Claude (agent)
 
 ## Last verified
 
-`0.9.0` on `221be81`, 2026-12-03: release run 47171774184 passed, `latest` on npm for core, react and astro with provenance, tags on `221be81`. Before it, `main` at `3d3355c` passed CI in every job, and #80 (SUB-50) was checked on the owner's iPhone.
+Branch `feat/menu-description-snackbar-disabled`, 2026-12-03, on the working tree that was committed: `pnpm verify` passed (96 unit tests); Playwright popover, menu-description, snackbar, snackbar-disabled, focus-rings, focus-scroll, no-js and inline-spaces on five projects 523 passed, 4 failed (the new snackbar-disabled test in WebKit: the test's own mouse click moved focus; test fixed), then snackbar-disabled 10/10; `pnpm test:next` 91/91.
 
-`0.8.1` on `18862f4`: its release run passed, `latest` on npm, tags on `18862f4`.
+`0.9.0` on `221be81`: release run 47171774184 passed, `latest` on npm with provenance, tags on `221be81`.

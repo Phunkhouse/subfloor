@@ -22,7 +22,11 @@ export default function ReactPopoverDemo() {
           triggerProps={{ className: 'primary' }}
           items={[
             { label: 'Rename', onSelect: choose('Rename') },
-            { label: 'Move', onSelect: choose('Move') },
+            {
+              label: 'Move',
+              onSelect: choose('Move'),
+              description: 'To another project',
+            },
             { label: 'Locked', onSelect: choose('Locked'), disabled: true },
             'separator',
             { label: 'Remove', onSelect: choose('Remove'), danger: true },

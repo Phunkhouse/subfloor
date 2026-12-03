@@ -19,6 +19,8 @@ import { transitionsDone } from './transitions'
  * - closing: the × button, Escape while focus is in it (not the dialog around it), focus back to
  *   where it came from, and one `sf:snackbar-close` with the reason (R-26); an action with
  *   `then: 'close'` closes it too, and with `then: 'stay'` it goes and leaves focus on the ×;
+ * - an action that can be disabled while its work runs: `aria-disabled`, because `disabled` would
+ *   drop the focus it has to the page; its presses are ignored here meanwhile (R-101);
  * - one at a time: a new snackbar replaces the current one (R-27).
  */
 
@@ -46,6 +48,11 @@ export interface SnackbarAction {
    * action stays and the snackbar too.
    */
   then?: 'stay' | 'close'
+  /**
+   * Shown but not pressable, such as while its work runs (R-101). It keeps focus (`aria-disabled`,
+   * not `disabled`); a press runs neither `onClick` nor `then`. Change it with `setActionDisabled`.
+   */
+  disabled?: boolean
 }
 
 export interface SnackbarOptions {
@@ -68,6 +75,8 @@ export interface SnackbarController {
   readonly message: HTMLElement
   /** Closes it, if still open. */
   close(reason?: SnackbarCloseReason): Promise<void>
+  /** Disables or enables its action, keeping focus where it is (R-101). */
+  setActionDisabled(disabled: boolean): void
 }
 
 export const SNACKBAR_TIMEOUT = 6000
@@ -143,6 +152,7 @@ export function snackbarElement(options: SnackbarOptions = {}): HTMLElement {
     action.type = 'button'
     action.className = 'sf-snackbar__action'
     action.textContent = options.action.label
+    if (options.action.disabled) action.setAttribute('aria-disabled', 'true')
     element.append(action)
   }
   const close = document.createElement('button')
@@ -297,6 +307,7 @@ export function createSnackbar(
     actionButton.addEventListener(
       'click',
       () => {
+        if (actionButton.getAttribute('aria-disabled') === 'true') return
         options.action?.onClick()
         const then = options.action?.then
         if (then === 'close') void controller.close('action')
@@ -312,9 +323,16 @@ export function createSnackbar(
       on,
     )
 
+  const setActionDisabled = (disabled: boolean) => {
+    if (disabled) actionButton?.setAttribute('aria-disabled', 'true')
+    else actionButton?.removeAttribute('aria-disabled')
+  }
+  if (options.action?.disabled) setActionDisabled(true)
+
   const controller: SnackbarController = {
     element,
     message,
+    setActionDisabled,
     async close(reason = 'api') {
       if (closed) return
       closed = true

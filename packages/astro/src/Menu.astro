@@ -17,6 +17,11 @@ export type MenuItem =
       href?: string
       /** Reported in `sf:select`; the label by default. */
       value?: string
+      /**
+       * A quieter line under the words. Screen readers hear it after the item's name; typeahead and
+       * the name use the words only (R-100).
+       */
+      description?: string
       disabled?: boolean
       /** Destructive: drawn in the danger colour. */
       danger?: boolean
@@ -78,20 +83,34 @@ const anchor = `--sf-anchor-${id}`
   data-placement={placement}
   style={`position-anchor: ${anchor}`}
 >
-  {items.map((item) =>
-    item === 'separator' ? (
-      <hr class="sf-menu__separator" role="separator" />
-    ) : item.href ? (
+  {items.map((item, index) => {
+    if (item === 'separator')
+      return <hr class="sf-menu__separator" role="separator" />
+    const describedBy = item.description
+      ? `${id}-item-${index}-description`
+      : undefined
+    const content = describedBy ? (
+      <Fragment>
+        <span class="sf-menu__label">{item.label}</span>
+        <span class="sf-menu__description" id={describedBy} aria-hidden="true">
+          {item.description}
+        </span>
+      </Fragment>
+    ) : (
+      item.label
+    )
+    return item.href ? (
       <a
         class="sf-menu__item"
         role="menuitem"
         tabindex="-1"
         href={item.href}
         aria-disabled={item.disabled ? 'true' : undefined}
+        aria-describedby={describedBy}
         data-danger={item.danger ? '' : undefined}
         data-value={item.value}
       >
-        {item.label}
+        {content}
       </a>
     ) : (
       <button
@@ -100,13 +119,14 @@ const anchor = `--sf-anchor-${id}`
         role="menuitem"
         tabindex="-1"
         aria-disabled={item.disabled ? 'true' : undefined}
+        aria-describedby={describedBy}
         data-danger={item.danger ? '' : undefined}
         data-value={item.value}
       >
-        {item.label}
+        {content}
       </button>
-    ),
-  )}
+    )
+  })}
 </div>
 
 <script>

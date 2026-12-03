@@ -33,6 +33,19 @@ const archived = showSnackbar('Project archived', {
     then: 'stay',
   },
 })
+// Disabled while its work runs: it keeps focus, and presses do nothing meanwhile.
+const sync = showSnackbar('Could not sync.', {
+  tone: 'problem',
+  action: {
+    label: 'Retry',
+    onClick: async () => {
+      sync.setActionDisabled(true)
+      sync.message.textContent = 'Trying again…'
+      sync.message.textContent = (await retry()) ? 'Synced.' : 'Still offline.'
+      sync.setActionDisabled(false)
+    },
+  },
+})
 snackbar.element.addEventListener('sf:snackbar-close', (event) => {
   console.log(event.detail.reason) // timeout | button | escape | replaced | api
 })`
@@ -49,7 +62,8 @@ import { Snackbar } from '@subfloor/react'
 {saved && (
   <Snackbar
     key={saved.id}
-    action={{ label: 'Undo', onClick: undo }}
+    // disabled follows the prop while it is shown: it keeps focus (R-101).
+    action={{ label: 'Undo', onClick: undo, disabled: undoing }}
     onClose={() => setSaved(null)}
   >
     {saved.text}
@@ -98,6 +112,12 @@ const custom = `:root {
     <button id="snackbar-undo-closes" type="button">
       Undo, then closes
     </button>
+    <button id="snackbar-retry" type="button">
+      Retry, disabled while trying
+    </button>
+    <button id="snackbar-retry-finish" type="button">
+      Finish trying
+    </button>
     <button
       id="open-snackbar-modal"
       type="button"
@@ -112,7 +132,8 @@ const custom = `:root {
   </section>
   <p>
     Closed: <output id="snackbar-log">none</output>. Undo pressed:
-    <output id="undo-log">0</output>.
+    <output id="undo-log">0</output>. Retry pressed:
+    <output id="retry-log">0</output>.
   </p>
 
   <Modal id="snackbar-modal" title="A modal">
@@ -168,6 +189,13 @@ const custom = `:root {
     <li>
       The × closes it; Escape closes it while focus is in it, not the dialog
       around it. Focus goes back to where it came from.
+    </li>
+    <li>
+      An action can be disabled while its work runs (<code>disabled</code>,{' '}
+      <code>setActionDisabled()</code>, or a change of{' '}
+      <code>action.disabled</code> in React). It gets <code>aria-disabled</code>
+      , not <code>disabled</code>, so it keeps focus; presses do nothing until
+      it is enabled again. The timeout runs as before.
     </li>
     <li>
       One at a time: a new snackbar replaces the current one.{' '}
@@ -242,6 +270,30 @@ const custom = `:root {
     show('Saved. Close this when you are ready.', { timeout: Infinity }),
   )
   on('snackbar-in-modal', () => show('Item removed', { action: undo }))
+  // The work ends when "Finish trying" is pressed, so the tests choose the moment.
+  let retries = 0
+  let trying: ReturnType<typeof show> | null = null
+  on('snackbar-retry', () => {
+    const shown = show('Could not sync.', {
+      tone: 'problem',
+      action: {
+        label: 'Retry',
+        onClick: () => {
+          retries += 1
+          document.getElementById('retry-log')!.textContent = String(retries)
+          shown.setActionDisabled(true)
+          shown.message.textContent = 'Trying again…'
+          trying = shown
+        },
+      },
+    })
+  })
+  on('snackbar-retry-finish', () => {
+    if (!trying) return
+    trying.message.textContent = 'Still offline.'
+    trying.setActionDisabled(false)
+    trying = null
+  })
 </script>
 
 <style is:global>
