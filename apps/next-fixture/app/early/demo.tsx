@@ -6,6 +6,7 @@ import {
   Menu,
   MobileNav,
   Modal,
+  NumberField,
   Popover,
   RadioGroup,
   Segmented,
@@ -32,6 +33,7 @@ export function EarlyDemo({ startOpen }: { startOpen: boolean }) {
   const [unit, setUnit] = useState('kg')
   const [day, setDay] = useState('')
   const [time, setTime] = useState('')
+  const [qty, setQty] = useState<number | null>(null)
   const add = (line: string) => setLog((all) => [...all, line])
 
   return (
@@ -157,6 +159,26 @@ export function EarlyDemo({ startOpen }: { startOpen: boolean }) {
         label="Held by its parent"
         value=""
         onValueChange={(next) => add(`kept ${next}`)}
+      />
+      <NumberField
+        id="qty"
+        label="Quantity"
+        locale="cs"
+        step={0.5}
+        min={0}
+        buttons
+        value={qty}
+        onValueChange={(next) => {
+          add(`qty ${next}`)
+          setQty(next)
+        }}
+      />
+      <NumberField
+        id="held-qty"
+        label="Quantity held by its parent"
+        locale="cs"
+        value={1}
+        onValueChange={(next) => add(`held-qty ${next}`)}
       />
       <DateField
         id="day"

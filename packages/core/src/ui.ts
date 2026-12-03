@@ -57,6 +57,20 @@ export {
   type TimeFieldLabels,
 } from './time-field'
 export { initClearButtons } from './clear-button'
+export {
+  createNumberField,
+  initNumberFields,
+  destroyNumberFields,
+  type NumberFieldController,
+} from './number-field'
+export {
+  parseNumber,
+  formatNumber,
+  decimalsOf,
+  inputModeOf,
+  NUMBER_PATTERN,
+  type NumberFormat,
+} from './numbers'
 export { initChoices, setIndeterminate } from './choice'
 export { initButtons, setButtonBusy, BUSY_ON_SUBMIT_TIMEOUT } from './button'
 export {

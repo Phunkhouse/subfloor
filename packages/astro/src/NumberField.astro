@@ -1,0 +1,172 @@
+---
+/**
+ * A number, typed or stepped (decision 0022): a text input with a decimal keyboard in the kit's
+ * field. The core's `initNumberFields`, loaded below, rounds and writes it in its locale when it is
+ * left, checks it and steps it. Native attributes go to the `<input>`. Without the script it is a
+ * text field whose `pattern` stops text that is not a number; the buttons are hidden.
+ */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/number.css'
+import {
+  decimalsOf,
+  formatNumber,
+  inputModeOf,
+  NUMBER_PATTERN,
+} from '@subfloor/core'
+import type { ComponentProps, HTMLAttributes } from 'astro/types'
+import Field from './Field.astro'
+
+type FieldProps = ComponentProps<typeof Field>
+
+export type Props = FieldProps &
+  Omit<
+    HTMLAttributes<'input'>,
+    | keyof FieldProps
+    | 'type'
+    | 'value'
+    | 'min'
+    | 'max'
+    | 'step'
+    | 'inputmode'
+    | 'pattern'
+  > & {
+    /** The number at first; `null` or nothing for an empty field. */
+    value?: number | null | undefined
+    /** The language the number is written in, such as `cs` (a decimal comma). */
+    locale?: string | undefined
+    /** At most this many decimals when the field is left. 2 by default, or as many as `step` has. */
+    decimals?: number | undefined
+    min?: number | undefined
+    max?: number | undefined
+    /** Turns on ↑ ↓ and Page Up and Page Down, and the buttons. */
+    step?: number | undefined
+    /** − and + beside the text (with `step`). */
+    buttons?: boolean | undefined
+    /** The − button's name before the label. Default "Decrease". */
+    decreaseLabel?: string | undefined
+    /** The + button's name before the label. Default "Increase". */
+    increaseLabel?: string | undefined
+    /** For text that is not a number. Default "Enter a number." */
+    invalidMessage?: string | undefined
+    /** For a number out of range, with `{min}` and `{max}`. */
+    rangeMessage?: string | undefined
+  }
+
+const {
+  id,
+  label,
+  hideLabel,
+  hint,
+  error,
+  fieldClass,
+  suffix,
+  short,
+  value = null,
+  locale,
+  decimals,
+  min,
+  max,
+  step,
+  buttons = false,
+  decreaseLabel = 'Decrease',
+  increaseLabel = 'Increase',
+  invalidMessage,
+  rangeMessage,
+  class: className,
+  'aria-describedby': describedBy,
+  'aria-invalid': invalid,
+  ...rest
+} = Astro.props
+const places = decimalsOf(decimals, step)
+// In the order they are shown.
+const described = [
+  hint && `${id}-hint`,
+  suffix && `${id}-suffix`,
+  error && `${id}-error`,
+  describedBy,
+]
+  .filter(Boolean)
+  .join(' ')
+const withButtons = buttons && step !== undefined
+---
+
+<Field
+  id={id}
+  label={label}
+  hideLabel={hideLabel}
+  hint={hint}
+  error={error}
+  fieldClass={fieldClass}
+  suffix={suffix}
+  short={short}
+>
+  <div class="sf-number" data-sf-number="">
+    {withButtons && (
+      <button
+        type="button"
+        class="sf-number__button"
+        data-step="down"
+        tabindex="-1"
+        aria-label={`${decreaseLabel}: ${label}`}
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M5 12h14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+    )}
+    <input
+      autocomplete="off"
+      {...rest}
+      type="text"
+      id={id}
+      class:list={['sf-field__control', className]}
+      inputmode={inputModeOf(places, min)}
+      pattern={NUMBER_PATTERN}
+      value={
+        value === null ? '' : formatNumber(value, { locale, decimals: places })
+      }
+      aria-describedby={described || undefined}
+      aria-invalid={error ? 'true' : invalid}
+      data-locale={locale}
+      data-decimals={decimals}
+      data-min={min}
+      data-max={max}
+      data-step={step}
+      data-invalid-message={invalidMessage}
+      data-range-message={rangeMessage}
+    />
+    {withButtons && (
+      <button
+        type="button"
+        class="sf-number__button"
+        data-step="up"
+        tabindex="-1"
+        aria-label={`${increaseLabel}: ${label}`}
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M5 12h14M12 5v14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+    )}
+  </div>
+</Field>
+
+<script>
+  import { destroyNumberFields, initNumberFields } from '@subfloor/core'
+
+  initNumberFields()
+  document.addEventListener('astro:before-swap', () => destroyNumberFields())
+  document.addEventListener('astro:page-load', () => initNumberFields())
+</script>

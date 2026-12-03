@@ -166,7 +166,7 @@
     min-width: 0;
   }
 
-  .sf-field__row > :is(.sf-field__control, .sf-field__search) {
+  .sf-field__row > :is(.sf-field__control, .sf-field__search, .sf-number) {
     flex: 1 1 8rem;
     width: auto;
   }
@@ -177,13 +177,14 @@
     overflow-wrap: anywhere;
   }
 
-  .sf-field[data-short] > :is(.sf-field__control, .sf-field__search) {
+  .sf-field[data-short]
+    > :is(.sf-field__control, .sf-field__search, .sf-number) {
     width: min(100%, var(--sf-field-short-width));
   }
 
   .sf-field[data-short]
     > .sf-field__row
-    > :is(.sf-field__control, .sf-field__search) {
+    > :is(.sf-field__control, .sf-field__search, .sf-number) {
     flex: 0 1 var(--sf-field-short-width);
   }
 

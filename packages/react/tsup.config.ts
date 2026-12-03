@@ -14,6 +14,7 @@ export default defineConfig({
     'src/Snackbar.tsx',
     'src/Select.tsx',
     'src/TextField.tsx',
+    'src/NumberField.tsx',
     'src/DateField.tsx',
     'src/TimeField.tsx',
     'src/TextArea.tsx',

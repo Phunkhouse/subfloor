@@ -25,6 +25,7 @@ const components = [
   'choice.css',
   'date.css',
   'time.css',
+  'number.css',
   'theme-menu.css',
 ]
 
