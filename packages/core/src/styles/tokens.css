@@ -55,6 +55,8 @@
     --sf-popover-offset: var(--sf-space-1);
     --sf-radius-popover: var(--sf-radius-control);
     --sf-shadow-popover: 0 8px 24px rgb(0 0 0 / 16%);
+    --sf-menu-description-color: var(--sf-color-muted);
+    --sf-menu-description-size: 0.875em;
     --sf-color-danger: #b91c1c;
     --sf-color-success: #15803d;
     --sf-snackbar-max-width: min(28rem, 100vw - 2 * var(--sf-overlay-gutter));

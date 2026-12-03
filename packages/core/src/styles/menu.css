@@ -1,7 +1,7 @@
 /*
  * Menu: a popover (`.sf-popover.sf-menu`, `role="menu"`) of `role="menuitem"` buttons or links, or
  * `role="menuitemradio"` buttons with `aria-checked`.
- * Markup: see the playground's Popover and Menu page. Requirements: docs/SPEC.md (R-19).
+ * Markup: see the playground's Popover and Menu page. Requirements: docs/SPEC.md (R-19, R-100).
  */
 @layer subfloor {
   .sf-menu {
@@ -73,6 +73,46 @@
 
   .sf-menu__item[role='menuitemradio'][aria-checked='true']::before {
     visibility: visible;
+  }
+
+  /* A quieter line under the words (R-100): the words and the line share one column, and anything
+     before them (an icon, the check mark) stands beside both. Its room comes from a margin, not
+     the gap, so an item without an icon has no empty column before its words. */
+  .sf-menu__item:has(> .sf-menu__description) {
+    display: grid;
+    grid-template-columns: [lead] auto [text] minmax(0, 1fr);
+    align-content: center;
+    column-gap: 0;
+    row-gap: 0;
+  }
+
+  .sf-menu__item:has(> .sf-menu__description)
+    > :not(.sf-menu__label, .sf-menu__description) {
+    grid-row: 1 / span 2;
+    grid-column: lead;
+    margin-inline-end: var(--sf-space-2);
+  }
+
+  .sf-menu__item[role='menuitemradio']:has(> .sf-menu__description)::before {
+    grid-row: 1 / span 2;
+    grid-column: lead;
+    align-self: center;
+    margin-inline-end: calc(0.3125em + var(--sf-space-2));
+  }
+
+  .sf-menu__label,
+  .sf-menu__description {
+    grid-column: text;
+    min-width: 0;
+  }
+
+  .sf-menu__description {
+    color: var(--sf-menu-description-color);
+    font-size: var(--sf-menu-description-size);
+  }
+
+  .sf-menu__item[data-danger] > .sf-menu__description {
+    color: inherit;
   }
 
   .sf-menu__separator {

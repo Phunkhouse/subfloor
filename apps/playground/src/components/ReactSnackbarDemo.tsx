@@ -11,6 +11,9 @@ export default function ReactSnackbarDemo() {
   const [cart, setCart] = useState<'removed' | 'back' | null>(null)
   const [stays, setStays] = useState(false)
   const [renders, setRenders] = useState(0)
+  // R-101: Undo is disabled until the save is done ("Saved" says so here).
+  const [saving, setSaving] = useState<'saving' | 'saved' | null>(null)
+  const [savingLog, setSavingLog] = useState<string[]>([])
   const show = (text: string) =>
     setSnackbar((t) => ({ id: (t?.id ?? 0) + 1, text }))
 
@@ -33,6 +36,15 @@ export default function ReactSnackbarDemo() {
         <button id="react-snackbar-cart" onClick={() => setCart('removed')}>
           Remove from the cart
         </button>
+        <button id="react-snackbar-saving" onClick={() => setSaving('saving')}>
+          Save, Undo when saved
+        </button>
+        <button
+          id="react-snackbar-saved"
+          onClick={() => setSaving((now) => (now ? 'saved' : now))}
+        >
+          Saved
+        </button>
         {/* For the tests: renders the snackbar again with the same words. */}
         <button
           id="react-snackbar-render"
@@ -43,7 +55,9 @@ export default function ReactSnackbarDemo() {
       </section>
       <p>
         onClose:{' '}
-        <output id="react-snackbar-log">{log.join(', ') || 'none'}</output>
+        <output id="react-snackbar-log">{log.join(', ') || 'none'}</output>.
+        Save:{' '}
+        <output id="react-saving-log">{savingLog.join(', ') || 'none'}</output>
       </p>
       {snackbar && (
         <Snackbar
@@ -60,6 +74,23 @@ export default function ReactSnackbarDemo() {
       {stays && (
         <Snackbar timeout={Infinity} onClose={() => setStays(false)}>
           Saved from React. Close this when you are ready.
+        </Snackbar>
+      )}
+      {saving && (
+        <Snackbar
+          timeout={Infinity}
+          action={{
+            label: 'Undo',
+            onClick: () => setSavingLog((lines) => [...lines, 'undone']),
+            then: 'close',
+            disabled: saving === 'saving',
+          }}
+          onClose={(reason: SnackbarCloseReason) => {
+            setSavingLog((lines) => [...lines, reason])
+            setSaving(null)
+          }}
+        >
+          {saving === 'saving' ? 'Saving…' : 'Saved.'}
         </Snackbar>
       )}
       {cart && (

@@ -26,6 +26,11 @@ export type MenuItem =
       href?: string
       /** A decorative icon before the words. */
       icon?: ReactNode
+      /**
+       * A quieter line under the words. Screen readers hear it after the item's name; typeahead and
+       * the name use the words only (R-100).
+       */
+      description?: string
       disabled?: boolean
       /** Destructive: drawn in the danger colour. */
       danger?: boolean
@@ -126,14 +131,30 @@ export function Menu({
             return (
               <hr key={index} className="sf-menu__separator" role="separator" />
             )
+          const describedBy = item.description
+            ? `${menuId}-item-${index}-description`
+            : undefined
           const shared = {
             className: 'sf-menu__item',
             role: 'menuitem',
             tabIndex: -1,
             'aria-disabled': item.disabled ? ('true' as const) : undefined,
+            'aria-describedby': describedBy,
             'data-danger': item.danger ? '' : undefined,
           }
-          const content = (
+          const content = describedBy ? (
+            <>
+              {item.icon}
+              <span className="sf-menu__label">{item.label}</span>
+              <span
+                className="sf-menu__description"
+                id={describedBy}
+                aria-hidden="true"
+              >
+                {item.description}
+              </span>
+            </>
+          ) : (
             <>
               {item.icon}
               {item.label}
