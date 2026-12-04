@@ -1,0 +1,91 @@
+/*
+ * Skeleton: grey shapes where content will be while it loads, so the page appears at once and
+ * nothing moves when the content comes. CSS only. Markup: see the playground's Skeleton page.
+ * Requirements: docs/SPEC.md (R-110 to R-113), D-26.
+ */
+@layer subfloor {
+  /* The busy region (R-110): a plain block, laid out by the project as its content will be. */
+  .sf-skeleton {
+    display: block;
+  }
+
+  /* What is loading, for screen readers only. */
+  .sf-skeleton__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Every shape: never wider than its column (R-111), a soft pulse (R-112). */
+  .sf-skeleton__line,
+  .sf-skeleton__box {
+    box-sizing: border-box;
+    display: block;
+    flex: none;
+    max-width: 100%;
+    animation: sf-skeleton-pulse var(--sf-skeleton-duration) ease-in-out
+      infinite alternate;
+  }
+
+  /* A line of text: the line box of the text around it, with a bar of the text's height. Its own
+     formatting context: the bar's margins stay inside it, also in a plain block parent, where
+     they would leave through its top edge and move it down (R-111). */
+  .sf-skeleton__line {
+    display: flow-root;
+    width: 60%;
+    height: 1lh;
+  }
+
+  .sf-skeleton__line::before {
+    content: '';
+    display: block;
+    height: var(--sf-skeleton-line);
+    margin-block: calc((1lh - var(--sf-skeleton-line)) / 2);
+    border-radius: var(--sf-radius-skeleton);
+    background: var(--sf-skeleton-color);
+  }
+
+  /* A control, a tile, a picture or a card: the size it is given. */
+  .sf-skeleton__box {
+    width: 100%;
+    height: var(--sf-touch-target);
+    border-radius: var(--sf-radius-skeleton);
+    background: var(--sf-skeleton-color);
+  }
+
+  /* A circle (as wide as high) or a pill. */
+  .sf-skeleton__box[data-shape='round'] {
+    border-radius: 999px;
+  }
+
+  @keyframes sf-skeleton-pulse {
+    from {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 0.45;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sf-skeleton__line,
+    .sf-skeleton__box {
+      animation: none;
+    }
+  }
+
+  /* Forced colours drop backgrounds, and the shapes with them (R-113). */
+  @media (forced-colors: active) {
+    .sf-skeleton__line::before,
+    .sf-skeleton__box {
+      background: GrayText;
+      forced-color-adjust: none;
+    }
+  }
+}

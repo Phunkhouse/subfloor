@@ -1,0 +1,43 @@
+---
+/**
+ * A control, tile, picture or card still loading (R-111): a block of the size you give. Hidden from
+ * screen readers.
+ */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/skeleton.css'
+import type { HTMLAttributes } from 'astro/types'
+
+export type Props = HTMLAttributes<'span'> & {
+  /** A CSS length: all of its column unless you give one. */
+  width?: string | undefined
+  /** A CSS length: `--sf-touch-target` (a control's height) unless you give one. */
+  height?: string | undefined
+  /** A circle (give the same width and height) or a pill. */
+  round?: boolean | undefined
+}
+
+const {
+  width,
+  height,
+  round = false,
+  class: className,
+  style,
+  ...rest
+} = Astro.props
+
+// Astro takes a style as a string or an object: the size goes into either.
+const size = { ...(width && { width }), ...(height && { height }) }
+const css = Object.entries(size).map(([key, value]) => `${key}: ${value}`)
+const merged =
+  style && typeof style === 'object'
+    ? { ...style, ...size }
+    : [style, ...css].filter(Boolean).join('; ') || undefined
+---
+
+<span
+  {...rest}
+  aria-hidden="true"
+  class:list={['sf-skeleton__box', className]}
+  data-shape={round ? 'round' : undefined}
+  style={merged}
+></span>

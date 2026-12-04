@@ -179,6 +179,16 @@ export const COMPONENTS = {
     react: ['src/ScrollRow.tsx'],
     astro: ['src/ScrollRow.astro'],
   },
+  // Markup and CSS only: no core module, so no `entry`.
+  skeleton: {
+    core: ['src/styles/skeleton.css'],
+    react: ['src/Skeleton.tsx'],
+    astro: [
+      'src/Skeleton.astro',
+      'src/SkeletonLine.astro',
+      'src/SkeletonBox.astro',
+    ],
+  },
   // Select and TextArea are markup and CSS only: no core module, so no `entry`.
   select: {
     core: [

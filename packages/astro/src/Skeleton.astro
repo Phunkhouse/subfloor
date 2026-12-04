@@ -1,0 +1,36 @@
+---
+/**
+ * Content that is still loading (R-110): a busy block around grey shapes where the content will be,
+ * with one label for screen readers. Lay it out as the content will be laid out, keep real headings
+ * outside it, and put the content in its place when it comes. CSS only: it needs no script.
+ */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/skeleton.css'
+import type { HTMLAttributes } from 'astro/types'
+
+export type Props = HTMLAttributes<'div'> & {
+  /** What a screen reader hears: "Loading…" unless you give your own words. */
+  label?: string | undefined
+  /**
+   * `false` for a part inside another skeleton, or whose loading something else already says, so a
+   * screen reader hears it once.
+   */
+  announce?: boolean | undefined
+}
+
+const {
+  label = 'Loading…',
+  announce = true,
+  class: className,
+  ...rest
+} = Astro.props
+---
+
+<div {...rest} aria-busy="true" class:list={['sf-skeleton', className]}>
+  {announce && (
+    <span class="sf-skeleton__label" role="status">
+      {label}
+    </span>
+  )}
+  <slot />
+</div>

@@ -22,6 +22,7 @@ const components = [
   'select.css',
   'segmented.css',
   'scroll-row.css',
+  'skeleton.css',
   'button.css',
   'choice.css',
   'date.css',

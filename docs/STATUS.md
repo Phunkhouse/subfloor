@@ -6,17 +6,17 @@ Updated: 2026-12-04 by Claude (agent)
 
 ## Goal
 
-`0.11.0` is released: SUB-53 (`ScrollRow`) and the fix for a round tap shade on Segmented choices in iOS Safari (#90, R-109). The owner picks the next task from the Vikunja queue.
+SUB-54: `Skeleton`, a loading placeholder (R-110 to R-113, D-26), on branch `feat/skeleton`. Scope approved by the owner on 2026-12-04.
 
 ## State
 
-- `0.11.0` of core, React and Astro is on npm and `latest`, with provenance; tags on `0471df1`. `main` has nothing unreleased.
-- The first `0.11.0` run stopped in `check` because the fix's changeset was left over (#90 merged before the bump was redone); a re-run of a release run uses its old commit, so it stopped again. #91 folded the fix into the `0.11.0` changelogs, and a new run passed.
+- `0.11.0` is on npm and `latest`; `main` at `ab6fbb0` has nothing unreleased.
+- Built and checked locally, PR open: `skeleton.css` and four tokens in core (no script), `Skeleton`, `SkeletonLine` and `SkeletonBox` in React and Astro, the playground page and Gallery card, `e2e/skeleton.spec.ts`, a Next.js fixture page with its CSS checks, the consumer rule (which now also lists `ScrollRow`), eject and a minor changeset.
 - Santana can move its ring rules onto `data-sf-input`, its cart bar and price rows onto `ButtonLook`, its `QuantityField` and `PercentField` onto `NumberField`, its `ScrollRow` onto the kit's, and gets the Segmented tap shade fix by upgrading (runbook step 7). That work is Santana's.
 
 ## Next step
 
-The owner picks the next task. No agent work is open.
+The owner reviews and merges the PR (SUB-54 is in Review). A later release ships it as `0.12.0`.
 
 ## Blockers and open questions
 
@@ -29,5 +29,7 @@ The owner picks the next task. No agent work is open.
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+Branch `feat/skeleton`, 2026-12-04, before the review-fix commit (the same tree): `pnpm verify` passed (118 unit tests, `astro check` 0 errors and 0 warnings, build complete); Playwright `skeleton` on all five projects: 67 passed, 3 skipped (forced colours outside Chromium); `pnpm test:next`: 100 passed. Earlier on `9880aac`: `site`, `gallery` and `inline-spaces` also passed, and CI was green. Not proven: what a screen reader says.
 
 `0.11.0` on `0471df1`, 2026-12-04: release run 47297396950 passed (check, ci, five browser jobs, next, playwright, pack, install, stage, tag); `npm view` shows `0.11.0` as `latest` for all three packages with SLSA provenance; tags `@subfloor/{core,react,astro}@0.11.0` point at `0471df1`. Not recorded by an agent: the owner's Safari checks on a real iPhone (the Segmented tap shade, arrow keys on a focused Scroll row).
