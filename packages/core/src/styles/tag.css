@@ -1,0 +1,83 @@
+/*
+ * Tag: a small label for a state or a qualifier next to a value. CSS only. Markup: see the
+ * playground's Tag and Count page. Requirements: docs/SPEC.md (R-118 to R-120), D-28.
+ */
+@layer subfloor {
+  /* The words carry the meaning; the tone tints the ground and colours the words (R-118). A
+     project's own tone sets `--sf-tag-tone` for its own `data-tone` (R-119). */
+  .sf-tag {
+    --_tone: var(--sf-tag-tone, var(--sf-color-muted));
+
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sf-tag-gap);
+    padding: var(--sf-tag-padding);
+    border: var(--sf-border-width) solid transparent;
+    border-radius: var(--sf-radius-tag);
+    background: color-mix(
+      in srgb,
+      var(--_tone) var(--sf-tag-tint),
+      var(--sf-color-surface)
+    );
+    /* Mixed toward the text colour, so a light tone still reads at 4.5:1 on its tint. */
+    color: color-mix(
+      in srgb,
+      var(--_tone) var(--sf-tag-ink),
+      var(--sf-color-text)
+    );
+    font-size: var(--sf-tag-font-size);
+    font-weight: var(--sf-tag-font-weight);
+    line-height: 1.4;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .sf-tag[data-tone='attention'] {
+    --_tone: var(--sf-tag-tone, var(--sf-color-attention));
+  }
+
+  .sf-tag[data-tone='problem'] {
+    --_tone: var(--sf-tag-tone, var(--sf-color-danger));
+  }
+
+  .sf-tag[data-tone='done'] {
+    --_tone: var(--sf-tag-tone, var(--sf-color-success));
+  }
+
+  /* A line around the words instead of a tint: a name or a qualifier (R-120). */
+  .sf-tag[data-variant='outlined'] {
+    border-color: color-mix(in srgb, var(--_tone) 40%, var(--sf-color-border));
+    background: transparent;
+  }
+
+  /* A dot or the project's own drawing before the words: decoration, hidden (R-120). */
+  .sf-tag__dot {
+    flex: none;
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 50%;
+    background: currentcolor;
+  }
+
+  .sf-tag__icon {
+    display: inline-flex;
+    flex: none;
+  }
+
+  .sf-tag__icon > svg {
+    width: 1.1em;
+    height: 1.1em;
+  }
+
+  @media (forced-colors: active) {
+    .sf-tag {
+      border-color: CanvasText;
+    }
+
+    .sf-tag__dot {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+}

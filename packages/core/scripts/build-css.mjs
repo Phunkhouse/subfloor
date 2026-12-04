@@ -25,6 +25,8 @@ const components = [
   'skeleton.css',
   'banner.css',
   'note.css',
+  'tag.css',
+  'count.css',
   'button.css',
   'choice.css',
   'date.css',

@@ -199,6 +199,16 @@ export const COMPONENTS = {
     react: ['src/Note.tsx'],
     astro: ['src/Note.astro'],
   },
+  tag: {
+    core: ['src/styles/tag.css'],
+    react: ['src/Tag.tsx'],
+    astro: ['src/Tag.astro'],
+  },
+  count: {
+    core: ['src/styles/count.css'],
+    react: ['src/Count.tsx'],
+    astro: ['src/Count.astro'],
+  },
   // Select and TextArea are markup and CSS only: no core module, so no `entry`.
   select: {
     core: [

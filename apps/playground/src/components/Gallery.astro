@@ -16,6 +16,8 @@ import Segmented from '@subfloor/astro/Segmented.astro'
 import ScrollRow from '@subfloor/astro/ScrollRow.astro'
 import Skeleton from '@subfloor/astro/Skeleton.astro'
 import Banner from '@subfloor/astro/Banner.astro'
+import Count from '@subfloor/astro/Count.astro'
+import Tag from '@subfloor/astro/Tag.astro'
 import SkeletonBox from '@subfloor/astro/SkeletonBox.astro'
 import SkeletonLine from '@subfloor/astro/SkeletonLine.astro'
 import RadioGroup from '@subfloor/astro/RadioGroup.astro'
@@ -128,6 +130,12 @@ const built = [
     name: 'Banner and Note',
     text: 'A notice above the content it is about, and the small line under it.',
     page: '/banner/',
+  },
+  {
+    id: 'tag',
+    name: 'Tag and Count',
+    text: 'A small label for a state, and the number beside a heading.',
+    page: '/tag/',
   },
   {
     id: 'button',
@@ -252,6 +260,21 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
               </span>
             </Skeleton>
           </div>
+        ) : c.id === 'tag' ? (
+          <div class="preview live">
+            <p class="gallery-tags" id="gallery-tag">
+              <Tag tone="attention" dot>
+                Waiting
+              </Tag>
+              <Tag tone="done">Paid</Tag>
+              <span>
+                Orders{' '}
+                <Count tone="problem" strong label="new">
+                  3
+                </Count>
+              </span>
+            </p>
+          </div>
         ) : c.id === 'banner' ? (
           <div class="preview live">
             <Banner
@@ -304,6 +327,7 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
             'scroll-row',
             'skeleton',
             'banner',
+            'tag',
             'button',
           ].includes(c.id) ? (
           <a class="try" href={url(c.page)}>
@@ -531,6 +555,15 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
 
   .live :global(:is(.sf-segmented, .sf-button)) {
     justify-self: center;
+  }
+
+  .gallery-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
   }
 
   .live :global(.gallery-skeleton) {
