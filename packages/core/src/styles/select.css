@@ -32,6 +32,11 @@
     text-overflow: ellipsis;
   }
 
+  /* A hand, like the kit's other controls (R-32); a disabled one keeps field.css's not-allowed. */
+  .sf-field__control.sf-select__control:not(:disabled) {
+    cursor: pointer;
+  }
+
   /* The browser's own list, where it takes page colours (it would mix them with dark text). */
   .sf-select__control :is(option, optgroup) {
     background-color: var(--sf-color-surface);
@@ -93,6 +98,7 @@
       min-height: var(--sf-touch-target);
       padding: var(--sf-space-2) var(--sf-space-3);
       border-radius: calc(var(--sf-radius-popover) - var(--sf-space-1) / 2);
+      cursor: pointer;
     }
 
     .sf-select__control option:checked {
@@ -121,6 +127,7 @@
     .sf-select__control option:disabled {
       color: var(--sf-color-muted);
       opacity: 0.6;
+      cursor: default;
     }
   }
 }

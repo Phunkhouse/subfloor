@@ -185,6 +185,15 @@ test('R-30: the open list has the kit look where supported, also on phones, belo
   if (hover) expect(hovered).not.toBe(plain)
   else expect(hovered).toBe(plain)
 
+  // The hand over an option that can be picked, not over a disabled one.
+  expect(await style(other, 'cursor')).toBe('pointer')
+  expect(
+    await style(
+      select.locator('option', { hasText: 'Closed group' }),
+      'cursor',
+    ),
+  ).toBe('default')
+
   await option.click()
   await expect(select).toHaveValue('shops')
 })
@@ -292,6 +301,11 @@ test('R-32: focus, invalid and disabled are visible, an error not only by colour
   ).toContain('!')
   for (const id of ['#disabled-select', '#disabled-text'])
     expect(await style(page.locator(id), 'border-top-style')).toBe('dashed')
+  // A select shows the hand of the kit's other controls; a disabled one does not.
+  expect(await style(page.locator('#group'), 'cursor')).toBe('pointer')
+  expect(await style(page.locator('#disabled-select'), 'cursor')).toBe(
+    'not-allowed',
+  )
 })
 
 test('R-32: in forced colours the caret and the error border are still visible', async ({
