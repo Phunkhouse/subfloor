@@ -30,6 +30,7 @@ export default defineConfig({
     'src/Note.tsx',
     'src/Tag.tsx',
     'src/Count.tsx',
+    'src/EmptyState.tsx',
     'src/Button.tsx',
     'src/ButtonLink.tsx',
   ],

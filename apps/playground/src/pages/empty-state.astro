@@ -1,0 +1,248 @@
+---
+import { Code } from 'astro:components'
+import ButtonLink from '@subfloor/astro/ButtonLink.astro'
+import EmptyState from '@subfloor/astro/EmptyState.astro'
+import Docs from '../layouts/Docs.astro'
+import ReactEmptyStateDemo from '../components/ReactEmptyStateDemo'
+import TokenTable from '../components/TokenTable.astro'
+import { url } from '../lib/url'
+
+const astro = `---
+import ButtonLink from '@subfloor/astro/ButtonLink.astro'
+import EmptyState from '@subfloor/astro/EmptyState.astro'
+---
+<EmptyState title="No projects yet" titleAs="h2">
+  Group resources from any account into a project.
+  <ButtonLink slot="action" href="/projects/new" variant="primary">
+    New project
+  </ButtonLink>
+</EmptyState>`
+
+const react = `import { EmptyState } from '@subfloor/react'
+
+<EmptyState
+  title="All clear"
+  titleAs="h3"
+  art={<AllClearPicture />}
+  align="center"
+>
+  Nothing is firing.
+</EmptyState>`
+
+const markup = `<div class="sf-empty-state">
+  <div class="sf-empty-state__art" aria-hidden="true"><svg>…</svg></div>
+  <div class="sf-empty-state__text">
+    <h2 class="sf-empty-state__title">No projects yet</h2>
+    <div class="sf-empty-state__body">Group resources from any account into a project.</div>
+    <div class="sf-empty-state__action"><a class="sf-button" href="/projects/new">New project</a></div>
+  </div>
+</div>`
+
+const card = `/* A filled card instead of a dashed box. */
+.your-empty-card {
+  --sf-empty-state-border-style: solid;
+  --sf-empty-state-border-color: var(--sf-color-border);
+  --sf-empty-state-background: var(--sf-color-hover);
+}`
+---
+
+<Docs
+  title="Empty state"
+  description="What a list or page says when it has nothing yet: what is missing, why, and what to do about it."
+>
+  <section class="demo stack empties" aria-label="Demo">
+    <h3>A title, words and an action</h3>
+    <EmptyState id="e-basic" title="No projects yet" titleAs="h4">
+      Group resources from any account into a project. A resource in two
+      projects is a shared pool and counts once.
+      <ButtonLink
+        slot="action"
+        id="e-basic-action"
+        href={url('/empty-state/')}
+        variant="primary"
+      >
+        New project
+      </ButtonLink>
+    </EmptyState>
+
+    <h3>With a picture</h3>
+    <EmptyState id="e-art" title="All clear" titleAs="h4">
+      <svg slot="art" viewBox="0 0 120 80" fill="none" stroke="currentColor">
+        <rect
+          x="10"
+          y="10"
+          width="100"
+          height="60"
+          rx="8"
+          stroke-width="3"
+        ></rect>
+        <path d="M40 42l12 12 28-28" stroke-width="5"></path>
+      </svg>
+      Nothing is firing. An alert appears here when a quota passes 85% of its
+      limit.
+    </EmptyState>
+
+    <h3>The same in a narrow column</h3>
+    <div class="narrow">
+      <EmptyState id="e-art-narrow" title="All clear" titleAs="h4">
+        <svg slot="art" viewBox="0 0 120 80" fill="none" stroke="currentColor">
+          <rect
+            x="10"
+            y="10"
+            width="100"
+            height="60"
+            rx="8"
+            stroke-width="3"
+          ></rect>
+          <path d="M40 42l12 12 28-28" stroke-width="5"></path>
+        </svg>
+        Nothing is firing.
+      </EmptyState>
+    </div>
+
+    <h3>Centred</h3>
+    <EmptyState
+      id="e-center"
+      title="No transactions"
+      titleAs="h4"
+      align="center"
+    >
+      <svg
+        slot="art"
+        class="tile"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="M5 7h14M5 12h14M5 17h9"></path>
+      </svg>
+      Import a statement or add the first one by hand.
+      <ButtonLink
+        slot="action"
+        id="e-center-action"
+        href={url('/empty-state/')}
+      >
+        Add a transaction
+      </ButtonLink>
+    </EmptyState>
+
+    <h3>Only words</h3>
+    <EmptyState id="e-words">No history collected yet.</EmptyState>
+
+    <h3>A filled card, by tokens</h3>
+    <EmptyState
+      id="e-card"
+      class="your-empty-card"
+      title="Nothing for you yet"
+      titleAs="h4"
+    >
+      Follow a few venues and their events appear here.
+    </EmptyState>
+
+    <h3>A long word</h3>
+    <EmptyState id="e-long" title="Nothing in" titleAs="h4">
+      Nothing matches
+      project-resources-shared-pool-across-every-account-in-the-workspace.
+      <ButtonLink slot="action" href={url('/empty-state/')}>
+        Clear the filters
+      </ButtonLink>
+      <ButtonLink slot="action" href={url('/empty-state/')}>
+        Show archived projects
+      </ButtonLink>
+    </EmptyState>
+
+    <h3>In a dark section</h3>
+    <div class="dark-section">
+      <EmptyState id="e-dark" title="No orders yet" titleAs="h4">
+        They appear here when someone orders.
+      </EmptyState>
+    </div>
+  </section>
+
+  <h2>React</h2>
+  <ReactEmptyStateDemo client:load />
+
+  <h2>Usage</h2>
+  <p>
+    Use it where a list, a table or a page would show its content: say what is
+    missing, why, and what to do about it. Give the title a heading level that
+    fits your page with <code>titleAs</code>; it is a <code>p</code> otherwise.
+    For a single muted line where there is no room for a box, use a{' '}
+    <a href={url('/banner/')}>Note</a>.
+  </p>
+  <p>Astro:</p>
+  <Code code={astro} lang="astro" />
+  <p>React:</p>
+  <Code code={react} lang="tsx" />
+
+  <h2>Markup</h2>
+  <Code code={markup} lang="html" />
+
+  <h2>Behaviour</h2>
+  <ul>
+    <li>
+      The picture (<code>art</code>) sits before the words, beside them when the
+      box has room and above them when it does not, by the box's own width. An{' '}
+      <code>svg</code> or <code>img</code> is sized by{' '}
+      <code>--sf-empty-state-art-size</code>; anything else you size yourself.
+      It is hidden from screen readers.
+    </li>
+    <li>
+      <code>align="center"</code> puts the picture, title, words and action in
+      one centred column.
+    </li>
+    <li>
+      The action wraps under the words on a narrow screen, and long words wrap.
+    </li>
+    <li>
+      It is not a live region. When a list becomes empty after an action and
+      that matters, say so another way, such as a Snackbar.
+    </li>
+  </ul>
+
+  <h2>Without JavaScript</h2>
+  <p>All of it works: it is CSS and markup only.</p>
+
+  <h2>Customisation</h2>
+  <p>
+    The tokens below set the box. A solid border and a background make it a
+    filled card. Check that the words still read at 4.5:1 on your background.
+  </p>
+  <Code code={card} lang="css" />
+  <TokenTable only={['empty-state']} />
+</Docs>
+
+<style is:global>
+  .empties h3 {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+  }
+
+  .empties .narrow {
+    width: 16rem;
+    max-width: 100%;
+  }
+
+  .empties .tile {
+    width: 3.5rem;
+    height: 3.5rem;
+    padding: 0.875rem;
+    border-radius: 18px;
+    background: var(--sf-color-current);
+    color: var(--sf-color-focus);
+  }
+
+  .empties .dark-section {
+    padding: 1rem;
+    border-radius: 12px;
+    background: var(--sf-color-surface);
+    color-scheme: dark;
+  }
+
+  .your-empty-card {
+    --sf-empty-state-border-style: solid;
+    --sf-empty-state-border-color: var(--sf-color-border);
+    --sf-empty-state-background: var(--sf-color-hover);
+  }
+</style>

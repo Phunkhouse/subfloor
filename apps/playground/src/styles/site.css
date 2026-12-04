@@ -123,17 +123,20 @@ main,
   border-bottom-color: var(--site-accent);
 }
 
-/* The Components panel: the kit's popover, with a column per kind. */
+/* The Components panel: the kit's popover, with a column per group (top layer, controls,
+   content). */
 .components {
   --sf-popover-max-width: calc(100vw - 2rem);
-  /* Room for every component without a scrollbar, which Firefox would make a Tab stop: 11 rows
-     in the longest column (44px each) with its label and padding. Raise it with the next one. */
+  /* Room for every component without a scrollbar, which Firefox would make a Tab stop: the three
+     columns side by side, 7 rows in the longest (44px each) with its label and padding. Large
+     text on a narrow screen wraps the last column under the others, and the panel scrolls. */
   --sf-popover-max-height: min(36rem, 80dvh);
 }
 
 .components .groups {
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 1.25rem;
   padding: 0.75rem 0.5rem 0.5rem;
 }

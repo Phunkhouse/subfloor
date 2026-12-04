@@ -1,0 +1,52 @@
+---
+/**
+ * What a list or page says when it has nothing yet (R-122 to R-125). Slots: the words (default),
+ * `art` (your own picture before the words, hidden from screen readers; an svg or img is sized by
+ * `--sf-empty-state-art-size`) and `action` (a kit button or link). CSS only: it needs no script.
+ */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/empty-state.css'
+import type { HTMLAttributes } from 'astro/types'
+
+export type Props = Omit<HTMLAttributes<'div'>, 'title'> & {
+  /** A short title: what is missing ("No projects yet"). */
+  title?: string | undefined
+  /** The title's element: a `p` by default, or a heading at your page's level (D-29). */
+  titleAs?: 'p' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | undefined
+  /** `start` by default; `center` puts everything in one centred column (R-123). */
+  align?: 'start' | 'center' | undefined
+}
+
+const {
+  title,
+  titleAs: Title = 'p',
+  align = 'start',
+  class: className,
+  ...rest
+} = Astro.props
+---
+
+<div
+  {...rest}
+  class:list={['sf-empty-state', className]}
+  data-align={align === 'start' ? undefined : align}
+>
+  {Astro.slots.has('art') && (
+    <div class="sf-empty-state__art" aria-hidden="true">
+      <slot name="art" />
+    </div>
+  )}
+  <div class="sf-empty-state__text">
+    {title && <Title class="sf-empty-state__title">{title}</Title>}
+    {Astro.slots.has('default') && (
+      <div class="sf-empty-state__body">
+        <slot />
+      </div>
+    )}
+    {Astro.slots.has('action') && (
+      <div class="sf-empty-state__action">
+        <slot name="action" />
+      </div>
+    )}
+  </div>
+</div>

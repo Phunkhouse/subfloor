@@ -123,6 +123,19 @@
     --sf-count-padding: 0.3rem;
     --sf-count-font-size: 0.75rem;
 
+    /* EmptyState. A dashed box with no fill; a solid border and a background make it a card
+       (R-124). The picture is sized by --sf-empty-state-art-size when it is an svg or img. */
+    --sf-empty-state-padding: var(--sf-space-6);
+    --sf-empty-state-gap: var(--sf-space-4) var(--sf-space-6);
+    --sf-empty-state-border-width: 1.5px;
+    --sf-empty-state-border-style: dashed;
+    --sf-empty-state-border-color: var(--sf-field-border-color);
+    --sf-empty-state-background: transparent;
+    --sf-radius-empty-state: var(--sf-radius-control);
+    --sf-empty-state-art-size: 8rem;
+    --sf-empty-state-title-font-size: 1.125rem;
+    --sf-empty-state-max-width: 40rem;
+
     /* Button. The edge of a secondary or danger button needs a contrast of 3:1 (R-47). */
     --sf-button-bg: var(--sf-color-surface);
     --sf-button-color: var(--sf-color-text);

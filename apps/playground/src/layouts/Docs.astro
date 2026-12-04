@@ -8,7 +8,7 @@ import '../styles/site.css'
 import MobileNav from '@subfloor/astro/MobileNav.astro'
 import Popover from '@subfloor/astro/Popover.astro'
 import { themeScript } from '@subfloor/core'
-import { type Kind, pages } from '../lib/pages'
+import { type Group, pages } from '../lib/pages'
 import { url } from '../lib/url'
 
 interface Props {
@@ -23,13 +23,16 @@ const links = pages.map((page) => ({
   label: page.label,
   current: current === url(page.href),
   kind: page.kind,
+  group: page.group,
 }))
 const kind = links.find((link) => link.current)?.kind
-const groups = (['top layer', 'in flow'] satisfies Kind[]).map((name) => ({
-  name,
-  id: `site-components-${name.replace(' ', '-')}`,
-  links: links.filter((link) => link.kind === name),
-}))
+const groups = (['top layer', 'controls', 'content'] satisfies Group[]).map(
+  (name) => ({
+    name,
+    id: `site-components-${name.replace(' ', '-')}`,
+    links: links.filter((link) => link.group === name),
+  }),
+)
 // The other pages, around the Components button: the overview before it, the rest after.
 const [overview, ...others] = links.filter((link) => !link.kind)
 ---
