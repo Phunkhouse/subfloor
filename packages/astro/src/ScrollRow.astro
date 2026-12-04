@@ -1,0 +1,51 @@
+---
+/**
+ * Items in one row that scrolls sideways when it does not fit, with a fade on a side that has more
+ * (R-105, R-106). It works without JavaScript; the script starts it at its current item
+ * (`aria-current`, `aria-pressed`, `aria-selected` or a checked input) and follows that item, and
+ * makes a labelled row a Tab stop where the keyboard needs one (R-107, R-108).
+ */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/scroll-row.css'
+import type { HTMLAttributes } from 'astro/types'
+
+export type Props = Omit<HTMLAttributes<'div'>, 'data-sf-scroll-row'> & {
+  /** The element: a `ul` or `ol` takes `li` items. */
+  as?: 'div' | 'ul' | 'ol' | undefined
+  /**
+   * The row's name. It makes a `div` row a `region` (unless you give another `role`), and a Tab stop
+   * where it scrolls with nothing focusable in it, so the keyboard can scroll it (R-108).
+   */
+  label?: string | undefined
+}
+
+const {
+  as = 'div',
+  label,
+  role,
+  'aria-label': ariaLabel,
+  class: className,
+  ...rest
+} = Astro.props
+const Element = as
+// A list stays one: WebKit takes the role from a list without bullets, so it is said.
+const defaultRole =
+  as !== 'div' ? 'list' : label === undefined ? undefined : 'region'
+---
+
+<Element
+  {...rest}
+  role={role ?? defaultRole}
+  aria-label={label ?? ariaLabel}
+  class:list={['sf-scroll-row', className]}
+  data-sf-scroll-row=""
+>
+  <slot />
+</Element>
+
+<script>
+  import { initScrollRows } from '@subfloor/core'
+
+  initScrollRows()
+  document.addEventListener('astro:page-load', () => initScrollRows())
+</script>

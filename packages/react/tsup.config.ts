@@ -24,6 +24,7 @@ export default defineConfig({
     'src/Switch.tsx',
     'src/Segmented.tsx',
     'src/SegmentedLinks.tsx',
+    'src/ScrollRow.tsx',
     'src/Button.tsx',
     'src/ButtonLink.tsx',
   ],

@@ -58,6 +58,7 @@ export {
   type SegmentedLink,
   type SegmentedLinkProps,
 } from './SegmentedLinks'
+export { ScrollRow, type ScrollRowProps } from './ScrollRow'
 export type {
   DateFieldLabels,
   DialogCloseReason,

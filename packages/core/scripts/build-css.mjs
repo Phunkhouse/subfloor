@@ -21,6 +21,7 @@ const components = [
   'field.css',
   'select.css',
   'segmented.css',
+  'scroll-row.css',
   'button.css',
   'choice.css',
   'date.css',

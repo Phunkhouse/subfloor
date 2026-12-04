@@ -40,6 +40,7 @@ export {
   type MenuSelectDetail,
 } from './menu'
 export { enhanceSegmented, initSegmented } from './segmented'
+export { enhanceScrollRow, initScrollRows } from './scroll-row'
 export {
   createDateField,
   initDateFields,

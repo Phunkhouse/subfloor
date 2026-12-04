@@ -6,17 +6,18 @@ Updated: 2026-12-03 by Claude (agent)
 
 ## Goal
 
-None in progress. `0.10.0` is released; the owner picks the next task from the Vikunja queue.
+SUB-53 (scope approved by the owner, 2026-12-03): `ScrollRow`, a row that scrolls sideways with Segmented's fade and its start at the current item (R-105 to R-108, D-25).
 
 ## State
 
-- `0.10.0` is on npm and `latest` for all three packages, from `1a2da6e` (#86): SUB-26 (menu item descriptions, a Snackbar action that can be disabled) and SUB-52 (NumberField). Both tasks are Done.
-- Santana can move its own ring rules onto `data-sf-input`, its cart bar and price rows onto `ButtonLook`, and its `QuantityField` and `PercentField` onto `NumberField` (runbook step 7). That work is Santana's.
+- `0.10.0` is on npm and `latest` (SUB-26, SUB-52). `main` is at `afa5f1f`.
+- Branch `feat/scroll-row`, PR open: built and checked locally (see Last verified); SUB-53 is in Review. Core: `scroll-current.ts` (Segmented's start at the current item and late widths, now shared; `segmented.ts` uses it), `scroll-row.ts` (follows the current item by a MutationObserver, sets the Tab stop), `styles/scroll-row.css`, three tokens. React `ScrollRow`, Astro `ScrollRow.astro`, eject `scroll-row`. Playground page `/scroll-row/` with a React demo and `e2e/scroll-row.spec.ts`; Next fixture page `/scroll-row` with tests. Consumer rule, minor changeset.
+- Santana can move its ring rules onto `data-sf-input`, its cart bar and price rows onto `ButtonLook`, its `QuantityField` and `PercentField` onto `NumberField` and, once released, its `ScrollRow` onto the kit's (runbook step 7). That work is Santana's.
 
 ## Next step
 
-1. The owner chooses the next task.
-2. Runbook step 7: install `0.10.0` in one consuming project and run its checks (pnpm waits a day before using a new version).
+1. The owner reviews the PR with CI green, and merges it.
+2. Then SUB-53 moves to Done (its "Done when" does not wait for a release); the next release carries it.
 
 ## Blockers and open questions
 
@@ -30,4 +31,6 @@ None in progress. `0.10.0` is released; the owner picks the next task from the V
 
 ## Last verified
 
-`0.10.0` on `1a2da6e`, 2026-12-03: release run 47202257681 passed (check, pack, ci, every e2e job, install, stage, tag). npm lists `0.10.0` as `latest` for core, React and Astro, with provenance; React and Astro need core `0.10.0` exactly. The tags `@subfloor/{core,react,astro}@0.10.0` are on `1a2da6e`.
+Branch `feat/scroll-row`, 2026-12-04, on the working tree of the review-fix commit: `pnpm verify` passed (117 unit tests); Playwright scroll-row and segmented on five projects 300 passed, 5 skipped. CI on `2104618` passed every job, `next` included. Earlier on the branch: Playwright site, no-js and inline-spaces on five projects passed. Not proven: arrow keys scrolling a focused row in WebKit.
+
+`0.10.0` on `1a2da6e`: release run 47202257681 passed, `latest` on npm with provenance, tags on `1a2da6e`.

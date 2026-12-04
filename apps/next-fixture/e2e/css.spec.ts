@@ -64,6 +64,7 @@ const all = [
   'sf-field',
   'sf-select',
   'sf-segmented',
+  'sf-scroll-row',
   'sf-button',
   'sf-choice',
   'sf-date',
@@ -86,6 +87,11 @@ const pages = [
     path: '/segmented',
     what: 'a server component and a client one',
     styles: ['sf-segmented'],
+  },
+  {
+    path: '/scroll-row',
+    what: 'a server component',
+    styles: ['sf-scroll-row'],
   },
   {
     path: '/button',
