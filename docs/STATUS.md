@@ -6,18 +6,17 @@ Updated: 2026-12-04 by Claude (agent)
 
 ## Goal
 
-Release `0.14.0`: Tag and Count (SUB-56) and the Select pointer cursor, on branch `chore/release-v0.14.0`.
+No task in progress. The owner picks the next one from the Vikunja queue.
 
 ## State
 
-- `0.13.0` is on npm and `latest`. `main` at `e47fb33` has Tag and Count ([#100](https://github.com/Phunkhouse/subfloor/pull/100), SUB-56 Done) and the Select pointer cursor ([#101](https://github.com/Phunkhouse/subfloor/pull/101)), both unreleased.
-- The release PR versions all three packages to `0.14.0` (minor: Tag and Count; patch in core: the cursor) and marks the Tag and Count scope done in SPEC.
+- `0.14.0` is on npm and `latest` for all three packages, with Tag and Count (SUB-56) and the Select pointer cursor. `main` at `a283272` has nothing unreleased.
 - SUB-57 (EmptyState) waits in the Backlog. Its playground page needs the Components panel taller again, or a third column.
-- Santana, Systerna and Kultomat can move their skeletons onto `Skeleton`; Santana, Systerna and Moneyverse their banners and notes onto `Banner` and `Note`, and their tags and counts onto `Tag` and `Count` (runbook step 7). That work is the projects'.
+- Santana, Systerna and Kultomat can move their skeletons onto `Skeleton`; Santana, Systerna and Moneyverse their banners and notes onto `Banner` and `Note`, and Santana and Systerna (Moneyverse's Pill too) their tags and counts onto `Tag` and `Count` (runbook step 7). That work is the projects'.
 
 ## Next step
 
-The owner merges the release PR, then runs the release (runbook steps 3 to 7): a new `release.yml` run on `main` with `0.14.0` and Test run off, approves the staged packages on npm, then the `tag` job.
+The owner chooses the next task.
 
 ## Blockers and open questions
 
@@ -31,6 +30,4 @@ The owner merges the release PR, then runs the release (runbook steps 3 to 7): a
 
 ## Last verified
 
-Branch `chore/release-v0.14.0` from `main` at `e47fb33`, 2026-12-04: `VERSION=0.14.0 TEST_RUN=true node scripts/release/release.mjs check`: "0.14.0 can be tried". CI passed all 8 checks on #100's last commit (`ae0a673`) and on #101 before they merged. Locally on #100: `pnpm verify` passed (122 unit tests), `pnpm test:next` 104 passed, Playwright `tag`, `inline-spaces`, `site` and `gallery` on all five projects passed. On #101: `pnpm verify` passed, `form-fields` on all five projects 98 passed, 2 skipped. Not proven: what a screen reader says for a tag or count.
-
-`0.13.0` on `8009d17`, 2026-12-04: release run 47324791817 passed; `npm view` shows `0.13.0` as `latest` for all three packages with SLSA provenance and matching sha512; tags `@subfloor/{core,react,astro}@0.13.0` point at `8009d17`.
+`0.14.0` on `a283272`, 2026-12-04: release run 47378621546 passed (check, ci, five browser jobs, next, playwright, pack, install, stage, tag; `tag` compares npm's checksums with the packed files'). `npm view` shows `0.14.0` as `latest` for all three packages with SLSA provenance, published core first (16:52:19, 16:52:26 and 16:52:32 UTC); React and Astro need core `0.14.0` exactly; tags `@subfloor/{core,react,astro}@0.14.0` point at `a283272`. Not recorded by an agent: the owner's Safari look at the Tag and Count page; what a screen reader says for a tag or count.
