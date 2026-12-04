@@ -6,18 +6,19 @@ Updated: 2026-12-03 by Claude (agent)
 
 ## Goal
 
-SUB-53 (scope approved by the owner, 2026-12-03): `ScrollRow`, a row that scrolls sideways with Segmented's fade and its start at the current item (R-105 to R-108, D-25).
+Release `0.11.0` of all three packages: SUB-53 (`ScrollRow`). It is merged and Done.
 
 ## State
 
-- `0.10.0` is on npm and `latest` (SUB-26, SUB-52). `main` is at `afa5f1f`.
-- Branch `feat/scroll-row`, PR open: built and checked locally (see Last verified); SUB-53 is in Review. Core: `scroll-current.ts` (Segmented's start at the current item and late widths, now shared; `segmented.ts` uses it), `scroll-row.ts` (follows the current item by a MutationObserver, sets the Tab stop), `styles/scroll-row.css`, three tokens. React `ScrollRow`, Astro `ScrollRow.astro`, eject `scroll-row`. Playground page `/scroll-row/` with a React demo and `e2e/scroll-row.spec.ts`; Next fixture page `/scroll-row` with tests. Consumer rule, minor changeset.
-- Santana can move its ring rules onto `data-sf-input`, its cart bar and price rows onto `ButtonLook`, its `QuantityField` and `PercentField` onto `NumberField` and, once released, its `ScrollRow` onto the kit's (runbook step 7). That work is Santana's.
+- `0.10.0` is on npm and `latest`. `main` is at `bed86b6` (#88, SUB-53); CI passed on its last PR commit (`d7a1f2b`).
+- Branch `chore/release-v0.11.0`: `pnpm changeset version` bumped core, React and Astro to `0.11.0` (minor, nothing breaking) and wrote their changelogs; `release.mjs check` says "0.11.0 can be tried". Release PR open.
+- Santana can move its ring rules onto `data-sf-input`, its cart bar and price rows onto `ButtonLook`, its `QuantityField` and `PercentField` onto `NumberField`, and its `ScrollRow` onto the kit's (runbook step 7). That work is Santana's.
 
 ## Next step
 
-1. The owner reviews the PR with CI green, and merges it.
-2. Then SUB-53 moves to Done (its "Done when" does not wait for a release); the next release carries it.
+1. The owner reviews and merges the release PR with CI green.
+2. The owner's release, by the runbook (steps 3 to 7): Safari check of the Form fields and Segmented pages (Segmented now runs on shared code) and the new Scroll row page, including arrow keys on a focused row; then `release.yml` on `main` with `0.11.0` and Test run off, approve the staged packages on npm core first, then `tag`.
+3. After it: a STATUS PR that records the release.
 
 ## Blockers and open questions
 
@@ -31,6 +32,6 @@ SUB-53 (scope approved by the owner, 2026-12-03): `ScrollRow`, a row that scroll
 
 ## Last verified
 
-Branch `feat/scroll-row`, 2026-12-04, on the working tree of the review-fix commit: `pnpm verify` passed (117 unit tests); Playwright scroll-row and segmented on five projects 300 passed, 5 skipped. CI on `2104618` passed every job, `next` included. Earlier on the branch: Playwright site, no-js and inline-spaces on five projects passed. Not proven: arrow keys scrolling a focused row in WebKit.
+`main` at `bed86b6`, 2026-12-04: CI on #88's last commit (`d7a1f2b`) passed (check, five browser jobs, next, playwright). Branch `chore/release-v0.11.0`: `VERSION=0.11.0 TEST_RUN=true node scripts/release/release.mjs check` passed; Prettier on the changelogs and manifests passed. The release run tests everything again. Not proven: arrow keys scrolling a focused row in Safari.
 
 `0.10.0` on `1a2da6e`: release run 47202257681 passed, `latest` on npm with provenance, tags on `1a2da6e`.
