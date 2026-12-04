@@ -59,6 +59,7 @@
     --sf-menu-description-size: 0.875em;
     --sf-color-danger: #b91c1c;
     --sf-color-success: #15803d;
+    --sf-color-attention: #b45309;
     --sf-snackbar-max-width: min(28rem, 100vw - 2 * var(--sf-overlay-gutter));
     --sf-snackbar-offset: var(--sf-space-4);
     --sf-snackbar-bg: #18181b;
@@ -97,6 +98,17 @@
     --sf-skeleton-line: 0.75em;
     --sf-skeleton-duration: 0.8s;
     --sf-radius-skeleton: 4px;
+
+    /* Banner. Each tone tints it with this share of its colour and draws a bar on its starting
+       edge; the bar needs a contrast of 3:1 (R-115). */
+    --sf-banner-tint: 8%;
+    --sf-banner-accent-width: 4px;
+    --sf-banner-padding: var(--sf-space-3) var(--sf-space-4);
+    --sf-banner-gap: var(--sf-space-2) var(--sf-space-3);
+    --sf-radius-banner: var(--sf-radius-control);
+
+    /* Note: the size of a field's hint. */
+    --sf-note-font-size: 0.875rem;
 
     /* Button. The edge of a secondary or danger button needs a contrast of 3:1 (R-47). */
     --sf-button-bg: var(--sf-color-surface);
@@ -171,6 +183,7 @@
       --sf-color-current: rgb(96 165 250 / 16%);
       --sf-color-danger: #f87171;
       --sf-color-success: #4ade80;
+      --sf-color-attention: #fbbf24;
       --sf-field-border-color: #a1a1aa;
       --sf-snackbar-bg: #fafafa;
       --sf-snackbar-color: #18181b;
@@ -192,6 +205,7 @@
       );
       --sf-color-danger: light-dark(#b91c1c, #f87171);
       --sf-color-success: light-dark(#15803d, #4ade80);
+      --sf-color-attention: light-dark(#b45309, #fbbf24);
       --sf-field-border-color: light-dark(#71717a, #a1a1aa);
       --sf-snackbar-bg: light-dark(#18181b, #fafafa);
       --sf-snackbar-color: light-dark(#fafafa, #18181b);

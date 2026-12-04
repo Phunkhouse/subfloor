@@ -1,0 +1,37 @@
+/*
+ * Note: the small line under or beside content: a hint, a footnote, an error outside a form
+ * field. CSS only. Markup: see the playground's Banner and Note page. Requirement: docs/SPEC.md
+ * (R-117), D-27.
+ */
+@layer subfloor {
+  .sf-note {
+    margin: 0;
+    color: var(--sf-color-muted);
+    font-size: var(--sf-note-font-size);
+    overflow-wrap: anywhere;
+  }
+
+  .sf-note[data-size='inherit'] {
+    font-size: inherit;
+  }
+
+  /* Never colour alone (R-32): the mark a field's error has (field.css), before the words. */
+  .sf-note[data-tone='problem'] {
+    color: var(--sf-color-danger);
+  }
+
+  .sf-note[data-tone='problem']::before {
+    display: inline-grid;
+    width: 1.25em;
+    height: 1.25em;
+    place-items: center;
+    margin-inline-end: var(--sf-space-1);
+    border: 1px solid currentcolor;
+    border-radius: 50%;
+    content: '!';
+    /* Not read out, where the alternative text is supported. */
+    content: '!' / '';
+    font-weight: 700;
+    line-height: 1;
+  }
+}

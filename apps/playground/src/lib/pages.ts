@@ -22,6 +22,7 @@ export const pages: { href: string; label: string; kind?: Kind }[] = [
   { href: '/segmented/', label: 'Segmented', kind: 'in flow' },
   { href: '/scroll-row/', label: 'Scroll row', kind: 'in flow' },
   { href: '/skeleton/', label: 'Skeleton', kind: 'in flow' },
+  { href: '/banner/', label: 'Banner and Note', kind: 'in flow' },
   { href: '/button/', label: 'Button', kind: 'in flow' },
   { href: '/react/', label: 'React adapter' },
 ]

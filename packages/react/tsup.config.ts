@@ -26,6 +26,8 @@ export default defineConfig({
     'src/SegmentedLinks.tsx',
     'src/ScrollRow.tsx',
     'src/Skeleton.tsx',
+    'src/Banner.tsx',
+    'src/Note.tsx',
     'src/Button.tsx',
     'src/ButtonLink.tsx',
   ],

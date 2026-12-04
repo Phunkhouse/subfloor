@@ -15,6 +15,7 @@ import Modal from '@subfloor/astro/Modal.astro'
 import Segmented from '@subfloor/astro/Segmented.astro'
 import ScrollRow from '@subfloor/astro/ScrollRow.astro'
 import Skeleton from '@subfloor/astro/Skeleton.astro'
+import Banner from '@subfloor/astro/Banner.astro'
 import SkeletonBox from '@subfloor/astro/SkeletonBox.astro'
 import SkeletonLine from '@subfloor/astro/SkeletonLine.astro'
 import RadioGroup from '@subfloor/astro/RadioGroup.astro'
@@ -121,6 +122,12 @@ const built = [
     name: 'Skeleton',
     text: 'Grey shapes where content will be while it loads; said once to screen readers.',
     page: '/skeleton/',
+  },
+  {
+    id: 'banner',
+    name: 'Banner and Note',
+    text: 'A notice above the content it is about, and the small line under it.',
+    page: '/banner/',
   },
   {
     id: 'button',
@@ -245,6 +252,16 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
               </span>
             </Skeleton>
           </div>
+        ) : c.id === 'banner' ? (
+          <div class="preview live">
+            <Banner
+              id="gallery-banner"
+              tone="attention"
+              title="Two orders wait"
+            >
+              Answer by Friday.
+            </Banner>
+          </div>
         ) : c.id === 'button' ? (
           <div class="preview live">
             <Button id="gallery-button" variant="primary" busyLabel="Working…">
@@ -286,6 +303,7 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
             'segmented',
             'scroll-row',
             'skeleton',
+            'banner',
             'button',
           ].includes(c.id) ? (
           <a class="try" href={url(c.page)}>
