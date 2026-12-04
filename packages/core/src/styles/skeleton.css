@@ -32,8 +32,11 @@
       infinite alternate;
   }
 
-  /* A line of text: the line box of the text around it, with a bar of the text's height. */
+  /* A line of text: the line box of the text around it, with a bar of the text's height. Its own
+     formatting context: the bar's margins stay inside it, also in a plain block parent, where
+     they would leave through its top edge and move it down (R-111). */
   .sf-skeleton__line {
+    display: flow-root;
     width: 60%;
     height: 1lh;
   }

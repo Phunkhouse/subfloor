@@ -159,6 +159,45 @@ test('R-111: a 60% line by default, a whole-column box, never wider than the col
   expect(sizes.box).toBe(sizes.target)
 })
 
+test('R-111: in a plain block parent, each line is one line, its bar centred', async ({
+  page,
+}) => {
+  // Flex and grid parents hide it: there, the bar's margins cannot leave the line.
+  await load(page)
+  const lines = await page.evaluate(() => {
+    const column = document.createElement('div')
+    column.className = 'sf-skeleton'
+    column.style.cssText = 'font-size: 20px; line-height: 30px'
+    column.innerHTML = `
+      <span class="sf-skeleton__line" aria-hidden="true"></span>
+      <span class="sf-skeleton__line" aria-hidden="true"></span>`
+    document.querySelector('main')!.append(column)
+    const outer = column.getBoundingClientRect()
+    const result = [...column.children].map((line) => {
+      const box = line.getBoundingClientRect()
+      const bar = getComputedStyle(line, '::before')
+      return {
+        top: box.top - outer.top,
+        height: box.height,
+        bar: parseFloat(bar.height),
+        above: parseFloat(bar.marginTop),
+        below: parseFloat(bar.marginBottom),
+      }
+    })
+    const height = outer.height
+    column.remove()
+    return { result, height }
+  })
+  expect(lines.height).toBeCloseTo(60, 1)
+  lines.result.forEach((line, index) => {
+    expect(line.top).toBeCloseTo(index * 30, 1)
+    expect(line.height).toBeCloseTo(30, 1)
+    expect(line.bar).toBeCloseTo(15, 1)
+    expect(line.above).toBeCloseTo(7.5, 1)
+    expect(line.below).toBeCloseTo(7.5, 1)
+  })
+})
+
 test('R-111: nothing is wider than a 320px screen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await load(page)

@@ -30,6 +30,6 @@ The owner reviews and merges the PR (SUB-54 is in Review). A later release ships
 
 ## Last verified
 
-Branch `feat/skeleton` from `main` at `ab6fbb0`, 2026-12-04, before the commit (the same tree): `pnpm verify` passed (118 unit tests, `astro check` 0 errors and 0 warnings, build complete); Playwright `skeleton`, `site`, `gallery` and `inline-spaces` on all five projects: 301 passed, 94 skipped (the forced-colours test outside Chromium, and specs that run on some projects only); `pnpm test:next`: 100 passed. Not proven: what a screen reader says.
+Branch `feat/skeleton`, 2026-12-04, before the review-fix commit (the same tree): `pnpm verify` passed (118 unit tests, `astro check` 0 errors and 0 warnings, build complete); Playwright `skeleton` on all five projects: 67 passed, 3 skipped (forced colours outside Chromium); `pnpm test:next`: 100 passed. Earlier on `9880aac`: `site`, `gallery` and `inline-spaces` also passed, and CI was green. Not proven: what a screen reader says.
 
 `0.11.0` on `0471df1`, 2026-12-04: release run 47297396950 passed (check, ci, five browser jobs, next, playwright, pack, install, stage, tag); `npm view` shows `0.11.0` as `latest` for all three packages with SLSA provenance; tags `@subfloor/{core,react,astro}@0.11.0` point at `0471df1`. Not recorded by an agent: the owner's Safari checks on a real iPhone (the Segmented tap shade, arrow keys on a focused Scroll row).

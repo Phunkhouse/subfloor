@@ -109,7 +109,11 @@ export function SkeletonBox({
         className ? `sf-skeleton__box ${className}` : 'sf-skeleton__box'
       }
       data-shape={round ? 'round' : undefined}
-      style={{ ...style, ...size }}
+      style={
+        width === undefined && height === undefined
+          ? style
+          : { ...style, ...size }
+      }
     />
   )
 }
