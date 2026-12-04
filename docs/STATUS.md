@@ -6,18 +6,20 @@ Updated: 2026-12-04 by Claude (agent)
 
 ## Goal
 
-SUB-55: `Banner` and `Note` (R-114 to R-117, D-27), on branch `feat/banner-note`. Scope approved by the owner on 2026-12-04; the tone for success is `done`, Snackbar's word, as the approved rule (Snackbar's words where they overlap) gives.
+Release `0.13.0` of all three packages: SUB-55 (`Banner` and `Note`, R-114 to R-117, D-27), merged and Done.
 
 ## State
 
-- `0.12.0` is on npm and `latest`; `main` at `8f58905` has nothing unreleased.
-- Built and checked locally, PR open: `banner.css` and `note.css` with seven tokens (one new colour, `--sf-color-attention`) in core (no script), `Banner` and `Note` in React and Astro, the playground page and Gallery card, `e2e/banner.spec.ts`, a Next.js fixture page with its CSS checks, the consumer rule, eject and a minor changeset.
+- `0.12.0` is on npm and `latest`. `main` is at `7484f83` (#96, SUB-55); CI passed on its last PR commit (`88806ef`).
+- Branch `chore/release-v0.13.0`: `pnpm changeset version` bumped core, React and Astro to `0.13.0` (minor, nothing breaking) and wrote their changelogs; `release.mjs check` says "0.13.0 can be tried". Release PR open.
 - SUB-56 (Tag and Count) and SUB-57 (EmptyState) wait in the Backlog.
-- Santana, Systerna and Kultomat can move their skeletons onto the kit's `Skeleton` (runbook step 7); Santana its ring rules, `ButtonLook`, `NumberField` and `ScrollRow` work too. That work is the projects'.
+- Santana, Systerna and Kultomat can move their skeletons onto the kit's `Skeleton`, and Santana, Systerna and Moneyverse their banners and notes onto `Banner` and `Note` (runbook step 7; an `error` tone becomes `problem`). Santana can also move its ring rules, `ButtonLook`, `NumberField` and `ScrollRow` work. That work is the projects'.
 
 ## Next step
 
-The owner reviews and merges the PR (SUB-55 is in Review). A later release ships it as `0.13.0`.
+1. The owner reviews and merges the release PR with CI green.
+2. The owner's release, by the runbook (steps 3 to 7): a look at the new Banner and Note page in Safari; then start a new `release.yml` run on `main` (not a re-run of an old one) with `0.13.0` and Test run off, approve the staged packages on npm core first, then `tag`.
+3. After it: a STATUS PR that records the release.
 
 ## Blockers and open questions
 
@@ -31,6 +33,6 @@ The owner reviews and merges the PR (SUB-55 is in Review). A later release ships
 
 ## Last verified
 
-Branch `feat/banner-note` (PR #96) at `5a350e0` plus the fixes from Claude's review, 2026-12-04, before their commit (the same tree): `pnpm verify` passed (120 unit tests, `astro check` 0 errors and 0 warnings, build complete); `banner.spec.ts` on all five projects: 77 passed, 3 skipped (forced colours outside Chromium); `pnpm test:next`: 102 passed. The first round on `7c1ba35` also ran `site`, `gallery` and `inline-spaces` (312 passed, 98 skipped); the fixes touch only the Banner adapters and its page. Not proven: what a screen reader says.
+Branch `chore/release-v0.13.0` from `main` at `7484f83`, 2026-12-04: `VERSION=0.13.0 TEST_RUN=true node scripts/release/release.mjs check` says "0.13.0 can be tried"; versions and changelogs only, no code changed since #96, whose CI passed on `88806ef` (check, five browser jobs, next, playwright). Not proven: what a screen reader says for a banner or note.
 
 `0.12.0` on `ae65517`, 2026-12-04: release run 47307595017 passed (check, ci, five browser jobs, next, playwright, pack, install, stage, tag); `npm view` shows `0.12.0` as `latest` for all three packages with SLSA provenance; tags `@subfloor/{core,react,astro}@0.12.0` point at `ae65517`. Not recorded by an agent: the owner's Safari look at the Skeleton page; what a screen reader says for a skeleton.
