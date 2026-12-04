@@ -31,6 +31,6 @@ SUB-53 (scope approved by the owner, 2026-12-03): `ScrollRow`, a row that scroll
 
 ## Last verified
 
-Branch `feat/scroll-row`, 2026-12-03, on the working tree that was committed: `pnpm verify` passed (117 unit tests) before the last test-only edits; Playwright segmented, site, no-js and inline-spaces on five projects passed, scroll-row 97 passed after fixes to the page, tests and list roles (3 skipped: forced colours outside Chromium); `pnpm test:next` 98/98 on an earlier build of the branch (only types and `ul`/`ol` roles changed since; the fixture uses a `div`). Not proven: arrow keys scrolling a focused row in WebKit.
+Branch `feat/scroll-row`, 2026-12-04, on the working tree of the review-fix commit: `pnpm verify` passed (117 unit tests); Playwright scroll-row and segmented on five projects 300 passed, 5 skipped. CI on `2104618` passed every job, `next` included. Earlier on the branch: Playwright site, no-js and inline-spaces on five projects passed. Not proven: arrow keys scrolling a focused row in WebKit.
 
 `0.10.0` on `1a2da6e`: release run 47202257681 passed, `latest` on npm with provenance, tags on `1a2da6e`.

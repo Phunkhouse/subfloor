@@ -12,10 +12,13 @@ import { markDirection, showCurrent } from './scroll-current'
  *   Chromium makes such a row a Tab stop by itself; this does it everywhere.
  */
 
-/** What makes an item current, on the item or inside it. */
+/**
+ * What makes an item current, on the item or its direct child (`li > a`, `label > input`). Not
+ * deeper: a pressed toggle inside a card, such as a "favourite" button, does not make it current.
+ */
 const MARK =
   '[aria-current]:not([aria-current="false"]), [aria-pressed="true"], [aria-selected="true"], :checked'
-const CURRENT = `:scope > :is(${MARK}), :scope > :has(${MARK})`
+const CURRENT = `:scope > :is(${MARK}), :scope > :has(> :is(${MARK}))`
 
 /** What can take focus by Tab, roughly: enough to tell whether the row needs to be a Tab stop. */
 const FOCUSABLE = [
@@ -33,8 +36,18 @@ const FOCUSABLE = [
 
 const enhanced = new WeakSet<HTMLElement>()
 
-/** Rows whose size changed: they may now scroll, or no longer. */
+/**
+ * Rows and items whose size changed: a row may now scroll, or no longer, also when only its items
+ * changed (a late web font).
+ */
 let sizes: ResizeObserver | undefined
+
+/** Whether something in the row can take focus by Tab: not hidden, and not inert. */
+function hasFocusable(row: HTMLElement) {
+  return [...row.querySelectorAll<HTMLElement>(FOCUSABLE)].some(
+    (element) => !element.closest('[inert]') && element.checkVisibility(),
+  )
+}
 
 function target(row: HTMLElement) {
   return {
@@ -53,7 +66,7 @@ function updateTabStop(row: HTMLElement) {
   if (!ours && row.hasAttribute('tabindex')) return
   const named =
     row.hasAttribute('aria-label') || row.hasAttribute('aria-labelledby')
-  const stop = row.querySelector(FOCUSABLE)
+  const stop = hasFocusable(row)
     ? -1
     : named && row.scrollWidth > row.clientWidth + 1
       ? 0
@@ -76,24 +89,39 @@ export function enhanceScrollRow(row: HTMLElement): void {
   if (enhanced.has(row)) return
   enhanced.add(row)
   markDirection(row)
+  sizes ??= new ResizeObserver((entries) => {
+    const changed = new Set(
+      entries.map((entry) =>
+        entry.target.closest<HTMLElement>('[data-sf-scroll-row]'),
+      ),
+    )
+    for (const each of changed) if (each) updateTabStop(each)
+  })
   const update = () => {
     showCurrent(target(row))
     updateTabStop(row)
+    // The items too: observing again is free, and new ones count.
+    for (const item of row.children) sizes!.observe(item)
   }
+  sizes.observe(row)
   update()
-  // Another item became current, or items came and went.
+  // Another item became current, items came and went, or the row got its name.
   new MutationObserver(update).observe(row, {
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: ['aria-current', 'aria-pressed', 'aria-selected'],
+    attributeFilter: [
+      'aria-current',
+      'aria-pressed',
+      'aria-selected',
+      'aria-label',
+      'aria-labelledby',
+      'hidden',
+      'inert',
+    ],
   })
   // A checked input is no attribute.
   row.addEventListener('change', update)
-  sizes ??= new ResizeObserver((entries) => {
-    for (const entry of entries) updateTabStop(entry.target as HTMLElement)
-  })
-  sizes.observe(row)
 }
 
 /** `enhanceScrollRow` for every `[data-sf-scroll-row]` under `root`. Safe to call again. */

@@ -305,6 +305,76 @@ test('R-108: a row with focusable items is never a Tab stop itself', async ({
   await expect(row(page, 'days').locator('a').first()).toBeFocused()
 })
 
+test("R-108: the Tab stop follows the items' widths and the row's name", async ({
+  page,
+}) => {
+  await load(page)
+  const fits = row(page, 'fits')
+  await expect(fits).not.toHaveAttribute('tabindex')
+  // Only the items grow, as with a late web font: the row's own box stays.
+  await fits.evaluate((el) => {
+    for (const tile of el.querySelectorAll<HTMLElement>('.tile'))
+      tile.style.width = '30rem'
+  })
+  await expect(fits).toHaveAttribute('tabindex', '0')
+  // Without a name, no Tab stop; with one again, a Tab stop.
+  await fits.evaluate((el) => el.removeAttribute('aria-label'))
+  await expect(fits).not.toHaveAttribute('tabindex')
+  await fits.evaluate((el) => el.setAttribute('aria-label', 'Sizes'))
+  await expect(fits).toHaveAttribute('tabindex', '0')
+})
+
+test('R-108: hidden and inert controls do not count as focusable', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 700 })
+  await load(page)
+  const tiles = row(page, 'tiles')
+  await expect(tiles).toHaveAttribute('tabindex', '0')
+  await tiles.evaluate((el) => {
+    el.insertAdjacentHTML(
+      'beforeend',
+      '<div class="tile"><button hidden>Hidden</button></div>' +
+        '<div class="tile" inert><button>Inert</button></div>',
+    )
+  })
+  await page.waitForTimeout(100)
+  await expect(tiles).toHaveAttribute('tabindex', '0')
+  // A control that can take focus: the row is no Tab stop itself.
+  await tiles.evaluate((el) => {
+    el.insertAdjacentHTML(
+      'beforeend',
+      '<div class="tile"><button>Shown</button></div>',
+    )
+  })
+  await expect(tiles).toHaveAttribute('tabindex', '-1')
+})
+
+test('R-107: a pressed toggle deep inside an item does not make it current', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 700 })
+  await load(page)
+  const tiles = row(page, 'tiles')
+  // A card at the end with a pressed "favourite" button two levels down.
+  await tiles.evaluate((el) => {
+    el.insertAdjacentHTML(
+      'beforeend',
+      '<div class="tile"><div><button aria-pressed="true">Favourite</button></div></div>',
+    )
+  })
+  await page.waitForTimeout(200)
+  expect((await scroll(page, 'tiles')).left).toBe(0)
+  // On the item itself it does.
+  await tiles.evaluate((el) =>
+    el.lastElementChild!.setAttribute('aria-current', 'true'),
+  )
+  await expect
+    .poll(() => inView(tiles.locator(':scope > :last-child')))
+    .toBe(true)
+  expect((await scroll(page, 'tiles')).left).toBeGreaterThan(0)
+})
+
 test('gallery: the Scroll row card has a live one', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('#gallery-scroll-row[data-dir]')).toHaveCount(1)

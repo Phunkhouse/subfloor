@@ -39,6 +39,8 @@ export function ScrollRow({
   const attach = useCallback(
     (element: HTMLDivElement | null) => {
       if (element) enhanceScrollRow(element)
+      // Returned on purpose: in React 19 what a callback ref returns is its cleanup, so a ref of
+      // yours that gives one keeps it.
       if (typeof ref === 'function') return ref(element)
       if (ref) ref.current = element
     },

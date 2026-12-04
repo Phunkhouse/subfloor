@@ -52,6 +52,8 @@ function watch(target: CurrentRow) {
 export function showCurrent(target: CurrentRow): void {
   const { row } = target
   rows.set(row, target)
+  // Every time: items may have come since, and their widths count too. Observing again is free.
+  watch(target)
   const current = target.current()
   if (!current) return
   const last = shown.get(row)
@@ -59,7 +61,6 @@ export function showCurrent(target: CurrentRow): void {
   shown.set(row, current)
   if (!last && row.scrollLeft !== 0) return
   bringIntoView(row, current)
-  watch(target)
 }
 
 /** Once the widths changed: shows the current item again, unless the row was scrolled since. */
