@@ -6,20 +6,18 @@ Updated: 2026-12-04 by Claude (agent)
 
 ## Goal
 
-Release `0.13.0` of all three packages: SUB-55 (`Banner` and `Note`, R-114 to R-117, D-27), merged and Done.
+None in progress. `0.13.0` (SUB-55, `Banner` and `Note`) is released. The owner picks what comes next.
 
 ## State
 
-- `0.12.0` is on npm and `latest`. `main` is at `7484f83` (#96, SUB-55); CI passed on its last PR commit (`88806ef`).
-- Branch `chore/release-v0.13.0`: `pnpm changeset version` bumped core, React and Astro to `0.13.0` (minor, nothing breaking) and wrote their changelogs; `release.mjs check` says "0.13.0 can be tried". Release PR open.
+- `0.13.0` is on npm and `latest` for all three packages; `main` at `8009d17` (#97) has nothing unreleased.
+- The first release run's `stage` failed on Sigstore's side (runbook, "`stage` failed once"); a new run on the same commit passed.
 - SUB-56 (Tag and Count) and SUB-57 (EmptyState) wait in the Backlog.
 - Santana, Systerna and Kultomat can move their skeletons onto the kit's `Skeleton`, and Santana, Systerna and Moneyverse their banners and notes onto `Banner` and `Note` (runbook step 7; an `error` tone becomes `problem`). Santana can also move its ring rules, `ButtonLook`, `NumberField` and `ScrollRow` work. That work is the projects'.
 
 ## Next step
 
-1. The owner reviews and merges the release PR with CI green.
-2. The owner's release, by the runbook (steps 3 to 7): a look at the new Banner and Note page in Safari; then start a new `release.yml` run on `main` (not a re-run of an old one) with `0.13.0` and Test run off, approve the staged packages on npm core first, then `tag`.
-3. After it: a STATUS PR that records the release.
+The owner chooses the next task (SUB-56 or SUB-57 in the Backlog, or another).
 
 ## Blockers and open questions
 
@@ -29,10 +27,8 @@ Release `0.13.0` of all three packages: SUB-55 (`Banner` and `Note`, R-114 to R-
 - Before Safari 26, popovers are a sheet along the bottom edge (decision 0004); no automated test covers that.
 - The owner wants to be asked before any local test run, as another project may be testing on the same machine.
 - GitHub also requires the five browser jobs and `next` for `main`, not only `check` and `playwright` as `AGENTS.md`, the runbook and `e2e.yml` say (seen on 2026-12-01). `playwright` covers those six. Removing them from the rule is proposed, not decided.
-- Not known: whether npm allows a rejected version to be staged again.
+- Not known: whether npm allows a rejected version to be staged again (staging `0.13.0` a second time worked; whether the first staged ones were rejected before it is not recorded).
 
 ## Last verified
 
-Branch `chore/release-v0.13.0` from `main` at `7484f83`, 2026-12-04: `VERSION=0.13.0 TEST_RUN=true node scripts/release/release.mjs check` says "0.13.0 can be tried"; versions and changelogs only, no code changed since #96, whose CI passed on `88806ef` (check, five browser jobs, next, playwright). Not proven: what a screen reader says for a banner or note.
-
-`0.12.0` on `ae65517`, 2026-12-04: release run 47307595017 passed (check, ci, five browser jobs, next, playwright, pack, install, stage, tag); `npm view` shows `0.12.0` as `latest` for all three packages with SLSA provenance; tags `@subfloor/{core,react,astro}@0.12.0` point at `ae65517`. Not recorded by an agent: the owner's Safari look at the Skeleton page; what a screen reader says for a skeleton.
+`0.13.0` on `8009d17`, 2026-12-04: release run 47324791817 passed (check, ci, five browser jobs, next, playwright, pack, install, stage, tag); `npm view` shows `0.13.0` as `latest` for all three packages with SLSA provenance, each with the sha512 of its packed file, published core first (11:37:59, 11:38:07 and 11:38:13 UTC); React and Astro need core `0.13.0` exactly; tags `@subfloor/{core,react,astro}@0.13.0` point at `8009d17`. Not recorded by an agent: the owner's Safari look at the Banner and Note page; what a screen reader says for a banner or note.
