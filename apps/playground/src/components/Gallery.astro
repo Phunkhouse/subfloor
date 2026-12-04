@@ -14,6 +14,9 @@ import MobileNav from '@subfloor/astro/MobileNav.astro'
 import Modal from '@subfloor/astro/Modal.astro'
 import Segmented from '@subfloor/astro/Segmented.astro'
 import ScrollRow from '@subfloor/astro/ScrollRow.astro'
+import Skeleton from '@subfloor/astro/Skeleton.astro'
+import SkeletonBox from '@subfloor/astro/SkeletonBox.astro'
+import SkeletonLine from '@subfloor/astro/SkeletonLine.astro'
 import RadioGroup from '@subfloor/astro/RadioGroup.astro'
 import Select from '@subfloor/astro/Select.astro'
 import Switch from '@subfloor/astro/Switch.astro'
@@ -112,6 +115,12 @@ const built = [
     name: 'Scroll row',
     text: 'Items in a row that scrolls sideways, fading where there is more.',
     page: '/scroll-row/',
+  },
+  {
+    id: 'skeleton',
+    name: 'Skeleton',
+    text: 'Grey shapes where content will be while it loads; said once to screen readers.',
+    page: '/skeleton/',
   },
   {
     id: 'button',
@@ -226,6 +235,16 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
               )}
             </ScrollRow>
           </div>
+        ) : c.id === 'skeleton' ? (
+          <div class="preview live">
+            <Skeleton id="gallery-skeleton" class="gallery-skeleton">
+              <SkeletonBox width="2.5rem" height="2.5rem" round />
+              <span>
+                <SkeletonLine width="70%" />
+                <SkeletonLine width="45%" />
+              </span>
+            </Skeleton>
+          </div>
         ) : c.id === 'button' ? (
           <div class="preview live">
             <Button id="gallery-button" variant="primary" busyLabel="Working…">
@@ -266,6 +285,7 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
             'switch',
             'segmented',
             'scroll-row',
+            'skeleton',
             'button',
           ].includes(c.id) ? (
           <a class="try" href={url(c.page)}>
@@ -493,6 +513,14 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
 
   .live :global(:is(.sf-segmented, .sf-button)) {
     justify-self: center;
+  }
+
+  .live :global(.gallery-skeleton) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.75rem;
+    align-items: center;
+    width: 100%;
   }
 
   .live :global(.gallery-chips) {

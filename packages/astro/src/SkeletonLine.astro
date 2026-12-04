@@ -1,0 +1,30 @@
+---
+/**
+ * One line of text still loading (R-111): as tall as a line of the text around it, so it takes a
+ * heading's or small print's size from your CSS. Hidden from screen readers.
+ */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/skeleton.css'
+import type { HTMLAttributes } from 'astro/types'
+
+export type Props = HTMLAttributes<'span'> & {
+  /** Its length, a CSS length: 60% of the column unless you give one. */
+  width?: string | undefined
+}
+
+const { width, class: className, style, ...rest } = Astro.props
+
+// Astro takes a style as a string or an object: the width goes into either.
+const merged =
+  style && typeof style === 'object'
+    ? { ...style, ...(width && { width }) }
+    : [style, width && `width: ${width}`].filter(Boolean).join('; ') ||
+      undefined
+---
+
+<span
+  {...rest}
+  aria-hidden="true"
+  class:list={['sf-skeleton__line', className]}
+  style={merged}
+></span>

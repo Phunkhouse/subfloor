@@ -91,6 +91,13 @@
     --sf-scroll-row-fade: 2rem;
     --sf-scroll-row-ring: 4px;
 
+    /* Skeleton. The bar of a line is this share of its font size; the pulse goes one way in this
+       time and back. */
+    --sf-skeleton-color: var(--sf-color-border);
+    --sf-skeleton-line: 0.75em;
+    --sf-skeleton-duration: 0.8s;
+    --sf-radius-skeleton: 4px;
+
     /* Button. The edge of a secondary or danger button needs a contrast of 3:1 (R-47). */
     --sf-button-bg: var(--sf-color-surface);
     --sf-button-color: var(--sf-color-text);

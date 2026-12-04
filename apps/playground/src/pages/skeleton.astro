@@ -1,0 +1,214 @@
+---
+import { Code } from 'astro:components'
+import Button from '@subfloor/astro/Button.astro'
+import Skeleton from '@subfloor/astro/Skeleton.astro'
+import SkeletonBox from '@subfloor/astro/SkeletonBox.astro'
+import SkeletonLine from '@subfloor/astro/SkeletonLine.astro'
+import Docs from '../layouts/Docs.astro'
+import ReactSkeletonDemo from '../components/ReactSkeletonDemo'
+import TokenTable from '../components/TokenTable.astro'
+
+const quiet = 'announce={false}'
+
+const astro = `---
+import Skeleton from '@subfloor/astro/Skeleton.astro'
+import SkeletonLine from '@subfloor/astro/SkeletonLine.astro'
+import SkeletonBox from '@subfloor/astro/SkeletonBox.astro'
+---
+<h2>Your order</h2>
+<Skeleton class="card" label="Loading your order…">
+  <SkeletonLine class="title" width="50%" />
+  <SkeletonLine width="90%" />
+  <SkeletonLine width="70%" />
+  <SkeletonBox width="8rem" />
+</Skeleton>`
+
+const react = `import { Skeleton, SkeletonBox, SkeletonLine } from '@subfloor/react'
+
+{order ? (
+  <OrderCard order={order} />
+) : (
+  <Skeleton className="card" label="Loading your order…">
+    <SkeletonLine className="title" width="50%" />
+    <SkeletonLine width="90%" />
+    <SkeletonLine width="70%" />
+    <SkeletonBox width="8rem" />
+  </Skeleton>
+)}`
+
+const markup = `<div class="sf-skeleton card" aria-busy="true">
+  <span class="sf-skeleton__label" role="status">Loading your order…</span>
+  <span class="sf-skeleton__line title" aria-hidden="true" style="width: 50%"></span>
+  <span class="sf-skeleton__line" aria-hidden="true" style="width: 90%"></span>
+  <span class="sf-skeleton__box" aria-hidden="true" style="width: 8rem"></span>
+  <span class="sf-skeleton__box" aria-hidden="true" data-shape="round"
+    style="width: 2.5rem; height: 2.5rem"></span>
+</div>`
+---
+
+<Docs
+  title="Skeleton"
+  description="Grey shapes where content will be while it loads, so the page appears at once and nothing moves when the content comes. Screen readers hear once what is loading."
+>
+  <section class="demo stack skeletons" aria-label="Demo">
+    <h3>A card, and the card it stands for</h3>
+    <div class="pair">
+      <Skeleton id="card-skeleton" class="card" label="Loading the order…">
+        <SkeletonLine class="title" width="50%" />
+        <SkeletonLine width="90%" />
+        <SkeletonLine width="70%" />
+        <SkeletonBox width="8rem" />
+      </Skeleton>
+      <div id="card-content" class="card">
+        <p class="title">Order 1042</p>
+        <p>Two loaves of rye and a box of rolls</p>
+        <p>Ready on Friday at 8:00</p>
+        <Button>Open the order</Button>
+      </div>
+    </div>
+
+    <h3>A list, with pictures</h3>
+    <Skeleton id="people" class="people" label="Loading the people…">
+      {[60, 45, 70].map((width) => (
+        <div class="person">
+          <SkeletonBox class="avatar" width="2.5rem" height="2.5rem" round />
+          <span>
+            <SkeletonLine width={`${width}%`} />
+            <SkeletonLine class="small" width={`${width - 20}%`} />
+          </span>
+        </div>
+      ))}
+      <Skeleton id="people-more" announce={false}>
+        <SkeletonBox class="pill" width="7rem" height="2rem" round />
+      </Skeleton>
+    </Skeleton>
+
+    <h3>In a dark section</h3>
+    <div class="dark-section">
+      <Skeleton id="dark" label="Loading the chart…">
+        <SkeletonBox height="6rem" />
+      </Skeleton>
+    </div>
+  </section>
+
+  <h2>React</h2>
+  <ReactSkeletonDemo client:load />
+
+  <h2>Usage</h2>
+  <p>
+    Keep the real heading and anything already known outside the skeleton, lay
+    it out as the content will be, and give the shapes the size of what they
+    stand for. Put the content in its place when it comes.
+  </p>
+  <p>Astro:</p>
+  <Code code={astro} lang="astro" />
+  <p>React:</p>
+  <Code code={react} lang="tsx" />
+
+  <h2>Markup</h2>
+  <Code code={markup} lang="html" />
+
+  <h2>Behaviour</h2>
+  <ul>
+    <li>
+      <code>Skeleton</code> is a block with <code>aria-busy="true"</code> and
+      one label for screen readers, "Loading…" unless you give your own words,
+      in a <code>role="status"</code>. With <code>{quiet}</code> it has none:
+      for a part inside another skeleton, or whose loading something else
+      already says.
+    </li>
+    <li>
+      The shapes are hidden from screen readers and take no focus.{' '}
+      <code>SkeletonLine</code> is one line of the text around it, so a class
+      that sets a heading's or small print's font size gives it that line's
+      height; it is 60% of its column unless given a <code>width</code>.{' '}
+      <code>SkeletonBox</code> takes the <code>width</code> (all of its column)
+      and <code>height</code> (a control's) you give; <code>round</code> makes
+      it a circle or a pill.
+    </li>
+    <li>
+      The shapes pulse softly and stand still when the device asks for reduced
+      motion. In forced colours they are drawn in the system's grey text colour.
+    </li>
+  </ul>
+
+  <h2>Without JavaScript</h2>
+  <p>All of it works: it is CSS and markup only.</p>
+
+  <h2>Customisation</h2>
+  <p>
+    The colour, corners, the bar's share of a line and the pulse are tokens. For
+    another motion, such as a sweep of light, set <code>animation</code> on{' '}
+    <code>.sf-skeleton__line, .sf-skeleton__box</code> in your own CSS, and keep
+    it off under reduced motion.
+  </p>
+  <TokenTable only={['skeleton']} />
+</Docs>
+
+<style is:global>
+  .skeletons h3 {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+  }
+
+  .skeletons .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1rem;
+    /* Each card as tall as its own content: the test compares them. */
+    align-items: start;
+    width: 100%;
+  }
+
+  .skeletons .card {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 0.5rem;
+    padding: 1rem;
+    border: 1px solid var(--sf-color-border);
+    border-radius: 12px;
+  }
+
+  .skeletons .card p {
+    margin: 0;
+  }
+
+  .skeletons .card .title {
+    align-self: stretch;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  /* A line is a block: its width is the share of the card it is given. */
+  .skeletons .card .sf-skeleton__line {
+    align-self: start;
+  }
+
+  .skeletons .people {
+    display: grid;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 24rem;
+  }
+
+  .skeletons .person {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .skeletons .small {
+    font-size: 0.8125rem;
+  }
+
+  .skeletons .dark-section {
+    width: 100%;
+    padding: 1rem;
+    border-radius: 12px;
+    background: var(--sf-color-surface);
+    color-scheme: dark;
+  }
+</style>

@@ -59,6 +59,14 @@ export {
   type SegmentedLinkProps,
 } from './SegmentedLinks'
 export { ScrollRow, type ScrollRowProps } from './ScrollRow'
+export {
+  Skeleton,
+  SkeletonLine,
+  SkeletonBox,
+  type SkeletonProps,
+  type SkeletonLineProps,
+  type SkeletonBoxProps,
+} from './Skeleton'
 export type {
   DateFieldLabels,
   DialogCloseReason,
