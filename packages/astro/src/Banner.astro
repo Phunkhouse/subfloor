@@ -16,27 +16,32 @@ export type Props = Omit<HTMLAttributes<'div'>, 'title'> & {
   title?: string | undefined
   /** The title's element: a `p` by default, or a heading at your page's level. */
   titleAs?: 'p' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | undefined
-  /** The title's id; one is made when you give none. */
-  titleId?: string | undefined
 }
 
 const {
   tone = 'neutral',
   title,
   titleAs: Title = 'p',
-  titleId = `sf-banner-${crypto.randomUUID().slice(0, 8)}`,
+  id,
   role,
   class: className,
   ...rest
 } = Astro.props
 const named = Boolean(title)
+// Like Dialog: the title's id follows the banner's own id, or is made when it has none.
+const titleId = id
+  ? `${id}-title`
+  : `sf-banner-${crypto.randomUUID().slice(0, 8)}`
 const hasBody = Astro.slots.has('default')
 ---
 
 <div
   {...rest}
+  id={id}
   role={role ?? (named ? 'group' : undefined)}
-  aria-labelledby={named ? (rest['aria-labelledby'] ?? titleId) : undefined}
+  aria-labelledby={
+    named ? (rest['aria-labelledby'] ?? titleId) : rest['aria-labelledby']
+  }
   class:list={['sf-banner', className]}
   data-tone={tone}
 >

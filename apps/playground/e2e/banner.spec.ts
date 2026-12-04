@@ -77,9 +77,23 @@ test('R-114: a titled banner is a group named by its title; the icon is hidden',
     'aria-hidden',
     'true',
   )
+  // The title's id follows the banner's id (like Dialog).
+  await expect(banner.locator('.sf-banner__title')).toHaveId(
+    'b-attention-title',
+  )
   // Without a title it is a plain block.
   await expect(page.locator('#b-done')).not.toHaveAttribute('role')
   await expect(page.locator('#b-done')).not.toHaveAttribute('aria-labelledby')
+})
+
+test('R-114: without a title, a name you give is kept', async ({ page }) => {
+  await load(page)
+  await expect(page.locator('section[data-hydrated]')).toHaveCount(1)
+  await expect(
+    page.getByRole('region', { name: 'Named by a heading on the page' }),
+  ).toHaveId('b-hours')
+  const react = page.getByRole('region', { name: 'Opening hours' })
+  await expect(react).toHaveId('react-hours')
 })
 
 test('R-114: React: a heading title, and an alert after an action', async ({

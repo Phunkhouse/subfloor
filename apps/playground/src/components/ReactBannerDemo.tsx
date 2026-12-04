@@ -24,6 +24,14 @@ export default function ReactBannerDemo() {
       >
         Pick it up on Friday at 8:00.
       </Banner>
+      <h3 id="react-hours-heading">Opening hours</h3>
+      <Banner
+        id="react-hours"
+        role="region"
+        aria-labelledby="react-hours-heading"
+      >
+        Closed on 24 and 25 December.
+      </Banner>
       <div className="actions">
         <button id="react-send" type="button" onClick={() => setFailed(true)}>
           Send the order

@@ -31,6 +31,6 @@ The owner reviews and merges the PR (SUB-55 is in Review). A later release ships
 
 ## Last verified
 
-Branch `feat/banner-note` from `main` at `8f58905`, 2026-12-04, before the commit (the same tree): `pnpm verify` passed (120 unit tests, `astro check` 0 errors and 0 warnings, build complete); Playwright `banner`, `site`, `gallery` and `inline-spaces` on all five projects: 312 passed, 98 skipped (the forced-colours test outside Chromium, and specs that run on some projects only; `banner.spec.ts` 72 passed); `pnpm test:next`: 102 passed. Not proven: what a screen reader says.
+Branch `feat/banner-note` (PR #96) at `5a350e0` plus the fixes from Claude's review, 2026-12-04, before their commit (the same tree): `pnpm verify` passed (120 unit tests, `astro check` 0 errors and 0 warnings, build complete); `banner.spec.ts` on all five projects: 77 passed, 3 skipped (forced colours outside Chromium); `pnpm test:next`: 102 passed. The first round on `7c1ba35` also ran `site`, `gallery` and `inline-spaces` (312 passed, 98 skipped); the fixes touch only the Banner adapters and its page. Not proven: what a screen reader says.
 
 `0.12.0` on `ae65517`, 2026-12-04: release run 47307595017 passed (check, ci, five browser jobs, next, playwright, pack, install, stage, tag); `npm view` shows `0.12.0` as `latest` for all three packages with SLSA provenance; tags `@subfloor/{core,react,astro}@0.12.0` point at `ae65517`. Not recorded by an agent: the owner's Safari look at the Skeleton page; what a screen reader says for a skeleton.

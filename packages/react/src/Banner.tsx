@@ -37,17 +37,21 @@ export function Banner({
   ...rest
 }: BannerProps) {
   const titleId = useId()
-  const named = title !== undefined && title !== null && title !== false
+  const given = (node: ReactNode) =>
+    node !== undefined && node !== null && node !== false && node !== ''
+  const named = given(title)
   return (
     <div
       {...rest}
       role={role ?? (named ? 'group' : undefined)}
-      aria-labelledby={named ? (rest['aria-labelledby'] ?? titleId) : undefined}
+      aria-labelledby={
+        named ? (rest['aria-labelledby'] ?? titleId) : rest['aria-labelledby']
+      }
       className={className ? `sf-banner ${className}` : 'sf-banner'}
       data-tone={tone}
     >
       <div className="sf-banner__main">
-        {icon && (
+        {given(icon) && (
           <span className="sf-banner__icon" aria-hidden="true">
             {icon}
           </span>
@@ -58,10 +62,10 @@ export function Banner({
               {title}
             </Title>
           )}
-          {children && <div className="sf-banner__body">{children}</div>}
+          {given(children) && <div className="sf-banner__body">{children}</div>}
         </div>
       </div>
-      {action && <div className="sf-banner__action">{action}</div>}
+      {given(action) && <div className="sf-banner__action">{action}</div>}
     </div>
   )
 }
