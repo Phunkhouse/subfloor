@@ -6,17 +6,19 @@ Updated: 2026-12-04 by Claude (agent)
 
 ## Goal
 
-SUB-54: `Skeleton`, a loading placeholder (R-110 to R-113, D-26), on branch `feat/skeleton`. Scope approved by the owner on 2026-12-04.
+Release `0.12.0` of all three packages: SUB-54 (`Skeleton`, R-110 to R-113), merged and Done.
 
 ## State
 
-- `0.11.0` is on npm and `latest`; `main` at `ab6fbb0` has nothing unreleased.
-- Built and checked locally, PR open: `skeleton.css` and four tokens in core (no script), `Skeleton`, `SkeletonLine` and `SkeletonBox` in React and Astro, the playground page and Gallery card, `e2e/skeleton.spec.ts`, a Next.js fixture page with its CSS checks, the consumer rule (which now also lists `ScrollRow`), eject and a minor changeset.
-- Santana can move its ring rules onto `data-sf-input`, its cart bar and price rows onto `ButtonLook`, its `QuantityField` and `PercentField` onto `NumberField`, its `ScrollRow` onto the kit's, and gets the Segmented tap shade fix by upgrading (runbook step 7). That work is Santana's.
+- `0.11.0` is on npm and `latest`. `main` is at `766cbe0` (#93, SUB-54); CI passed on its last PR commit (`c3d3f73`).
+- Branch `chore/release-v0.12.0`: `pnpm changeset version` bumped core, React and Astro to `0.12.0` (minor, nothing breaking) and wrote their changelogs; `release.mjs check` says "0.12.0 can be tried". Release PR open.
+- Santana, Systerna and Kultomat can move their skeletons onto the kit's `Skeleton` (runbook step 7). Santana can also move its ring rules onto `data-sf-input`, its cart bar and price rows onto `ButtonLook`, its `QuantityField` and `PercentField` onto `NumberField` and its `ScrollRow` onto the kit's. That work is the projects'.
 
 ## Next step
 
-The owner reviews and merges the PR (SUB-54 is in Review). A later release ships it as `0.12.0`.
+1. The owner reviews and merges the release PR with CI green.
+2. The owner's release, by the runbook (steps 3 to 7): a look at the new Skeleton page in Safari; then start a new `release.yml` run on `main` (not a re-run of an old one) with `0.12.0` and Test run off, approve the staged packages on npm core first, then `tag`.
+3. After it: a STATUS PR that records the release.
 
 ## Blockers and open questions
 
@@ -30,6 +32,6 @@ The owner reviews and merges the PR (SUB-54 is in Review). A later release ships
 
 ## Last verified
 
-Branch `feat/skeleton`, 2026-12-04, before the review-fix commit (the same tree): `pnpm verify` passed (118 unit tests, `astro check` 0 errors and 0 warnings, build complete); Playwright `skeleton` on all five projects: 67 passed, 3 skipped (forced colours outside Chromium); `pnpm test:next`: 100 passed. Earlier on `9880aac`: `site`, `gallery` and `inline-spaces` also passed, and CI was green. Not proven: what a screen reader says.
+`main` at `766cbe0`, 2026-12-04: CI on #93's last commit (`c3d3f73`) passed (check, five browser jobs, next, playwright). Branch `chore/release-v0.12.0`: `VERSION=0.12.0 TEST_RUN=true node scripts/release/release.mjs check` passed; Prettier on the changelogs and manifests passed. The release run tests everything again. Not proven: what a screen reader says for a skeleton.
 
 `0.11.0` on `0471df1`, 2026-12-04: release run 47297396950 passed (check, ci, five browser jobs, next, playwright, pack, install, stage, tag); `npm view` shows `0.11.0` as `latest` for all three packages with SLSA provenance; tags `@subfloor/{core,react,astro}@0.11.0` point at `0471df1`. Not recorded by an agent: the owner's Safari checks on a real iPhone (the Segmented tap shade, arrow keys on a focused Scroll row).
