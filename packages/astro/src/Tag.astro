@@ -1,0 +1,46 @@
+---
+/**
+ * A small label for a state or a qualifier next to a value (R-118 to R-120). Slots: the words
+ * (default) and `icon` (your own drawing before them, hidden from screen readers). CSS only: it
+ * needs no script.
+ */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/tag.css'
+import type { HTMLAttributes } from 'astro/types'
+
+export type Props = HTMLAttributes<'span'> & {
+  /** `neutral` by default, or `attention`, `problem`, `done`, or your own tone coloured with
+   * `--sf-tag-tone` (R-119). The words carry the meaning; the tone only tints (R-118). */
+  tone?: string | undefined
+  /** `filled` (a tint) by default; `outlined` is a line around the words (R-120). */
+  variant?: 'filled' | 'outlined' | undefined
+  /** A dot before the words: a state, as against a qualifier. Hidden from screen readers. */
+  dot?: boolean | undefined
+  /** The element: a `span` by default, or a `dd` in a definition list. */
+  as?: 'span' | 'dd' | undefined
+}
+
+const {
+  tone = 'neutral',
+  variant = 'filled',
+  dot = false,
+  as: Element = 'span',
+  class: className,
+  ...rest
+} = Astro.props
+---
+
+<Element
+  {...rest}
+  class:list={['sf-tag', className]}
+  data-tone={tone}
+  data-variant={variant === 'filled' ? undefined : variant}
+>
+  {dot && <span class="sf-tag__dot" aria-hidden="true" />}
+  {Astro.slots.has('icon') && (
+    <span class="sf-tag__icon" aria-hidden="true">
+      <slot name="icon" />
+    </span>
+  )}
+  <slot />
+</Element>

@@ -1,0 +1,67 @@
+/*
+ * Count: the small number beside a heading, a nav item or a button. CSS only. Markup: see the
+ * playground's Tag and Count page. Requirement: docs/SPEC.md (R-121), D-28.
+ */
+@layer subfloor {
+  .sf-count {
+    --_tone: var(--sf-count-tone, var(--sf-color-muted));
+
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--sf-count-size);
+    height: var(--sf-count-size);
+    padding-inline: var(--sf-count-padding);
+    border: var(--sf-border-width) solid transparent;
+    border-radius: 999px;
+    background: color-mix(
+      in srgb,
+      var(--_tone) var(--sf-tag-tint),
+      var(--sf-color-surface)
+    );
+    color: color-mix(
+      in srgb,
+      var(--_tone) var(--sf-tag-ink),
+      var(--sf-color-text)
+    );
+    font-size: var(--sf-count-font-size);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .sf-count[data-tone='attention'] {
+    --_tone: var(--sf-count-tone, var(--sf-color-attention));
+  }
+
+  .sf-count[data-tone='problem'] {
+    --_tone: var(--sf-count-tone, var(--sf-color-danger));
+  }
+
+  /* Solid, to be seen on a button or a nav item. */
+  .sf-count[data-strong] {
+    background: var(--_tone);
+    color: var(--sf-color-surface);
+  }
+
+  /* What it counts, for screen readers: read after the number (R-121). */
+  .sf-count__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (forced-colors: active) {
+    .sf-count {
+      border-color: CanvasText;
+    }
+  }
+}

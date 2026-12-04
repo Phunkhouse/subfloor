@@ -1,0 +1,252 @@
+---
+import { Code } from 'astro:components'
+import Button from '@subfloor/astro/Button.astro'
+import Count from '@subfloor/astro/Count.astro'
+import Tag from '@subfloor/astro/Tag.astro'
+import Docs from '../layouts/Docs.astro'
+import ReactTagDemo from '../components/ReactTagDemo'
+import TokenTable from '../components/TokenTable.astro'
+
+const astro = `---
+import Count from '@subfloor/astro/Count.astro'
+import Tag from '@subfloor/astro/Tag.astro'
+---
+<Tag tone="attention" dot>Waiting</Tag>
+<Tag variant="outlined">Shared</Tag>
+
+<h2>Needs attention <Count tone="attention" label="accounts">7</Count></h2>`
+
+const react = `import { Count, Tag } from '@subfloor/react'
+
+<Tag tone="done" icon={<CheckIcon />}>Paid</Tag>
+<Tag tone="deal">Negotiated price</Tag>
+
+<ButtonLink href="/orders">
+  Orders <Count tone="problem" strong label="new">{count}</Count>
+</ButtonLink>`
+
+const markup = `<span class="sf-tag" data-tone="attention">
+  <span class="sf-tag__dot" aria-hidden="true"></span>Waiting
+</span>
+<span class="sf-tag" data-tone="neutral" data-variant="outlined">Shared</span>
+
+<span class="sf-count" data-tone="attention">7<span class="sf-count__label"> accounts</span></span>
+<span class="sf-count" data-tone="problem" data-strong>3<span class="sf-count__label"> new</span></span>`
+
+const own = `/* Your own tone: a word for data-tone, and its colour. */
+.sf-tag[data-tone='deal'] {
+  --sf-tag-tone: light-dark(#6d28d9, #c4b5fd);
+}`
+---
+
+<Docs
+  title="Tag and Count"
+  description="A small label for a state or a qualifier next to a value, and the small number beside a heading, a nav item or a button. The words carry the meaning; the colour only tints."
+>
+  <section class="demo stack tags" aria-label="Demo">
+    <h3>Tones</h3>
+    <p class="row">
+      <Tag id="t-neutral">Draft</Tag>
+      <Tag id="t-attention" tone="attention">
+        Near the limit
+      </Tag>
+      <Tag id="t-problem" tone="problem">
+        Cancelled
+      </Tag>
+      <Tag id="t-done" tone="done">
+        Paid
+      </Tag>
+    </p>
+
+    <h3>A dot, an icon, outlined</h3>
+    <p class="row">
+      <Tag id="t-dot" tone="attention" dot>
+        Waiting
+      </Tag>
+      <Tag id="t-icon" tone="done">
+        <svg
+          slot="icon"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M3 8.5l3 3 7-7"></path>
+        </svg>
+        Up to date
+      </Tag>
+      <Tag id="t-outlined" variant="outlined">
+        Shared
+      </Tag>
+      <Tag id="t-outlined-problem" variant="outlined" tone="problem">
+        Experimental
+      </Tag>
+    </p>
+
+    <h3>Your own tone</h3>
+    <p class="row">
+      <Tag id="t-deal" tone="deal">
+        Negotiated price
+      </Tag>
+    </p>
+
+    <h3>In a definition list</h3>
+    <dl class="facts">
+      <dt>Price</dt>
+      <Tag as="dd" id="t-dd" variant="outlined">
+        Before discounts
+      </Tag>
+    </dl>
+
+    <h3>In a row that stretches it</h3>
+    <div class="stretch" id="t-stretch">
+      <span>Rye bread</span>
+      <Tag id="t-row" tone="done">
+        In stock
+      </Tag>
+    </div>
+
+    <h3>In a dark section</h3>
+    <p class="row dark-section">
+      <Tag id="t-dark-attention" tone="attention">
+        Near the limit
+      </Tag>
+      <Tag id="t-dark-done" tone="done">
+        Paid
+      </Tag>
+    </p>
+
+    <h3>Counts</h3>
+    <h4 class="count-heading">
+      All metrics{' '}
+      <Count id="c-neutral" label="metrics">
+        14
+      </Count>
+    </h4>
+    <h4 class="count-heading">
+      Needs attention
+      <Count id="c-attention" tone="attention" label="accounts">
+        7
+      </Count>
+    </h4>
+    <p class="row">
+      <Button id="c-button">
+        Orders{' '}
+        <Count id="c-strong" tone="problem" strong label="new">
+          3
+        </Count>
+      </Button>
+      <Button>
+        Messages
+        <Count id="c-strong-attention" tone="attention" strong>
+          12
+        </Count>
+      </Button>
+      <Count id="c-wide">99+</Count>
+    </p>
+  </section>
+
+  <h2>React</h2>
+  <ReactTagDemo client:load />
+
+  <h2>Usage</h2>
+  <p>
+    A tag names a state or a qualifier next to a value: an order's status, a
+    negotiated price. A count is how many things a heading, a nav item or a
+    button stands for. Give it a <code>label</code> when the words around it do
+    not say what it counts.
+  </p>
+  <p>Astro:</p>
+  <Code code={astro} lang="astro" />
+  <p>React:</p>
+  <Code code={react} lang="tsx" />
+
+  <h2>Markup</h2>
+  <Code code={markup} lang="html" />
+
+  <h2>Behaviour</h2>
+  <ul>
+    <li>
+      The tone, <code>neutral</code>, <code>attention</code>,{' '}
+      <code>problem</code> or <code>done</code> (Banner's words), tints the tag
+      and colours its words, mixed toward the text colour so they stay readable.
+      The words carry the meaning. In forced colours it keeps a border.
+    </li>
+    <li>
+      <code>dot</code> marks a state, as against a qualifier; <code>icon</code>{' '}
+      is your own drawing. Both are hidden from screen readers.{' '}
+      <code>variant="outlined"</code> draws a line instead of a tint.
+    </li>
+    <li>
+      A count's digits are all as wide, and one digit is round.{' '}
+      <code>strong</code> makes it solid, to be seen on a button. Its{' '}
+      <code>label</code> is read after the number by screen readers only.
+    </li>
+    <li>
+      Neither is a live region. When a count changes after an action and that
+      matters, say so another way, such as a Snackbar.
+    </li>
+  </ul>
+
+  <h2>Without JavaScript</h2>
+  <p>All of it works: it is CSS and markup only.</p>
+
+  <h2>Customisation</h2>
+  <p>
+    Your own tone is a word for <code>data-tone</code> and its colour in{' '}
+    <code>--sf-tag-tone</code> (<code>--sf-count-tone</code> for a count); the
+    tint and the words follow from it. Check that its words still read at 4.5:1.
+  </p>
+  <Code code={own} lang="css" />
+  <TokenTable only={['tag', 'count']} />
+</Docs>
+
+<style is:global>
+  .tags h3 {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+  }
+
+  .tags h4 {
+    margin: 0;
+  }
+
+  .tags .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 0;
+  }
+
+  .tags .facts {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: start;
+    margin: 0;
+  }
+
+  .tags .facts dd {
+    margin: 0;
+  }
+
+  .tags .stretch {
+    display: flex;
+    gap: 0.5rem;
+    align-items: stretch;
+    height: 3rem;
+  }
+
+  .tags .dark-section {
+    padding: 1rem;
+    border-radius: 12px;
+    background: var(--sf-color-surface);
+    color-scheme: dark;
+  }
+
+  .sf-tag[data-tone='deal'] {
+    --sf-tag-tone: light-dark(#6d28d9, #c4b5fd);
+  }
+</style>

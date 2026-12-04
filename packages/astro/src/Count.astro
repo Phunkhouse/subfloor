@@ -1,0 +1,37 @@
+---
+/**
+ * The small number beside a heading, a nav item or a button (R-121). The default slot is the
+ * number, formatted as you want it shown. CSS only: it needs no script.
+ */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/count.css'
+import type { HTMLAttributes } from 'astro/types'
+
+export type Props = HTMLAttributes<'span'> & {
+  /** `neutral` by default, `attention` or `problem`, or your own tone coloured with
+   * `--sf-count-tone`. */
+  tone?: string | undefined
+  /** Solid instead of a tint, to be seen on a button or a nav item. */
+  strong?: boolean | undefined
+  /** What it counts, read after the number by screen readers only ("accounts"). */
+  label?: string | undefined
+}
+
+const {
+  tone = 'neutral',
+  strong = false,
+  label,
+  class: className,
+  ...rest
+} = Astro.props
+---
+
+<span
+  {...rest}
+  class:list={['sf-count', className]}
+  data-tone={tone}
+  data-strong={strong ? '' : undefined}
+>
+  <slot />
+  {label && <span class="sf-count__label"> {label}</span>}
+</span>

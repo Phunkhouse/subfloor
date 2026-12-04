@@ -110,6 +110,19 @@
     /* Note: the size of a field's hint. */
     --sf-note-font-size: 0.875rem;
 
+    /* Tag and Count. Each tone tints the ground with this share of its colour; the words are the
+       tone mixed with the text colour by --sf-tag-ink, so they read at 4.5:1 (R-118). */
+    --sf-tag-tint: 12%;
+    --sf-tag-ink: 80%;
+    --sf-tag-padding: 0.125rem var(--sf-space-2);
+    --sf-tag-gap: var(--sf-space-1);
+    --sf-tag-font-size: 0.75rem;
+    --sf-tag-font-weight: 600;
+    --sf-radius-tag: 4px;
+    --sf-count-size: 1.25rem;
+    --sf-count-padding: 0.3rem;
+    --sf-count-font-size: 0.75rem;
+
     /* Button. The edge of a secondary or danger button needs a contrast of 3:1 (R-47). */
     --sf-button-bg: var(--sf-color-surface);
     --sf-button-color: var(--sf-color-text);

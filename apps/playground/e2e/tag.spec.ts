@@ -1,0 +1,299 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+
+// Tag and Count: requirements R-118 to R-121 in docs/SPEC.md (Next.js's CSS build in
+// apps/next-fixture).
+
+async function load(page: Page) {
+  await page.goto('/tag/')
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+}
+
+const style = (locator: Locator, property: string) =>
+  locator.evaluate(
+    (el, name) => getComputedStyle(el).getPropertyValue(name),
+    property,
+  )
+
+/**
+ * Any CSS colour (also `color(srgb …)` from `color-mix()`, or `var(…)` resolved inside `where`, so
+ * its `color-scheme` counts) as 0–255 RGB, by painting it on a canvas.
+ */
+const rgb = (where: Locator, colour: string) =>
+  where.evaluate((el, value) => {
+    const probe = document.createElement('i')
+    probe.style.color = value
+    el.append(probe)
+    const resolved = getComputedStyle(probe).color
+    probe.remove()
+    const context = document.createElement('canvas').getContext('2d')!
+    context.fillStyle = resolved
+    context.fillRect(0, 0, 1, 1)
+    return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)]
+  }, colour)
+
+/** The colour that `property` resolves to on `locator`, as 0–255 RGB. */
+const colourOf = async (locator: Locator, property: string) =>
+  rgb(locator, await style(locator, property))
+
+function contrast(a: number[], b: number[]) {
+  const luminance = (value: number[]) => {
+    const [r, g, bl] = value.map((v) => {
+      const c = v / 255
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * bl!
+  }
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (light! + 0.05) / (dark! + 0.05)
+}
+
+/** The contrast of `locator`'s words on its own ground. */
+const wordsOnGround = async (locator: Locator) =>
+  contrast(
+    await colourOf(locator, 'color'),
+    await colourOf(locator, 'background-color'),
+  )
+
+const box = async (locator: Locator) => (await locator.boundingBox())!
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`R-118: each tone tints the tag and keeps its words readable (${colorScheme})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme })
+    await load(page)
+    for (const [id, token] of [
+      ['t-neutral', '--sf-color-muted'],
+      ['t-attention', '--sf-color-attention'],
+      ['t-problem', '--sf-color-danger'],
+      ['t-done', '--sf-color-success'],
+    ] as const) {
+      const tag = page.locator(`#${id}`)
+      const ground = await colourOf(tag, 'background-color')
+      expect(ground, id).toEqual(
+        await rgb(
+          tag,
+          `color-mix(in srgb, var(${token}) var(--sf-tag-tint), var(--sf-color-surface))`,
+        ),
+      )
+      expect(ground, id).not.toEqual(await rgb(tag, 'var(--sf-color-surface)'))
+      expect(await wordsOnGround(tag), id).toBeGreaterThanOrEqual(4.5)
+    }
+    for (const id of ['c-neutral', 'c-attention']) {
+      expect(
+        await wordsOnGround(page.locator(`#${id}`)),
+        id,
+      ).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+}
+
+test('R-118: a dark section of a light page has dark tags', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await load(page)
+  for (const id of ['t-dark-attention', 't-dark-done']) {
+    const tag = page.locator(`#${id}`)
+    expect(await colourOf(tag, 'background-color'), id).toEqual(
+      await rgb(
+        tag,
+        `color-mix(in srgb, var(--sf-color-${id === 't-dark-done' ? 'success' : 'attention'}) var(--sf-tag-tint), var(--sf-color-surface))`,
+      ),
+    )
+    expect(await wordsOnGround(tag), id).toBeGreaterThanOrEqual(4.5)
+  }
+  // The same tone outside the dark section is a different colour.
+  expect(
+    await colourOf(page.locator('#t-dark-attention'), 'background-color'),
+  ).not.toEqual(
+    await colourOf(page.locator('#t-attention'), 'background-color'),
+  )
+})
+
+test('R-118: one line, its words centred when a row stretches it', async ({
+  page,
+}) => {
+  await load(page)
+  const tag = page.locator('#t-row')
+  const row = await box(page.locator('#t-stretch'))
+  const own = await box(tag)
+  expect(own.height).toBeCloseTo(row.height, 0)
+  const words = await tag.evaluate((el) => {
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    const { top, height } = range.getBoundingClientRect()
+    return top + height / 2
+  })
+  expect(Math.abs(words - (own.y + own.height / 2))).toBeLessThan(2)
+  // One line: no taller than its line and padding at its own size.
+  const single = await box(page.locator('#t-attention'))
+  expect(single.height).toBeLessThan(26)
+  await expect(page.locator('#t-attention')).toHaveCSS('white-space', 'nowrap')
+})
+
+test('R-118: in forced colours a tag and a count keep a border', async ({
+  page,
+}, info) => {
+  test.skip(
+    !info.project.name.includes('chromium'),
+    'Playwright emulates forced colours only in Chromium.',
+  )
+  await page.emulateMedia({ forcedColors: 'active' })
+  await load(page)
+  for (const id of ['t-problem', 'c-attention']) {
+    const words = page.locator(`#${id}`)
+    await expect(words).toHaveCSS('border-top-style', 'solid')
+    expect(await style(words, 'border-top-color'), id).toBe(
+      await style(words, 'color'),
+    )
+  }
+})
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`R-119: a project's own tone tints from its colour (${colorScheme})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme })
+    await load(page)
+    for (const id of ['t-deal', 'react-deal']) {
+      const tag = page.locator(`#${id}`)
+      expect(await colourOf(tag, 'background-color'), id).toEqual(
+        await rgb(
+          tag,
+          'color-mix(in srgb, light-dark(#6d28d9, #c4b5fd) var(--sf-tag-tint), var(--sf-color-surface))',
+        ),
+      )
+      expect(await wordsOnGround(tag), id).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+}
+
+test('R-120: outlined, a dot, an icon, and a tag in a definition list', async ({
+  page,
+}) => {
+  await load(page)
+  const outlined = page.locator('#t-outlined')
+  await expect(outlined).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  expect(await colourOf(outlined, 'border-top-color')).not.toEqual(
+    await rgb(outlined, 'var(--sf-color-surface)'),
+  )
+  expect(await colourOf(outlined, 'border-top-color')).not.toEqual(
+    await colourOf(page.locator('#t-outlined-problem'), 'border-top-color'),
+  )
+  for (const outline of [outlined, page.locator('#t-outlined-problem')]) {
+    const ground = await rgb(outline, 'var(--sf-color-surface)')
+    expect(
+      contrast(await colourOf(outline, 'color'), ground),
+    ).toBeGreaterThanOrEqual(4.5)
+  }
+
+  const dot = page.locator('#t-dot .sf-tag__dot')
+  await expect(dot).toHaveAttribute('aria-hidden', 'true')
+  const { width, height } = await box(dot)
+  expect(width).toBeGreaterThan(4)
+  expect(width).toBeCloseTo(height, 0)
+  const icon = page.locator('#t-icon .sf-tag__icon')
+  await expect(icon).toHaveAttribute('aria-hidden', 'true')
+  expect((await box(icon.locator('svg'))).width).toBeGreaterThan(8)
+  await expect(page.locator('#t-dot')).toHaveText('Waiting')
+
+  const dd = page.locator('#t-dd')
+  expect(await dd.evaluate((el) => el.tagName)).toBe('DD')
+  await expect(dd).toHaveClass(/sf-tag/)
+  await expect(page.getByRole('definition')).toHaveText('Before discounts')
+})
+
+test('R-120: React: a dot, an icon and a tone, as in Astro', async ({
+  page,
+}) => {
+  await load(page)
+  await expect(page.locator('section[data-hydrated]')).toHaveCount(1)
+  const tag = page.locator('#react-tag')
+  await expect(tag).toHaveAttribute('data-tone', 'done')
+  await expect(tag.locator('.sf-tag__dot')).toHaveAttribute(
+    'aria-hidden',
+    'true',
+  )
+  await expect(tag).toHaveText('Delivered')
+  await expect(page.locator('#react-icon .sf-tag__icon')).toHaveAttribute(
+    'aria-hidden',
+    'true',
+  )
+  expect(
+    (await box(page.locator('#react-icon .sf-tag__icon svg'))).width,
+  ).toBeGreaterThan(8)
+})
+
+test('R-121: a count is round for one digit, its digits all as wide', async ({
+  page,
+}) => {
+  await load(page)
+  const one = page.locator('#c-strong')
+  const { width, height } = await box(one)
+  expect(width).toBeCloseTo(height, 0)
+  await expect(page.locator('#c-neutral')).toHaveCSS(
+    'font-variant-numeric',
+    'tabular-nums',
+  )
+  // Wider for more digits, never narrower than round.
+  expect((await box(page.locator('#c-wide'))).width).toBeGreaterThan(width)
+})
+
+test('R-121: the label is read after the number, and only read', async ({
+  page,
+}) => {
+  await load(page)
+  await expect(page.locator('#c-attention')).toHaveText('7 accounts')
+  const label = page.locator('#c-attention .sf-count__label')
+  expect((await box(label)).width).toBeLessThanOrEqual(1)
+  await expect(
+    page.getByRole('heading', { name: 'Needs attention 7 accounts' }),
+  ).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Orders 3 new' })).toHaveId(
+    'c-button',
+  )
+  await expect(
+    page.getByRole('heading', { name: 'Not in a project 5 accounts' }),
+  ).toBeVisible()
+})
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`R-121: a strong count is solid and readable (${colorScheme})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme })
+    await load(page)
+    for (const [id, token] of [
+      ['c-strong', '--sf-color-danger'],
+      ['c-strong-attention', '--sf-color-attention'],
+    ] as const) {
+      const count = page.locator(`#${id}`)
+      expect(await colourOf(count, 'background-color'), id).toEqual(
+        await rgb(count, `var(${token})`),
+      )
+      expect(await wordsOnGround(count), id).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+}
+
+test('gallery: the Tag card has live ones', async ({ page }) => {
+  await page.goto('/')
+  const card = page.locator('#gallery-tag')
+  await expect(card.locator('.sf-tag')).toHaveCount(2)
+  await expect(card.locator('.sf-count')).toHaveText('3 new')
+})
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('tags and counts are all there, tinted and labelled', async ({
+    page,
+  }) => {
+    await page.goto('/tag/')
+    const tag = page.locator('#t-attention')
+    expect(await style(tag, 'background-color')).not.toBe('rgba(0, 0, 0, 0)')
+    await expect(page.locator('#react-count')).toHaveText('5 accounts')
+    await expect(page.locator('#react-tag .sf-tag__dot')).toHaveCount(1)
+  })
+})

@@ -28,6 +28,8 @@ export default defineConfig({
     'src/Skeleton.tsx',
     'src/Banner.tsx',
     'src/Note.tsx',
+    'src/Tag.tsx',
+    'src/Count.tsx',
     'src/Button.tsx',
     'src/ButtonLink.tsx',
   ],
