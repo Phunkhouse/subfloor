@@ -1,0 +1,72 @@
+---
+/**
+ * A notice above the content it is about (R-114 to R-116). Slots: the body (default), `icon` (your
+ * own drawing, hidden from screen readers) and `action` (a kit button or link, beside the words
+ * when there is room). Give an error that appears after an action `role="alert"`. CSS only: it
+ * needs no script.
+ */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/banner.css'
+import type { HTMLAttributes } from 'astro/types'
+
+export type Props = Omit<HTMLAttributes<'div'>, 'title'> & {
+  /** `neutral` by default. The words carry the meaning; the tone only tints (R-115). */
+  tone?: 'neutral' | 'attention' | 'problem' | 'done' | undefined
+  /** A short title. It names the banner, which becomes a `group` unless you give a `role`. */
+  title?: string | undefined
+  /** The title's element: a `p` by default, or a heading at your page's level. */
+  titleAs?: 'p' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | undefined
+}
+
+const {
+  tone = 'neutral',
+  title,
+  titleAs: Title = 'p',
+  id,
+  role,
+  class: className,
+  ...rest
+} = Astro.props
+const named = Boolean(title)
+// Like Dialog: the title's id follows the banner's own id, or is made when it has none.
+const titleId = id
+  ? `${id}-title`
+  : `sf-banner-${crypto.randomUUID().slice(0, 8)}`
+const hasBody = Astro.slots.has('default')
+---
+
+<div
+  {...rest}
+  id={id}
+  role={role ?? (named ? 'group' : undefined)}
+  aria-labelledby={
+    named ? (rest['aria-labelledby'] ?? titleId) : rest['aria-labelledby']
+  }
+  class:list={['sf-banner', className]}
+  data-tone={tone}
+>
+  <div class="sf-banner__main">
+    {Astro.slots.has('icon') && (
+      <span class="sf-banner__icon" aria-hidden="true">
+        <slot name="icon" />
+      </span>
+    )}
+    <div class="sf-banner__text">
+      {named && (
+        <Title id={titleId} class="sf-banner__title">
+          {title}
+        </Title>
+      )}
+      {hasBody && (
+        <div class="sf-banner__body">
+          <slot />
+        </div>
+      )}
+    </div>
+  </div>
+  {Astro.slots.has('action') && (
+    <div class="sf-banner__action">
+      <slot name="action" />
+    </div>
+  )}
+</div>

@@ -98,6 +98,7 @@ test('the Components panel lists the components by kind, with the current one ma
     'Segmented',
     'Scroll row',
     'Skeleton',
+    'Banner and Note',
     'Button',
   ])
   await expect(panel(page).locator('[aria-current="page"]')).toHaveText(

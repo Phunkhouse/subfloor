@@ -1,0 +1,33 @@
+---
+/**
+ * The small line under or beside content: a hint, a footnote, an error outside a form field
+ * (R-117). Give an error that appears after an action `role="alert"`. CSS only: it needs no
+ * script.
+ */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/note.css'
+import type { HTMLAttributes } from 'astro/types'
+
+export type Props = HTMLAttributes<'p'> & {
+  /** `muted` by default; `problem` is an error, with a mark so it is not colour alone. */
+  tone?: 'muted' | 'problem' | undefined
+  /** `small` by default (a field hint's size); `inherit` keeps the size around it. */
+  size?: 'small' | 'inherit' | undefined
+}
+
+const {
+  tone = 'muted',
+  size = 'small',
+  class: className,
+  ...rest
+} = Astro.props
+---
+
+<p
+  {...rest}
+  class:list={['sf-note', className]}
+  data-tone={tone === 'muted' ? undefined : tone}
+  data-size={size === 'small' ? undefined : size}
+>
+  <slot />
+</p>

@@ -66,6 +66,8 @@ const all = [
   'sf-segmented',
   'sf-scroll-row',
   'sf-skeleton',
+  'sf-banner',
+  'sf-note',
   'sf-button',
   'sf-choice',
   'sf-date',
@@ -98,6 +100,11 @@ const pages = [
     path: '/skeleton',
     what: 'a server component',
     styles: ['sf-skeleton'],
+  },
+  {
+    path: '/banner',
+    what: 'a server component',
+    styles: ['sf-banner', 'sf-note'],
   },
   {
     path: '/button',

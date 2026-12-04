@@ -1,0 +1,233 @@
+---
+import { Code } from 'astro:components'
+import Banner from '@subfloor/astro/Banner.astro'
+import Button from '@subfloor/astro/Button.astro'
+import Note from '@subfloor/astro/Note.astro'
+import Docs from '../layouts/Docs.astro'
+import ReactBannerDemo from '../components/ReactBannerDemo'
+import TokenTable from '../components/TokenTable.astro'
+
+const astro = `---
+import Banner from '@subfloor/astro/Banner.astro'
+import Note from '@subfloor/astro/Note.astro'
+---
+<Banner tone="attention" title="Two orders wait for your answer">
+  <svg slot="icon" …>…</svg>
+  Answer by Friday, or they are cancelled.
+  <ButtonLink slot="action" href="/orders">Open the orders</ButtonLink>
+</Banner>
+
+<Note>Prices include VAT.</Note>
+<Note tone="problem" role="alert">The file could not be read.</Note>`
+
+const react = `import { Banner, ButtonLink, Note } from '@subfloor/react'
+
+<Banner
+  tone="attention"
+  title="Two orders wait for your answer"
+  icon={<ClockIcon />}
+  action={<ButtonLink href="/orders">Open the orders</ButtonLink>}
+>
+  Answer by Friday, or they are cancelled.
+</Banner>
+
+{failed && (
+  <Note tone="problem" role="alert">The file could not be read.</Note>
+)}`
+
+const markup = `<div class="sf-banner" data-tone="attention" role="group" aria-labelledby="orders-title">
+  <div class="sf-banner__main">
+    <span class="sf-banner__icon" aria-hidden="true"><svg …>…</svg></span>
+    <div class="sf-banner__text">
+      <p class="sf-banner__title" id="orders-title">Two orders wait for your answer</p>
+      <div class="sf-banner__body">Answer by Friday, or they are cancelled.</div>
+    </div>
+  </div>
+  <div class="sf-banner__action"><a class="sf-button" …>Open the orders</a></div>
+</div>
+
+<p class="sf-note">Prices include VAT.</p>
+<p class="sf-note" data-tone="problem" role="alert">The file could not be read.</p>`
+---
+
+<Docs
+  title="Banner and Note"
+  description="A notice above the content it is about, and the small line under or beside content. The words carry the meaning; the colour only tints."
+>
+  <section class="demo stack banners" aria-label="Demo">
+    <h3>Tones</h3>
+    <Banner id="b-neutral" title="Prices change on 1 January">
+      The new list is in your account from 15 December.
+    </Banner>
+    <Banner
+      id="b-attention"
+      tone="attention"
+      title="Two orders wait for your answer"
+    >
+      <svg
+        slot="icon"
+        width="20"
+        height="20"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <circle cx="10" cy="10" r="8"></circle>
+        <path d="M10 5v5l3 2"></path>
+      </svg>
+      Answer by Friday, or they are cancelled.
+      <Button slot="action">Open the orders</Button>
+    </Banner>
+    <Banner id="b-problem" tone="problem" title="The order was not sent">
+      <p>The bakery did not answer.</p>
+      <p>Nothing was charged.</p>
+      <Button slot="action">Try again</Button>
+    </Banner>
+    <Banner id="b-done" tone="done">
+      Your changes are saved.
+    </Banner>
+
+    <h3 id="b-hours-heading">Named by a heading on the page</h3>
+    <Banner id="b-hours" role="region" aria-labelledby="b-hours-heading">
+      The shop is closed on 24 and 25 December.
+    </Banner>
+
+    <h3>Narrow: the action goes under the words</h3>
+    <div class="narrow">
+      <Banner id="b-narrow" tone="attention" title="Your card expires soon">
+        <svg
+          slot="icon"
+          width="20"
+          height="20"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <circle cx="10" cy="10" r="8"></circle>
+          <path d="M10 6v5M10 14v.5"></path>
+        </svg>
+        Add a new one before March.
+        <Button slot="action">Add a card</Button>
+      </Banner>
+    </div>
+
+    <h3>Right to left</h3>
+    <Banner id="b-rtl" dir="rtl" lang="ar" tone="problem" title="لم يُرسل الطلب">
+      لم يرد المخبز.
+    </Banner>
+
+    <h3>In a dark section</h3>
+    <div class="dark-section">
+      <Banner id="b-dark" tone="attention" title="Two orders wait">
+        Answer by Friday.
+      </Banner>
+    </div>
+
+    <h3>Notes</h3>
+    <div class="notes">
+      <p class="lead">Rye bread, 750 g</p>
+      <Note id="note-hint">Prices include VAT.</Note>
+      <Note id="note-problem" tone="problem">
+        The file could not be read.
+      </Note>
+      <div class="lead">
+        <Note id="note-inherit" size="inherit">
+          Delivery is free from 30 €.
+        </Note>
+      </div>
+    </div>
+  </section>
+
+  <h2>React</h2>
+  <ReactBannerDemo client:load />
+
+  <h2>Usage</h2>
+  <p>
+    A banner sits above the content it is about; a note under or beside it.
+    Inside a form field, use the field's own <code>hint</code> and{' '}
+    <code>error</code> instead of a note.
+  </p>
+  <p>Astro:</p>
+  <Code code={astro} lang="astro" />
+  <p>React:</p>
+  <Code code={react} lang="tsx" />
+
+  <h2>Markup</h2>
+  <Code code={markup} lang="html" />
+
+  <h2>Behaviour</h2>
+  <ul>
+    <li>
+      With a <code>title</code>, a banner is a <code>group</code> named by it,
+      so a screen reader says both. <code>titleAs</code> makes the title a
+      heading at your page's level. The icon is your own drawing, hidden from
+      screen readers.
+    </li>
+    <li>
+      The tone, <code>neutral</code>, <code>attention</code>,{' '}
+      <code>problem</code> or <code>done</code> (Snackbar's words), tints the
+      banner and draws a bar on its starting edge. The words carry the meaning.
+      In forced colours the banner keeps a border.
+    </li>
+    <li>
+      The action sits beside the words when there is room and under them when
+      not, also in a narrow column on a wide screen.
+    </li>
+    <li>
+      A note is muted and small, or the size around it with{' '}
+      <code>size="inherit"</code>. A problem note is red with a mark, like a
+      field's error.
+    </li>
+    <li>
+      Give an error that appears after an action <code>role="alert"</code>,
+      banner or note, so a screen reader says it at once; not one that is there
+      when the page loads.
+    </li>
+  </ul>
+
+  <h2>Without JavaScript</h2>
+  <p>All of it works: it is CSS and markup only.</p>
+
+  <h2>Customisation</h2>
+  <p>
+    The tint, the bar, the padding, the gap, the corners and the note's size are
+    tokens; the tone colours are the kit's (<code>--sf-color-attention</code>,{' '}
+    <code>--sf-color-danger</code>, <code>--sf-color-success</code>, and the
+    muted colour for <code>neutral</code>).
+  </p>
+  <TokenTable only={['banner', 'note', 'attention']} />
+</Docs>
+
+<style is:global>
+  .banners h3 {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+  }
+
+  .demo.banners {
+    justify-items: stretch;
+  }
+
+  .banners .narrow {
+    width: min(18rem, 100%);
+  }
+
+  .banners .dark-section {
+    padding: 1rem;
+    border-radius: 12px;
+    background: var(--sf-color-surface);
+    color-scheme: dark;
+  }
+
+  .banners .notes {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .banners .lead {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+</style>

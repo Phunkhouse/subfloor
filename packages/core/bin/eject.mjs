@@ -189,6 +189,16 @@ export const COMPONENTS = {
       'src/SkeletonBox.astro',
     ],
   },
+  banner: {
+    core: ['src/styles/banner.css'],
+    react: ['src/Banner.tsx'],
+    astro: ['src/Banner.astro'],
+  },
+  note: {
+    core: ['src/styles/note.css'],
+    react: ['src/Note.tsx'],
+    astro: ['src/Note.astro'],
+  },
   // Select and TextArea are markup and CSS only: no core module, so no `entry`.
   select: {
     core: [

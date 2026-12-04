@@ -36,6 +36,8 @@
     "./Skeleton.astro": "./src/Skeleton.astro",
     "./SkeletonLine.astro": "./src/SkeletonLine.astro",
     "./SkeletonBox.astro": "./src/SkeletonBox.astro",
+    "./Banner.astro": "./src/Banner.astro",
+    "./Note.astro": "./src/Note.astro",
     "./Button.astro": "./src/Button.astro",
     "./ButtonLink.astro": "./src/ButtonLink.astro",
     "./ButtonLook.astro": "./src/ButtonLook.astro",

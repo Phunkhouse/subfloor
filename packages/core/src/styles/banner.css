@@ -1,0 +1,100 @@
+/*
+ * Banner: a notice above the content it is about. CSS only. Markup: see the playground's Banner
+ * and Note page. Requirements: docs/SPEC.md (R-114 to R-116), D-27.
+ */
+@layer subfloor {
+  /* The words carry the meaning; the tone tints the ground and draws a bar on the starting edge
+     (R-115). The action wraps under the words when they need the room (R-116): no breakpoint. */
+  .sf-banner {
+    --_tone: var(--sf-color-muted);
+
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--sf-banner-gap);
+    max-width: 100%;
+    padding: var(--sf-banner-padding);
+    border: var(--sf-border-width) solid var(--sf-color-border);
+    border-inline-start: var(--sf-banner-accent-width) solid var(--_tone);
+    border-radius: var(--sf-radius-banner);
+    background: color-mix(
+      in srgb,
+      var(--_tone) var(--sf-banner-tint),
+      var(--sf-color-surface)
+    );
+    color: var(--sf-color-text);
+  }
+
+  .sf-banner[data-tone='attention'] {
+    --_tone: var(--sf-color-attention);
+  }
+
+  .sf-banner[data-tone='problem'] {
+    --_tone: var(--sf-color-danger);
+  }
+
+  .sf-banner[data-tone='done'] {
+    --_tone: var(--sf-color-success);
+  }
+
+  /* The icon and the words stay side by side; only the action wraps. */
+  .sf-banner__main {
+    display: flex;
+    flex: 1 1 14rem;
+    gap: var(--sf-space-3);
+    min-width: 0;
+  }
+
+  /* The project's own drawing, in the tone's colour, on the first line of the words. */
+  .sf-banner__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: 1lh;
+    color: var(--_tone);
+  }
+
+  .sf-banner__text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--sf-space-1);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .sf-banner__title {
+    margin: 0;
+    font: inherit;
+    font-weight: 600;
+  }
+
+  .sf-banner__body > * {
+    margin-block: 0;
+  }
+
+  .sf-banner__body > * + * {
+    margin-block-start: var(--sf-space-1);
+  }
+
+  .sf-banner__action {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: var(--sf-space-2);
+    align-self: center;
+    max-width: 100%;
+  }
+
+  /* Forced colours drop the tint and the bar's colour: the border and the words remain. */
+  @media (forced-colors: active) {
+    .sf-banner {
+      border-color: CanvasText;
+    }
+
+    .sf-banner__icon {
+      color: CanvasText;
+    }
+  }
+}
