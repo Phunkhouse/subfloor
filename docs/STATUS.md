@@ -2,23 +2,21 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page; history lives in Git.
 
-Updated: 2026-12-03 by Claude (agent)
+Updated: 2026-12-04 by Claude (agent)
 
 ## Goal
 
-Release `0.11.0` of all three packages: SUB-53 (`ScrollRow`), merged and Done, and the fix for a round tap shade on Segmented choices in iOS Safari (#90, R-109).
+`0.11.0` is released: SUB-53 (`ScrollRow`) and the fix for a round tap shade on Segmented choices in iOS Safari (#90, R-109). The owner picks the next task from the Vikunja queue.
 
 ## State
 
-- `0.10.0` is on npm and `latest`. `main` has the version bump (#89, `024a382`) and the Segmented fix (#90, `6ee6c11`), which merged before the bump was redone; its changeset was left over, so the first `0.11.0` release run (47289128489) stopped in `check`. Nothing was published.
-- This PR folds the fix into the `0.11.0` changelogs by hand and removes its changeset, so the release stays `0.11.0` (no `0.11.1`).
-- Santana can move its ring rules onto `data-sf-input`, its cart bar and price rows onto `ButtonLook`, its `QuantityField` and `PercentField` onto `NumberField`, and its `ScrollRow` onto the kit's (runbook step 7). That work is Santana's.
+- `0.11.0` of core, React and Astro is on npm and `latest`, with provenance; tags on `0471df1`. `main` has nothing unreleased.
+- The first `0.11.0` run stopped in `check` because the fix's changeset was left over (#90 merged before the bump was redone); a re-run of a release run uses its old commit, so it stopped again. #91 folded the fix into the `0.11.0` changelogs, and a new run passed.
+- Santana can move its ring rules onto `data-sf-input`, its cart bar and price rows onto `ButtonLook`, its `QuantityField` and `PercentField` onto `NumberField`, its `ScrollRow` onto the kit's, and gets the Segmented tap shade fix by upgrading (runbook step 7). That work is Santana's.
 
 ## Next step
 
-1. The owner merges this PR with CI green.
-2. The owner's release, by the runbook (steps 3 to 7): Safari check on a real iPhone of the Form fields, Segmented (also that a pressed choice is shaded in its own shape, R-109) and Scroll row pages, including arrow keys on a focused row; then `release.yml` on `main` with `0.11.0` and Test run off, approve the staged packages on npm core first, then `tag`.
-3. After it: a STATUS PR that records the release.
+The owner picks the next task. No agent work is open.
 
 ## Blockers and open questions
 
@@ -32,6 +30,4 @@ Release `0.11.0` of all three packages: SUB-53 (`ScrollRow`), merged and Done, a
 
 ## Last verified
 
-2026-12-04, branch `chore/release-v0.11.0-fold-fix` from `main` at `024a382`: `VERSION=0.11.0 TEST_RUN=true node scripts/release/release.mjs check` passed; Prettier on the changelogs and STATUS passed. #90 on `cb7256b`: `pnpm verify` passed, Playwright `segmented` and `no-js` on all five projects 278 passed, 2 skipped. The release run tests everything again. Not proven: arrow keys scrolling a focused row in Safari, and the tap shade on a real iPhone.
-
-`0.10.0` on `1a2da6e`: release run 47202257681 passed, `latest` on npm with provenance, tags on `1a2da6e`.
+`0.11.0` on `0471df1`, 2026-12-04: release run 47297396950 passed (check, ci, five browser jobs, next, playwright, pack, install, stage, tag); `npm view` shows `0.11.0` as `latest` for all three packages with SLSA provenance; tags `@subfloor/{core,react,astro}@0.11.0` point at `0471df1`. Not recorded by an agent: the owner's Safari checks on a real iPhone (the Segmented tap shade, arrow keys on a focused Scroll row).
