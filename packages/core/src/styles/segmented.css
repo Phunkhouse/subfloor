@@ -64,13 +64,19 @@
     white-space: nowrap;
   }
 
-  /* The radio button covers its choice: all of it can be pressed, and it keeps focus and its name. */
+  /* The radio button covers its choice: all of it can be pressed, and it keeps focus and its name.
+     Its shape is the choice's, border included: iOS Safari shades the pressed element in its own
+     shape, and a radio button's own look is round (R-109). */
   .sf-segmented__input {
+    box-sizing: border-box;
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    inset: calc(-1 * var(--sf-border-width));
+    /* Not by `inset` alone: a form control keeps its own size. */
+    width: calc(100% + 2 * var(--sf-border-width));
+    height: calc(100% + 2 * var(--sf-border-width));
     margin: 0;
+    border-radius: var(--sf-radius-segmented);
+    appearance: none;
     cursor: inherit;
     opacity: 0;
   }

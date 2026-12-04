@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Segmented and SegmentedLinks: requirements R-35 to R-40 and R-48 in docs/SPEC.md (no-JS in no-js.spec.ts,
+// Segmented and SegmentedLinks: requirements R-35 to R-40, R-48 and R-109 in docs/SPEC.md (no-JS in no-js.spec.ts,
 // next/link in apps/next-fixture).
 
 async function load(page: Page) {
@@ -340,6 +340,28 @@ test('R-37: a press shows no focus ring, also after arrow keys', async ({
       'data-sf-focus',
     )
   await expect(choice(page, 'period', '7')).toHaveCSS('outline-style', 'none')
+})
+
+test('R-109: the radio button that is pressed has the shape of its choice', async ({
+  page,
+}) => {
+  // iOS Safari shades the pressed element in its own shape; Playwright cannot show the shade.
+  await load(page)
+  for (const [id, value] of [
+    ['period', '7'],
+    ['days', 'Sat'],
+  ]) {
+    const radio = input(page, id, value)
+    await expect(radio).toHaveCSS('appearance', 'none')
+    const radius = await style(choice(page, id, value), 'border-radius')
+    expect(parseFloat(radius)).toBeGreaterThan(0)
+    await expect(radio).toHaveCSS('border-radius', radius)
+    const [outer, inner] = await Promise.all([
+      choice(page, id, value).boundingBox(),
+      radio.boundingBox(),
+    ])
+    expect(inner).toEqual(outer)
+  }
 })
 
 test('R-37: in forced colours the current choice still stands out', async ({
