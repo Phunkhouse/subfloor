@@ -174,7 +174,8 @@ const own = `/* Your own tone: a word for data-tone, and its colour. */
     </li>
     <li>
       <code>dot</code> marks a state, as against a qualifier; <code>icon</code>{' '}
-      is your own drawing. Both are hidden from screen readers.{' '}
+      is your own drawing: an <code>svg</code> is sized to the text, anything
+      else you size yourself. Both are hidden from screen readers.{' '}
       <code>variant="outlined"</code> draws a line instead of a tint.
     </li>
     <li>
@@ -195,7 +196,13 @@ const own = `/* Your own tone: a word for data-tone, and its colour. */
   <p>
     Your own tone is a word for <code>data-tone</code> and its colour in{' '}
     <code>--sf-tag-tone</code> (<code>--sf-count-tone</code> for a count); the
-    tint and the words follow from it. Check that its words still read at 4.5:1.
+    tint and the words follow from it. Check that its words still read at 4.5:1,
+    and for a <code>strong</code> count, that the surface colour reads at 4.5:1
+    on the tone.
+  </p>
+  <p>
+    Counts share the Tag's <code>--sf-tag-tint</code> and{' '}
+    <code>--sf-tag-ink</code>, so changing them changes both.
   </p>
   <Code code={own} lang="css" />
   <TokenTable only={['tag', 'count']} />

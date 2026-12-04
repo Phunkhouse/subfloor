@@ -12,7 +12,7 @@ export interface TagProps extends HTMLAttributes<HTMLElement> {
   variant?: 'filled' | 'outlined' | undefined
   /** A dot before the words: a state, as against a qualifier. Hidden from screen readers. */
   dot?: boolean | undefined
-  /** Your own drawing before the words, such as an svg. Hidden from screen readers. */
+  /** Your own drawing before the words. An svg is sized to the text; size anything else yourself. Hidden from screen readers. */
   icon?: ReactNode
   /** The element: a `span` by default, or a `dd` in a definition list. */
   as?: 'span' | 'dd' | undefined
@@ -37,7 +37,7 @@ export function Tag({
       data-variant={variant === 'filled' ? undefined : variant}
     >
       {dot && <span className="sf-tag__dot" aria-hidden="true" />}
-      {icon !== undefined && icon !== null && icon !== false && (
+      {icon !== undefined && icon !== null && icon !== false && icon !== '' && (
         <span className="sf-tag__icon" aria-hidden="true">
           {icon}
         </span>
