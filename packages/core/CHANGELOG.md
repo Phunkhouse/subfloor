@@ -6,6 +6,10 @@
 
 - bed86b6: ScrollRow: items in one row that scrolls sideways when it does not fit, with Segmented's fade on a side that has more (SUB-53). It starts at its current item (`aria-current`, `aria-pressed`, `aria-selected` or a checked input, on the item or its direct child) without moving the page, and follows that item when it changes, from React state or a router too, with nothing to call. A labelled row that scrolls with nothing focusable in it becomes a Tab stop; one with buttons or links never does, also in Firefox. Core: `enhanceScrollRow`, `initScrollRows`, `styles/scroll-row.css`, tokens `--sf-scroll-row-gap`, `--sf-scroll-row-fade` and `--sf-scroll-row-ring`; React `ScrollRow`; Astro `ScrollRow.astro`; `subfloor eject scroll-row`. Segmented now shares that code with it; its behaviour does not change.
 
+### Patch Changes
+
+- 6ee6c11: Segmented: in iOS Safari, pressing a choice shades the choice in its own shape, not in a circle. The radio button that covers the choice has no look of its own any more and takes the choice's corners (R-109).
+
 ## 0.10.0
 
 ### Minor Changes

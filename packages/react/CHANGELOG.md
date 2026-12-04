@@ -8,7 +8,7 @@
 
 ### Patch Changes
 
-- Updated dependencies [bed86b6]
+- Updated dependencies [bed86b6, 6ee6c11]
   - @subfloor/core@0.11.0
 
 ## 0.10.0

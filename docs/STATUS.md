@@ -6,18 +6,18 @@ Updated: 2026-12-03 by Claude (agent)
 
 ## Goal
 
-Release `0.11.0` of all three packages: SUB-53 (`ScrollRow`). It is merged and Done.
+Release `0.11.0` of all three packages: SUB-53 (`ScrollRow`), merged and Done, and the fix for a round tap shade on Segmented choices in iOS Safari (#90, R-109).
 
 ## State
 
-- `0.10.0` is on npm and `latest`. `main` is at `bed86b6` (#88, SUB-53); CI passed on its last PR commit (`d7a1f2b`).
-- Branch `chore/release-v0.11.0`: `pnpm changeset version` bumped core, React and Astro to `0.11.0` (minor, nothing breaking) and wrote their changelogs; `release.mjs check` says "0.11.0 can be tried". Release PR open.
+- `0.10.0` is on npm and `latest`. `main` has the version bump (#89, `024a382`) and the Segmented fix (#90, `6ee6c11`), which merged before the bump was redone; its changeset was left over, so the first `0.11.0` release run (47289128489) stopped in `check`. Nothing was published.
+- This PR folds the fix into the `0.11.0` changelogs by hand and removes its changeset, so the release stays `0.11.0` (no `0.11.1`).
 - Santana can move its ring rules onto `data-sf-input`, its cart bar and price rows onto `ButtonLook`, its `QuantityField` and `PercentField` onto `NumberField`, and its `ScrollRow` onto the kit's (runbook step 7). That work is Santana's.
 
 ## Next step
 
-1. The owner reviews and merges the release PR with CI green.
-2. The owner's release, by the runbook (steps 3 to 7): Safari check of the Form fields and Segmented pages (Segmented now runs on shared code) and the new Scroll row page, including arrow keys on a focused row; then `release.yml` on `main` with `0.11.0` and Test run off, approve the staged packages on npm core first, then `tag`.
+1. The owner merges this PR with CI green.
+2. The owner's release, by the runbook (steps 3 to 7): Safari check on a real iPhone of the Form fields, Segmented (also that a pressed choice is shaded in its own shape, R-109) and Scroll row pages, including arrow keys on a focused row; then `release.yml` on `main` with `0.11.0` and Test run off, approve the staged packages on npm core first, then `tag`.
 3. After it: a STATUS PR that records the release.
 
 ## Blockers and open questions
@@ -32,6 +32,6 @@ Release `0.11.0` of all three packages: SUB-53 (`ScrollRow`). It is merged and D
 
 ## Last verified
 
-`main` at `bed86b6`, 2026-12-04: CI on #88's last commit (`d7a1f2b`) passed (check, five browser jobs, next, playwright). Branch `chore/release-v0.11.0`: `VERSION=0.11.0 TEST_RUN=true node scripts/release/release.mjs check` passed; Prettier on the changelogs and manifests passed. The release run tests everything again. Not proven: arrow keys scrolling a focused row in Safari.
+2026-12-04, branch `chore/release-v0.11.0-fold-fix` from `main` at `024a382`: `VERSION=0.11.0 TEST_RUN=true node scripts/release/release.mjs check` passed; Prettier on the changelogs and STATUS passed. #90 on `cb7256b`: `pnpm verify` passed, Playwright `segmented` and `no-js` on all five projects 278 passed, 2 skipped. The release run tests everything again. Not proven: arrow keys scrolling a focused row in Safari, and the tap shade on a real iPhone.
 
 `0.10.0` on `1a2da6e`: release run 47202257681 passed, `latest` on npm with provenance, tags on `1a2da6e`.
