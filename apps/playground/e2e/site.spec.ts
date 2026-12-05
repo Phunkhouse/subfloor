@@ -72,7 +72,7 @@ async function loadWide(page: Page, path: string) {
   await expect(panel(page)).toHaveAttribute('data-state', 'closed')
 }
 
-test('the Components panel lists the components by kind, with the current one marked', async ({
+test('the Components panel lists the components by group, with the current one marked', async ({
   page,
 }) => {
   await loadWide(page, '/button/')
@@ -89,18 +89,21 @@ test('the Components panel lists the components by kind, with the current one ma
     'Snackbar',
     'Theme menu',
   ])
-  await expect(list('in flow')).toHaveText([
+  await expect(list('controls')).toHaveText([
     'Form fields',
     'Date field',
     'Time field',
     'Number field',
     'Checkbox, radio and switch',
     'Segmented',
+    'Button',
+  ])
+  await expect(list('content')).toHaveText([
     'Scroll row',
     'Skeleton',
     'Banner and Note',
     'Tag and Count',
-    'Button',
+    'Empty state',
   ])
   await expect(panel(page).locator('[aria-current="page"]')).toHaveText(
     'Button',

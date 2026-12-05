@@ -27,6 +27,7 @@ const components = [
   'note.css',
   'tag.css',
   'count.css',
+  'empty-state.css',
   'button.css',
   'choice.css',
   'date.css',

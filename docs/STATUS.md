@@ -6,17 +6,17 @@ Updated: 2026-12-04 by Claude (agent)
 
 ## Goal
 
-No task in progress. The owner picks the next one from the Vikunja queue.
+SUB-57: `EmptyState` (R-122 to R-125, D-29), on branch `feat/empty-state`. Scope approved by the owner on 2026-12-04.
 
 ## State
 
-- `0.14.0` is on npm and `latest` for all three packages, with Tag and Count (SUB-56) and the Select pointer cursor. `main` at `a283272` has nothing unreleased.
-- SUB-57 (EmptyState) waits in the Backlog. Its playground page needs the Components panel taller again, or a third column.
-- Santana, Systerna and Kultomat can move their skeletons onto `Skeleton`; Santana, Systerna and Moneyverse their banners and notes onto `Banner` and `Note`, and Santana and Systerna (Moneyverse's Pill too) their tags and counts onto `Tag` and `Count` (runbook step 7). That work is the projects'.
+- `0.14.0` is on npm and `latest`; `main` at `69b02d9` has nothing unreleased.
+- Built and checked locally, PR open: `empty-state.css` with ten tokens (no new colours) in core (no script), `EmptyState` in React and Astro, the playground page and Gallery card, `e2e/empty-state.spec.ts`, a Next.js fixture page with its CSS checks, the consumer rule, eject and a minor changeset. The playground's Components panel now has three columns (top layer, controls, content).
+- Santana, Systerna, Kultomat and Moneyverse can move their skeletons, banners, notes, tags and counts onto the kit (runbook step 7). That work is the projects'.
 
 ## Next step
 
-The owner chooses the next task.
+The owner reviews and merges the PR (SUB-57 is in Review). A later release ships it as `0.15.0`.
 
 ## Blockers and open questions
 
@@ -30,4 +30,6 @@ The owner chooses the next task.
 
 ## Last verified
 
-`0.14.0` on `a283272`, 2026-12-04: release run 47378621546 passed (check, ci, five browser jobs, next, playwright, pack, install, stage, tag; `tag` compares npm's checksums with the packed files'). `npm view` shows `0.14.0` as `latest` for all three packages with SLSA provenance, published core first (16:52:19, 16:52:26 and 16:52:32 UTC); React and Astro need core `0.14.0` exactly; tags `@subfloor/{core,react,astro}@0.14.0` point at `a283272`. Not recorded by an agent: the owner's Safari look at the Tag and Count page; what a screen reader says for a tag or count.
+Branch `feat/empty-state` from `main` at `69b02d9`, 2026-12-04, before the commit (the same tree): `pnpm verify` passed (123 unit tests, `astro check` 0 errors and 0 warnings, build complete); `pnpm test:next`: 106 passed; Playwright `empty-state`, `site`, `gallery` and `inline-spaces` on all five projects: 299 passed, 106 skipped. Not proven: what a screen reader says.
+
+`0.14.0` on `a283272`, 2026-12-04: release run 47378621546 passed; `npm view` shows `0.14.0` as `latest` for all three packages with SLSA provenance; tags `@subfloor/{core,react,astro}@0.14.0` point at `a283272`.

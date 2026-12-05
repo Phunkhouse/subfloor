@@ -70,6 +70,7 @@ const all = [
   'sf-note',
   'sf-tag',
   'sf-count',
+  'sf-empty-state',
   'sf-button',
   'sf-choice',
   'sf-date',
@@ -112,6 +113,11 @@ const pages = [
     path: '/tag',
     what: 'a server component',
     styles: ['sf-tag', 'sf-count'],
+  },
+  {
+    path: '/empty-state',
+    what: 'a server component',
+    styles: ['sf-empty-state'],
   },
   {
     path: '/button',

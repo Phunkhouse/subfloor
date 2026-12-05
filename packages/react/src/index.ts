@@ -63,6 +63,7 @@ export { Banner, type BannerProps, type BannerTone } from './Banner'
 export { Note, type NoteProps } from './Note'
 export { Tag, type TagProps, type TagTone } from './Tag'
 export { Count, type CountProps, type CountTone } from './Count'
+export { EmptyState, type EmptyStateProps } from './EmptyState'
 export {
   Skeleton,
   SkeletonLine,
