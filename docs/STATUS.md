@@ -6,18 +6,17 @@ Updated: 2026-12-05 by Claude (agent)
 
 ## Goal
 
-Release `0.15.0`: EmptyState (SUB-57), on branch `chore/release-v0.15.0`.
+No task in progress. The owner picks the next one from the Vikunja queue.
 
 ## State
 
-- `0.14.0` is on npm and `latest`. `main` at `e779073` has EmptyState ([#104](https://github.com/Phunkhouse/subfloor/pull/104), SUB-57 Done), unreleased.
-- The release PR versions all three packages to `0.15.0` (minor) and marks the EmptyState scope done in SPEC.
+- `0.15.0` is on npm and `latest` for all three packages, with EmptyState (SUB-57). `main` at `6c46a98` has nothing unreleased.
 - The playground's Components panel has three columns (top layer, controls, content).
 - Santana, Systerna, Kultomat and Moneyverse can move their skeletons, banners, notes, tags, counts and empty states onto the kit (runbook step 7). That work is the projects'.
 
 ## Next step
 
-The owner merges the release PR, then runs the release (runbook steps 3 to 7): a new `release.yml` run on `main` with `0.15.0` and Test run off, approves the staged packages on npm, then the `tag` job.
+The owner chooses the next task.
 
 ## Blockers and open questions
 
@@ -31,6 +30,4 @@ The owner merges the release PR, then runs the release (runbook steps 3 to 7): a
 
 ## Last verified
 
-Branch `chore/release-v0.15.0` from `main` at `e779073`, 2026-12-05: `VERSION=0.15.0 TEST_RUN=true node scripts/release/release.mjs check`: "0.15.0 can be tried". CI passed all 8 checks on #104's last commit (`577cc2f`). Locally on #104 (`d73481d`'s tree): `pnpm verify` passed (123 unit tests), `pnpm test:next` 106 passed, Playwright `empty-state`, `site`, `gallery` and `inline-spaces` on all five projects 299 passed, 106 skipped. Not proven: what a screen reader says for an empty state.
-
-`0.14.0` on `a283272`, 2026-12-04: release run 47378621546 passed; `npm view` shows `0.14.0` as `latest` for all three packages with SLSA provenance; tags `@subfloor/{core,react,astro}@0.14.0` point at `a283272`.
+`0.15.0` on `6c46a98`, 2026-12-05: release run 47507677276 passed (check, ci, five browser jobs, next, playwright, pack, install, stage, tag; `tag` compares npm's checksums with the packed files'). `npm view` shows `0.15.0` as `latest` for all three packages with SLSA provenance, published core first (10:19:49, 10:19:55 and 10:20:01 UTC); React and Astro need core `0.15.0` exactly; tags `@subfloor/{core,react,astro}@0.15.0` point at `6c46a98`. Not recorded by an agent: the owner's Safari look at the Empty state page and the three-column panel; what a screen reader says for an empty state.
