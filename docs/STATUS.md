@@ -2,21 +2,22 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page; history lives in Git.
 
-Updated: 2026-12-04 by Claude (agent)
+Updated: 2026-12-05 by Claude (agent)
 
 ## Goal
 
-SUB-57: `EmptyState` (R-122 to R-125, D-29), on branch `feat/empty-state`. Scope approved by the owner on 2026-12-04.
+Release `0.15.0`: EmptyState (SUB-57), on branch `chore/release-v0.15.0`.
 
 ## State
 
-- `0.14.0` is on npm and `latest`; `main` at `69b02d9` has nothing unreleased.
-- Built and checked locally, PR open: `empty-state.css` with ten tokens (no new colours) in core (no script), `EmptyState` in React and Astro, the playground page and Gallery card, `e2e/empty-state.spec.ts`, a Next.js fixture page with its CSS checks, the consumer rule, eject and a minor changeset. The playground's Components panel now has three columns (top layer, controls, content).
-- Santana, Systerna, Kultomat and Moneyverse can move their skeletons, banners, notes, tags and counts onto the kit (runbook step 7). That work is the projects'.
+- `0.14.0` is on npm and `latest`. `main` at `e779073` has EmptyState ([#104](https://github.com/Phunkhouse/subfloor/pull/104), SUB-57 Done), unreleased.
+- The release PR versions all three packages to `0.15.0` (minor) and marks the EmptyState scope done in SPEC.
+- The playground's Components panel has three columns (top layer, controls, content).
+- Santana, Systerna, Kultomat and Moneyverse can move their skeletons, banners, notes, tags, counts and empty states onto the kit (runbook step 7). That work is the projects'.
 
 ## Next step
 
-The owner reviews and merges the PR (SUB-57 is in Review). A later release ships it as `0.15.0`.
+The owner merges the release PR, then runs the release (runbook steps 3 to 7): a new `release.yml` run on `main` with `0.15.0` and Test run off, approves the staged packages on npm, then the `tag` job.
 
 ## Blockers and open questions
 
@@ -30,6 +31,6 @@ The owner reviews and merges the PR (SUB-57 is in Review). A later release ships
 
 ## Last verified
 
-Branch `feat/empty-state` from `main` at `69b02d9`, 2026-12-04, before the commit (the same tree): `pnpm verify` passed (123 unit tests, `astro check` 0 errors and 0 warnings, build complete); `pnpm test:next`: 106 passed; Playwright `empty-state`, `site`, `gallery` and `inline-spaces` on all five projects: 299 passed, 106 skipped. Not proven: what a screen reader says.
+Branch `chore/release-v0.15.0` from `main` at `e779073`, 2026-12-05: `VERSION=0.15.0 TEST_RUN=true node scripts/release/release.mjs check`: "0.15.0 can be tried". CI passed all 8 checks on #104's last commit (`577cc2f`). Locally on #104 (`d73481d`'s tree): `pnpm verify` passed (123 unit tests), `pnpm test:next` 106 passed, Playwright `empty-state`, `site`, `gallery` and `inline-spaces` on all five projects 299 passed, 106 skipped. Not proven: what a screen reader says for an empty state.
 
 `0.14.0` on `a283272`, 2026-12-04: release run 47378621546 passed; `npm view` shows `0.14.0` as `latest` for all three packages with SLSA provenance; tags `@subfloor/{core,react,astro}@0.14.0` point at `a283272`.
