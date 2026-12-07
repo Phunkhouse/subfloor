@@ -14,6 +14,7 @@ export default function ReactSegmentedDemo() {
   const [density, setDensity] = useState<string[]>([])
   const [day, setDay] = useState<Day>('Mon')
   const [renders, setRenders] = useState(0)
+  const [forYou, setForYou] = useState(true)
 
   return (
     <section className="demo stack" aria-label="React demo">
@@ -174,6 +175,38 @@ export default function ReactSegmentedDemo() {
           />
         )}
       />
+
+      {/* R-131: a link in the middle comes and goes; the ones after it keep their elements. */}
+      <SegmentedLinks
+        id="react-coming"
+        label="Programme"
+        kind="view"
+        links={[
+          { href: '#soon', label: 'Soon', current: true },
+          ...(forYou ? [{ href: '#for-you', label: 'For you' }] : []),
+          { href: '#new', label: 'New' },
+        ]}
+      />
+      {/* The same address three times: each link brings its own key. */}
+      <SegmentedLinks
+        id="react-keyed"
+        label="Week"
+        kind="view"
+        links={[
+          { key: 'mon', href: '#week', label: 'Mon', current: true },
+          ...(forYou ? [{ key: 'tue', href: '#week', label: 'Tue' }] : []),
+          { key: 'wed', href: '#week', label: 'Wed' },
+        ]}
+      />
+      <div className="actions">
+        <button
+          id="react-toggle-middle"
+          type="button"
+          onClick={() => setForYou((shown) => !shown)}
+        >
+          {forYou ? 'Remove the middle links' : 'Bring them back'}
+        </button>
+      </div>
     </section>
   )
 }

@@ -18,6 +18,12 @@ export interface SegmentedLink {
   label: ReactNode
   /** The page or view now shown. */
   current?: boolean | undefined
+  /**
+   * What makes this link the same link from one render to the next (R-131). Not needed when every
+   * link has its own address, which is the key then; give one when two links share an address and
+   * the row's links come and go. Not passed to `renderLink`.
+   */
+  key?: string | undefined
 }
 
 export type SegmentedLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
@@ -60,6 +66,18 @@ export function SegmentedLinks({
     if (element.current) enhanceSegmented(element.current)
   })
   const Row = kind === 'page' ? 'nav' : 'div'
+  // R-131: a link that keeps its element while one before it comes or goes keeps a press already
+  // under way. Its own key, else its address when no other link without a key shares it, else its
+  // position (two links may have the same address, R-36). Prefixed, so the three never collide.
+  const addresses = links.filter((link) => link.key === undefined)
+  const unique =
+    new Set(addresses.map((link) => link.href)).size === addresses.length
+  const keyOf = (link: SegmentedLink, index: number) =>
+    link.key !== undefined
+      ? `key:${link.key}`
+      : unique
+        ? `href:${link.href}`
+        : `index:${index}`
 
   return (
     <Row
@@ -73,8 +91,7 @@ export function SegmentedLinks({
       {/* Not a Tab stop of its own: Firefox makes a row that scrolls one. */}
       <div className="sf-segmented__row" tabIndex={-1}>
         {links.map((link, index) => (
-          // Two links may have the same address.
-          <Fragment key={index}>
+          <Fragment key={keyOf(link, index)}>
             {renderLink({
               href: link.href,
               className: 'sf-segmented__item',

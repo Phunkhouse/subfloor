@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-// Segmented in a server component, and SegmentedLinks with next/link (R-36, R-40).
+// Segmented in a server component, and SegmentedLinks with next/link (R-36, R-40, R-131).
 
 test('SegmentedLinks navigates with next/link, without a page load', async ({
   page,
@@ -17,6 +17,22 @@ test('SegmentedLinks navigates with next/link, without a page load', async ({
     'true',
   )
   expect(await page.evaluate(() => 'kept' in window)).toBe(true)
+})
+
+test('a next/link keeps its element when the link before it goes', async ({
+  page,
+}) => {
+  await page.goto('/segmented')
+  const links = page.locator('#coming a')
+  await expect(links).toHaveCount(3)
+  await page.waitForLoadState('networkidle')
+  await links.nth(2).evaluate((el) => el.setAttribute('data-test-mark', ''))
+  await page.locator('#toggle-middle').click()
+  await expect(links).toHaveText(['Soon', 'New'])
+  await expect(links.nth(1)).toHaveAttribute('data-test-mark', '')
+  // And it still navigates.
+  await links.nth(1).click()
+  await expect(page.locator('#view')).toHaveText('new')
 })
 
 test("the fade survives Next.js's CSS build", async ({ page }) => {

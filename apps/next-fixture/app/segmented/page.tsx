@@ -1,4 +1,5 @@
 import { Segmented } from '@subfloor/react'
+import { ComingLinks } from './coming'
 import { ViewLinks } from './links'
 
 // Segmented in a server component, and SegmentedLinks with next/link in a client one: only the
@@ -22,6 +23,7 @@ export default async function SegmentedPage({
       />
       <ViewLinks view={view} />
       <p id="view">{view}</p>
+      <ComingLinks />
     </main>
   )
 }
