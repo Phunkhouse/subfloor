@@ -4,6 +4,7 @@ import Docs from '../layouts/Docs.astro'
 import Filler from '../components/Filler.astro'
 import ReactDemo from '../components/ReactDemo'
 import ReactRemoveDemo from '../components/ReactRemoveDemo'
+import ReactKeepMountedDemo from '../components/ReactKeepMountedDemo'
 import { url } from '../lib/url'
 
 const usage = `'use client' // only in the component that holds the state
@@ -70,6 +71,18 @@ export function DeleteProject() {
     gone, so focus would visit the opener first.
   </p>
   <ReactRemoveDemo client:load />
+
+  <h2 id="contents-only-while-open">Contents only while open</h2>
+  <p>
+    A closed dialog keeps its contents in the page, hidden and out of the
+    accessibility tree, so it can open before React hydrates and without
+    JavaScript. With <code>keepMounted=&#123;false&#125;</code> its body and
+    footer are there only while it is open or closing: text locators and
+    component tests do not find them twice, and reopening starts fresh. The
+    header stays. It needs JavaScript: opened before React hydrates, its body is
+    empty until React does (<a href={url('/react/early/')}>try it</a>).
+  </p>
+  <ReactKeepMountedDemo client:load />
 
   <h2>Background</h2>
   <Filler />

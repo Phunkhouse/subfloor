@@ -78,6 +78,14 @@ export default function ReactEarlyDemo() {
           Controlled modal
         </button>
         <button
+          id="early-lazy-trigger"
+          type="button"
+          command="show-modal"
+          commandfor="early-lazy"
+        >
+          Sidepanel, contents only while open
+        </button>
+        <button
           id="early-nav-trigger"
           type="button"
           command="show-modal"
@@ -133,6 +141,14 @@ export default function ReactEarlyDemo() {
           Close from state
         </button>
       </Modal>
+      {/* R-127: opened before React, its contents arrive when React hydrates. */}
+      <Sidepanel
+        id="early-lazy"
+        title="Contents only while open"
+        keepMounted={false}
+      >
+        <p id="early-lazy-text">Arrives with React.</p>
+      </Sidepanel>
       <MobileNav
         id="early-nav"
         links={[{ href: '#main', label: 'Content' }]}

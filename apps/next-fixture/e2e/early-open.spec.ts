@@ -192,3 +192,19 @@ for (const [id, line, shown] of [
     await expect(control).toHaveValue(shown)
   })
 }
+
+test('R-127: a modal with keepMounted={false} opened before React gets its contents when React hydrates', async ({
+  page,
+}) => {
+  const hydrate = await holdScripts(page)
+  const panel = page.locator('#lazy')
+  await press(page, 'lazy')
+  await expect(panel).toBeVisible()
+  await expect(page.locator('#lazy-text')).toHaveCount(0)
+  await hydrate()
+  await expect(page.locator('#log')).toHaveText('lazy true')
+  await expect(page.locator('#lazy-text')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(panel).toBeHidden()
+  await expect(page.locator('#lazy-text')).toHaveCount(0)
+})
