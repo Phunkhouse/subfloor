@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Segmented and SegmentedLinks: requirements R-35 to R-40, R-48 and R-109 in docs/SPEC.md (no-JS in no-js.spec.ts,
+// Segmented and SegmentedLinks: requirements R-35 to R-40, R-48, R-109 and R-131 in docs/SPEC.md (no-JS in no-js.spec.ts,
 // next/link in apps/next-fixture).
 
 async function load(page: Page) {
@@ -596,6 +596,39 @@ test('R-36: React links may have the same address', async ({ page }) => {
   expect(
     await links.evaluateAll((all) => all.map((el) => el.textContent)),
   ).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])
+})
+
+test('R-131: React links keep their elements when one before them comes or goes', async ({
+  page,
+}) => {
+  await load(page)
+  const rows = [
+    ['#react-coming', 'New', ['Soon', 'For you', 'New']],
+    ['#react-keyed', 'Wed', ['Mon', 'Tue', 'Wed']],
+  ] as const
+  for (const [row, last] of rows) {
+    await page
+      .locator(`${row} a`, { hasText: last })
+      .evaluate((el) => el.setAttribute('data-test-mark', ''))
+  }
+  const toggle = page.locator('#react-toggle-middle')
+  await toggle.click()
+  for (const [row, last, all] of rows) {
+    const links = page.locator(`${row} a`)
+    await expect(links).toHaveText([all[0], all[2]])
+    // The same element, not the removed one's given the next label.
+    await expect(links.nth(1)).toHaveAttribute('data-test-mark', '')
+    await expect(links.nth(1)).toHaveText(last)
+    await expect(links.nth(0)).toHaveAttribute('aria-current', 'true')
+  }
+  await toggle.click()
+  for (const [row, last, all] of rows) {
+    const links = page.locator(`${row} a`)
+    await expect(links).toHaveText([...all])
+    await expect(links.nth(2)).toHaveAttribute('data-test-mark', '')
+    await expect(links.nth(1)).not.toHaveAttribute('data-test-mark')
+    await expect(links.nth(2)).toHaveText(last)
+  }
 })
 
 test('R-39: choosing with the keyboard brings the choice into view', async ({
