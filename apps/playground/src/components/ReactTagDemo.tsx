@@ -32,6 +32,12 @@ export default function ReactTagDemo() {
         <Tag id="react-deal" tone="deal">
           Negotiated price
         </Tag>
+        <Tag id="react-paired" tone="booked">
+          Booked
+        </Tag>
+        <Count id="react-paired-count" tone="booked" strong label="booked">
+          4
+        </Count>
       </p>
       <h4 className="count-heading">
         Not in a project{' '}

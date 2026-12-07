@@ -36,6 +36,19 @@ const markup = `<span class="sf-tag" data-tone="attention">
 const own = `/* Your own tone: a word for data-tone, and its colour. */
 .sf-tag[data-tone='deal'] {
   --sf-tag-tone: light-dark(#6d28d9, #c4b5fd);
+}
+
+/* Or its own tested pair of ground and words, exactly. */
+.sf-tag[data-tone='booked'] {
+  --sf-tag-bg: light-dark(#dcfce7, #14532d);
+  --sf-tag-color: light-dark(#14532d, #dcfce7);
+}
+.sf-count[data-tone='booked'] {
+  --sf-count-bg: light-dark(#dcfce7, #14532d);
+  --sf-count-color: light-dark(#14532d, #dcfce7);
+  /* A strong count has its own pair. */
+  --sf-count-strong-bg: light-dark(#166534, #86efac);
+  --sf-count-strong-color: light-dark(#ffffff, #052e16);
 }`
 ---
 
@@ -88,6 +101,22 @@ const own = `/* Your own tone: a word for data-tone, and its colour. */
       <Tag id="t-deal" tone="deal">
         Negotiated price
       </Tag>
+    </p>
+
+    <h3>Your own tone, with its own pair of colours</h3>
+    <p class="row">
+      <Tag id="t-paired" tone="booked">
+        Booked
+      </Tag>
+      <Tag id="t-paired-outlined" tone="booked" variant="outlined">
+        Booked
+      </Tag>
+      <Count id="c-paired" tone="booked" label="booked">
+        4
+      </Count>
+      <Count id="c-paired-strong" tone="booked" strong label="booked">
+        4
+      </Count>
     </p>
 
     <h3>In a definition list</h3>
@@ -203,6 +232,16 @@ const own = `/* Your own tone: a word for data-tone, and its colour. */
     on the tone.
   </p>
   <p>
+    When your tone has a pair of ground and words that you tested together, set
+    them exactly instead: <code>--sf-tag-bg</code> and{' '}
+    <code>--sf-tag-color</code>, <code>--sf-count-bg</code> and{' '}
+    <code>--sf-count-color</code>, and <code>--sf-count-strong-bg</code> and{' '}
+    <code>--sf-count-strong-color</code> for a <code>strong</code> count. They
+    have no default, so they are not in the table below; unset, the tone's mix
+    is used. An outlined tag takes only the words' colour. Check the pair at
+    4.5:1 yourself, in light and dark.
+  </p>
+  <p>
     Counts share the Tag's <code>--sf-tag-tint</code> and{' '}
     <code>--sf-tag-ink</code>, so changing them changes both.
   </p>
@@ -257,5 +296,18 @@ const own = `/* Your own tone: a word for data-tone, and its colour. */
 
   .sf-tag[data-tone='deal'] {
     --sf-tag-tone: light-dark(#6d28d9, #c4b5fd);
+  }
+
+  /* A tone with its own tested pair of colours (R-129). */
+  .sf-tag[data-tone='booked'] {
+    --sf-tag-bg: light-dark(#dcfce7, #14532d);
+    --sf-tag-color: light-dark(#14532d, #dcfce7);
+  }
+
+  .sf-count[data-tone='booked'] {
+    --sf-count-bg: light-dark(#dcfce7, #14532d);
+    --sf-count-color: light-dark(#14532d, #dcfce7);
+    --sf-count-strong-bg: light-dark(#166534, #86efac);
+    --sf-count-strong-color: light-dark(#ffffff, #052e16);
   }
 </style>
