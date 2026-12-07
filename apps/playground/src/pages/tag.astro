@@ -170,7 +170,9 @@ const own = `/* Your own tone: a word for data-tone, and its colour. */
       The tone, <code>neutral</code>, <code>attention</code>,{' '}
       <code>problem</code> or <code>done</code> (Banner's words), tints the tag
       and colours its words, mixed toward the text colour so they stay readable.
-      The words carry the meaning. In forced colours it keeps a border.
+      The words carry the meaning. In forced colours it keeps an edge, drawn
+      inside the tag so it adds nothing to its size: the padding is the whole
+      inset.
     </li>
     <li>
       <code>dot</code> marks a state, as against a qualifier; <code>icon</code>{' '}

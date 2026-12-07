@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
-// R-118 and R-121 after Next.js's CSS build: a tinted tag with its dot, and a solid count whose
-// label is read but not seen.
+// R-118, R-121 and R-128 after Next.js's CSS build: a tinted tag with its dot and an edge that
+// takes no room, and a solid count whose label is read but not seen.
 
 test('the tag and the count survive the CSS build', async ({ page }) => {
   await page.goto('/tag')
@@ -21,6 +21,11 @@ test('the tag and the count survive the CSS build', async ({ page }) => {
   expect(ground).not.toBe('rgba(0, 0, 0, 0)')
   expect(ground).not.toBe(surface)
   await expect(tag.locator('.sf-tag__dot')).toHaveCSS('border-radius', '50%')
+  // The edge is an outline inside the box, not a border around it.
+  for (const which of [tag, page.locator('#count')]) {
+    await expect(which).toHaveCSS('border-top-width', '0px')
+    await expect(which).toHaveCSS('outline-offset', '-1px')
+  }
 
   await expect(
     page.getByRole('heading', { name: 'Needs attention 7 accounts' }),

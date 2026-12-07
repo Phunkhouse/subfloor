@@ -2,21 +2,20 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page; history lives in Git.
 
-Updated: 2026-12-06 by Claude (agent)
+Updated: 2026-12-07 by Claude (agent)
 
 ## Goal
 
-SUB-58: `keepMounted` on the React dialogs (R-126, R-127, D-30), on branch `feat/dialog-keep-mounted`. Scope approved by the owner on 2026-12-06, from Santana's Subfloor pilot report (item 1).
+SUB-60: a tag's and a count's edge takes no room (R-128, D-31), on branch `feat/sub-60-tag-edge-inside`. Scope approved by the owner on 2026-12-07, from Santana's Subfloor pilot report (item 3). Part of `0.16.0` (owner's release plan, 2026-12-07: SUB-58, SUB-59, SUB-60, SUB-61, SUB-63, SUB-67; then prepare the release).
 
 ## State
 
-- `0.15.0` is on npm and `latest`; `main` at `93814b3` has nothing unreleased (the minimatch lockfile update needs no release).
-- Built and checked locally, PR open: `keepMounted` (default `true`) on `Dialog`, `Modal` and `Sidepanel` in React; demos on the React adapter page and the early-open page; `e2e/keep-mounted.spec.ts`, an early-open test in the playground and in the Next.js fixture (also Strict Mode); the consumer rule; a minor changeset for `@subfloor/react`.
-- Santana's pilot report lists further asks (items 2 to 8): not in this task; proposed to the owner for the Backlog.
+- `0.15.0` is on npm and `latest`. `main` at `0f3fecb` holds SUB-58 (`keepMounted`, merged in #108), unreleased, for `0.16.0`.
+- Built on the branch: Tag and Count draw their edge as an outline inside the box (`outline-offset` of minus `--sf-border-width`) instead of a border, in forced colours and on an outlined tag; R-128 tests in `e2e/tag.spec.ts` (with and without forced colours) and in the Next.js fixture; the consumer rule, the playground note and a minor changeset for `@subfloor/core` with the upgrade step (tags and wide counts 2px smaller).
 
 ## Next step
 
-The owner reviews and merges the PR (SUB-58 is in Review). A later release ships it as `0.16.0`.
+The owner reviews and merges the PR (SUB-60 is in Review). Next in the plan: SUB-59.
 
 ## Blockers and open questions
 
@@ -30,6 +29,6 @@ The owner reviews and merges the PR (SUB-58 is in Review). A later release ships
 
 ## Last verified
 
-Branch `feat/dialog-keep-mounted` from `main` at `93814b3`, 2026-12-07, before the commit (the same tree): `pnpm verify` passed (123 unit tests, `astro check` 0 errors and 0 warnings, build complete); `pnpm test:next`: 108 passed (Strict Mode included); Playwright `keep-mounted`, `early-open`, `dialog`, `dialog-reopen`, `dialog-removed`, `return-focus` and `inline-spaces` on all five projects: 558 passed, 122 skipped. Not proven: what a screen reader says.
+Branch `feat/sub-60-tag-edge-inside` from `main` at `0f3fecb`, 2026-12-07, before the commit (the same tree): `pnpm verify` passed (123 unit tests, `astro check` 0 errors and 0 warnings, build complete); Playwright `tag` on all five projects: 79 passed, 6 skipped (forced colours only in Chromium); `pnpm test:next`: 108 passed. Not proven: forced colours in WebKit and Firefox, and a real Windows high-contrast theme.
 
 `0.15.0` on `6c46a98`, 2026-12-05: release run 47507677276 passed; `npm view` shows `0.15.0` as `latest` for all three packages with SLSA provenance; tags `@subfloor/{core,react,astro}@0.15.0` point at `6c46a98`.
