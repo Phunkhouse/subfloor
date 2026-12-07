@@ -19,6 +19,10 @@
       "types": "./dist/ui.d.ts",
       "default": "./dist/ui.js"
     },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
+    },
     "./tokens.css": "./dist/tokens.css",
     "./base.css": "./dist/base.css",
     "./components.css": "./dist/components.css",
@@ -47,6 +51,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
+    "dom-accessibility-api": "0.7.1",
+    "happy-dom": "21.0.4",
     "tsup": "9.0.0"
   }
 }
