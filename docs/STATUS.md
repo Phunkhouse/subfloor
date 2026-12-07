@@ -29,6 +29,6 @@ The owner reviews and merges the PR (SUB-59 is in Review). Next in the plan: SUB
 
 ## Last verified
 
-Branch `feat/sub-59-tone-pair-tokens` from `main` at `0fda4b9`, 2026-12-07, before the commit (the same tree): `pnpm verify` passed (123 unit tests, `astro check` 0 errors and 0 warnings, build complete); Playwright `tag` on all five projects: 89 passed, 6 skipped (forced colours only in Chromium); `pnpm test:next`: 108 passed. Not proven: the demo pairs' contrast is computed by hand (about 7:1 or more), not by a test, as the pairs are the project's to check.
+Branch `feat/sub-59-tone-pair-tokens` from `main` at `0fda4b9`, 2026-12-07, before the commit (the same tree): `pnpm verify` passed (123 unit tests, `astro check` 0 errors and 0 warnings, build complete); Playwright `tag` on all five projects: 89 passed, 6 skipped (forced colours only in Chromium); `pnpm test:next`: 108 passed. Not proven: the demo pairs' contrast (8.3, 7.1 and 10.6 to 1, computed once) is not checked by a test, as the pairs are the project's to check.
 
 `0.15.0` on `6c46a98`, 2026-12-05: release run 47507677276 passed; `npm view` shows `0.15.0` as `latest` for all three packages with SLSA provenance; tags `@subfloor/{core,react,astro}@0.15.0` point at `6c46a98`.
