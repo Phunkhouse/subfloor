@@ -127,6 +127,8 @@
        (R-124). The picture is sized by --sf-empty-state-art-size when it is an svg or img. */
     --sf-empty-state-padding: var(--sf-space-6);
     --sf-empty-state-gap: var(--sf-space-4) var(--sf-space-6);
+    --sf-empty-state-text-gap: var(--sf-space-3);
+    --sf-empty-state-action-gap: var(--sf-space-2);
     --sf-empty-state-border-width: 1.5px;
     --sf-empty-state-border-style: dashed;
     --sf-empty-state-border-color: var(--sf-field-border-color);
