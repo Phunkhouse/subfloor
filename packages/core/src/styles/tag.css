@@ -18,16 +18,19 @@
     outline: var(--sf-border-width) solid transparent;
     outline-offset: calc(-1 * var(--sf-border-width));
     border-radius: var(--sf-radius-tag);
-    background: color-mix(
-      in srgb,
-      var(--_tone) var(--sf-tag-tint),
-      var(--sf-color-surface)
+    /* A project's own tested pair, when it sets one, else the mix (R-129, D-32). */
+    background: var(
+      --sf-tag-bg,
+      color-mix(
+        in srgb,
+        var(--_tone) var(--sf-tag-tint),
+        var(--sf-color-surface)
+      )
     );
     /* Mixed toward the text colour, so a light tone still reads at 4.5:1 on its tint. */
-    color: color-mix(
-      in srgb,
-      var(--_tone) var(--sf-tag-ink),
-      var(--sf-color-text)
+    color: var(
+      --sf-tag-color,
+      color-mix(in srgb, var(--_tone) var(--sf-tag-ink), var(--sf-color-text))
     );
     font-size: var(--sf-tag-font-size);
     font-weight: var(--sf-tag-font-weight);

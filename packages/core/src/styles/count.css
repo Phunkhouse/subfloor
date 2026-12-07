@@ -18,15 +18,18 @@
     outline: var(--sf-border-width) solid transparent;
     outline-offset: calc(-1 * var(--sf-border-width));
     border-radius: 999px;
-    background: color-mix(
-      in srgb,
-      var(--_tone) var(--sf-tag-tint),
-      var(--sf-color-surface)
+    /* A project's own tested pair, when it sets one, else the mix (R-129, D-32). */
+    background: var(
+      --sf-count-bg,
+      color-mix(
+        in srgb,
+        var(--_tone) var(--sf-tag-tint),
+        var(--sf-color-surface)
+      )
     );
-    color: color-mix(
-      in srgb,
-      var(--_tone) var(--sf-tag-ink),
-      var(--sf-color-text)
+    color: var(
+      --sf-count-color,
+      color-mix(in srgb, var(--_tone) var(--sf-tag-ink), var(--sf-color-text))
     );
     font-size: var(--sf-count-font-size);
     font-weight: 700;
@@ -46,8 +49,8 @@
 
   /* Solid, to be seen on a button or a nav item. */
   .sf-count[data-strong] {
-    background: var(--_tone);
-    color: var(--sf-color-surface);
+    background: var(--sf-count-strong-bg, var(--_tone));
+    color: var(--sf-count-strong-color, var(--sf-color-surface));
   }
 
   /* What it counts, for screen readers: read after the number (R-121). `pre` keeps the space

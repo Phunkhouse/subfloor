@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Tag and Count: requirements R-118 to R-121 and R-128 in docs/SPEC.md (Next.js's CSS build in
+// Tag and Count: requirements R-118 to R-121, R-128 and R-129 in docs/SPEC.md (Next.js's CSS build in
 // apps/next-fixture).
 
 async function load(page: Page) {
@@ -358,5 +358,50 @@ for (const forcedColors of ['none', 'active'] as const) {
       )
     })
     expect((await box(tag)).width).toBeCloseTo(inner, 0)
+  })
+}
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`R-129: a tone's own pair of colours is used exactly (${colorScheme})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme })
+    await load(page)
+    await expect(page.locator('section[data-hydrated]')).toHaveCount(1)
+    const ground = 'light-dark(#dcfce7, #14532d)'
+    const words = 'light-dark(#14532d, #dcfce7)'
+    for (const id of ['t-paired', 'react-paired', 'c-paired']) {
+      const tinted = page.locator(`#${id}`)
+      expect(await colourOf(tinted, 'background-color'), id).toEqual(
+        await rgb(tinted, ground),
+      )
+      expect(await colourOf(tinted, 'color'), id).toEqual(
+        await rgb(tinted, words),
+      )
+    }
+    // A strong count takes its own pair, not the tinted one.
+    for (const id of ['c-paired-strong', 'react-paired-count']) {
+      const strong = page.locator(`#${id}`)
+      expect(await colourOf(strong, 'background-color'), id).toEqual(
+        await rgb(strong, 'light-dark(#166534, #86efac)'),
+      )
+      expect(await colourOf(strong, 'color'), id).toEqual(
+        await rgb(strong, 'light-dark(#ffffff, #052e16)'),
+      )
+    }
+    // Outlined: no ground, the pair's words.
+    const outlined = page.locator('#t-paired-outlined')
+    await expect(outlined).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    expect(await colourOf(outlined, 'color')).toEqual(
+      await rgb(outlined, words),
+    )
+    // Unset, a tone keeps its mix.
+    const done = page.locator('#t-done')
+    expect(await colourOf(done, 'background-color')).toEqual(
+      await rgb(
+        done,
+        'color-mix(in srgb, var(--sf-color-success) var(--sf-tag-tint), var(--sf-color-surface))',
+      ),
+    )
   })
 }
