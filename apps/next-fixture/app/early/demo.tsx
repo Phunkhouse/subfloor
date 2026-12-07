@@ -128,6 +128,14 @@ export function EarlyDemo({ startOpen }: { startOpen: boolean }) {
       >
         Nav
       </button>
+      <button
+        id="lazy-trigger"
+        type="button"
+        command="show-modal"
+        commandfor="lazy"
+      >
+        Lazy modal
+      </button>
       <button id="elsewhere" type="button">
         Elsewhere
       </button>
@@ -138,6 +146,15 @@ export function EarlyDemo({ startOpen }: { startOpen: boolean }) {
           </button>
         </Modal>
       )}
+      {/* R-127: its contents arrive with React. */}
+      <Modal
+        id="lazy"
+        title="Lazy modal"
+        keepMounted={false}
+        onOpenChange={record('lazy')}
+      >
+        <p id="lazy-text">Arrives with React.</p>
+      </Modal>
       <MobileNav
         id="nav"
         links={[{ href: '/plain', label: 'Plain' }]}

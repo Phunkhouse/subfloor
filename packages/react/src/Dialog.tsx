@@ -66,6 +66,13 @@ export interface DialogProps extends Omit<
    * `tabindex="-1"`); if it does not, focus goes back to the opener. It is scrolled into view.
    */
   returnFocus?: HTMLElement | null | (() => HTMLElement | null | undefined)
+  /**
+   * `false` renders the body and the footer only while the dialog is open or closing, also on the
+   * server (R-126), so a closed dialog's text is not in the page and reopening starts fresh. The
+   * header stays. Needs JavaScript: opened before React hydrates, its body is empty until then
+   * (R-127). `true` by default: closed contents stay in the page, hidden.
+   */
+  keepMounted?: boolean
 }
 
 /**
@@ -85,6 +92,7 @@ export function Dialog({
   dismissible = true,
   closeButton = true,
   returnFocus,
+  keepMounted = true,
   className,
   id,
   children,
@@ -100,6 +108,11 @@ export function Dialog({
   // the parent's `open` ends where it was (SUB-39).
   const [, rendered] = useReducer((n: number) => n + 1, 0)
   const isOpen = open ?? uncontrolled
+  // R-126: whether the contents are on the page. From the render that opens it, so they are there
+  // when the core opens it and places focus, until the core sends `sf:closed` after the closing.
+  const [present, setPresent] = useState(isOpen)
+  if (isOpen && !present) setPresent(true)
+  const showContents = keepMounted || isOpen || present
   // The state this component last asked the core for: its echo is not the user's change.
   const wanted = useRef(false)
   const mounted = useRef(false)
@@ -132,6 +145,8 @@ export function Dialog({
     element.addEventListener('sf:open-change', onChange)
     // R-85: the core asks once the page can take focus again.
     const onClosed = (event: CustomEvent<ClosedDetail>) => {
+      // R-126: it has left the page; its contents go, unless it was opened again meanwhile.
+      if (controller.current?.state !== 'open') setPresent(false)
       // R-92: a sidepanel beside the page that focus had left takes no focus back.
       if (!event.detail.restoresFocus) return
       const choice = latestReturnFocus.current
@@ -230,8 +245,10 @@ export function Dialog({
           </form>
         ) : null}
       </header>
-      <div className="sf-dialog__body">{children}</div>
-      {footer ? <footer className="sf-dialog__footer">{footer}</footer> : null}
+      <div className="sf-dialog__body">{showContents ? children : null}</div>
+      {footer && showContents ? (
+        <footer className="sf-dialog__footer">{footer}</footer>
+      ) : null}
     </dialog>
   )
 }

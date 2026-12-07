@@ -2,21 +2,21 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page; history lives in Git.
 
-Updated: 2026-12-05 by Claude (agent)
+Updated: 2026-12-06 by Claude (agent)
 
 ## Goal
 
-No task in progress. The owner picks the next one from the Vikunja queue.
+SUB-58: `keepMounted` on the React dialogs (R-126, R-127, D-30), on branch `feat/dialog-keep-mounted`. Scope approved by the owner on 2026-12-06, from Santana's Subfloor pilot report (item 1).
 
 ## State
 
-- `0.15.0` is on npm and `latest` for all three packages, with EmptyState (SUB-57). `main` at `6c46a98` has nothing unreleased.
-- The playground's Components panel has three columns (top layer, controls, content).
-- Santana, Systerna, Kultomat and Moneyverse can move their skeletons, banners, notes, tags, counts and empty states onto the kit (runbook step 7). That work is the projects'.
+- `0.15.0` is on npm and `latest`; `main` at `93814b3` has nothing unreleased (the minimatch lockfile update needs no release).
+- Built and checked locally, PR open: `keepMounted` (default `true`) on `Dialog`, `Modal` and `Sidepanel` in React; demos on the React adapter page and the early-open page; `e2e/keep-mounted.spec.ts`, an early-open test in the playground and in the Next.js fixture (also Strict Mode); the consumer rule; a minor changeset for `@subfloor/react`.
+- Santana's pilot report lists further asks (items 2 to 8): not in this task; proposed to the owner for the Backlog.
 
 ## Next step
 
-The owner chooses the next task.
+The owner reviews and merges the PR (SUB-58 is in Review). A later release ships it as `0.16.0`.
 
 ## Blockers and open questions
 
@@ -30,4 +30,6 @@ The owner chooses the next task.
 
 ## Last verified
 
-`0.15.0` on `6c46a98`, 2026-12-05: release run 47507677276 passed (check, ci, five browser jobs, next, playwright, pack, install, stage, tag; `tag` compares npm's checksums with the packed files'). `npm view` shows `0.15.0` as `latest` for all three packages with SLSA provenance, published core first (10:19:49, 10:19:55 and 10:20:01 UTC); React and Astro need core `0.15.0` exactly; tags `@subfloor/{core,react,astro}@0.15.0` point at `6c46a98`. Not recorded by an agent: the owner's Safari look at the Empty state page and the three-column panel; what a screen reader says for an empty state.
+Branch `feat/dialog-keep-mounted` from `main` at `93814b3`, 2026-12-07, before the commit (the same tree): `pnpm verify` passed (123 unit tests, `astro check` 0 errors and 0 warnings, build complete); `pnpm test:next`: 108 passed (Strict Mode included); Playwright `keep-mounted`, `early-open`, `dialog`, `dialog-reopen`, `dialog-removed`, `return-focus` and `inline-spaces` on all five projects: 558 passed, 122 skipped. Not proven: what a screen reader says.
+
+`0.15.0` on `6c46a98`, 2026-12-05: release run 47507677276 passed; `npm view` shows `0.15.0` as `latest` for all three packages with SLSA provenance; tags `@subfloor/{core,react,astro}@0.15.0` point at `6c46a98`.

@@ -145,3 +145,19 @@ test('R-19: a menu opened before React does not take focus from where the user m
   await hydrate()
   await expect(elsewhere).toBeFocused()
 })
+
+test('R-127: a sidepanel with keepMounted={false} opened before React gets its contents when React hydrates', async ({
+  page,
+}) => {
+  const hydrate = await holdReact(page)
+  const panel = page.locator('#early-lazy')
+  await press(page, 'early-lazy')
+  await expect(panel).toBeVisible()
+  await expect(page.locator('#early-lazy-text')).toHaveCount(0)
+  await hydrate()
+  await expect(panel).toHaveAttribute('data-state', 'open')
+  await expect(page.locator('#early-lazy-text')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveAttribute('data-state', 'closed')
+  await expect(page.locator('#early-lazy-text')).toHaveCount(0)
+})
