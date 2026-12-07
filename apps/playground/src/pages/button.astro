@@ -78,6 +78,11 @@ const custom = `:root {
   --sf-button-primary-color: white;
 }
 
+/* Colours by tokens, never \`background\`: hover and pressed step from them. */
+.toolbar {
+  --sf-button-quiet-bg: var(--sf-color-hover);
+}
+
 /* Full width, or larger: your own CSS. */
 .checkout .sf-button { width: 100%; min-height: 56px; }`
 ---
@@ -122,6 +127,30 @@ const custom = `:root {
           ></path>
         </svg>
       </Button>
+    </div>
+    <div class="actions quiet-ground">
+      <Button id="quiet-ground" variant="quiet">
+        Quiet on a ground
+      </Button>
+      <ButtonLink
+        id="quiet-ground-link"
+        variant="quiet"
+        href={url('/button/?linked')}
+      >
+        A quiet link
+      </ButtonLink>
+    </div>
+    <div class="quiet-ground">
+      <a
+        id="quiet-ground-row"
+        class="look-row"
+        href={url('/button/?row=quiet')}
+      >
+        <span>A row</span>
+        <ButtonLook id="quiet-ground-look" variant="quiet">
+          Open
+        </ButtonLook>
+      </a>
     </div>
   </section>
 
@@ -307,6 +336,11 @@ const custom = `:root {
 </script>
 
 <style is:global>
+  /* A quiet button's own resting background, set by its token (R-132). */
+  .quiet-ground {
+    --sf-button-quiet-bg: var(--sf-color-hover);
+  }
+
   .look-rows {
     display: grid;
     gap: var(--sf-space-2);

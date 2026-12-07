@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Button and ButtonLink: requirements R-42 to R-47 in docs/SPEC.md (no-JS in no-js.spec.ts;
+// Button and ButtonLink: requirements R-42 to R-47 and R-132 in docs/SPEC.md (no-JS in no-js.spec.ts;
 // useLinkStatus, production and Strict Mode in apps/next-fixture).
 
 const VARIANTS = ['secondary', 'primary', 'quiet', 'danger'] as const
@@ -609,6 +609,70 @@ for (const colorScheme of ['light', 'dark'] as const) {
     }
   })
 }
+
+test("R-132: a quiet button's own resting background, and hover and pressed step from it", async ({
+  page,
+}, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await load(page)
+  // Unset: no background, as before.
+  await expect(page.locator('#quiet')).toHaveCSS(
+    'background-color',
+    'rgba(0, 0, 0, 0)',
+  )
+  /** `colour` resolved and drawn on the page inside `where`, so its custom properties count. */
+  const expected = (where: Locator, colour: string) =>
+    where.evaluate((el, value) => {
+      const probe = document.createElement('i')
+      probe.style.backgroundColor = value
+      el.append(probe)
+      const resolved = getComputedStyle(probe).backgroundColor
+      probe.remove()
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = 1
+      const context = canvas.getContext('2d')!
+      context.fillStyle = getComputedStyle(
+        document.documentElement,
+      ).backgroundColor
+      context.fillRect(0, 0, 1, 1)
+      context.fillStyle = resolved
+      context.fillRect(0, 0, 1, 1)
+      return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
+    }, colour)
+  // A press here is a click: keep the links from leaving the page.
+  await page.evaluate(() =>
+    document.addEventListener('click', (event) => event.preventDefault(), {
+      capture: true,
+    }),
+  )
+  const step = (share: number) =>
+    `color-mix(in srgb, var(--sf-button-quiet-bg), var(--_color) ${share}%)`
+  for (const [id, pointAt] of [
+    ['quiet-ground', 'quiet-ground'],
+    ['quiet-ground-link', 'quiet-ground-link'],
+    ['quiet-ground-look', 'quiet-ground-row'],
+  ] as const) {
+    const button = page.locator(`#${id}`)
+    const rest = await drawn(button, 'background-color')
+    expect(rest, `${id}: at rest`).toEqual(
+      await expected(button, 'var(--sf-button-quiet-bg)'),
+    )
+    expect(rest, `${id}: not the page`).not.toEqual(await drawn(button, 'page'))
+    // Phones have no pointer to hover with.
+    if (info.project.name.startsWith('mobile-')) continue
+    await page.locator(`#${pointAt}`).hover()
+    expect(await drawn(button, 'background-color'), `${id}: hovered`).toEqual(
+      await expected(button, step(8)),
+    )
+    await page.mouse.down()
+    expect(await drawn(button, 'background-color'), `${id}: pressed`).toEqual(
+      await expected(button, step(14)),
+    )
+    // Let go in place (WebKit keeps a press let go elsewhere active); the click follows no link.
+    await page.mouse.up()
+    await page.mouse.move(0, 0)
+  }
+})
 
 test('R-47: focus and disabled are visible, at least 44px, and nothing too wide on a phone', async ({
   page,
