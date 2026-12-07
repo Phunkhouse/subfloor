@@ -40,7 +40,8 @@
     flex: 1 1 16rem;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--sf-space-3);
+    /* Its own token, so tightening it in a card moves no buttons or fields (R-130). */
+    gap: var(--sf-empty-state-text-gap);
     min-width: 0;
     overflow-wrap: anywhere;
   }
@@ -70,7 +71,7 @@
   .sf-empty-state__action {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--sf-space-2);
+    gap: var(--sf-empty-state-action-gap);
     max-width: 100%;
   }
 

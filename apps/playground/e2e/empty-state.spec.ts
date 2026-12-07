@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// EmptyState: requirements R-122 to R-125 in docs/SPEC.md (Next.js's CSS build in
+// EmptyState: requirements R-122 to R-125 and R-130 in docs/SPEC.md (Next.js's CSS build in
 // apps/next-fixture).
 
 async function load(page: Page) {
@@ -242,6 +242,70 @@ test('gallery: the Empty state card has a live one', async ({ page }) => {
   await expect(
     page.locator('#gallery-empty-state .sf-empty-state__title'),
   ).toHaveText('No orders yet')
+})
+
+test('R-130: its own inner gaps move only themselves', async ({ page }) => {
+  await load(page)
+  await expect(page.locator('section[data-hydrated]')).toHaveCount(1)
+  const px = (locator: Locator, value: string) =>
+    locator.evaluate((el, length) => {
+      const probe = document.createElement('i')
+      probe.style.display = 'block'
+      probe.style.width = length
+      el.append(probe)
+      const width = probe.getBoundingClientRect().width
+      probe.remove()
+      return width
+    }, value)
+
+  // Unset: as before, --sf-space-3 between the parts and --sf-space-2 between the actions.
+  const basic = page.locator('#e-basic')
+  await expect(basic.locator('.sf-empty-state__text')).toHaveCSS(
+    'row-gap',
+    `${await px(basic, 'var(--sf-space-3)')}px`,
+  )
+  await expect(basic.locator('.sf-empty-state__action')).toHaveCSS(
+    'column-gap',
+    `${await px(basic, 'var(--sf-space-2)')}px`,
+  )
+
+  for (const id of ['e-plain', 'react-empty-plain']) {
+    const plain = page.locator(`#${id}`)
+    // No box, in a card of the page's own.
+    await expect(plain, id).toHaveCSS('border-top-width', '0px')
+    // The words sit 0.375rem under the title, the second action 1rem after the first. Only the
+    // buttons and links count: an Astro Button brings its <script> along.
+    const title = await box(plain.locator('.sf-empty-state__title'))
+    const words = await box(plain.locator('.sf-empty-state__body'))
+    expect(words.y - (title.y + title.height), id).toBeCloseTo(
+      await px(plain, '0.375rem'),
+      0,
+    )
+    const actions = plain.locator('.sf-empty-state__action > :is(a, button)')
+    const first = await box(actions.nth(0))
+    const second = await box(actions.nth(1))
+    if (Math.abs(first.y - second.y) < 1) {
+      expect(second.x - (first.x + first.width), id).toBeCloseTo(
+        await px(plain, '1rem'),
+        0,
+      )
+    } else {
+      // Wrapped on a narrow screen: the same gap, under each other.
+      expect(second.y - (first.y + first.height), id).toBeCloseTo(
+        await px(plain, '1rem'),
+        0,
+      )
+    }
+    // Neither moved the gap beside the picture, nor the buttons inside.
+    await expect(plain, id).toHaveCSS(
+      'row-gap',
+      `${await px(plain, 'var(--sf-space-4)')}px`,
+    )
+  }
+  // A button inside keeps the kit's padding.
+  expect(await style(page.locator('#e-plain-first'), 'padding-left')).toBe(
+    await style(page.locator('#e-basic-action'), 'padding-left'),
+  )
 })
 
 test.describe('without JavaScript', () => {

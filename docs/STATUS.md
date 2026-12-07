@@ -6,16 +6,16 @@ Updated: 2026-12-07 by Claude (agent)
 
 ## Goal
 
-SUB-59: a tone's own pair of colours for Tag and Count (R-129, D-32), on branch `feat/sub-59-tone-pair-tokens`. Scope approved by the owner on 2026-12-07, from Santana's Subfloor pilot report (item 2). Part of `0.16.0` (owner's release plan, 2026-12-07: SUB-58, SUB-59, SUB-60, SUB-61, SUB-63, SUB-67; then prepare the release).
+SUB-61: EmptyState's inner gaps as tokens of their own (R-130), on branch `feat/sub-61-empty-state-gaps`. Scope approved by the owner on 2026-12-07, from Santana's Subfloor pilot report (item 4), without the optional type tokens. Part of `0.16.0` (owner's release plan, 2026-12-07: SUB-58, SUB-59, SUB-60, SUB-61, SUB-63, SUB-67; then prepare the release).
 
 ## State
 
-- `0.15.0` is on npm and `latest`. `main` at `0fda4b9` holds SUB-58 (`keepMounted`, #108) and SUB-60 (the edge inside the box, #109), unreleased, for `0.16.0`.
-- Built on the branch: `--sf-tag-bg`, `--sf-tag-color`, `--sf-count-bg`, `--sf-count-color`, `--sf-count-strong-bg` and `--sf-count-strong-color`, read with today's mix as their fallback; a `booked` tone with its own pair on the Tag and Count page (Astro and React); R-129 tests in light and dark; the consumer rule and a minor changeset for `@subfloor/core`.
+- `0.15.0` is on npm and `latest`. `main` at `cec5602` holds SUB-58 (#108), SUB-60 (#109) and SUB-59 (#110), unreleased, for `0.16.0`.
+- Built on the branch: `--sf-empty-state-text-gap` and `--sf-empty-state-action-gap` (defaults as before); a plain empty state in a card on the EmptyState page (Astro and React) with a recipe; the R-130 test; the consumer rule and a minor changeset for `@subfloor/core`.
 
 ## Next step
 
-The owner reviews and merges the PR (SUB-59 is in Review). Next in the plan: SUB-61, SUB-63, SUB-67 (the token-only ones).
+The owner reviews and merges the PR (SUB-61 is in Review). Next in the plan: SUB-63, then SUB-67.
 
 ## Blockers and open questions
 
@@ -29,6 +29,6 @@ The owner reviews and merges the PR (SUB-59 is in Review). Next in the plan: SUB
 
 ## Last verified
 
-Branch `feat/sub-59-tone-pair-tokens` from `main` at `0fda4b9`, 2026-12-07, before the commit (the same tree): `pnpm verify` passed (123 unit tests, `astro check` 0 errors and 0 warnings, build complete); Playwright `tag` on all five projects: 89 passed, 6 skipped (forced colours only in Chromium); `pnpm test:next`: 108 passed. Not proven: the demo pairs' contrast (8.3, 7.1 and 10.6 to 1, computed once) is not checked by a test, as the pairs are the project's to check.
+Branch `feat/sub-61-empty-state-gaps` from `main` at `cec5602`, 2026-12-07, before the commit: `pnpm verify` passed (123 unit tests, `astro check` 0 errors and 0 warnings, build complete); `pnpm test:next`: 108 passed; Playwright `empty-state` on all five projects: 62 passed, 3 skipped, after a fix to the new test only (it counted an Astro Button's `<script>` as an action; the first run failed R-130 on all five).
 
 `0.15.0` on `6c46a98`, 2026-12-05: release run 47507677276 passed; `npm view` shows `0.15.0` as `latest` for all three packages with SLSA provenance; tags `@subfloor/{core,react,astro}@0.15.0` point at `6c46a98`.

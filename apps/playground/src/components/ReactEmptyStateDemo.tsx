@@ -40,6 +40,19 @@ export default function ReactEmptyStateDemo() {
       <EmptyState id="react-empty-center" align="center" title="Nothing here">
         Words only, centred.
       </EmptyState>
+      <EmptyState
+        id="react-empty-plain"
+        className="your-plain-empty"
+        title="No invoices this month"
+        action={
+          <>
+            <ButtonLink href="#react-empty-plain">Import</ButtonLink>
+            <ButtonLink href="#react-empty-plain">Create one</ButtonLink>
+          </>
+        }
+      >
+        Plain, with its own gaps.
+      </EmptyState>
     </section>
   )
 }
