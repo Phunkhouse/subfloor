@@ -144,6 +144,7 @@
     --sf-button-border-color: var(--sf-field-border-color);
     --sf-button-primary-bg: var(--sf-color-text);
     --sf-button-primary-color: var(--sf-color-surface);
+    --sf-button-quiet-bg: transparent;
     --sf-button-weight: 600;
     --sf-button-padding: var(--sf-space-4);
     --sf-button-gap: var(--sf-space-2);

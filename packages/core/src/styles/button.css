@@ -38,8 +38,9 @@
     --_border: var(--sf-button-primary-bg);
   }
 
+  /* Its own resting background, so hover and pressed still step from it (R-132). */
   .sf-button[data-variant='quiet'] {
-    --_bg: transparent;
+    --_bg: var(--sf-button-quiet-bg);
     --_border: transparent;
   }
 
