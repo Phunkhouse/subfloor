@@ -6,16 +6,16 @@ Updated: 2026-12-07 by Claude (agent)
 
 ## Goal
 
-SUB-67: a button's name in component tests, through `@subfloor/core/testing` (R-133, D-34), on branch `feat/sub-67-test-styles`. Scope approved by the owner on 2026-12-07, from Santana's Subfloor pilot report (item 8). The last task of `0.16.0` (owner's release plan, 2026-12-07: SUB-58, SUB-59, SUB-60, SUB-61, SUB-63, SUB-67 and SUB-68; then prepare the release).
+Release `0.16.0` of `@subfloor/core`, `@subfloor/react` and `@subfloor/astro` (owner's release plan, 2026-12-07): SUB-58, SUB-59, SUB-60, SUB-61, SUB-63, SUB-67 and SUB-68. Then `0.17.0` is SUB-62 alone; SUB-64, SUB-65 and SUB-66 come later.
 
 ## State
 
-- `0.15.0` is on npm and `latest`. `main` at `a86446b` holds SUB-58 (#108), SUB-60 (#109), SUB-59 (#110), SUB-61 (#111), SUB-68 (#112) and SUB-63 (#113), unreleased, for `0.16.0`.
-- Built on the branch: `packages/core/src/testing.ts` (`testStyles`, `addTestStyles()`), the `./testing` export and tsup entry; `test/test-styles.test.ts` in happy-dom (names without and with the helper, and that the copy matches `button.css`); `happy-dom` 21.0.4 and `dom-accessibility-api` 0.7.1 as dev dependencies of core; the consumer rule, AGENTS `pnpm test` and a minor changeset for `@subfloor/core`.
+- `0.15.0` is on npm and `latest`. `main` at `9ac4fbf` holds all seven tasks: SUB-58 (#108), SUB-60 (#109), SUB-59 (#110), SUB-61 (#111), SUB-68 (#112), SUB-63 (#113) and SUB-67 (#114). All are Done in Vikunja.
+- Branch `chore/release-v0.16.0`: `pnpm changeset version` (the three packages at `0.16.0`, their changelogs, the seven changesets removed), SPEC marks SUB-67 done.
 
 ## Next step
 
-The owner reviews and merges the SUB-67 PR. Then prepare `0.16.0`.
+The owner merges the release PR, checks the changed pages in Safari, starts a new `release.yml` run on `main` with `0.16.0` and Test run off, approves the staged packages on npm (`@subfloor/core` first) and approves the `tag` job. Then an agent verifies the release and records it here.
 
 ## Blockers and open questions
 
@@ -29,8 +29,8 @@ The owner reviews and merges the SUB-67 PR. Then prepare `0.16.0`.
 
 ## Last verified
 
-SUB-67 on `a86446b` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-07: `pnpm verify` passed, 129 unit tests. Its first run found that happy-dom 21.0.4 matches a relative `:has(> a > b)` by its first step alone; the helper uses the equivalent `:has(.sf-button__busy-label)` (D-34). Not run locally: `test:e2e` and `test:next` (no page or component changed; CI runs them), `test:install` (the release run checks the new `./testing` export).
+`0.16.0` release branch on `9ac4fbf` plus the version bump, 2026-12-07: `VERSION=0.16.0 TEST_RUN=true node scripts/release/release.mjs check` says "0.16.0 can be tried"; Prettier on the changelogs and manifests. The release run tests everything again, including `test:install` for the new `@subfloor/core/testing` export.
 
-SUB-63 on `869cb7a` (merged as `a86446b`): CI passed, all 8 checks.
+SUB-67 on `ec8fadb` (merged as `9ac4fbf`): CI passed, all 8 checks; `pnpm verify` locally, 129 unit tests.
 
 `0.15.0` on `6c46a98`, 2026-12-05: release run 47507677276 passed; `npm view` shows `0.15.0` as `latest` for all three packages with SLSA provenance; tags `@subfloor/{core,react,astro}@0.15.0` point at `6c46a98`.
