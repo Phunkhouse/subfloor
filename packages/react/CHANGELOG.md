@@ -1,5 +1,21 @@
 # @subfloor/react
 
+## 0.16.0
+
+### Minor Changes
+
+- 0f3fecb: `keepMounted` on `Dialog`, `Modal` and `Sidepanel` (SUB-58). `true` by default, as before: a closed dialog keeps its contents in the page, hidden. With `keepMounted={false}` the body and the footer are rendered only while the dialog is open or closing, also on the server, so text locators and component tests do not find a closed dialog's text, and reopening starts fresh. The header stays. It needs JavaScript: a dialog opened before React hydrates gets its contents when React does.
+- c54f72b: `SegmentedLinks` keeps each link's element when a link before it comes or goes (SUB-68). Links are keyed by their address (or by a new optional `key` on a link) instead of their position, so a link that only some visitors get can simply be left out of `links`: the press on the next one is no longer lost. Two links with the same address and no `key` keep the position, as before. A project that always passed such a link and rendered nothing for it in `renderLink` can drop that.
+
+### Patch Changes
+
+- Updated dependencies [d1739a1]
+- Updated dependencies [a86446b]
+- Updated dependencies [0fda4b9]
+- Updated dependencies [9ac4fbf]
+- Updated dependencies [cec5602]
+  - @subfloor/core@0.16.0
+
 ## 0.15.0
 
 ### Minor Changes

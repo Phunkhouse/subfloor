@@ -154,7 +154,7 @@ Scope approved by the owner on 2026-12-07 ("Approve, build it"), from Kultomat's
 
 Scope approved by the owner on 2026-12-07 ("Approve, build it"), from Santana's Subfloor pilot report (item 6). **Decided** (owner, 2026-12-07). `--sf-button-quiet-bg` (default `transparent`) is a quiet button's resting background, so its hover and pressed steps mix from it; a consumer rule says to set a button's colours with the `--sf-button-*` tokens, never `background` on `.sf-button`. A playground demo and Playwright tests on all five projects. Requirement R-132 below. Not included: tokens for a quiet button's edge or for the hover and pressed steps, and a Next.js fixture check (one `var()`, which the existing button checks cover).
 
-### Button: its name in component tests (SUB-67, in progress)
+### Button: its name in component tests (SUB-67, done, for 0.16.0)
 
 Scope approved by the owner on 2026-12-07 ("Approve, build it"), from Santana's Subfloor pilot report (item 8), as a fix for `0.16.0`. **Decided** (owner, 2026-12-07). `@subfloor/core/testing` exports `addTestStyles()` and `testStyles`: the rules from `button.css` that decide a button's name, outside a layer, for a test setup file. A unit test in happy-dom and a test that the copy matches `button.css`; `happy-dom` and `dom-accessibility-api` as dev dependencies of core. Requirement R-133 below. Not included: names that need no CSS (the markup would change with the core script's busy state, moved to a later release if wanted), and helpers for other components (none found whose name depends on CSS).
 

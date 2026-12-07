@@ -1,5 +1,15 @@
 # @subfloor/core
 
+## 0.16.0
+
+### Minor Changes
+
+- d1739a1: EmptyState's inner gaps have tokens of their own (SUB-61): `--sf-empty-state-text-gap` between the title, the words and the action (`--sf-space-3`, as before) and `--sf-empty-state-action-gap` between the actions (`--sf-space-2`, as before). Tighten an empty state inside a card with them instead of `gap` on its parts or a `--sf-space-*` token, which also moves buttons and fields. A plain look without the box is `--sf-empty-state-border-width: 0`.
+- a86446b: `--sf-button-quiet-bg` sets a quiet button's resting background (SUB-63), `transparent` by default as before. Its hover and pressed steps mix from it, so a quiet `Button`, `ButtonLink` or `ButtonLook` on a ground of its own still reacts. Set button colours with the `--sf-button-*` tokens, never `background` on `.sf-button`, which turns hover and pressed off.
+- 0fda4b9: Tag and Count draw their edge inside the box (SUB-60). The edge seen in forced colours and on an outlined tag is now an outline inside the corners instead of a border around them, so it adds nothing to the size: a tag's size is its contents plus `--sf-tag-padding`, a count wider than one digit its digits plus `--sf-count-padding` on each side. **Upgrade:** tags and counts wider than one digit come out 2px smaller in each direction they grew. A project that took the edge out of its padding (`calc(… - 1px)`) puts that pixel back. No token, class or prop changes.
+- 9ac4fbf: `@subfloor/core/testing` for component tests (SUB-67): `addTestStyles()` adds the rules that decide a button's name, outside a layer, because happy-dom ignores CSS inside `@layer` and named a Subfloor button by both its label and its busy words. Call it in your test setup file and drop any copy of the kit's CSS there.
+- cec5602: A tone's own pair of colours for Tag and Count (SUB-59). `--sf-tag-bg` and `--sf-tag-color`, `--sf-count-bg` and `--sf-count-color`, and `--sf-count-strong-bg` and `--sf-count-strong-color` for a strong count, set a tone's ground and words exactly, in place of the mix of one tone colour. Unset by default, so nothing changes. Set them on your own `data-tone` instead of overriding `background` and `color` outside the kit's layer, and check the pair at 4.5:1 yourself.
+
 ## 0.15.0
 
 ### Minor Changes
