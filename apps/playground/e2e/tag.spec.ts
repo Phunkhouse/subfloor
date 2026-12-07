@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Tag and Count: requirements R-118 to R-121 in docs/SPEC.md (Next.js's CSS build in
+// Tag and Count: requirements R-118 to R-121 and R-128 in docs/SPEC.md (Next.js's CSS build in
 // apps/next-fixture).
 
 async function load(page: Page) {
@@ -132,7 +132,7 @@ test('R-118: one line, its words centred when a row stretches it', async ({
   await expect(page.locator('#t-attention')).toHaveCSS('white-space', 'nowrap')
 })
 
-test('R-118: in forced colours a tag and a count keep a border', async ({
+test('R-118, R-128: in forced colours a tag and a count keep an edge', async ({
   page,
 }, info) => {
   test.skip(
@@ -143,8 +143,8 @@ test('R-118: in forced colours a tag and a count keep a border', async ({
   await load(page)
   for (const id of ['t-problem', 'c-attention']) {
     const words = page.locator(`#${id}`)
-    await expect(words).toHaveCSS('border-top-style', 'solid')
-    expect(await style(words, 'border-top-color'), id).toBe(
+    await expect(words).toHaveCSS('outline-style', 'solid')
+    expect(await style(words, 'outline-color'), id).toBe(
       await style(words, 'color'),
     )
   }
@@ -175,11 +175,12 @@ test('R-120: outlined, a dot, an icon, and a tag in a definition list', async ({
   await load(page)
   const outlined = page.locator('#t-outlined')
   await expect(outlined).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
-  expect(await colourOf(outlined, 'border-top-color')).not.toEqual(
+  await expect(outlined).toHaveCSS('outline-style', 'solid')
+  expect(await colourOf(outlined, 'outline-color')).not.toEqual(
     await rgb(outlined, 'var(--sf-color-surface)'),
   )
-  expect(await colourOf(outlined, 'border-top-color')).not.toEqual(
-    await colourOf(page.locator('#t-outlined-problem'), 'border-top-color'),
+  expect(await colourOf(outlined, 'outline-color')).not.toEqual(
+    await colourOf(page.locator('#t-outlined-problem'), 'outline-color'),
   )
   for (const outline of [outlined, page.locator('#t-outlined-problem')]) {
     const ground = await rgb(outline, 'var(--sf-color-surface)')
@@ -297,3 +298,65 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('#react-tag .sf-tag__dot')).toHaveCount(1)
   })
 })
+
+for (const forcedColors of ['none', 'active'] as const) {
+  test(`R-128: the edge takes no room (forced colours ${forcedColors})`, async ({
+    page,
+  }, info) => {
+    test.skip(
+      forcedColors === 'active' && !info.project.name.includes('chromium'),
+      'Playwright emulates forced colours only in Chromium.',
+    )
+    await page.emulateMedia({ forcedColors })
+    await load(page)
+    for (const id of [
+      't-problem',
+      't-outlined',
+      't-dot',
+      'react-tag',
+      'c-attention',
+      'c-wide',
+      'c-strong',
+    ]) {
+      const sizes = await page.locator(`#${id}`).evaluate((el) => {
+        const css = getComputedStyle(el)
+        const px = (value: string) => parseFloat(value) || 0
+        return {
+          // offset* include a border, client* do not: equal when the edge adds nothing.
+          border: [
+            (el as HTMLElement).offsetWidth - el.clientWidth,
+            (el as HTMLElement).offsetHeight - el.clientHeight,
+          ],
+          // Drawn inside the box: the outline ends at or before the outer edge.
+          outside: px(css.outlineOffset) + px(css.outlineWidth),
+        }
+      })
+      expect(sizes.border, id).toEqual([0, 0])
+      expect(sizes.outside, id).toBeLessThanOrEqual(0)
+    }
+    // A one-digit count is exactly --sf-count-size, a tag its contents plus its padding.
+    const one = page.locator('#c-strong')
+    const size = await one.evaluate((el) => {
+      const probe = document.createElement('i')
+      probe.style.width = 'var(--sf-count-size)'
+      probe.style.display = 'block'
+      el.after(probe)
+      const width = probe.getBoundingClientRect().width
+      probe.remove()
+      return width
+    })
+    expect((await box(one)).height).toBeCloseTo(size, 1)
+    expect((await box(one)).width).toBeCloseTo(size, 1)
+    const tag = page.locator('#t-problem')
+    const inner = await tag.evaluate((el) => {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      const words = range.getBoundingClientRect()
+      const css = getComputedStyle(el)
+      return (
+        words.width + parseFloat(css.paddingLeft) + parseFloat(css.paddingRight)
+      )
+    })
+    expect((await box(tag)).width).toBeCloseTo(inner, 0)
+  })
+}
