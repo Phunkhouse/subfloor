@@ -130,31 +130,31 @@ Scope approved by the owner on 2026-12-04 ("Approve, build it"), from the `Tag` 
 
 Scope approved by the owner on 2026-12-04 ("Approve, build it"), from Systerna's `EmptyState` (six uses), Moneyverse's (five) and Kultomat's home. **Decided** (owner, 2026-12-04). `EmptyState` in React and Astro and as plain HTML, CSS only (no script): what a list or page says when it has nothing yet, with an optional title (`titleAs` for a heading), the words, an optional action (a kit button or link) and an optional picture (the project's own, hidden from screen readers). A dashed box aligned to the start by default, or centred (`align="center"`); a filled card through tokens. The picture sits beside the words when the box has room and above them when not, by the box's own width. No new colours. The playground's Components panel gets three columns (top layer, controls, content) for room. A playground page, a Next.js fixture check of the CSS and Playwright tests on all five projects. Requirements R-122 to R-125 below. Not included: Systerna's `inline` line (that is `Note`), Moneyverse's tinted icon tile (the project draws it as its picture), an illustration set, and announcing that a list became empty (a live region).
 
-### Dialog: contents only while open (SUB-58, done, for 0.16.0)
+### Dialog: contents only while open (SUB-58, released in 0.16.0)
 
 Scope approved by the owner on 2026-12-06 ("Approve, build it"), from Santana's Subfloor pilot report (item 1). **Decided** (owner, 2026-12-06). `keepMounted` on the React `Dialog`, `Modal` and `Sidepanel`, `true` by default so nothing changes: with `false`, the body and the footer are rendered only while the dialog is open or closing, also on the server; the header stays. A consumer rule says that a closed dialog's contents stay in the page by default, hidden and out of the accessibility tree. Playground demos, Playwright tests on all five projects and a Next.js fixture check. Requirements R-126 and R-127 below. Not included: the Astro adapter (rendered once on the server, nothing to unmount) and the other items of the pilot report.
 
-### Tag and Count: the edge inside the box (SUB-60, done, for 0.16.0)
+### Tag and Count: the edge inside the box (SUB-60, released in 0.16.0)
 
 Scope approved by the owner on 2026-12-07 ("Approve, build it"), from Santana's Subfloor pilot report (item 3). **Decided** (owner, 2026-12-07). A tag and a count draw their edge (seen in forced colours and on an outlined tag) as an outline inside the box instead of a border around it, so the outer size is the words plus the padding: a tag and a count wider than one digit come out 2px smaller in each direction they grew, and a project does not take the edge out of its padding. No token, class or prop changes. A consumer rules upgrade step, Playwright tests on all five projects and a Next.js fixture check of the CSS. Requirement R-128 below. Not included: Segmented, DateField and TimeField, whose transparent borders line them up with fields.
 
-### Tag and Count: a tone's own pair of colours (SUB-59, done, for 0.16.0)
+### Tag and Count: a tone's own pair of colours (SUB-59, released in 0.16.0)
 
 Scope approved by the owner on 2026-12-07 ("Approve, build it"), from Santana's Subfloor pilot report (item 2). **Decided** (owner, 2026-12-07). Tokens that set a tone's ground and words exactly, in place of the mix of one tone colour: `--sf-tag-bg` and `--sf-tag-color`, `--sf-count-bg` and `--sf-count-color`, and for a strong count `--sf-count-strong-bg` and `--sf-count-strong-color`. Unset by default, so nothing changes; a project sets them on its own `data-tone` and checks their contrast itself. A playground demo, a consumer rule and Playwright tests on all five projects. Requirement R-129 below. Not included: kit pairs for its own four tones (they keep the mix), contrast checks in the kit, and a Next.js fixture check (plain `var()` fallbacks, which the existing check of the mix already covers).
 
-### EmptyState: its inner gaps (SUB-61, done, for 0.16.0)
+### EmptyState: its inner gaps (SUB-61, released in 0.16.0)
 
 Scope approved by the owner on 2026-12-07 ("Approve, build it"), from Santana's Subfloor pilot report (item 4). **Decided** (owner, 2026-12-07). The padding, the gap between the picture and the words and the box's edge already have tokens (0.15.0); a plain look without the box is `--sf-empty-state-border-width: 0`. New: `--sf-empty-state-text-gap` (between the title, the words and the action; `--sf-space-3`) and `--sf-empty-state-action-gap` (between the actions; `--sf-space-2`), so neither needs a spacing token that also moves buttons and fields. A demo in a card, a consumer rule and Playwright tests on all five projects. Requirement R-130 below. Not included: tokens for the title's weight and the words' size (offered, not taken), stacked actions as an option, and the title's line height.
 
-### SegmentedLinks: links that come and go (SUB-68, done, for 0.16.0)
+### SegmentedLinks: links that come and go (SUB-68, released in 0.16.0)
 
 Scope approved by the owner on 2026-12-07 ("Approve, build it"), from Kultomat's view tabs (KUL-35); added to `0.16.0` because Kultomat depends on it (owner, 2026-12-07). **Decided** (owner, 2026-12-07). The React `SegmentedLinks` keys each link by its own `key` when given, else by its address when every address in the row differs, else by its position as before, so a link keeps its element when one before it comes or goes. A demo on the Segmented page, a Next.js fixture check with `next/link`, a consumer rule and Playwright tests on all five projects. Requirement R-131 below. Not included: the Astro adapter (rendered once on the server).
 
-### Button: a quiet button's resting background (SUB-63, done, for 0.16.0)
+### Button: a quiet button's resting background (SUB-63, released in 0.16.0)
 
 Scope approved by the owner on 2026-12-07 ("Approve, build it"), from Santana's Subfloor pilot report (item 6). **Decided** (owner, 2026-12-07). `--sf-button-quiet-bg` (default `transparent`) is a quiet button's resting background, so its hover and pressed steps mix from it; a consumer rule says to set a button's colours with the `--sf-button-*` tokens, never `background` on `.sf-button`. A playground demo and Playwright tests on all five projects. Requirement R-132 below. Not included: tokens for a quiet button's edge or for the hover and pressed steps, and a Next.js fixture check (one `var()`, which the existing button checks cover).
 
-### Button: its name in component tests (SUB-67, done, for 0.16.0)
+### Button: its name in component tests (SUB-67, released in 0.16.0)
 
 Scope approved by the owner on 2026-12-07 ("Approve, build it"), from Santana's Subfloor pilot report (item 8), as a fix for `0.16.0`. **Decided** (owner, 2026-12-07). `@subfloor/core/testing` exports `addTestStyles()` and `testStyles`: the rules from `button.css` that decide a button's name, outside a layer, for a test setup file. A unit test in happy-dom and a test that the copy matches `button.css`; `happy-dom` and `dom-accessibility-api` as dev dependencies of core. Requirement R-133 below. Not included: names that need no CSS (the markup would change with the core script's busy state, moved to a later release if wanted), and helpers for other components (none found whose name depends on CSS).
 

@@ -6,16 +6,16 @@ Updated: 2026-12-07 by Claude (agent)
 
 ## Goal
 
-Release `0.16.0` of `@subfloor/core`, `@subfloor/react` and `@subfloor/astro` (owner's release plan, 2026-12-07): SUB-58, SUB-59, SUB-60, SUB-61, SUB-63, SUB-67 and SUB-68. Then `0.17.0` is SUB-62 alone; SUB-64, SUB-65 and SUB-66 come later.
+`0.16.0` is released. Next by the owner's release plan (2026-12-07): `0.17.0` is SUB-62 alone; SUB-64, SUB-65 and SUB-66 come later. The owner decides when work on SUB-62 starts.
 
 ## State
 
-- `0.15.0` is on npm and `latest`. `main` at `9ac4fbf` holds all seven tasks: SUB-58 (#108), SUB-60 (#109), SUB-59 (#110), SUB-61 (#111), SUB-68 (#112), SUB-63 (#113) and SUB-67 (#114). All are Done in Vikunja.
-- Branch `chore/release-v0.16.0`: `pnpm changeset version` (the three packages at `0.16.0`, their changelogs, the seven changesets removed), SPEC marks SUB-67 done.
+- `0.16.0` is on npm and `latest` for `@subfloor/core`, `@subfloor/react` and `@subfloor/astro`, from `ae2fccc`. It holds SUB-58, SUB-59, SUB-60, SUB-61, SUB-63, SUB-67 and SUB-68; all are Done in Vikunja.
+- New in core: `@subfloor/core/testing` (`addTestStyles()`, R-133). Projects that copied Button's naming rules into their test setup (Santana) can switch to it. Kultomat can take SUB-68's SegmentedLinks fix.
 
 ## Next step
 
-The owner merges the release PR, checks the changed pages in Safari, starts a new `release.yml` run on `main` with `0.16.0` and Test run off, approves the staged packages on npm (`@subfloor/core` first) and approves the `tag` job. Then an agent verifies the release and records it here.
+The owner picks the next task (SUB-62 for `0.17.0`).
 
 ## Blockers and open questions
 
@@ -29,8 +29,4 @@ The owner merges the release PR, checks the changed pages in Safari, starts a ne
 
 ## Last verified
 
-`0.16.0` release branch on `9ac4fbf` plus the version bump, 2026-12-07: `VERSION=0.16.0 TEST_RUN=true node scripts/release/release.mjs check` says "0.16.0 can be tried"; Prettier on the changelogs and manifests. The release run tests everything again, including `test:install` for the new `@subfloor/core/testing` export.
-
-SUB-67 on `ec8fadb` (merged as `9ac4fbf`): CI passed, all 8 checks; `pnpm verify` locally, 129 unit tests.
-
-`0.15.0` on `6c46a98`, 2026-12-05: release run 47507677276 passed; `npm view` shows `0.15.0` as `latest` for all three packages with SLSA provenance; tags `@subfloor/{core,react,astro}@0.15.0` point at `6c46a98`.
+`0.16.0` on `ae2fccc`, 2026-12-07: release run 47766054715 passed, all 13 jobs (`check`, `pack`, `install`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.16.0` as `latest` for all three packages with SLSA provenance, published 07:44 to 07:45 UTC; core's manifest has the `./testing` export. Tags `@subfloor/{core,react,astro}@0.16.0` point at `ae2fccc`.
