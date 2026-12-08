@@ -213,4 +213,9 @@
       --sf-segmented-fade-end: 0px;
     }
   }
+
+  /* R-134: `hidden` hides it, although its display beats the browser's own [hidden] rule. */
+  .sf-segmented[hidden]:not([hidden='until-found']) {
+    display: none;
+  }
 }

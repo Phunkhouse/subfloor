@@ -6,16 +6,16 @@ Updated: 2026-12-07 by Claude (agent)
 
 ## Goal
 
-`0.16.0` is released. Next by the owner's release plan (2026-12-07): `0.17.0` is SUB-62 alone; SUB-64, SUB-65 and SUB-66 come later. The owner decides when work on SUB-62 starts.
+`0.17.0` (owner, 2026-12-08): SUB-74 (`hidden` hides every component), SUB-73 (no empty box from an empty forwarded Astro slot) and SUB-62 (a count on the corner of an icon-only button), one PR at a time in that order, then the release.
 
 ## State
 
-- `0.16.0` is on npm and `latest` for `@subfloor/core`, `@subfloor/react` and `@subfloor/astro`, from `ae2fccc`. It holds SUB-58, SUB-59, SUB-60, SUB-61, SUB-63, SUB-67 and SUB-68; all are Done in Vikunja.
-- New in core: `@subfloor/core/testing` (`addTestStyles()`, R-133). Projects that copied Button's naming rules into their test setup (Santana) can switch to it. Kultomat can take SUB-68's SegmentedLinks fix.
+- `0.16.0` is on npm and `latest`, from `ae2fccc`.
+- SUB-74 on branch `fix/sub-74-hidden`, checked: `.sf-x[hidden]:not([hidden='until-found']) { display: none }` in 16 component files (18 roots), R-134, D-35, the test page `/test/hidden/` and `e2e/hidden.spec.ts`, a consumer rule and a core patch changeset.
 
 ## Next step
 
-The owner picks the next task (SUB-62 for `0.17.0`).
+The owner reviews and merges the SUB-74 PR. Then SUB-73.
 
 ## Blockers and open questions
 
@@ -28,5 +28,7 @@ The owner picks the next task (SUB-62 for `0.17.0`).
 - Not known: whether npm allows a rejected version to be staged again (staging `0.13.0` a second time worked; whether the first staged ones were rejected before it is not recorded).
 
 ## Last verified
+
+SUB-74 on `ae2fccc` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-08: `pnpm verify` (129 unit tests); Playwright on all five projects for hidden, tag, banner, empty-state, button, button-look and inline-spaces (412 passed, 118 skipped by design); `pnpm test:next` (109 passed).
 
 `0.16.0` on `ae2fccc`, 2026-12-07: release run 47766054715 passed, all 13 jobs (`check`, `pack`, `install`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.16.0` as `latest` for all three packages with SLSA provenance, published 07:44 to 07:45 UTC; core's manifest has the `./testing` export. Tags `@subfloor/{core,react,astro}@0.16.0` point at `ae2fccc`.
