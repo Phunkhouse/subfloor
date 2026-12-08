@@ -188,7 +188,9 @@ const custom = `:root {
     Subfloor places it over the top end corner, on the other side in a
     right-to-left page, and rings it in the surface colour. Screen readers hear
     it after the button's name, as its description, so give the Count a{' '}
-    <code>label</code> that says what it counts.
+    <code>label</code> that says what it counts. It reaches past the button, so
+    a container that clips (<code>overflow: hidden</code>, a scroll row) needs
+    room around the button.
   </p>
   <section class="demo" aria-label="Counts on buttons">
     <div class="actions">

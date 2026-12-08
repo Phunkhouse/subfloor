@@ -1,9 +1,17 @@
 import type { ReactNode } from 'react'
 
-/** Whether a `badge` has something to show: not `null`, `undefined`, `false` or `''`. */
+/**
+ * Whether a `badge` has something to show: not `null`, `undefined`, `false`, `true`, `''` or `0`.
+ * `0` too, so `badge={unread && <Count>…</Count>}` draws no ringed zero (a zero you mean to show
+ * is `<Count>0</Count>`), and `true`, which React renders as nothing.
+ */
 export function hasBadge(badge: ReactNode): boolean {
   return (
-    badge !== null && badge !== undefined && badge !== false && badge !== ''
+    badge !== null &&
+    badge !== undefined &&
+    typeof badge !== 'boolean' &&
+    badge !== '' &&
+    badge !== 0
   )
 }
 

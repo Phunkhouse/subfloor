@@ -93,8 +93,9 @@ export default function ReactButtonDemo() {
           id="react-badge"
           iconOnly
           aria-label="Notices"
+          // `unread && …`: at 0 it draws no ringed zero (R-136).
           badge={
-            unread > 0 && (
+            unread && (
               <Count tone="problem" strong label="new">
                 {unread}
               </Count>

@@ -864,7 +864,7 @@ test('R-136: a press on the count presses the button', async ({ page }) => {
   await expect(button).toHaveAccessibleDescription('1 new')
 })
 
-test('R-136: React draws no badge without a count, and keeps its own description', async ({
+test('R-136: React draws no badge without a count (also `unread && …` at 0), and keeps its own description', async ({
   page,
 }) => {
   await load(page)
@@ -873,6 +873,8 @@ test('R-136: React draws no badge without a count, and keeps its own description
   await button.click()
   await expect(button.locator('.sf-button__badge')).toHaveCount(0)
   await expect(button).not.toHaveAttribute('aria-describedby')
+  // No stray zero: the button shows only its icon.
+  await expect(button).not.toContainText('0')
   await expect(button).toHaveAccessibleName('Notices')
   await expect(page.locator('#react-badge-link')).toHaveAccessibleDescription(
     'Press the bell to read a notice. 12 in the cart',
