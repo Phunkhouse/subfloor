@@ -19,9 +19,10 @@ permissions:
   contents: read
 
 jobs:
-  # A PR that changes only `docs/` passes the required jobs without running them
-  # (scripts/ci/changes.mjs). Anything but `code=false` runs everything. They still run, so their checks report: GitHub would wait forever
-  # for a required check that never reports, and a skipped matrix job reports no name of its own.
+  # A PR that changes only `docs/` passes the required jobs
+  # without running them (scripts/ci/changes.mjs). Anything but `code=false` runs everything.
+  # The jobs still run, so their checks report: GitHub would wait forever for a required check that
+  # never reports, and a skipped matrix job reports no name of its own.
   changes:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -40,7 +41,7 @@ jobs:
           if [ -z "$BASE" ]; then
             echo code=true >> "$GITHUB_OUTPUT"
           else
-            git diff --name-only "$BASE...$HEAD" | node scripts/ci/changes.mjs >> "$GITHUB_OUTPUT"
+            git diff --name-only "$BASE...$HEAD" | node scripts/ci/changes.mjs check >> "$GITHUB_OUTPUT"
           fi
           cat "$GITHUB_OUTPUT"
 
