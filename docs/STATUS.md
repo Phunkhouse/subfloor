@@ -10,12 +10,12 @@ Updated: 2026-12-07 by Claude (agent)
 
 ## State
 
-- `0.16.0` is on npm and `latest`, from `ae2fccc`.
-- SUB-74 on branch `fix/sub-74-hidden`, checked: `.sf-x[hidden]:not([hidden='until-found']) { display: none }` in 16 component files (18 roots), R-134, D-35, the test page `/test/hidden/` and `e2e/hidden.spec.ts`, a consumer rule and a core patch changeset.
+- `0.16.0` is on npm and `latest`, from `ae2fccc`. `main` at `d857cb2` adds SUB-74 (#117), unreleased, for `0.17.0`.
+- SUB-73 on branch `fix/sub-73-empty-slots`, checked: Banner, Tag and EmptyState (Astro) render and trim their optional slots, R-135, wrappers in `apps/playground/src/components/wrapped/`, the test page `/test/empty-slots/` and `e2e/empty-slots.spec.ts`, the consumer rule and an astro patch changeset.
 
 ## Next step
 
-The owner reviews and merges the SUB-74 PR. Then SUB-73.
+The owner reviews and merges the SUB-73 PR. Then SUB-62.
 
 ## Blockers and open questions
 
@@ -28,6 +28,8 @@ The owner reviews and merges the SUB-74 PR. Then SUB-73.
 - Not known: whether npm allows a rejected version to be staged again (staging `0.13.0` a second time worked; whether the first staged ones were rejected before it is not recorded).
 
 ## Last verified
+
+SUB-73 on `d857cb2` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-08: `pnpm verify` (129 unit tests, `astro check` on the wrappers); Playwright on all five projects for empty-slots, banner, tag, empty-state, hidden and inline-spaces (300 passed; the 15 that failed were the new test's own content check, which counted text only and missed an `svg`; fixed, and empty-slots then passed 35 of 35). Not shown: that the empty case fails on the old components; Job Assistant's pilot is the evidence.
 
 SUB-74 on `ae2fccc` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-08: `pnpm verify` (129 unit tests); Playwright on all five projects for hidden, tag, banner, empty-state, button, button-look and inline-spaces (412 passed, 118 skipped by design); `pnpm test:next` (109 passed).
 

@@ -1,0 +1,12 @@
+---
+// A project's own wrapper (R-135): it forwards the optional icon.
+import type { ComponentProps } from 'astro/types'
+import Tag from '@subfloor/astro/Tag.astro'
+
+type Props = ComponentProps<typeof Tag>
+---
+
+<Tag {...Astro.props}>
+  <slot name="icon" slot="icon" />
+  <slot />
+</Tag>

@@ -28,6 +28,11 @@ const {
   class: className,
   ...rest
 } = Astro.props
+// Rendered first and trimmed (as in Dialog and Choice), so a slot that a project's wrapper forwards
+// empty draws no empty box (R-135): Astro reports a forwarded slot as present even when it is empty.
+const icon = Astro.slots.has('icon')
+  ? (await Astro.slots.render('icon')).trim()
+  : ''
 ---
 
 <Element
@@ -37,9 +42,9 @@ const {
   data-variant={variant === 'filled' ? undefined : variant}
 >
   {dot && <span class="sf-tag__dot" aria-hidden="true" />}
-  {Astro.slots.has('icon') && (
+  {icon && (
     <span class="sf-tag__icon" aria-hidden="true">
-      <slot name="icon" />
+      <Fragment set:html={icon} />
     </span>
   )}
   <slot />

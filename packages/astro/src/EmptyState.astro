@@ -24,6 +24,17 @@ const {
   class: className,
   ...rest
 } = Astro.props
+// Rendered first and trimmed (as in Dialog and Choice), so a slot that a project's wrapper forwards
+// empty draws no empty box (R-135): Astro reports a forwarded slot as present even when it is empty.
+const art = Astro.slots.has('art')
+  ? (await Astro.slots.render('art')).trim()
+  : ''
+const body = Astro.slots.has('default')
+  ? (await Astro.slots.render('default')).trim()
+  : ''
+const action = Astro.slots.has('action')
+  ? (await Astro.slots.render('action')).trim()
+  : ''
 ---
 
 <div
@@ -31,21 +42,21 @@ const {
   class:list={['sf-empty-state', className]}
   data-align={align === 'start' ? undefined : align}
 >
-  {Astro.slots.has('art') && (
+  {art && (
     <div class="sf-empty-state__art" aria-hidden="true">
-      <slot name="art" />
+      <Fragment set:html={art} />
     </div>
   )}
   <div class="sf-empty-state__text">
     {title && <Title class="sf-empty-state__title">{title}</Title>}
-    {Astro.slots.has('default') && (
+    {body && (
       <div class="sf-empty-state__body">
-        <slot />
+        <Fragment set:html={body} />
       </div>
     )}
-    {Astro.slots.has('action') && (
+    {action && (
       <div class="sf-empty-state__action">
-        <slot name="action" />
+        <Fragment set:html={action} />
       </div>
     )}
   </div>

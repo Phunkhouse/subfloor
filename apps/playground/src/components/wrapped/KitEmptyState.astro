@@ -1,0 +1,13 @@
+---
+// A project's own wrapper (R-135): it forwards every optional slot.
+import type { ComponentProps } from 'astro/types'
+import EmptyState from '@subfloor/astro/EmptyState.astro'
+
+type Props = ComponentProps<typeof EmptyState>
+---
+
+<EmptyState {...Astro.props}>
+  <slot name="art" slot="art" />
+  <slot />
+  <slot name="action" slot="action" />
+</EmptyState>
