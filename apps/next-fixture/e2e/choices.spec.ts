@@ -47,3 +47,34 @@ test('the choices look and work right in a server component', async ({
   await page.getByRole('switch', { name: 'Alerts' }).click()
   await expect(page.locator('#alerts')).not.toBeChecked()
 })
+
+test('radio cards and tiles keep their layout and marks after the CSS build (R-138 to R-141)', async ({
+  page,
+}) => {
+  await page.goto('/choices')
+  const card = (id: string) => page.locator(`.sf-choice:has(> #${id})`)
+  const box = async (selector: string) =>
+    (await page.locator(selector).boundingBox())!
+  // The card is a container, and its picture sits beside the words at this width, at the start.
+  expect(
+    await card('look-0').evaluate((el) => getComputedStyle(el).containerType),
+  ).toBe('inline-size')
+  const media = await box('.sf-choice:has(> #look-0) .sf-choice__media')
+  const label = await box('label[for="look-0"]')
+  expect(media.x + media.width).toBeLessThanOrEqual(label.x)
+  // The chosen card's edge, by `:has()`.
+  const shadow = (id: string) =>
+    card(id).evaluate((el) => getComputedStyle(el).boxShadow)
+  expect(await shadow('look-0')).toContain('inset')
+  expect(await shadow('look-1')).toBe('none')
+  // Tiles: squares with a hidden name and a ring when chosen.
+  const tile = await box('.sf-choice:has(> #colour-1)')
+  expect([Math.round(tile.width), Math.round(tile.height)]).toEqual([44, 44])
+  const name = await box('label[for="colour-1"]')
+  expect(name.width * name.height).toBeLessThanOrEqual(1)
+  expect(await shadow('colour-0')).not.toBe('none')
+  await card('colour-1').click()
+  await expect(page.getByRole('radio', { name: 'Rose' })).toBeChecked()
+  expect(await shadow('colour-1')).not.toBe('none')
+  expect(await shadow('colour-0')).toBe('none')
+})

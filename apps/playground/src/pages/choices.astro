@@ -7,6 +7,7 @@ import Switch from '@subfloor/astro/Switch.astro'
 import Docs from '../layouts/Docs.astro'
 import Filler from '../components/Filler.astro'
 import ReactChoicesDemo from '../components/ReactChoicesDemo'
+import ScreenPicture from '../components/ScreenPicture.astro'
 import TokenTable from '../components/TokenTable.astro'
 import { url } from '../lib/url'
 
@@ -33,6 +34,15 @@ import Switch from '@subfloor/astro/Switch.astro'
   { value: 'pro', label: 'Pro', hint: 'With support.' },
 ]} />
 
+<!-- Cards or tiles; an option's picture is the slot media-<value>. -->
+<RadioGroup id="look" name="look" label="Look" look="cards" value="light" options={[
+  { value: 'light', label: 'Light', hint: 'Dark words on a light ground.' },
+  { value: 'dark', label: 'Dark' },
+]}>
+  <img slot="media-light" src="/light.svg" alt="" />
+  <img slot="media-dark" src="/dark.svg" alt="" />
+</RadioGroup>
+
 <Switch id="alerts" name="alerts" label="Alerts" checked />`
 
 const react = `import { Checkbox, RadioGroup, Switch } from '@subfloor/react'
@@ -48,6 +58,10 @@ const react = `import { Checkbox, RadioGroup, Switch } from '@subfloor/react'
 <Checkbox aria-label={\`All of \${name}\`} checked={all} onCheckedChange={chooseAll} />
 
 <RadioGroup label="Plan" value={plan} onValueChange={setPlan} options={plans} />
+
+// Cards or tiles, with a picture each (screen readers skip it).
+<RadioGroup label="Colour" look="tiles" value={colour} onValueChange={setColour}
+  options={colours.map((c) => ({ value: c.id, label: c.name, media: <Swatch colour={c} /> }))} />
 
 <Switch label="Alerts" checked={on} onCheckedChange={save}
   hint={<>One e-mail a day. <a href="/example">See an example</a></>} />`
@@ -73,6 +87,22 @@ const markup = `<div class="sf-choice">
   <p class="sf-field__error" id="plan-error" role="alert">Choose a plan.</p>
 </fieldset>
 <!-- A group of checkboxes: the same, without the role and aria-invalid. -->
+
+<!-- Cards or tiles: data-look on the group, the options in a box of their own,
+     and an optional picture first in each option. -->
+<fieldset class="sf-choice-group" role="radiogroup" data-look="cards">
+  <legend class="sf-choice-group__label">Look</legend>
+  <div class="sf-choice-group__options">
+    <div class="sf-choice">
+      <span class="sf-choice__media" aria-hidden="true"><svg>…</svg></span>
+      <input class="sf-choice__input" type="radio" id="light" name="look" value="light"
+        aria-describedby="light-hint">
+      <label class="sf-choice__label" for="light">Light</label>
+      <p class="sf-field__hint" id="light-hint">Dark words on a light ground.</p>
+    </div>
+    …
+  </div>
+</fieldset>
 
 <script type="module">
   import { initChoices, setIndeterminate } from '@subfloor/core'
@@ -221,6 +251,136 @@ const custom = `:root {
     </div>
   </section>
 
+  <h2>Cards and tiles</h2>
+  <p>
+    <code>look="cards"</code> draws each radio button as a card, with an
+    optional picture of your own; <code>look="tiles"</code> as a square tile of
+    its picture. The radio buttons, the keyboard and forms are the same.
+  </p>
+  <section class="demo stack looks" aria-label="Cards and tiles">
+    <RadioGroup
+      id="theme-cards"
+      name="theme"
+      label="Look"
+      hint="How the app looks on this device."
+      look="cards"
+      value="light"
+      options={[
+        {
+          value: 'light',
+          label: 'Light',
+          hint: 'Dark words on a light ground.',
+        },
+        { value: 'dark', label: 'Dark', hint: 'Light words on a dark ground.' },
+        {
+          value: 'system',
+          label: 'Like the device',
+          hint: 'Follows its setting.',
+        },
+      ]}
+    >
+      <ScreenPicture slot="media-light" ground="#ffffff" ink="#18181b" />
+      <ScreenPicture slot="media-dark" ground="#18181b" ink="#fafafa" />
+      <ScreenPicture slot="media-system" ground="#a1a1aa" ink="#18181b" />
+    </RadioGroup>
+    <div class="narrow" id="narrow">
+      <RadioGroup
+        id="narrow-cards"
+        name="narrow-theme"
+        label="In a narrow column"
+        look="cards"
+        value="dark"
+        options={[
+          { value: 'light', label: 'Light' },
+          { value: 'dark', label: 'Dark' },
+        ]}
+      >
+        <ScreenPicture slot="media-light" ground="#ffffff" ink="#18181b" />
+        <ScreenPicture slot="media-dark" ground="#18181b" ink="#fafafa" />
+      </RadioGroup>
+    </div>
+    <RadioGroup
+      id="plan-cards"
+      name="plan-card"
+      label="Plan, cards without pictures"
+      look="cards"
+      options={[
+        { value: 'free', label: 'Free', hint: 'One project.' },
+        { value: 'pro', label: 'Pro', hint: 'Any number, with support.' },
+        {
+          value: 'team',
+          label: 'Team',
+          hint: 'Not offered yet.',
+          disabled: true,
+        },
+      ]}
+    />
+    <RadioGroup
+      id="cards-error"
+      name="cards-error"
+      label="Cards with an error"
+      look="cards"
+      error="Choose one."
+      options={[
+        { value: 'a', label: 'One' },
+        { value: 'b', label: 'Two' },
+      ]}
+    />
+    <div dir="rtl" lang="ar">
+      <RadioGroup
+        id="rtl-cards"
+        name="rtl-cards"
+        label="المظهر"
+        look="cards"
+        value="light"
+        options={[
+          { value: 'light', label: 'فاتح' },
+          { value: 'dark', label: 'داكن' },
+        ]}
+      >
+        <ScreenPicture slot="media-light" ground="#ffffff" ink="#18181b" />
+        <ScreenPicture slot="media-dark" ground="#18181b" ink="#fafafa" />
+      </RadioGroup>
+    </div>
+    <RadioGroup
+      id="colour-tiles"
+      name="colour"
+      label="Colour"
+      look="tiles"
+      value="teal"
+      options={[
+        { value: 'teal', label: 'Teal' },
+        { value: 'amber', label: 'Amber', hint: 'Warm.' },
+        { value: 'rose', label: 'Rose' },
+        { value: 'slate', label: 'Slate', disabled: true },
+      ]}
+    >
+      <span slot="media-teal" class="swatch" style="background: #0f766e"></span>
+      <span
+        slot="media-amber"
+        class="swatch"
+        style="background: #b45309"
+      ></span>
+      <span slot="media-rose" class="swatch" style="background: #be123c"></span>
+      <span
+        slot="media-slate"
+        class="swatch"
+        style="background: #475569"
+      ></span>
+    </RadioGroup>
+    <RadioGroup
+      id="size-tiles"
+      name="size"
+      label="Size, tiles without pictures"
+      look="tiles"
+      options={[
+        { value: 's', label: 'S' },
+        { value: 'm', label: 'M' },
+        { value: 'l', label: 'L' },
+      ]}
+    />
+  </section>
+
   <h2>React</h2>
   <ReactChoicesDemo client:load />
 
@@ -245,6 +405,18 @@ const custom = `:root {
       hint each. For two to five short choices in a row, use{' '}
       <a href={url('/segmented/')}>Segmented</a>; for many, a{' '}
       <a href={url('/form-fields/')}>Select</a>.
+    </li>
+    <li>
+      <strong>
+        RadioGroup with <code>look="cards"</code>
+      </strong>
+      : one of a few that need a picture or more words to choose between, such
+      as a theme or a plan.{' '}
+      <strong>
+        <code>look="tiles"</code>
+      </strong>
+      : one of many small pictures, such as colours or icons, whose names are
+      read out.
     </li>
     <li>
       <strong>Switch</strong>: a setting that is on or off, often saved at once.
@@ -289,6 +461,22 @@ const custom = `:root {
       print with their backgrounds. The switch’s knob does not slide under
       reduced motion.
     </li>
+    <li>
+      Cards: the whole card can be pressed, except links in a description. The
+      cards fill columns at least <code>--sf-radio-card-min-width</code> wide.
+      The picture sits beside the words when the inside of a card is at least
+      16rem wide (one column on a phone), and above them in a narrower one. It
+      is the project’s own: an <code>svg</code> or <code>img</code> is as wide
+      as its place. The chosen card has a thicker edge; the focus ring is around
+      the card.
+    </li>
+    <li>
+      Tiles: squares of <code>--sf-radio-tile-size</code>, never less than{' '}
+      <code>--sf-touch-target</code>. With a picture, only the picture shows and
+      the name and description are read out; without one, the tile shows its
+      name. Size an icon in a tile yourself; a swatch fills it. The chosen tile
+      has a ring around it.
+    </li>
   </ul>
 
   <h2>Without JavaScript</h2>
@@ -299,13 +487,33 @@ const custom = `:root {
 
   <h2>Customisation</h2>
   <Code code={custom} lang="css" />
-  <TokenTable only={['choice', 'switch', 'color-focus', 'color-danger']} />
+  <TokenTable
+    only={[
+      'choice',
+      'switch',
+      'radio-card',
+      'radio-tile',
+      'color-focus',
+      'color-danger',
+    ]}
+  />
 
   <h2>Background</h2>
   <Filler />
 </Docs>
 
 <style>
+  /* A stack starts its items at their own width; these fill it. */
+  .looks > :not(.narrow) {
+    justify-self: stretch;
+  }
+
+  .swatch {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
   .own-row {
     display: flex;
     gap: 1.25rem;

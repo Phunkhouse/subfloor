@@ -6,17 +6,16 @@ Updated: 2026-12-08 by Claude (agent)
 
 ## Goal
 
-The owner picks the next work. Planned later: SUB-64, SUB-65 and SUB-66 (owner, 2026-12-08).
+SUB-64: radio cards and tiles, `RadioGroup` `look="cards"` and `look="tiles"` with a picture per option (R-138 to R-141, D-37), for `0.18.0`. Scope approved by the owner on 2026-12-08. SUB-65 and SUB-66 come later.
 
 ## State
 
-- `0.17.0` is on npm and `latest`, from `c55c1b9`: SUB-74 (`hidden` hides every component), SUB-73 (no empty box from an empty forwarded Astro slot), SUB-62 (a count on the corner of an icon-only button) and SUB-76 (focus back to a button in a scroll row). All are Done in Vikunja.
-- Branch `docs/release-0.17.0-status` also skips work CI does not need (owner, 2026-12-08): a PR that changes only `docs/` passes `check` without running it, and one that changes only files the browsers never read (Markdown, `scripts/`, unit tests, lint settings, other workflows) passes the browsers and `next` without running them. A `changes` job in `ci.yml` and `e2e.yml`, the rules in `scripts/ci/changes.mjs` with a unit test.
-- Kultomat can drop its `returnFocus={() => trigger}` workaround (KUL-38) once it moves to `0.17.0`.
+- `0.17.0` is on npm and `latest`, from `c55c1b9`. `main` at `553a3db` also skips CI work a PR cannot affect (#122).
+- On branch `feat/sub-64-radio-cards`, in review: the CSS and tokens in `choice.css` and `tokens.css`; `look` and `media` in React (`RadioGroupLook` exported) and Astro (slots `media-<value>`); demos and docs on the Checkbox, radio and switch page; `e2e/radio-looks.spec.ts` and a no-JS test; the Next.js fixture's choices page and test; the consumer rule and a minor changeset for all three packages. Looked at in the browser pane at desktop and phone widths.
 
 ## Next step
 
-The owner chooses the next task.
+The owner reviews and merges the SUB-64 PR. Then SUB-65 or SUB-66, or release `0.18.0`.
 
 ## Blockers and open questions
 
@@ -29,6 +28,8 @@ The owner chooses the next task.
 - Not known: whether npm allows a rejected version to be staged again (staging `0.13.0` a second time worked; whether the first staged ones were rejected before it is not recorded).
 
 ## Last verified
+
+SUB-64 on `553a3db` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-08: `pnpm verify`; Playwright on all five projects for radio-looks, choices, no-js and inline-spaces (346 passed, 116 skipped by design, in the first run); `pnpm test:next` (112 passed). The first run found three faults in the new tests, fixed and radio-looks run again (81 passed): Playwright would not click through the label's cover on a picture (the press now goes to its place), WebKit does not focus a pressed radio before the arrow keys, and Firefox measured a card a hundred-thousandth of a pixel apart. WebKit does not wrap the arrow keys past a disabled last radio; that is the browser's, so the test no longer asks for it.
 
 `0.17.0` on `c55c1b9`, 2026-12-08: release run 48112587271 passed, all 13 jobs (`check`, `pack`, `install`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.17.0` as `latest` for all three packages with SLSA provenance, published 17:17 UTC. Tags `@subfloor/{core,react,astro}@0.17.0` point at `c55c1b9`.
 

@@ -248,6 +248,27 @@ test('choices: rows, links and the form work; partly ticked shows as not ticked'
   await expect(page).toHaveURL(/\?terms=on&days=mon&days=tue&plan=pro$/)
 })
 
+test('radio cards and tiles: a press chooses, and the chosen one is marked (R-141)', async ({
+  page,
+}) => {
+  await page.goto('/choices/')
+  const card = (id: string) => page.locator(`.sf-choice:has(> #${id})`)
+  await card('theme-cards-1').click({ position: { x: 5, y: 5 } })
+  await expect(page.locator('#theme-cards-1')).toBeChecked()
+  expect(
+    await card('theme-cards-1').evaluate(
+      (el) => getComputedStyle(el).boxShadow,
+    ),
+  ).toContain('inset')
+  await card('colour-tiles-2').click()
+  await expect(page.locator('#colour-tiles-2')).toBeChecked()
+  expect(
+    await card('colour-tiles-2').evaluate(
+      (el) => getComputedStyle(el).boxShadow,
+    ),
+  ).not.toBe('none')
+})
+
 test('text fields: no clear button that does nothing; search and a suffix are sent', async ({
   page,
 }) => {
