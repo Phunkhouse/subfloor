@@ -1,5 +1,6 @@
 ---
 import { Code } from 'astro:components'
+import Menu from '@subfloor/astro/Menu.astro'
 import ScrollRow from '@subfloor/astro/ScrollRow.astro'
 import Docs from '../layouts/Docs.astro'
 import Filler from '../components/Filler.astro'
@@ -146,6 +147,25 @@ const markup = `<div class="sf-scroll-row" data-sf-scroll-row role="group" aria-
       {['S', 'M', 'L'].map((size) => (
         <div class="tile small">{size}</div>
       ))}
+    </ScrollRow>
+
+    <h3>A chip that opens a menu</h3>
+    <ScrollRow id="openers" role="group" label="Filters">
+      <Menu
+        id="sort-menu"
+        label="Sort"
+        triggerClass="chip"
+        items={[
+          { label: 'Newest first', value: 'newest' },
+          { label: 'Oldest first', value: 'oldest' },
+        ]}
+      />
+      <button type="button" class="chip">
+        Price
+      </button>
+      <button type="button" class="chip">
+        Distance
+      </button>
     </ScrollRow>
   </section>
 

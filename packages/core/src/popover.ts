@@ -188,12 +188,15 @@ export function createPopover(element: HTMLElement): PopoverController {
       const current = run
       // Escape and a choice give focus back to the button; an outside press or Tab leaves it where
       // the user put it. The browser does this too, except in Safari (nothing was focused). Done
-      // here, after the browser's own focus step.
+      // here, after the browser's own focus step. That step can also land on an element around the
+      // button, such as a scroll row Safari focused on the press (R-137).
       const focused = document.activeElement
       if (
         (closedBecause === 'escape' || closedBecause === 'select') &&
         opener?.isConnected &&
-        (focused === document.body || element.contains(focused))
+        (focused === document.body ||
+          element.contains(focused) ||
+          (focused !== opener && !!focused?.contains(opener)))
       )
         // Without the browser's scroll, as the menu's items (R-84): the button is beside the panel,
         // so already on screen.
