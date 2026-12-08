@@ -29,6 +29,8 @@ The owner reviews the SUB-66 PR and merges it. Then release `0.19.0` (SUB-65 and
 
 ## Last verified
 
+Review fixes on `8980852` with these changes uncommitted, 2026-12-08: `pnpm verify` (165 Vitest tests); Playwright on all five projects for disclosure (71 passed, 4 skipped by design). The `ref` dependency the review suggested drew a lint warning (React re-attaches a changed `ref` itself), so it was left out; ESLint, Prettier and `tsc` on that file passed after.
+
 SUB-66 on `2f94e38` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-08: `pnpm verify` (165 Vitest tests); Playwright on all five projects for disclosure, no-js, hidden, gallery, site, chip-looks and choices (630 passed, 15 skipped by design); `pnpm test:next` (121 passed). The first runs found faults, fixed and run again: the marker test read the colour of a side with no border; WebKit keeps focus on a summary at Tab, so the ring test checks the focused summary; Firefox evaluates nothing without JavaScript, so the no-JS test reads the `open` attribute; and in React, a press before hydration on a controlled disclosure was undone before it was seen, and after one on an uncontrolled disclosure the next press went unreported.
 
 `0.18.0` on `8440ac6`, 2026-12-08: release run 48141450628 passed, all 15 jobs (`check`, `pack`, `install`, both `changes`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.18.0` as `latest` for all three packages with SLSA provenance, published 19:36 UTC. Tags `@subfloor/{core,react,astro}@0.18.0` point at `8440ac6`.

@@ -31,7 +31,8 @@
 
   /* A triangle drawn by logical borders: it points to the end of the line (right, or left right
      to left) while closed, and down while open, with no turn to animate. Not a rotation with
-     `:dir()`, which Next.js's CSS build rewrites (SUB-38). */
+     `:dir()`, which Next.js's CSS build rewrites (SUB-38). Both take the same room, the marker's
+     size, so the title stays put when it opens. */
   .sf-disclosure__summary::before {
     flex: none;
     box-sizing: border-box;
@@ -40,6 +41,7 @@
     border-block: calc(var(--sf-disclosure-marker-size) / 2) solid transparent;
     border-inline-start: calc(var(--sf-disclosure-marker-size) * 0.8) solid
       var(--sf-disclosure-marker-color);
+    margin-inline-end: calc(var(--sf-disclosure-marker-size) * 0.2);
     content: '';
   }
 
@@ -48,6 +50,7 @@
     border-block-start: calc(var(--sf-disclosure-marker-size) * 0.8) solid
       var(--sf-disclosure-marker-color);
     border-inline: calc(var(--sf-disclosure-marker-size) / 2) solid transparent;
+    margin-inline-end: 0;
   }
 
   /* A heading inside keeps the summary's look (R-148): its level is for the outline, not its size. */

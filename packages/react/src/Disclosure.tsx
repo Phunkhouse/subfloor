@@ -26,7 +26,11 @@ export interface DisclosureProps extends Omit<
   titleAs?: 'span' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | undefined
   /** A number after the title, such as how many things the section holds; part of its name. */
   count?: ReactNode
-  /** Open or closed when controlled, such as held open while a search finds something in it. */
+  /**
+   * Open or closed when controlled, such as held open while a search finds something in it. With a
+   * shared `name`, the browser closes the others when one opens: take their `onOpenChange(false)`,
+   * or each is opened again and closes the new one.
+   */
   open?: boolean | undefined
   /** Open at first when uncontrolled. */
   defaultOpen?: boolean | undefined

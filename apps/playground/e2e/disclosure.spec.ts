@@ -115,6 +115,15 @@ test('R-147: the marker points to the end of the line while closed, down while o
   })
 })
 
+test('R-147: the title stays put when it opens', async ({ page }) => {
+  await load(page)
+  const title = page.locator('#d-basic .sf-disclosure__title')
+  const before = (await title.boundingBox())!.x
+  await summary(page, 'd-basic').click()
+  await isOpen(page, 'd-basic', true)
+  expect(Math.abs((await title.boundingBox())!.x - before)).toBeLessThan(0.5)
+})
+
 test('R-147: hover tints the summary', async ({ page }, info) => {
   test.skip(info.project.name.startsWith('mobile-'), 'needs a mouse')
   await load(page)
