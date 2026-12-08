@@ -6,16 +6,16 @@ Updated: 2026-12-08 by Claude (agent)
 
 ## Goal
 
-Release `0.18.0` of `@subfloor/core`, `@subfloor/react` and `@subfloor/astro` (owner's release plan, 2026-12-08): SUB-64 and SUB-77. SUB-65 and SUB-66 come later.
+The owner picks the next work. Planned later: SUB-65 and SUB-66 (owner, 2026-12-08).
 
 ## State
 
-- `0.17.0` is on npm and `latest`. `main` at `fc11e68` holds both tasks: SUB-64 (#123) and SUB-77 (#124). Both are Done in Vikunja.
-- Branch `chore/release-v0.18.0`: `pnpm changeset version` (the three packages at `0.18.0`, their changelogs, the two changesets removed), SPEC marks SUB-77 done.
+- `0.18.0` is on npm and `latest`, from `8440ac6`: SUB-64 (radio cards and tiles, `RadioGroup` `look`) and SUB-77 (a `ref` to the CSS-only React components). Both are Done in Vikunja.
+- Kultomat can drop its own widening of the `Banner` type (KUL-39) once it moves to `0.18.0`.
 
 ## Next step
 
-The owner merges the release PR, checks the changed pages in Safari, starts a new `release.yml` run on `main` with `0.18.0` and Test run off, approves the staged packages on npm (`@subfloor/core` first) and approves the `tag` job. Then an agent verifies npm and the tags and records the release here.
+The owner chooses the next task.
 
 ## Blockers and open questions
 
@@ -29,10 +29,8 @@ The owner merges the release PR, checks the changed pages in Safari, starts a ne
 
 ## Last verified
 
-`0.18.0` release branch on `fc11e68` plus the version bump, 2026-12-08: `VERSION=0.18.0 TEST_RUN=true node scripts/release/release.mjs check` says "0.18.0 can be tried"; Prettier on the changelogs and manifests. The release run tests everything again.
+`0.18.0` on `8440ac6`, 2026-12-08: release run 48141450628 passed, all 15 jobs (`check`, `pack`, `install`, both `changes`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.18.0` as `latest` for all three packages with SLSA provenance, published 19:36 UTC. Tags `@subfloor/{core,react,astro}@0.18.0` point at `8440ac6`.
 
-SUB-77 on `8f492e7` with its changes (merged as `fc11e68`): CI passed, all 8 checks; locally `pnpm verify` (164 Vitest tests, 8 new ref tests), the new test failing `tsc` with 12 errors against the old types, `pnpm test:next` (112 passed).
-
-SUB-64 (#123): CI passed, all 8 checks; locally Playwright on all five projects for radio-looks, choices, no-js and inline-spaces, `pnpm test:next` (112 passed). The owner checked it in Safari.
+SUB-64 (#123) and SUB-77 (#124): CI passed, all 8 checks each.
 
 `0.17.0` on `c55c1b9`, 2026-12-08: release run 48112587271 passed, all 13 jobs (`check`, `pack`, `install`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.17.0` as `latest` for all three packages with SLSA provenance, published 17:17 UTC. Tags `@subfloor/{core,react,astro}@0.17.0` point at `c55c1b9`.
