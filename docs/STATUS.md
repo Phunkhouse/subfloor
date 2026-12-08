@@ -6,16 +6,16 @@ Updated: 2026-12-08 by Claude (agent)
 
 ## Goal
 
-SUB-77: the React CSS-only components take a `ref` (R-142), then release `0.18.0` with SUB-64 and SUB-77. Scope approved by the owner on 2026-12-08. SUB-65 and SUB-66 come later.
+Release `0.18.0` of `@subfloor/core`, `@subfloor/react` and `@subfloor/astro` (owner's release plan, 2026-12-08): SUB-64 and SUB-77. SUB-65 and SUB-66 come later.
 
 ## State
 
-- `0.17.0` is on npm and `latest`, from `c55c1b9`. `main` at `8f492e7` has SUB-64 (radio cards and tiles, #123), not yet released.
-- On branch `feat/react-refs-sub-77`, in review: `ComponentPropsWithRef` for `Banner`, `Note`, `Tag`, `Count`, `EmptyState`, the skeleton parts, `ButtonLook` and `ButtonLink` (its `renderLink` gets the ref); `packages/react/test/refs.test.tsx`, typechecked and run by Vitest; the consumer rule and a patch changeset.
+- `0.17.0` is on npm and `latest`. `main` at `fc11e68` holds both tasks: SUB-64 (#123) and SUB-77 (#124). Both are Done in Vikunja.
+- Branch `chore/release-v0.18.0`: `pnpm changeset version` (the three packages at `0.18.0`, their changelogs, the two changesets removed), SPEC marks SUB-77 done.
 
 ## Next step
 
-The owner reviews and merges the SUB-77 PR. Then prepare the `0.18.0` release.
+The owner merges the release PR, checks the changed pages in Safari, starts a new `release.yml` run on `main` with `0.18.0` and Test run off, approves the staged packages on npm (`@subfloor/core` first) and approves the `tag` job. Then an agent verifies npm and the tags and records the release here.
 
 ## Blockers and open questions
 
@@ -29,10 +29,10 @@ The owner reviews and merges the SUB-77 PR. Then prepare the `0.18.0` release.
 
 ## Last verified
 
-SUB-77 on `8f492e7` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-08: `pnpm verify` (164 Vitest tests, 8 of them the new ref tests); the new test against `main`'s component files fails to typecheck, 12 errors, one per `ref`; `pnpm test:next` (112 passed). No Playwright run: no CSS or markup changed.
+`0.18.0` release branch on `fc11e68` plus the version bump, 2026-12-08: `VERSION=0.18.0 TEST_RUN=true node scripts/release/release.mjs check` says "0.18.0 can be tried"; Prettier on the changelogs and manifests. The release run tests everything again.
 
-SUB-64 review fixes (points 1, 2, 4 and 6 of Claude's review on #123) on the branch's first commit with these changes uncommitted, 2026-12-08: `pnpm verify`; Playwright on all five projects for radio-looks and choices (237 passed, 8 skipped by design).
+SUB-77 on `8f492e7` with its changes (merged as `fc11e68`): CI passed, all 8 checks; locally `pnpm verify` (164 Vitest tests, 8 new ref tests), the new test failing `tsc` with 12 errors against the old types, `pnpm test:next` (112 passed).
 
-SUB-64 on `553a3db` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-08: `pnpm verify`; Playwright on all five projects for radio-looks, choices, no-js and inline-spaces (346 passed, 116 skipped by design, in the first run); `pnpm test:next` (112 passed). The first run found three faults in the new tests, fixed and radio-looks run again (81 passed): Playwright would not click through the label's cover on a picture (the press now goes to its place), WebKit does not focus a pressed radio before the arrow keys, and Firefox measured a card a hundred-thousandth of a pixel apart. WebKit does not wrap the arrow keys past a disabled last radio; that is the browser's, so the test no longer asks for it.
+SUB-64 (#123): CI passed, all 8 checks; locally Playwright on all five projects for radio-looks, choices, no-js and inline-spaces, `pnpm test:next` (112 passed). The owner checked it in Safari.
 
 `0.17.0` on `c55c1b9`, 2026-12-08: release run 48112587271 passed, all 13 jobs (`check`, `pack`, `install`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.17.0` as `latest` for all three packages with SLSA provenance, published 17:17 UTC. Tags `@subfloor/{core,react,astro}@0.17.0` point at `c55c1b9`.
