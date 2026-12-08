@@ -1,5 +1,16 @@
 # @subfloor/core
 
+## 0.17.0
+
+### Minor Changes
+
+- 7c65ec6: A count on the corner of an icon-only button (SUB-62). `Button` and `ButtonLink` with `iconOnly` take a `badge`: a prop in React (allowed only with `iconOnly`), a slot in Astro. Put a `Count` in it, such as `<Count tone="problem" strong label="new">{unread}</Count>`. Subfloor places it over the top end corner (the other corner in a right-to-left page) and rings it in the surface colour, without changing the button's size. Screen readers hear it after the button's name, as its description, so give the Count a `label`. In plain HTML it is `<span class="sf-button__badge" id="…">` after the button's content, with the button's `aria-describedby` pointing to it. New tokens: `--sf-button-badge-ring`, `--sf-button-badge-ring-width` and `--sf-button-badge-offset`. A project that positioned a Count on a button itself can drop that.
+
+### Patch Changes
+
+- d857cb2: `hidden` hides every component (SUB-74). A component whose root sets a display (Banner, Tag, Count, EmptyState, Button, the fields, Segmented, ScrollRow, Skeleton, Snackbar and the others) stayed visible with the `hidden` attribute, because its display beat the browser's own rule. Each component's CSS now hides it under `[hidden]`, except `hidden="until-found"`, so the browser can still find it. Drop any `[hidden] { display: none }` of your own for the kit's classes.
+- 8909796: Focus goes back to a button in a scroll row (SUB-76). A dialog or menu opened by a press on a button inside a `ScrollRow` gave focus back to the row in Safari, which focuses a clicked button's nearest focusable ancestor (the row has `tabindex="-1"`). The kit now prefers the pressed button when the focused element contains it and the last input was a pointer; opened with the keyboard, the focused element is the opener as before. Drop any `returnFocus={() => trigger}` you added for this.
+
 ## 0.16.0
 
 ### Minor Changes

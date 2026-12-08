@@ -1,5 +1,19 @@
 # @subfloor/astro
 
+## 0.17.0
+
+### Minor Changes
+
+- 7c65ec6: A count on the corner of an icon-only button (SUB-62). `Button` and `ButtonLink` with `iconOnly` take a `badge`: a prop in React (allowed only with `iconOnly`), a slot in Astro. Put a `Count` in it, such as `<Count tone="problem" strong label="new">{unread}</Count>`. Subfloor places it over the top end corner (the other corner in a right-to-left page) and rings it in the surface colour, without changing the button's size. Screen readers hear it after the button's name, as its description, so give the Count a `label`. In plain HTML it is `<span class="sf-button__badge" id="…">` after the button's content, with the button's `aria-describedby` pointing to it. New tokens: `--sf-button-badge-ring`, `--sf-button-badge-ring-width` and `--sf-button-badge-offset`. A project that positioned a Count on a button itself can drop that.
+
+### Patch Changes
+
+- 79f10f6: An empty forwarded slot draws no box (SUB-73). A project's own Astro wrapper that forwards a component's optional slots (`<slot name="icon" slot="icon" />`) made Banner draw an empty icon box and action row, Tag an empty icon box and EmptyState empty parts, because Astro reports a forwarded slot as present even when it is empty. Banner, Tag and EmptyState now render each optional slot first and draw its part only when something is in it, as Dialog and Choice already did. Drop any `:empty` rule you wrote for that.
+- Updated dependencies [7c65ec6]
+- Updated dependencies [d857cb2]
+- Updated dependencies [8909796]
+  - @subfloor/core@0.17.0
+
 ## 0.16.0
 
 ### Patch Changes

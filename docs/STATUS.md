@@ -2,20 +2,20 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page; history lives in Git.
 
-Updated: 2026-12-07 by Claude (agent)
+Updated: 2026-12-08 by Claude (agent)
 
 ## Goal
 
-`0.17.0` (owner, 2026-12-08): SUB-74 (`hidden` hides every component), SUB-73 (no empty box from an empty forwarded Astro slot) and SUB-62 (a count on the corner of an icon-only button), one PR at a time in that order, then the release.
+Release `0.17.0` of `@subfloor/core`, `@subfloor/react` and `@subfloor/astro` (owner's release plan, 2026-12-08): SUB-74, SUB-73, SUB-62 and SUB-76. SUB-64, SUB-65 and SUB-66 come later.
 
 ## State
 
-- `0.16.0` is on npm and `latest`, from `ae2fccc`. `main` at `7c65ec6` adds SUB-74 (#117), SUB-73 (#118) and SUB-62 (#119), unreleased, for `0.17.0`.
-- SUB-76 on branch `fix/sub-76-opener-in-row`, in review: `currentOpener()` prefers the pressed element inside the focused one, and the popover gives focus back past an element around its button. R-137 (R-07 and R-18 point to it), a Menu chip row on the ScrollRow page and a React dialog opened by state from a chip, tests in `scroll-row.spec.ts`, the consumer rule and a core patch changeset.
+- `0.16.0` is on npm and `latest`. `main` at `8909796` holds all four tasks: SUB-74 (#117), SUB-73 (#118), SUB-62 (#119) and SUB-76 (#120). All are Done in Vikunja.
+- Branch `chore/release-v0.17.0`: `pnpm changeset version` (the three packages at `0.17.0`, their changelogs, the four changesets removed), SPEC marks SUB-76 done.
 
 ## Next step
 
-The owner reviews and merges the SUB-76 PR. Then prepare `0.17.0` (SUB-74, SUB-73, SUB-62, SUB-76).
+The owner merges the release PR, checks the changed pages in Safari, starts a new `release.yml` run on `main` with `0.17.0` and Test run off, approves the staged packages on npm (`@subfloor/core` first) and approves the `tag` job. Then an agent verifies the release and records it here.
 
 ## Blockers and open questions
 
@@ -29,12 +29,10 @@ The owner reviews and merges the SUB-76 PR. Then prepare `0.17.0` (SUB-74, SUB-7
 
 ## Last verified
 
-SUB-76 on `7c65ec6` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-08: `pnpm verify`; Playwright on all five projects for scroll-row, popover, return-focus, dialog and inline-spaces (598 passed, 152 skipped by design); `pnpm test:next` (111 passed). The first run found two faults, fixed and run again: R-108's Tab test reached the new chip row (it now sits after the other rows), and WebKit's own focus step put a closed menu's focus on the row, so the popover now looks past it. With `main`'s `opener.ts` and `popover.ts` put back, the dialog and menu tests of R-137 fail in WebKit and mobile WebKit and pass in Chromium, so they catch Kultomat's bug.
+`0.17.0` release branch on `8909796` plus the version bump, 2026-12-08: `VERSION=0.17.0 TEST_RUN=true node scripts/release/release.mjs check` says "0.17.0 can be tried"; Prettier on the changelogs and manifests. The release run tests everything again.
 
-SUB-62 on `79f10f6` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-08: `pnpm verify` (129 unit tests); Playwright on all five projects for button, button-look, hidden, empty-slots and inline-spaces (240 passed); `pnpm test:next` (110 passed). Two test faults were fixed and their tests run again: the press on the badge clicked outside the viewport (R-136, then 20 of 20), and the fixture's style list was out of order (css.spec, then 18 of 18).
+SUB-76 on `7c65ec6` with its changes (merged as `8909796`): CI passed, all 8 checks; locally `pnpm verify`, Playwright on all five projects for scroll-row, popover, return-focus, dialog and inline-spaces (598 passed), `pnpm test:next` (111 passed). With `main`'s `opener.ts` and `popover.ts` put back, the R-137 dialog and menu tests fail in WebKit and mobile WebKit. The owner checked it in Safari.
 
-SUB-73 on `d857cb2` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-08: `pnpm verify` (129 unit tests, `astro check` on the wrappers); Playwright on all five projects for empty-slots, banner, tag, empty-state, hidden and inline-spaces (300 passed; the 15 that failed were the new test's own content check, which counted text only and missed an `svg`; fixed, and empty-slots then passed 35 of 35). With `main`'s Banner, Tag and EmptyState put back, the three empty cases fail in Chromium (an empty `.sf-banner__icon` and the others are drawn) and the filled ones pass, so the test catches the bug.
-
-SUB-74 on `ae2fccc` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-08: `pnpm verify` (129 unit tests); Playwright on all five projects for hidden, tag, banner, empty-state, button, button-look and inline-spaces (412 passed, 118 skipped by design); `pnpm test:next` (109 passed).
+SUB-74 (#117), SUB-73 (#118) and SUB-62 (#119): CI passed, all 8 checks each.
 
 `0.16.0` on `ae2fccc`, 2026-12-07: release run 47766054715 passed, all 13 jobs (`check`, `pack`, `install`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.16.0` as `latest` for all three packages with SLSA provenance, published 07:44 to 07:45 UTC; core's manifest has the `./testing` export. Tags `@subfloor/{core,react,astro}@0.16.0` point at `ae2fccc`.
