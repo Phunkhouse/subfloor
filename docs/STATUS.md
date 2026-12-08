@@ -6,16 +6,17 @@ Updated: 2026-12-08 by Claude (agent)
 
 ## Goal
 
-Release `0.17.0` of `@subfloor/core`, `@subfloor/react` and `@subfloor/astro` (owner's release plan, 2026-12-08): SUB-74, SUB-73, SUB-62 and SUB-76. SUB-64, SUB-65 and SUB-66 come later.
+The owner picks the next work. Planned later: SUB-64, SUB-65 and SUB-66 (owner, 2026-12-08).
 
 ## State
 
-- `0.16.0` is on npm and `latest`. `main` at `8909796` holds all four tasks: SUB-74 (#117), SUB-73 (#118), SUB-62 (#119) and SUB-76 (#120). All are Done in Vikunja.
-- Branch `chore/release-v0.17.0`: `pnpm changeset version` (the three packages at `0.17.0`, their changelogs, the four changesets removed), SPEC marks SUB-76 done.
+- `0.17.0` is on npm and `latest`, from `c55c1b9`: SUB-74 (`hidden` hides every component), SUB-73 (no empty box from an empty forwarded Astro slot), SUB-62 (a count on the corner of an icon-only button) and SUB-76 (focus back to a button in a scroll row). All are Done in Vikunja.
+- Branch `docs/release-0.17.0-status` also skips work CI does not need (owner, 2026-12-08): a PR that changes only `docs/` passes `check` without running it, and one that changes only files the browsers never read (Markdown, `scripts/`, unit tests, lint settings, other workflows) passes the browsers and `next` without running them. A `changes` job in `ci.yml` and `e2e.yml`, the rules in `scripts/ci/changes.mjs` with a unit test.
+- Kultomat can drop its `returnFocus={() => trigger}` workaround (KUL-38) once it moves to `0.17.0`.
 
 ## Next step
 
-The owner merges the release PR, checks the changed pages in Safari, starts a new `release.yml` run on `main` with `0.17.0` and Test run off, approves the staged packages on npm (`@subfloor/core` first) and approves the `tag` job. Then an agent verifies the release and records it here.
+The owner chooses the next task.
 
 ## Blockers and open questions
 
@@ -29,10 +30,6 @@ The owner merges the release PR, checks the changed pages in Safari, starts a ne
 
 ## Last verified
 
-`0.17.0` release branch on `8909796` plus the version bump, 2026-12-08: `VERSION=0.17.0 TEST_RUN=true node scripts/release/release.mjs check` says "0.17.0 can be tried"; Prettier on the changelogs and manifests. The release run tests everything again.
-
-SUB-76 on `7c65ec6` with its changes (merged as `8909796`): CI passed, all 8 checks; locally `pnpm verify`, Playwright on all five projects for scroll-row, popover, return-focus, dialog and inline-spaces (598 passed), `pnpm test:next` (111 passed). With `main`'s `opener.ts` and `popover.ts` put back, the R-137 dialog and menu tests fail in WebKit and mobile WebKit. The owner checked it in Safari.
-
-SUB-74 (#117), SUB-73 (#118) and SUB-62 (#119): CI passed, all 8 checks each.
+`0.17.0` on `c55c1b9`, 2026-12-08: release run 48112587271 passed, all 13 jobs (`check`, `pack`, `install`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.17.0` as `latest` for all three packages with SLSA provenance, published 17:17 UTC. Tags `@subfloor/{core,react,astro}@0.17.0` point at `c55c1b9`.
 
 `0.16.0` on `ae2fccc`, 2026-12-07: release run 47766054715 passed, all 13 jobs (`check`, `pack`, `install`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.16.0` as `latest` for all three packages with SLSA provenance, published 07:44 to 07:45 UTC; core's manifest has the `./testing` export. Tags `@subfloor/{core,react,astro}@0.16.0` point at `ae2fccc`.

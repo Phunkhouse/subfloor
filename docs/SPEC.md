@@ -158,19 +158,19 @@ Scope approved by the owner on 2026-12-07 ("Approve, build it"), from Santana's 
 
 Scope approved by the owner on 2026-12-07 ("Approve, build it"), from Santana's Subfloor pilot report (item 8), as a fix for `0.16.0`. **Decided** (owner, 2026-12-07). `@subfloor/core/testing` exports `addTestStyles()` and `testStyles`: the rules from `button.css` that decide a button's name, outside a layer, for a test setup file. A unit test in happy-dom and a test that the copy matches `button.css`; `happy-dom` and `dom-accessibility-api` as dev dependencies of core. Requirement R-133 below. Not included: names that need no CSS (the markup would change with the core script's busy state, moved to a later release if wanted), and helpers for other components (none found whose name depends on CSS).
 
-### Every component: `hidden` hides it (SUB-74, done, for 0.17.0)
+### Every component: `hidden` hides it (SUB-74, released in 0.17.0)
 
 Scope approved by the owner on 2026-12-08 ("Approve, build it"), from Job Assistant's Subfloor pilot (Astro), as a fix for `0.17.0`. **Decided** (owner, 2026-12-08). Every component root that sets a `display` (18 of them, Button and the fields too, not only Banner, Tag and EmptyState) gets `[hidden]:not([hidden='until-found']) { display: none }` in its own CSS. A test page loads `components.css` and a test checks every such root. Requirement R-134 below, decision D-35.
 
-### Astro: no empty box for an empty forwarded slot (SUB-73, done, for 0.17.0)
+### Astro: no empty box for an empty forwarded slot (SUB-73, released in 0.17.0)
 
 Scope approved by the owner on 2026-12-08 ("Approve, build it"), from Job Assistant's Subfloor pilot (Astro), as a fix for `0.17.0`. **Decided** (owner, 2026-12-08). Banner (`icon`, the words, `action`), Tag (`icon`) and EmptyState (`art`, the words, `action`) render each optional slot first, trim it, and draw its part only when something is left, as Dialog and Choice already do. No other Astro component draws a box around an optional slot. A test page renders the three through wrappers that forward their slots, empty and filled. Requirement R-135 below.
 
-### Button: a count on the corner of an icon-only button (SUB-62, done, for 0.17.0)
+### Button: a count on the corner of an icon-only button (SUB-62, released in 0.17.0)
 
 Scope approved by the owner on 2026-12-08 ("Approve, build it"), from Santana's Subfloor pilot report (item 5), for `0.17.0`. **Decided** (owner, 2026-12-08). `Button` and `ButtonLink` with `iconOnly` take a `badge`: a prop in React (its types allow it only with `iconOnly`), a slot in Astro (rendered and trimmed, R-135), markup `<span class="sf-button__badge">` in plain HTML. The kit places it over the top end corner and rings it in the surface colour; new tokens `--sf-button-badge-ring`, `--sf-button-badge-ring-width` and `--sf-button-badge-offset`. It is the button's description (`aria-describedby`, after the project's own). Requirement R-136 below, decision D-36. Not included: `ButtonLook`, a badge on a button with words (a `Count` among the words does that), and hiding the badge while busy.
 
-### Focus back to a button in a scroll row (SUB-76, done, for 0.17.0)
+### Focus back to a button in a scroll row (SUB-76, released in 0.17.0)
 
 Scope approved by the owner on 2026-12-08 ("Approve, build it"), from Kultomat's move to ScrollRow (KUL-38), as a fix for `0.17.0`. **Decided** (owner, 2026-12-08). `currentOpener()` in `opener.ts`, shared by the dialog and the popover, prefers the last pressed element when the focused element contains it and the last input was a pointer. After Escape or a choice, the popover gives focus to its button also when WebKit's own focus step put it on an element around the button. The row keeps its `tabindex="-1"` (R-108). A React dialog opened by state and a Menu, both from chips in a ScrollRow, are tested on all five projects. Requirement R-137 below; R-07 and R-18 point to it.
 
