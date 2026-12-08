@@ -170,7 +170,7 @@ Scope approved by the owner on 2026-12-08 ("Approve, build it"), from Job Assist
 
 Scope approved by the owner on 2026-12-08 ("Approve, build it"), from Santana's Subfloor pilot report (item 5), for `0.17.0`. **Decided** (owner, 2026-12-08). `Button` and `ButtonLink` with `iconOnly` take a `badge`: a prop in React (its types allow it only with `iconOnly`), a slot in Astro (rendered and trimmed, R-135), markup `<span class="sf-button__badge">` in plain HTML. The kit places it over the top end corner and rings it in the surface colour; new tokens `--sf-button-badge-ring`, `--sf-button-badge-ring-width` and `--sf-button-badge-offset`. It is the button's description (`aria-describedby`, after the project's own). Requirement R-136 below, decision D-36. Not included: `ButtonLook`, a badge on a button with words (a `Count` among the words does that), and hiding the badge while busy.
 
-### Focus back to a button in a scroll row (SUB-76, in progress)
+### Focus back to a button in a scroll row (SUB-76, done, for 0.17.0)
 
 Scope approved by the owner on 2026-12-08 ("Approve, build it"), from Kultomat's move to ScrollRow (KUL-38), as a fix for `0.17.0`. **Decided** (owner, 2026-12-08). `currentOpener()` in `opener.ts`, shared by the dialog and the popover, prefers the last pressed element when the focused element contains it and the last input was a pointer. After Escape or a choice, the popover gives focus to its button also when WebKit's own focus step put it on an element around the button. The row keeps its `tabindex="-1"` (R-108). A React dialog opened by state and a Menu, both from chips in a ScrollRow, are tested on all five projects. Requirement R-137 below; R-07 and R-18 point to it.
 
