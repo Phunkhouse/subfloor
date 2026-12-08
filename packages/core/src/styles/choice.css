@@ -281,6 +281,266 @@
     }
   }
 
+  /*
+   * Cards and tiles: RadioGroup's `look` (R-138 to R-141, D-37). The same native radios and rows,
+   * drawn around them. The options are in `.sf-choice-group__options`; a picture, the project's
+   * own, is a `.sf-choice__media` before the input, hidden from screen readers by the markup.
+   */
+  .sf-choice-group[data-look] .sf-choice-group__options {
+    margin-block-start: var(--sf-space-2);
+  }
+
+  /* Rows of equal columns, one where the group is narrower than a card (R-139). */
+  .sf-choice-group[data-look='cards'] .sf-choice-group__options {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(100%, var(--sf-radio-card-min-width)), 1fr)
+    );
+    gap: var(--sf-radio-card-gap);
+  }
+
+  /* The card is the row, so its label's cover still makes all of it pressable (R-138). Three
+     columns: the picture when it is beside the words, the radio, the words. The card is a
+     container, so its parts take their places by its own width (R-139). */
+  .sf-choice-group[data-look='cards'] .sf-choice {
+    container: sf-radio-card / inline-size;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    /* The last row takes any height to spare, so the words stay together at the top. */
+    grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: 0;
+    padding: var(--sf-radio-card-padding);
+    border: var(--sf-radio-card-border-width) solid
+      var(--sf-radio-card-border-color);
+    border-radius: var(--sf-radius-radio-card);
+    background: var(--sf-radio-card-bg);
+  }
+
+  .sf-choice-group[data-look='cards'] .sf-choice > .sf-choice__input {
+    grid-column: 1;
+    margin-inline-end: var(--sf-choice-gap);
+  }
+
+  .sf-choice-group[data-look='cards']
+    .sf-choice
+    > :is(.sf-choice__label, .sf-field__hint) {
+    grid-column: 2 / -1;
+  }
+
+  /* Above the words, as wide as the card. */
+  .sf-choice-group[data-look='cards'] .sf-choice__media {
+    display: block;
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin-block-end: var(--sf-radio-card-media-gap);
+  }
+
+  .sf-choice-group[data-look='cards'] .sf-choice__media > :is(svg, img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Beside the words, at the start, when the card has room for both. */
+  @container sf-radio-card (min-width: 16rem) {
+    .sf-choice-group[data-look='cards'] .sf-choice__media {
+      grid-row: 1 / -1;
+      grid-column: 1;
+      width: var(--sf-radio-card-media-size);
+      margin-block-end: 0;
+      margin-inline-end: var(--sf-radio-card-media-gap);
+    }
+
+    .sf-choice-group[data-look='cards'] .sf-choice__media ~ .sf-choice__input {
+      grid-column: 2;
+    }
+
+    .sf-choice-group[data-look='cards']
+      .sf-choice__media
+      ~ :is(.sf-choice__label, .sf-field__hint) {
+      grid-column: 3;
+    }
+  }
+
+  /* Chosen: a thicker edge besides the filled radio, never colour alone (R-140). Drawn inside, so
+     the card keeps its size. */
+  .sf-choice-group[data-look='cards']
+    .sf-choice:has(> .sf-choice__input:checked) {
+    border-color: var(--sf-radio-card-checked-border-color);
+    box-shadow: inset 0 0 0 1px var(--sf-radio-card-checked-border-color);
+  }
+
+  .sf-choice-group[data-look='cards'][data-invalid] .sf-choice {
+    border-color: var(--sf-color-danger);
+  }
+
+  .sf-choice-group[data-look='cards']
+    .sf-choice:has(> .sf-choice__input:disabled) {
+    border-style: dashed;
+  }
+
+  .sf-choice-group[data-look='cards']
+    .sf-choice:has(> .sf-choice__input:disabled)
+    > .sf-choice__media,
+  .sf-choice-group[data-look='tiles']
+    .sf-choice:has(> .sf-choice__input:disabled) {
+    opacity: 0.6;
+  }
+
+  /* Rows of square tiles that wrap (R-141). Room around them for the chosen ring. */
+  .sf-choice-group[data-look='tiles'] .sf-choice-group__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sf-radio-tile-gap);
+    padding: calc(
+      var(--sf-radio-tile-ring-gap) + var(--sf-radio-tile-ring-width)
+    );
+  }
+
+  .sf-choice-group[data-look='tiles'] .sf-choice {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    align-content: stretch;
+    place-items: center;
+    width: max(var(--sf-radio-tile-size), var(--sf-touch-target));
+    min-height: 0;
+    aspect-ratio: 1;
+    padding: 0;
+    border: var(--sf-radio-card-border-width) solid
+      var(--sf-radio-card-border-color);
+    border-radius: var(--sf-radius-radio-tile);
+    background: var(--sf-radio-tile-bg);
+    text-align: center;
+  }
+
+  /* The radio covers the tile, unseen: the label is hidden, so its cover cannot be the target. */
+  .sf-choice-group[data-look='tiles'] .sf-choice > .sf-choice__input {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border-radius: inherit;
+    opacity: 0;
+  }
+
+  /* Kept inside the tile's corners. */
+  .sf-choice-group[data-look='tiles'] .sf-choice__media {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+
+  .sf-choice-group[data-look='tiles']
+    .sf-choice
+    > :is(.sf-choice__label, .sf-field__hint) {
+    grid-area: 1 / 1;
+  }
+
+  /* With a picture, the name and description are for screen readers only. Without one, the tile
+     shows its name. The description is never shown in a tile. */
+  .sf-choice-group[data-look='tiles'] .sf-choice__media ~ .sf-choice__label,
+  .sf-choice-group[data-look='tiles'] .sf-choice > .sf-field__hint {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sf-choice-group[data-look='tiles']
+    .sf-choice:has(> .sf-choice__input:checked) {
+    box-shadow:
+      0 0 0 var(--sf-radio-tile-ring-gap) var(--sf-radio-tile-ring-gap-color),
+      0 0 0
+        calc(var(--sf-radio-tile-ring-gap) + var(--sf-radio-tile-ring-width))
+        var(--sf-radio-tile-ring-color);
+  }
+
+  .sf-choice-group[data-look='tiles'][data-invalid] .sf-choice {
+    border-color: var(--sf-color-danger);
+  }
+
+  .sf-choice-group[data-look='tiles']
+    .sf-choice:has(> .sf-choice__input:disabled) {
+    border-style: dashed;
+    cursor: not-allowed;
+  }
+
+  /* Hover tints the card or tile, not the radio (R-140). */
+  @media (hover: hover) {
+    .sf-choice-group[data-look]
+      .sf-choice:hover:not(:has(> .sf-choice__input:disabled)) {
+      background-image: linear-gradient(
+        var(--sf-color-hover),
+        var(--sf-color-hover)
+      );
+    }
+
+    .sf-choice-group[data-look] .sf-choice:hover > .sf-choice__input {
+      --_hover: 0 0 0 transparent;
+    }
+  }
+
+  /* The focus ring is around the card or tile, after keys only (R-98); the tile's outside its
+     ring. */
+  :where(:root:not([data-sf-input='pointer']))
+    .sf-choice-group[data-look]
+    .sf-choice__input:is(:focus-visible, [data-sf-focus]) {
+    outline: none;
+  }
+
+  :where(:root:not([data-sf-input='pointer']))
+    .sf-choice-group[data-look]
+    .sf-choice:has(> .sf-choice__input:is(:focus-visible, [data-sf-focus])) {
+    outline: 2px solid var(--sf-color-focus);
+    outline-offset: 2px;
+  }
+
+  :where(:root:not([data-sf-input='pointer']))
+    .sf-choice-group[data-look='tiles']
+    .sf-choice:has(> .sf-choice__input:is(:focus-visible, [data-sf-focus])) {
+    outline-offset: calc(
+      var(--sf-radio-tile-ring-gap) + var(--sf-radio-tile-ring-width) + 2px
+    );
+  }
+
+  /* Shadows and tints are dropped in forced colours: the chosen card or tile gets a thick edge in
+     the system's colour for a selection (R-140, R-141). */
+  @media (forced-colors: active) {
+    .sf-choice-group[data-look] .sf-choice {
+      border-color: CanvasText;
+    }
+
+    .sf-choice-group[data-look] .sf-choice:has(> .sf-choice__input:checked) {
+      border: 3px solid Highlight;
+    }
+
+    /* A card keeps its size: the thicker edge takes its room from the padding. A tile's size is
+       fixed already. */
+    .sf-choice-group[data-look='cards']
+      .sf-choice:has(> .sf-choice__input:checked) {
+      padding: calc(
+        var(--sf-radio-card-padding) - (3px - var(--sf-radio-card-border-width))
+      );
+    }
+
+    .sf-choice-group[data-look] .sf-choice:has(> .sf-choice__input:disabled) {
+      border-color: GrayText;
+    }
+
+    :where(:root:not([data-sf-input='pointer']))
+      .sf-choice-group[data-look]
+      .sf-choice:has(> .sf-choice__input:is(:focus-visible, [data-sf-focus])) {
+      outline-color: CanvasText;
+    }
+  }
+
   /* R-134: `hidden` hides it, although its display beats the browser's own [hidden] rule. */
   .sf-choice[hidden]:not([hidden='until-found']) {
     display: none;

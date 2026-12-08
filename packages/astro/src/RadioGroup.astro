@@ -3,6 +3,9 @@
  * One choice of a few, all in view: native radio buttons in a `<fieldset>` (decision 0013).
  * `disabled` disables all of them. It works without JavaScript; the script only keeps the focus
  * ring in WebKit. For two to five short choices in a row, use Segmented.
+ *
+ * `look="cards"` or `"tiles"` draws them as cards or square tiles (R-138 to R-141). An option's
+ * picture is the slot `media-<value>`, which screen readers skip; in a tile it is all that shows.
  */
 import ChoiceGroup, { type GroupProps } from './ChoiceGroup.astro'
 
@@ -23,6 +26,8 @@ export type Props = GroupProps & {
   value?: string | undefined
   /** One has to be chosen. */
   required?: boolean | undefined
+  /** Rows (`list`, the default), cards with a picture, title and description, or square tiles. */
+  look?: 'list' | 'cards' | 'tiles' | undefined
 }
 
 const {
@@ -31,9 +36,31 @@ const {
   options,
   value,
   required = false,
+  look = 'list',
   'aria-invalid': invalid,
   ...group
 } = Astro.props
+// Rendered first and trimmed, so an empty or forwarded slot draws nothing (R-135).
+const media =
+  look === 'list'
+    ? options.map(() => '')
+    : await Promise.all(
+        options.map(async (option) => {
+          const slot = `media-${option.value}`
+          return Astro.slots.has(slot)
+            ? (await Astro.slots.render(slot)).trim()
+            : ''
+        }),
+      )
+const rows = options.map((option, index) => ({
+  option,
+  media: media[index] ?? '',
+  id: `${id}-${index}`,
+}))
+// Cards and tiles are laid out in a box of their own; rows are not, as before.
+const Options = look === 'list' ? Fragment : 'div'
+const optionsProps =
+  look === 'list' ? {} : { class: 'sf-choice-group__options' }
 ---
 
 <ChoiceGroup
@@ -42,30 +69,38 @@ const {
   role="radiogroup"
   aria-invalid={group.error ? 'true' : invalid}
   aria-required={required ? 'true' : undefined}
+  data-look={look === 'list' ? undefined : look}
 >
-  {options.map((option, index) => (
-    <div class="sf-choice">
-      <input
-        class="sf-choice__input"
-        type="radio"
-        id={`${id}-${index}`}
-        name={name}
-        value={option.value}
-        checked={option.value === value}
-        disabled={option.disabled}
-        required={required}
-        aria-describedby={option.hint ? `${id}-${index}-hint` : undefined}
-      />
-      <label class="sf-choice__label" for={`${id}-${index}`}>
-        {option.label}
-      </label>
-      {option.hint && (
-        <p class="sf-field__hint" id={`${id}-${index}-hint`}>
-          {option.hint}
-        </p>
-      )}
-    </div>
-  ))}
+  <Options {...optionsProps}>
+    {rows.map(({ option, media: picture, id: optionId }) => (
+      <div class="sf-choice">
+        {picture && (
+          <span class="sf-choice__media" aria-hidden="true">
+            <Fragment set:html={picture} />
+          </span>
+        )}
+        <input
+          class="sf-choice__input"
+          type="radio"
+          id={optionId}
+          name={name}
+          value={option.value}
+          checked={option.value === value}
+          disabled={option.disabled}
+          required={required}
+          aria-describedby={option.hint ? `${optionId}-hint` : undefined}
+        />
+        <label class="sf-choice__label" for={optionId}>
+          {option.label}
+        </label>
+        {option.hint && (
+          <p class="sf-field__hint" id={`${optionId}-hint`}>
+            {option.hint}
+          </p>
+        )}
+      </div>
+    ))}
+  </Options>
 </ChoiceGroup>
 
 <script>

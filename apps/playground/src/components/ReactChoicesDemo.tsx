@@ -4,6 +4,12 @@ import { useRef, useState } from 'react'
 const toppings = ['Cheese', 'Olives', 'Basil'] as const
 type Plan = 'free' | 'pro'
 
+const colours = [
+  { value: 'teal', label: 'Teal', colour: '#0f766e' },
+  { value: 'amber', label: 'Amber', colour: '#b45309' },
+  { value: 'rose', label: 'Rose', colour: '#be123c' },
+] as const
+
 /** Demo and test target: controlled and uncontrolled, held by the parent, partly ticked, errors. */
 export default function ReactChoicesDemo() {
   const [log, setLog] = useState<string[]>([])
@@ -11,6 +17,7 @@ export default function ReactChoicesDemo() {
   const [terms, setTerms] = useState(false)
   const [alerts, setAlerts] = useState(false)
   const [plan, setPlan] = useState<Plan | ''>('')
+  const [look, setLook] = useState('light')
   const [chosen, setChosen] = useState<string[]>(['Olives'])
   const [checked, setChecked] = useState(false)
   const [renders, setRenders] = useState(0)
@@ -139,6 +146,60 @@ export default function ReactChoicesDemo() {
         ]}
       />
 
+      <RadioGroup
+        id="react-cards"
+        label="Look, as cards"
+        // The demo's stack starts items at their own width; the cards fill it.
+        style={{ justifySelf: 'stretch' }}
+        look="cards"
+        value={look}
+        onValueChange={(next) => {
+          add(`look ${next}`)
+          setLook(next)
+        }}
+        options={[
+          {
+            value: 'light',
+            label: 'Light',
+            hint: (
+              <>
+                Dark words. <a href="#light-example">See an example</a>
+              </>
+            ),
+            media: <Screen ground="#ffffff" ink="#18181b" />,
+          },
+          {
+            value: 'dark',
+            label: 'Dark',
+            hint: 'Light words.',
+            media: <Screen ground="#18181b" ink="#fafafa" />,
+          },
+          // No picture: nothing is drawn for it.
+          { value: 'plain', label: 'Plain', media: false },
+        ]}
+      />
+      <RadioGroup
+        id="react-tiles"
+        label="Colour, as tiles"
+        look="tiles"
+        defaultValue="teal"
+        onValueChange={(next) => add(`colour ${next}`)}
+        options={colours.map(({ value, label, colour }) => ({
+          value,
+          label,
+          media: (
+            <span
+              style={{
+                display: 'block',
+                width: '100%',
+                height: '100%',
+                background: colour,
+              }}
+            />
+          ),
+        }))}
+      />
+
       <div className="actions">
         <button
           id="react-check"
@@ -205,5 +266,32 @@ export default function ReactChoicesDemo() {
         Sent: <output id="react-sent">{sent}</output>
       </p>
     </section>
+  )
+}
+
+/** A small drawing of an app screen: the picture of a card. */
+function Screen({ ground, ink }: { ground: string; ink: string }) {
+  return (
+    <svg viewBox="0 0 120 80">
+      <rect
+        width="120"
+        height="80"
+        rx="6"
+        fill={ground}
+        stroke={ink}
+        strokeOpacity="0.3"
+      />
+      <rect x="10" y="10" width="48" height="8" rx="2" fill={ink} />
+      <rect
+        x="10"
+        y="26"
+        width="100"
+        height="5"
+        rx="2"
+        fill={ink}
+        opacity="0.5"
+      />
+      <rect x="10" y="56" width="36" height="14" rx="3" fill={ink} />
+    </svg>
   )
 }

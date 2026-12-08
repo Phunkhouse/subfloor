@@ -35,6 +35,7 @@ export { Checkbox, type CheckboxProps } from './Checkbox'
 export { CheckboxGroup, type CheckboxGroupProps } from './CheckboxGroup'
 export {
   RadioGroup,
+  type RadioGroupLook,
   type RadioGroupProps,
   type RadioOption,
 } from './RadioGroup'

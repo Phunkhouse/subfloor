@@ -167,6 +167,27 @@
     --sf-switch-width: 44px;
     --sf-switch-height: 26px;
 
+    /* Radio cards and tiles (RadioGroup `look`). The chosen edge and ring need 3:1 (R-140). */
+    --sf-radio-card-min-width: 14rem;
+    --sf-radio-card-gap: var(--sf-space-3);
+    --sf-radio-card-padding: var(--sf-space-4);
+    --sf-radio-card-bg: var(--sf-color-surface);
+    --sf-radio-card-border-width: 1px;
+    --sf-radio-card-border-color: var(--sf-field-border-color);
+    --sf-radio-card-checked-border-color: var(--sf-choice-checked-bg);
+    --sf-radio-card-media-size: 6rem;
+    --sf-radio-card-media-gap: var(--sf-space-3);
+    --sf-radius-radio-card: var(--sf-radius-control);
+    --sf-radio-tile-size: var(--sf-touch-target);
+    --sf-radio-tile-gap: var(--sf-space-2);
+    --sf-radio-tile-bg: var(--sf-color-surface);
+    --sf-radio-tile-ring-color: var(--sf-choice-checked-bg);
+    --sf-radio-tile-ring-width: 2px;
+    --sf-radio-tile-ring-gap: 2px;
+    /* The gap between a chosen tile and its ring: the colour around it. */
+    --sf-radio-tile-ring-gap-color: var(--sf-color-surface);
+    --sf-radius-radio-tile: var(--sf-radius-control);
+
     /* Date field. Seven days side by side must fit a 320px screen. */
     --sf-calendar-day-size: var(--sf-touch-target);
     --sf-calendar-padding: 6px;

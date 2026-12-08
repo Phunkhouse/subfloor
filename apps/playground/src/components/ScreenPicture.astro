@@ -1,0 +1,40 @@
+---
+/** A small drawing of an app screen in a theme's colours: the picture of a radio card demo. */
+interface Props {
+  /** Ground and text colours. */
+  ground: string
+  ink: string
+}
+const { ground, ink } = Astro.props
+---
+
+<svg viewBox="0 0 120 80" role="presentation">
+  <rect
+    width="120"
+    height="80"
+    rx="6"
+    fill={ground}
+    stroke={ink}
+    stroke-opacity="0.3"
+  ></rect>
+  <rect x="10" y="10" width="48" height="8" rx="2" fill={ink}></rect>
+  <rect
+    x="10"
+    y="26"
+    width="100"
+    height="5"
+    rx="2"
+    fill={ink}
+    opacity="0.5"
+  ></rect>
+  <rect
+    x="10"
+    y="36"
+    width="84"
+    height="5"
+    rx="2"
+    fill={ink}
+    opacity="0.5"
+  ></rect>
+  <rect x="10" y="56" width="36" height="14" rx="3" fill={ink}></rect>
+</svg>
