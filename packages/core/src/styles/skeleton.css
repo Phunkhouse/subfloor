@@ -88,4 +88,9 @@
       forced-color-adjust: none;
     }
   }
+
+  /* R-134: `hidden` hides it, although its display beats the browser's own [hidden] rule. */
+  .sf-skeleton[hidden]:not([hidden='until-found']) {
+    display: none;
+  }
 }

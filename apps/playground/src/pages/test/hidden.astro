@@ -1,0 +1,35 @@
+---
+// A test page, not in the site's navigation (R-134): every component's CSS on one page, so the
+// test can check `hidden` on each root that sets a display, and a few components as projects use them.
+import '@subfloor/core/components.css'
+import Banner from '@subfloor/astro/Banner.astro'
+import Button from '@subfloor/astro/Button.astro'
+import EmptyState from '@subfloor/astro/EmptyState.astro'
+import Tag from '@subfloor/astro/Tag.astro'
+import Docs from '../../layouts/Docs.astro'
+---
+
+<Docs
+  title="Hidden components"
+  description="A test page: components with the hidden attribute take no space."
+>
+  <p>
+    Each component below has the <code>hidden</code> attribute, so this page
+    shows nothing else.
+  </p>
+  <div id="hidden-cases">
+    <Banner id="hidden-banner" tone="attention" title="Elsewhere" hidden>
+      This job is also listed elsewhere.
+    </Banner>
+    <Tag id="hidden-tag" tone="done" hidden>
+      Paid
+    </Tag>
+    <EmptyState id="hidden-empty" title="Nothing found" hidden>
+      Try other words.
+    </EmptyState>
+    <Button id="hidden-button" variant="primary" hidden>
+      Save
+    </Button>
+  </div>
+  <div id="hidden-sandbox"></div>
+</Docs>

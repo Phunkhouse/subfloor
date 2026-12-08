@@ -228,4 +228,10 @@
       opacity: 1;
     }
   }
+
+  /* R-134: `hidden` hides it, although its display beats the browser's own [hidden] rule. */
+  .sf-date[hidden]:not([hidden='until-found']),
+  .sf-calendar[hidden]:not([hidden='until-found']) {
+    display: none;
+  }
 }

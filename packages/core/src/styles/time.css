@@ -213,4 +213,10 @@
       opacity: 1;
     }
   }
+
+  /* R-134: `hidden` hides it, although its display beats the browser's own [hidden] rule. */
+  .sf-time[hidden]:not([hidden='until-found']),
+  .sf-time-lists[hidden]:not([hidden='until-found']) {
+    display: none;
+  }
 }
