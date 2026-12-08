@@ -1,4 +1,4 @@
-import { Button, ButtonLink, ButtonLook } from '@subfloor/react'
+import { Button, ButtonLink, ButtonLook, Count } from '@subfloor/react'
 import { useActionState, useState } from 'react'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -10,6 +10,7 @@ export default function ReactButtonDemo() {
   const [held, setHeld] = useState(false)
   const [heldPresses, setHeldPresses] = useState(0)
   const [loading, setLoading] = useState(false)
+  const [unread, setUnread] = useState(2)
   const [sends, send, sending] = useActionState(async (count: number) => {
     await wait(600)
     return count + 1
@@ -85,6 +86,54 @@ export default function ReactButtonDemo() {
         >
           Next page
         </ButtonLink>
+      </div>
+
+      <div className="actions">
+        <Button
+          id="react-badge"
+          iconOnly
+          aria-label="Notices"
+          // `unread && …`: at 0 it draws no ringed zero (R-136).
+          badge={
+            unread && (
+              <Count tone="problem" strong label="new">
+                {unread}
+              </Count>
+            )
+          }
+          onClick={() => setUnread((n) => Math.max(0, n - 1))}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            />
+          </svg>
+        </Button>
+        <ButtonLink
+          id="react-badge-link"
+          iconOnly
+          aria-label="Cart"
+          href="#react-badge-link"
+          aria-describedby="react-badge-note"
+          badge={
+            <Count strong label="in the cart">
+              12
+            </Count>
+          }
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M3 4h2l2 11h11l2-8H6M9 20h.01M17 20h.01"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            />
+          </svg>
+        </ButtonLink>
+        <span id="react-badge-note">Press the bell to read a notice.</span>
       </div>
     </section>
   )

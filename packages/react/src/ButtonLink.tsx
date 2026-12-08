@@ -2,7 +2,8 @@
 
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/button.css'
-import type { AnchorHTMLAttributes, ReactNode } from 'react'
+import { useId, type AnchorHTMLAttributes, type ReactNode } from 'react'
+import { ButtonBadge, describedBy, hasBadge } from './ButtonBadge'
 import { ButtonContent, type ButtonVariant } from './ButtonContent'
 
 export type ButtonLinkRenderProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
@@ -31,24 +32,47 @@ interface ButtonLinkBaseProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
 
 /** A square link with only an icon needs a name of its own. */
 export type ButtonLinkProps = ButtonLinkBaseProps &
-  ({ iconOnly?: false | undefined } | { iconOnly: true; 'aria-label': string })
+  (
+    | { iconOnly?: false | undefined; badge?: undefined }
+    | {
+        iconOnly: true
+        'aria-label': string
+        /**
+         * A `Count` on the link's corner, such as items in a cart (R-136). Read after the name, as
+         * its description; give the Count a `label` that says what it counts.
+         */
+        badge?: ReactNode
+      }
+  )
 
 /** A real link that looks like a Button (decision 0011). */
 export function ButtonLink({
   variant = 'secondary',
   pending = false,
   iconOnly = false,
+  badge,
   renderLink = (props) => <a {...props} />,
   className,
   children,
   ...link
 }: ButtonLinkProps) {
+  const badgeId = useId()
+  const badged = hasBadge(badge)
   return renderLink({
     ...link,
     className: className ? `sf-button ${className}` : 'sf-button',
     'data-variant': variant,
     'data-icon-only': iconOnly ? '' : undefined,
     'aria-busy': pending || link['aria-busy'],
-    children: <ButtonContent>{children}</ButtonContent>,
+    'aria-describedby': describedBy(
+      link['aria-describedby'],
+      badged && badgeId,
+    ),
+    children: (
+      <>
+        <ButtonContent>{children}</ButtonContent>
+        {badged && <ButtonBadge id={badgeId}>{badge}</ButtonBadge>}
+      </>
+    ),
   })
 }

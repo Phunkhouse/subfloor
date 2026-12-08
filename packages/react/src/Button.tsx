@@ -4,10 +4,12 @@
 import '@subfloor/core/styles/button.css'
 import { initButtons } from '@subfloor/core'
 import {
+  useId,
   useLayoutEffect,
   type ComponentPropsWithRef,
   type ReactNode,
 } from 'react'
+import { ButtonBadge, describedBy, hasBadge } from './ButtonBadge'
 import { ButtonContent, type ButtonVariant } from './ButtonContent'
 
 interface ButtonBaseProps extends ComponentPropsWithRef<'button'> {
@@ -24,8 +26,18 @@ export type ButtonProps = ButtonBaseProps &
         iconOnly?: false | undefined
         /** What is happening, such as "Saving…": shown while busy, without changing the width. */
         busyLabel?: ReactNode
+        badge?: undefined
       }
-    | { iconOnly: true; 'aria-label': string; busyLabel?: undefined }
+    | {
+        iconOnly: true
+        'aria-label': string
+        busyLabel?: undefined
+        /**
+         * A `Count` on the button's corner, such as unread notices (R-136). Read after the name, as
+         * its description; give the Count a `label` that says what it counts.
+         */
+        badge?: ReactNode
+      }
   )
 
 /** A native `<button>`, prepared for work in progress (decision 0011). Never a link: ButtonLink. */
@@ -34,12 +46,15 @@ export function Button({
   busy = false,
   busyLabel,
   iconOnly = false,
+  badge,
   type = 'button',
   className,
   children,
   ...button
 }: ButtonProps) {
   useLayoutEffect(() => initButtons(), [])
+  const badgeId = useId()
+  const badged = hasBadge(badge)
 
   return (
     <button
@@ -50,8 +65,13 @@ export function Button({
       data-icon-only={iconOnly ? '' : undefined}
       aria-busy={busy || button['aria-busy']}
       aria-disabled={busy || button['aria-disabled']}
+      aria-describedby={describedBy(
+        button['aria-describedby'],
+        badged && badgeId,
+      )}
     >
       <ButtonContent busyLabel={busyLabel}>{children}</ButtonContent>
+      {badged && <ButtonBadge id={badgeId}>{badge}</ButtonBadge>}
     </button>
   )
 }

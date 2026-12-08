@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Button and ButtonLink: requirements R-42 to R-47 and R-132 in docs/SPEC.md (no-JS in no-js.spec.ts;
+// Button and ButtonLink: requirements R-42 to R-47, R-132 and R-136 in docs/SPEC.md (no-JS in no-js.spec.ts;
 // useLinkStatus, production and Strict Mode in apps/next-fixture).
 
 const VARIANTS = ['secondary', 'primary', 'quiet', 'danger'] as const
@@ -795,4 +795,88 @@ test('gallery: the Button card becomes busy, then usable again', async ({
   await expect(button).toHaveAccessibleName('Working…')
   await work.release()
   await expect(button).toHaveAccessibleName('Try it')
+})
+
+/** Where a badge sits on its button: how far it reaches past each edge, in pixels. */
+async function corner(button: Locator) {
+  const badge = button.locator('> .sf-button__badge')
+  const [b, c] = await Promise.all([button.boundingBox(), badge.boundingBox()])
+  return {
+    top: b!.y - c!.y,
+    right: c!.x + c!.width - (b!.x + b!.width),
+    left: b!.x - c!.x,
+    // Its middle is on the button's top edge and near its side.
+    overlaps: c!.y < b!.y && c!.y + c!.height > b!.y,
+  }
+}
+
+test("R-136: a count sits on an icon-only button's top end corner, ringed, and is its description", async ({
+  page,
+}) => {
+  await load(page)
+  for (const id of ['badge-button', 'badge-link']) {
+    const button = page.locator(`#${id}`)
+    const at = await corner(button)
+    expect(at.top, id).toBeGreaterThan(0)
+    expect(at.right, id).toBeGreaterThan(0)
+    expect(at.overlaps, id).toBe(true)
+    // The button keeps its size: the badge takes no room in it.
+    expect(await size(button), id).toEqual(await size(page.locator('#icon')))
+    const badge = button.locator('> .sf-button__badge')
+    expect(
+      await badge.evaluate((el) => getComputedStyle(el).boxShadow),
+      id,
+    ).toMatch(/2px/)
+  }
+  await expect(page.locator('#badge-button')).toHaveAccessibleName('Notices')
+  await expect(page.locator('#badge-button')).toHaveAccessibleDescription(
+    '3 new',
+  )
+  await expect(page.locator('#badge-link')).toHaveAccessibleName('Cart')
+  await expect(page.locator('#badge-link')).toHaveAccessibleDescription(
+    '12 in the cart',
+  )
+})
+
+test('R-136: in a right-to-left page the count is on the other corner', async ({
+  page,
+}) => {
+  await load(page)
+  const at = await corner(page.locator('#badge-rtl'))
+  expect(at.top).toBeGreaterThan(0)
+  expect(at.left).toBeGreaterThan(0)
+  expect(at.right).toBeLessThan(0)
+})
+
+test('R-136: a press on the count presses the button', async ({ page }) => {
+  await load(page)
+  const button = page.locator('#react-badge')
+  await expect(button).toHaveAccessibleDescription('2 new')
+  // Mouse coordinates are the viewport's, so the button must be in it.
+  await button.scrollIntoViewIfNeeded()
+  // On the part of the count that lies over the button.
+  const badge = await button.locator('> .sf-button__badge').boundingBox()
+  const box = await button.boundingBox()
+  await page.mouse.click(
+    badge!.x + badge!.width / 2,
+    Math.max(badge!.y + badge!.height / 2, box!.y + 2),
+  )
+  await expect(button).toHaveAccessibleDescription('1 new')
+})
+
+test('R-136: React draws no badge without a count (also `unread && …` at 0), and keeps its own description', async ({
+  page,
+}) => {
+  await load(page)
+  const button = page.locator('#react-badge')
+  await button.click()
+  await button.click()
+  await expect(button.locator('.sf-button__badge')).toHaveCount(0)
+  await expect(button).not.toHaveAttribute('aria-describedby')
+  // No stray zero: the button shows only its icon.
+  await expect(button).not.toContainText('0')
+  await expect(button).toHaveAccessibleName('Notices')
+  await expect(page.locator('#react-badge-link')).toHaveAccessibleDescription(
+    'Press the bell to read a notice. 12 in the cart',
+  )
 })

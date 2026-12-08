@@ -3,6 +3,7 @@
  * A native `<button>`, prepared for work in progress (decision 0011). Never a link: ButtonLink.
  * Make it busy from script with the core's `setButtonBusy(button, true)`, or with `busyOnSubmit`
  * while its form is sent the normal way. Both need the script; without it, it is a plain button.
+ * With `iconOnly`, the `badge` slot puts a Count on its corner, read as its description (R-136).
  */
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/button.css'
@@ -40,10 +41,21 @@ const {
   class: className,
   ...rest
 } = Astro.props
+// A `badge` slot (R-136): a Count on an icon-only button's corner, read as its description. Rendered
+// first and trimmed, so a wrapper that forwards it empty draws no badge (R-135).
+const badge = Astro.slots.has('badge')
+  ? (await Astro.slots.render('badge')).trim()
+  : ''
+const badgeId = badge
+  ? `${rest.id ?? `sf-button-${crypto.randomUUID().slice(0, 8)}`}-badge`
+  : undefined
+const describedBy =
+  [rest['aria-describedby'], badgeId].filter(Boolean).join(' ') || undefined
 ---
 
 <button
   {...rest}
+  aria-describedby={describedBy}
   type={type}
   class:list={['sf-button', className]}
   data-variant={variant}
@@ -59,6 +71,11 @@ const {
   <ButtonContent busyLabel={busyLabel}>
     <slot />
   </ButtonContent>
+  {badge && (
+    <span id={badgeId} class="sf-button__badge">
+      <Fragment set:html={badge} />
+    </span>
+  )}
 </button>
 
 <script>

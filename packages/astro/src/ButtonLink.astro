@@ -1,5 +1,8 @@
 ---
-/** A real link that looks like a Button (decision 0011). It needs no script. */
+/**
+ * A real link that looks like a Button (decision 0011). It needs no script. With `iconOnly`, the
+ * `badge` slot puts a Count on its corner, read as its description (R-136).
+ */
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/button.css'
 import type { HTMLAttributes } from 'astro/types'
@@ -21,10 +24,21 @@ const {
   class: className,
   ...rest
 } = Astro.props
+// A `badge` slot (R-136): a Count on an icon-only button's corner, read as its description. Rendered
+// first and trimmed, so a wrapper that forwards it empty draws no badge (R-135).
+const badge = Astro.slots.has('badge')
+  ? (await Astro.slots.render('badge')).trim()
+  : ''
+const badgeId = badge
+  ? `${rest.id ?? `sf-button-${crypto.randomUUID().slice(0, 8)}`}-badge`
+  : undefined
+const describedBy =
+  [rest['aria-describedby'], badgeId].filter(Boolean).join(' ') || undefined
 ---
 
 <a
   {...rest}
+  aria-describedby={describedBy}
   class:list={['sf-button', className]}
   data-variant={variant}
   data-icon-only={iconOnly ? '' : undefined}
@@ -32,4 +46,9 @@ const {
   <ButtonContent>
     <slot />
   </ButtonContent>
+  {badge && (
+    <span id={badgeId} class="sf-button__badge">
+      <Fragment set:html={badge} />
+    </span>
+  )}
 </a>
