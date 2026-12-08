@@ -1,7 +1,8 @@
 /*
  * Choice: checkboxes, radio buttons and switches, and groups of them. Native inputs, drawn by the
  * kit. Markup: see the playground's Checkbox, radio and switch page. Requirements: docs/SPEC.md
- * (R-53 to R-58, R-138 to R-141, R-143 to R-145), decision 0013. The hint and error are the field's (field.css).
+ * (R-53 to R-58, R-138 to R-141, R-143 to R-145), decision 0013. The hint and error are the
+ * field's (field.css).
  */
 @layer subfloor {
   .sf-choice-group {
