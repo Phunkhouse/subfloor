@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// ScrollRow: requirements R-105 to R-108 in docs/SPEC.md. The code it shares with Segmented
+// ScrollRow: requirements R-105 to R-108 and R-137 in docs/SPEC.md. The code it shares with Segmented
 // (starting at the current item, late web fonts) is also proven by segmented.spec.ts (R-39, R-48).
 
 async function load(page: Page) {
@@ -392,4 +392,51 @@ test.describe('without JavaScript', () => {
     await expect(row(page, 'tiles')).not.toHaveAttribute('tabindex')
     await expect(row(page, 'tiles')).not.toHaveAttribute('data-dir')
   })
+})
+
+// R-137: a row with focusable items has `tabindex="-1"` (R-108), and Safari focuses it, not the
+// button, when a button in it is clicked. Focus still goes back to the button that opened.
+
+test('R-137: a dialog opened from a chip in a row gives focus back to the chip', async ({
+  page,
+}) => {
+  await load(page)
+  const chip = page.locator('#react-open-dates')
+  await chip.click()
+  const dialog = page.locator('#react-dates-modal')
+  await expect(dialog).toHaveAttribute('data-state', 'open')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(chip).toBeFocused()
+})
+
+test('R-137: a menu opened from a chip in a row gives focus back to the chip', async ({
+  page,
+}) => {
+  await load(page)
+  const trigger = page.locator('#sort-menu-trigger')
+  await trigger.click()
+  const menu = page.locator('#sort-menu')
+  await expect(menu).toHaveAttribute('data-state', 'open')
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+  await expect(trigger).toBeFocused()
+})
+
+test('R-137: after a press elsewhere in the row, a chip opened by keyboard gets focus back', async ({
+  page,
+}) => {
+  await load(page)
+  // A press on another chip in the row, then the keyboard: the focused chip is the opener.
+  await row(page, 'react-openers')
+    .getByRole('button', { name: 'Price' })
+    .click()
+  const chip = page.locator('#react-open-dates')
+  await chip.focus()
+  await page.keyboard.press('Enter')
+  const dialog = page.locator('#react-dates-modal')
+  await expect(dialog).toHaveAttribute('data-state', 'open')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(chip).toBeFocused()
 })

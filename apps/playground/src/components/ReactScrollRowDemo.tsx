@@ -1,4 +1,4 @@
-import { ScrollRow } from '@subfloor/react'
+import { Modal, ScrollRow } from '@subfloor/react'
 import { useEffect, useRef, useState } from 'react'
 
 const chips = [
@@ -18,6 +18,7 @@ const chips = [
 export default function ReactScrollRowDemo() {
   const [picked, setPicked] = useState('All')
   const [renders, setRenders] = useState(0)
+  const [dates, setDates] = useState(false)
 
   // For the tests: React has hydrated everything here. Not by state, which would render it again.
   const section = useRef<HTMLElement>(null)
@@ -43,6 +44,32 @@ export default function ReactScrollRowDemo() {
           </button>
         ))}
       </ScrollRow>
+      {/* R-137: a dialog opened through React state, from a chip in a row: no command button tells
+          it its opener, so it takes the pressed chip, also where Safari focused the row. */}
+      <ScrollRow id="react-openers" role="group" label="React filters">
+        <button
+          id="react-open-dates"
+          type="button"
+          className="chip"
+          onClick={() => setDates(true)}
+        >
+          Dates
+        </button>
+        <button type="button" className="chip">
+          Price
+        </button>
+        <button type="button" className="chip">
+          Distance
+        </button>
+      </ScrollRow>
+      <Modal
+        id="react-dates-modal"
+        title="Dates"
+        open={dates}
+        onOpenChange={setDates}
+      >
+        <p>Pick the days you want to see.</p>
+      </Modal>
       <div className="actions">
         <button
           id="react-row-far"

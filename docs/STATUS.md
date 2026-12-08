@@ -10,12 +10,12 @@ Updated: 2026-12-07 by Claude (agent)
 
 ## State
 
-- `0.16.0` is on npm and `latest`, from `ae2fccc`. `main` at `79f10f6` adds SUB-74 (#117) and SUB-73 (#118), unreleased, for `0.17.0`.
-- SUB-62 on branch `feat/sub-62-button-badge`, checked: `.sf-button__badge` and three tokens in core, a `badge` prop (React, with `ButtonBadge.tsx`) and slot (Astro) on Button and ButtonLink, R-136, D-36, demos on the Button page, tests in the playground and the Next.js fixture, the consumer rule and a minor changeset for all three packages.
+- `0.16.0` is on npm and `latest`, from `ae2fccc`. `main` at `7c65ec6` adds SUB-74 (#117), SUB-73 (#118) and SUB-62 (#119), unreleased, for `0.17.0`.
+- SUB-76 on branch `fix/sub-76-opener-in-row`, in review: `currentOpener()` prefers the pressed element inside the focused one, and the popover gives focus back past an element around its button. R-137 (R-07 and R-18 point to it), a Menu chip row on the ScrollRow page and a React dialog opened by state from a chip, tests in `scroll-row.spec.ts`, the consumer rule and a core patch changeset.
 
 ## Next step
 
-The owner reviews and merges the SUB-62 PR. Then prepare `0.17.0`.
+The owner reviews and merges the SUB-76 PR. Then prepare `0.17.0` (SUB-74, SUB-73, SUB-62, SUB-76).
 
 ## Blockers and open questions
 
@@ -28,6 +28,8 @@ The owner reviews and merges the SUB-62 PR. Then prepare `0.17.0`.
 - Not known: whether npm allows a rejected version to be staged again (staging `0.13.0` a second time worked; whether the first staged ones were rejected before it is not recorded).
 
 ## Last verified
+
+SUB-76 on `7c65ec6` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-08: `pnpm verify`; Playwright on all five projects for scroll-row, popover, return-focus, dialog and inline-spaces (598 passed, 152 skipped by design); `pnpm test:next` (111 passed). The first run found two faults, fixed and run again: R-108's Tab test reached the new chip row (it now sits after the other rows), and WebKit's own focus step put a closed menu's focus on the row, so the popover now looks past it. With `main`'s `opener.ts` and `popover.ts` put back, the dialog and menu tests of R-137 fail in WebKit and mobile WebKit and pass in Chromium, so they catch Kultomat's bug.
 
 SUB-62 on `79f10f6` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-08: `pnpm verify` (129 unit tests); Playwright on all five projects for button, button-look, hidden, empty-slots and inline-spaces (240 passed); `pnpm test:next` (110 passed). Two test faults were fixed and their tests run again: the press on the badge clicked outside the viewport (R-136, then 20 of 20), and the fixture's style list was out of order (css.spec, then 18 of 18).
 
