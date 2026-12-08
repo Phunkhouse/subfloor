@@ -11,6 +11,7 @@ The owner picks the next work. Planned later: SUB-64, SUB-65 and SUB-66 (owner, 
 ## State
 
 - `0.17.0` is on npm and `latest`, from `c55c1b9`: SUB-74 (`hidden` hides every component), SUB-73 (no empty box from an empty forwarded Astro slot), SUB-62 (a count on the corner of an icon-only button) and SUB-76 (focus back to a button in a scroll row). All are Done in Vikunja.
+- Branch `docs/release-0.17.0-status` also lets a PR that changes only `docs/` pass CI's required jobs without building or testing (owner, 2026-12-08): a `changes` job in `ci.yml` and `e2e.yml`, the rule in `scripts/ci/changes.mjs` with a unit test.
 - Kultomat can drop its `returnFocus={() => trigger}` workaround (KUL-38) once it moves to `0.17.0`.
 
 ## Next step
