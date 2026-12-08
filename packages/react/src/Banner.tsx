@@ -1,11 +1,11 @@
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/banner.css'
-import { useId, type HTMLAttributes, type ReactNode } from 'react'
+import { useId, type ComponentPropsWithRef, type ReactNode } from 'react'
 
 export type BannerTone = 'neutral' | 'attention' | 'problem' | 'done'
 
 export interface BannerProps extends Omit<
-  HTMLAttributes<HTMLDivElement>,
+  ComponentPropsWithRef<'div'>,
   'title'
 > {
   /** `neutral` by default. The words carry the meaning; the tone only tints (R-115). */

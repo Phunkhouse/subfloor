@@ -1,6 +1,6 @@
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/tag.css'
-import type { HTMLAttributes, ReactNode } from 'react'
+import type { HTMLAttributes, ReactNode, Ref } from 'react'
 
 /** The kit's tones; a project may name its own and colour it with `--sf-tag-tone` (R-119). */
 export type TagTone = 'neutral' | 'attention' | 'problem' | 'done'
@@ -16,6 +16,8 @@ export interface TagProps extends HTMLAttributes<HTMLElement> {
   icon?: ReactNode
   /** The element: a `span` by default, or a `dd` in a definition list. */
   as?: 'span' | 'dd' | undefined
+  /** The `span` or `dd`, such as to move focus to it. */
+  ref?: Ref<HTMLElement> | undefined
 }
 
 /** A small label for a state or a qualifier next to a value (R-118 to R-120). CSS only. */

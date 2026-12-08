@@ -1,9 +1,9 @@
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/button.css'
-import type { HTMLAttributes, ReactNode } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 import type { ButtonVariant } from './ButtonContent'
 
-export interface ButtonLookProps extends HTMLAttributes<HTMLSpanElement> {
+export interface ButtonLookProps extends ComponentPropsWithRef<'span'> {
   /** `secondary` by default. */
   variant?: ButtonVariant | undefined
   /** Square, for an icon alone. The link around it carries the name. */

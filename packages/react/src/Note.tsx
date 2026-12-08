@@ -1,8 +1,8 @@
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/note.css'
-import type { HTMLAttributes } from 'react'
+import type { ComponentPropsWithRef } from 'react'
 
-export interface NoteProps extends HTMLAttributes<HTMLParagraphElement> {
+export interface NoteProps extends ComponentPropsWithRef<'p'> {
   /** `muted` by default; `problem` is an error, with a mark so it is not colour alone. */
   tone?: 'muted' | 'problem' | undefined
   /** `small` by default (a field hint's size); `inherit` keeps the size around it. */
