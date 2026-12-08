@@ -29,7 +29,7 @@ The owner reviews and merges the SUB-73 PR. Then SUB-62.
 
 ## Last verified
 
-SUB-73 on `d857cb2` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-08: `pnpm verify` (129 unit tests, `astro check` on the wrappers); Playwright on all five projects for empty-slots, banner, tag, empty-state, hidden and inline-spaces (300 passed; the 15 that failed were the new test's own content check, which counted text only and missed an `svg`; fixed, and empty-slots then passed 35 of 35). Not shown: that the empty case fails on the old components; Job Assistant's pilot is the evidence.
+SUB-73 on `d857cb2` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-08: `pnpm verify` (129 unit tests, `astro check` on the wrappers); Playwright on all five projects for empty-slots, banner, tag, empty-state, hidden and inline-spaces (300 passed; the 15 that failed were the new test's own content check, which counted text only and missed an `svg`; fixed, and empty-slots then passed 35 of 35). With `main`'s Banner, Tag and EmptyState put back, the three empty cases fail in Chromium (an empty `.sf-banner__icon` and the others are drawn) and the filled ones pass, so the test catches the bug.
 
 SUB-74 on `ae2fccc` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-08: `pnpm verify` (129 unit tests); Playwright on all five projects for hidden, tag, banner, empty-state, button, button-look and inline-spaces (412 passed, 118 skipped by design); `pnpm test:next` (109 passed).
 
