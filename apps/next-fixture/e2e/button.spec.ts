@@ -97,3 +97,26 @@ test('ButtonLink shows that its page loads with useLinkStatus, and its clicks st
   expect(blocked).toBe(false)
   await expect(page.getByRole('heading', { name: 'Slow page' })).toBeVisible()
 })
+
+test("R-136: a count on an icon-only button's corner survives server rendering, hydration and the CSS build", async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  page.on('pageerror', (error) => errors.push(error.message))
+  await load(page)
+  const button = page.locator('#badge')
+  await expect(button).toHaveAccessibleName('Notices')
+  await expect(button).toHaveAccessibleDescription('3 new')
+  const badge = button.locator('> .sf-button__badge')
+  await expect(badge).toHaveCSS('position', 'absolute')
+  expect(await badge.evaluate((el) => getComputedStyle(el).boxShadow)).toMatch(
+    /2px/,
+  )
+  const [b, c] = await Promise.all([button.boundingBox(), badge.boundingBox()])
+  expect(c!.y).toBeLessThan(b!.y)
+  expect(c!.x + c!.width).toBeGreaterThan(b!.x + b!.width)
+  expect(errors).toEqual([])
+})

@@ -121,8 +121,8 @@ const pages = [
   },
   {
     path: '/button',
-    what: 'a server component and client ones',
-    styles: ['sf-button'],
+    what: 'a server component and client ones, one with a count on its corner',
+    styles: ['sf-count', 'sf-button'],
   },
   {
     path: '/choices',

@@ -158,6 +158,7 @@ export const COMPONENTS = {
     core: ['src/button.ts', 'src/styles/button.css'],
     react: [
       'src/ButtonContent.tsx',
+      'src/ButtonBadge.tsx',
       'src/Button.tsx',
       'src/ButtonLink.tsx',
       'src/ButtonLook.tsx',

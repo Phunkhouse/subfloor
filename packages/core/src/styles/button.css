@@ -85,6 +85,24 @@
     content: none;
   }
 
+  /* A count on the corner of an icon-only button (R-136): over its top end corner, on the other
+     side in a right-to-left page, ringed in the surface colour so it reads on any ground. */
+  .sf-button:has(> .sf-button__badge) {
+    position: relative;
+  }
+
+  .sf-button > .sf-button__badge {
+    position: absolute;
+    inset-block-start: calc(-1 * var(--sf-button-badge-offset));
+    inset-inline-end: calc(-1 * var(--sf-button-badge-offset));
+    display: flex;
+    border-radius: 999px;
+    box-shadow: 0 0 0 var(--sf-button-badge-ring-width)
+      var(--sf-button-badge-ring);
+    /* A press on it is a press on the button; it only shows. */
+    pointer-events: none;
+  }
+
   .sf-button[data-icon-only] > :is(.sf-button__label, .sf-button__busy) {
     display: flex;
   }

@@ -10,12 +10,12 @@ Updated: 2026-12-07 by Claude (agent)
 
 ## State
 
-- `0.16.0` is on npm and `latest`, from `ae2fccc`. `main` at `d857cb2` adds SUB-74 (#117), unreleased, for `0.17.0`.
-- SUB-73 on branch `fix/sub-73-empty-slots`, checked: Banner, Tag and EmptyState (Astro) render and trim their optional slots, R-135, wrappers in `apps/playground/src/components/wrapped/`, the test page `/test/empty-slots/` and `e2e/empty-slots.spec.ts`, the consumer rule and an astro patch changeset.
+- `0.16.0` is on npm and `latest`, from `ae2fccc`. `main` at `79f10f6` adds SUB-74 (#117) and SUB-73 (#118), unreleased, for `0.17.0`.
+- SUB-62 on branch `feat/sub-62-button-badge`, checked: `.sf-button__badge` and three tokens in core, a `badge` prop (React, with `ButtonBadge.tsx`) and slot (Astro) on Button and ButtonLink, R-136, D-36, demos on the Button page, tests in the playground and the Next.js fixture, the consumer rule and a minor changeset for all three packages.
 
 ## Next step
 
-The owner reviews and merges the SUB-73 PR. Then SUB-62.
+The owner reviews and merges the SUB-62 PR. Then prepare `0.17.0`.
 
 ## Blockers and open questions
 
@@ -28,6 +28,8 @@ The owner reviews and merges the SUB-73 PR. Then SUB-62.
 - Not known: whether npm allows a rejected version to be staged again (staging `0.13.0` a second time worked; whether the first staged ones were rejected before it is not recorded).
 
 ## Last verified
+
+SUB-62 on `79f10f6` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-08: `pnpm verify` (129 unit tests); Playwright on all five projects for button, button-look, hidden, empty-slots and inline-spaces (240 passed); `pnpm test:next` (110 passed). Two test faults were fixed and their tests run again: the press on the badge clicked outside the viewport (R-136, then 20 of 20), and the fixture's style list was out of order (css.spec, then 18 of 18).
 
 SUB-73 on `d857cb2` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-08: `pnpm verify` (129 unit tests, `astro check` on the wrappers); Playwright on all five projects for empty-slots, banner, tag, empty-state, hidden and inline-spaces (300 passed; the 15 that failed were the new test's own content check, which counted text only and missed an `svg`; fixed, and empty-slots then passed 35 of 35). With `main`'s Banner, Tag and EmptyState put back, the three empty cases fail in Chromium (an empty `.sf-banner__icon` and the others are drawn) and the filled ones pass, so the test catches the bug.
 

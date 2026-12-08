@@ -150,6 +150,9 @@
     --sf-button-gap: var(--sf-space-2);
     --sf-button-spinner-size: 1rem;
     --sf-button-spin-duration: 800ms;
+    --sf-button-badge-ring: var(--sf-color-surface);
+    --sf-button-badge-ring-width: 2px;
+    --sf-button-badge-offset: 0.375rem;
     --sf-radius-button: var(--sf-radius-control);
 
     /* Checkbox, radio and switch. Edges and marks need a contrast of 3:1 (R-58). */
