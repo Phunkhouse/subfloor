@@ -142,6 +142,7 @@ export const COMPONENTS = {
     ],
     react: [
       'src/useEarlyChange.ts',
+      'src/given.ts',
       'src/ChoiceOptions.tsx',
       'src/Count.tsx',
       'src/Toggle.tsx',
@@ -222,6 +223,16 @@ export const COMPONENTS = {
     core: ['src/styles/empty-state.css'],
     react: ['src/EmptyState.tsx'],
     astro: ['src/EmptyState.astro'],
+  },
+  disclosure: {
+    core: ['src/styles/disclosure.css', 'src/styles/count.css'],
+    react: [
+      'src/useEarlyChange.ts',
+      'src/given.ts',
+      'src/Count.tsx',
+      'src/Disclosure.tsx',
+    ],
+    astro: ['src/Count.astro', 'src/Disclosure.astro'],
   },
   // Select and TextArea are markup and CSS only: no core module, so no `entry`.
   select: {

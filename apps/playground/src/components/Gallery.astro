@@ -19,6 +19,7 @@ import Banner from '@subfloor/astro/Banner.astro'
 import Count from '@subfloor/astro/Count.astro'
 import Tag from '@subfloor/astro/Tag.astro'
 import EmptyState from '@subfloor/astro/EmptyState.astro'
+import Disclosure from '@subfloor/astro/Disclosure.astro'
 import SkeletonBox from '@subfloor/astro/SkeletonBox.astro'
 import SkeletonLine from '@subfloor/astro/SkeletonLine.astro'
 import RadioGroup from '@subfloor/astro/RadioGroup.astro'
@@ -143,6 +144,12 @@ const built = [
     name: 'Empty state',
     text: 'What a list or page says when it has nothing yet.',
     page: '/empty-state/',
+  },
+  {
+    id: 'disclosure',
+    name: 'Disclosure',
+    text: 'A section that its summary shows or hides.',
+    page: '/disclosure/',
   },
   {
     id: 'button',
@@ -282,6 +289,17 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
               </span>
             </p>
           </div>
+        ) : c.id === 'disclosure' ? (
+          <div class="preview live">
+            <Disclosure
+              id="gallery-disclosure"
+              class="gallery-disclosure"
+              title="Archived accounts"
+              count={2}
+            >
+              Shop (closed 2024), Old studio.
+            </Disclosure>
+          </div>
         ) : c.id === 'empty-state' ? (
           <div class="preview live">
             <EmptyState
@@ -347,6 +365,7 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
             'banner',
             'tag',
             'empty-state',
+            'disclosure',
             'button',
           ].includes(c.id) ? (
           <a class="try" href={url(c.page)}>

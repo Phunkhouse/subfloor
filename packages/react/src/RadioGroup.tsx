@@ -8,8 +8,9 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from 'react'
-import { ChoiceOptions, given } from './ChoiceOptions'
+import { ChoiceOptions } from './ChoiceOptions'
 import { Count } from './Count'
+import { given } from './given'
 import { describe, ErrorText, Hint } from './Toggle'
 import { useEarlyChange } from './useEarlyChange'
 

@@ -41,6 +41,7 @@
     "./Tag.astro": "./src/Tag.astro",
     "./Count.astro": "./src/Count.astro",
     "./EmptyState.astro": "./src/EmptyState.astro",
+    "./Disclosure.astro": "./src/Disclosure.astro",
     "./Button.astro": "./src/Button.astro",
     "./ButtonLink.astro": "./src/ButtonLink.astro",
     "./ButtonLook.astro": "./src/ButtonLook.astro",

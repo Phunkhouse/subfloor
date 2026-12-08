@@ -4,6 +4,7 @@
 import '@subfloor/core/components.css'
 import Banner from '@subfloor/astro/Banner.astro'
 import Button from '@subfloor/astro/Button.astro'
+import Disclosure from '@subfloor/astro/Disclosure.astro'
 import EmptyState from '@subfloor/astro/EmptyState.astro'
 import Tag from '@subfloor/astro/Tag.astro'
 import Docs from '../../layouts/Docs.astro'
@@ -27,6 +28,9 @@ import Docs from '../../layouts/Docs.astro'
     <EmptyState id="hidden-empty" title="Nothing found" hidden>
       Try other words.
     </EmptyState>
+    <Disclosure id="hidden-disclosure" title="Archived" hidden>
+      Old studio.
+    </Disclosure>
     <Button id="hidden-button" variant="primary" hidden>
       Save
     </Button>

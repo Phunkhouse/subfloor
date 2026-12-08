@@ -104,6 +104,7 @@ test('the Components panel lists the components by group, with the current one m
     'Banner and Note',
     'Tag and Count',
     'Empty state',
+    'Disclosure',
   ])
   await expect(panel(page).locator('[aria-current="page"]')).toHaveText(
     'Button',

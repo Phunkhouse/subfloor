@@ -1,0 +1,133 @@
+'use client'
+
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/disclosure.css'
+import {
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  type ComponentPropsWithRef,
+  type ReactNode,
+} from 'react'
+import { Count } from './Count'
+import { given } from './given'
+import { useEarlyChange } from './useEarlyChange'
+
+export interface DisclosureProps extends Omit<
+  ComponentPropsWithRef<'details'>,
+  'title' | 'open' | 'children'
+> {
+  /** What the summary says: it names the section, and is read as a button that opens it. */
+  title: ReactNode
+  /**
+   * The title's element: a `span` by default, or a heading at your page's level, inside the
+   * summary (R-148).
+   */
+  titleAs?: 'span' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | undefined
+  /** A number after the title, such as how many things the section holds; part of its name. */
+  count?: ReactNode
+  /** Open or closed when controlled, such as held open while a search finds something in it. */
+  open?: boolean | undefined
+  /** Open at first when uncontrolled. */
+  defaultOpen?: boolean | undefined
+  /** Called with the new state, also once for a press made before React hydrated. */
+  onOpenChange?: ((open: boolean) => void) | undefined
+  /** Disclosures with the same `name` open one at a time: the browser closes the others. */
+  name?: string | undefined
+  /** The section. */
+  children?: ReactNode
+}
+
+/**
+ * A section that its summary shows or hides: native `<details>` and `<summary>` (R-146 to R-149,
+ * D-39). It works without JavaScript; the script only reports changes and keeps a controlled
+ * `open`. `ref` reaches the `<details>`.
+ */
+export function Disclosure({
+  title,
+  titleAs: Title = 'span',
+  count,
+  open,
+  defaultOpen = false,
+  onOpenChange,
+  className,
+  ref,
+  onToggle,
+  children,
+  ...details
+}: DisclosureProps) {
+  const element = useRef<HTMLDetailsElement>(null)
+  useImperativeHandle(ref, () => element.current as HTMLDetailsElement, [])
+  const latest = useRef(open)
+  // What the page last showed: the browser sends `toggle` also for a `<details>` rendered open,
+  // and for a change the script made, which are not the visitor's.
+  const shown = useRef(open ?? defaultOpen)
+  const show = (details: HTMLDetailsElement, value: boolean) => {
+    shown.current = value
+    if (details.open !== value) details.open = value
+  }
+  // The parent's last `open`, so only a change of it is shown here: at first, a press made before
+  // React hydrated is the early report's (below), and a press the parent did not take is undone
+  // after `toggle`.
+  const parent = useRef(open)
+  useLayoutEffect(() => {
+    latest.current = open
+    if (open === parent.current) return
+    parent.current = open
+    if (open !== undefined && element.current) show(element.current, open)
+  })
+
+  const repeated = useEarlyChange<boolean>({
+    read: () => element.current?.open,
+    write: (kept) => {
+      if (element.current) show(element.current, kept)
+    },
+    value: open,
+    defaultValue: defaultOpen,
+    report: (early) => {
+      shown.current = early
+      onOpenChange?.(early)
+    },
+  })
+
+  return (
+    <details
+      {...details}
+      ref={element}
+      // A press before React hydrated changed `open` in the page: React would warn of that.
+      suppressHydrationWarning
+      className={className ? `sf-disclosure ${className}` : 'sf-disclosure'}
+      // Only at first when uncontrolled, so a render does not undo the visitor's press.
+      open={open ?? defaultOpen}
+      onToggle={(event) => {
+        onToggle?.(event)
+        const details = event.currentTarget
+        const now = details.open
+        // `toggle` comes after the change, also for one the script made or one reported early.
+        if (now === shown.current) return
+        shown.current = now
+        if (repeated() === now) return
+        onOpenChange?.(now)
+        if (open === undefined) return
+        // A parent that keeps its value gets it back once it has rendered its answer.
+        setTimeout(() => {
+          const kept = latest.current
+          if (kept !== undefined) show(details, kept)
+        })
+      }}
+    >
+      <summary className="sf-disclosure__summary">
+        <Title className="sf-disclosure__title">
+          {title}
+          {given(count) && (
+            <>
+              {' '}
+              <Count className="sf-disclosure__count">{count}</Count>
+            </>
+          )}
+        </Title>
+      </summary>
+      <div className="sf-disclosure__body">{children}</div>
+    </details>
+  )
+}

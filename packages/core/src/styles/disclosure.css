@@ -1,0 +1,104 @@
+/*
+ * Disclosure: a section that its summary shows or hides, on native `<details>` and `<summary>`
+ * (D-39). CSS only. Markup: see the playground's Disclosure page. Requirements: docs/SPEC.md
+ * (R-146 to R-149).
+ */
+@layer subfloor {
+  .sf-disclosure {
+    display: block;
+    min-width: 0;
+    color: var(--sf-color-text);
+  }
+
+  /* The row that opens and closes it, at least as tall as a touch target (R-147). Not the
+     browser's marker: the kit's own, which every engine draws the same. */
+  .sf-disclosure__summary {
+    display: flex;
+    align-items: center;
+    gap: var(--sf-disclosure-gap);
+    min-height: var(--sf-touch-target);
+    padding-inline: var(--sf-disclosure-padding);
+    border-radius: var(--sf-radius-disclosure);
+    cursor: pointer;
+    font-weight: var(--sf-disclosure-title-weight);
+    list-style: none;
+    overflow-wrap: anywhere;
+  }
+
+  .sf-disclosure__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* A triangle drawn by logical borders: it points to the end of the line (right, or left right
+     to left) while closed, and down while open, with no turn to animate. Not a rotation with
+     `:dir()`, which Next.js's CSS build rewrites (SUB-38). */
+  .sf-disclosure__summary::before {
+    flex: none;
+    box-sizing: border-box;
+    width: 0;
+    height: 0;
+    border-block: calc(var(--sf-disclosure-marker-size) / 2) solid transparent;
+    border-inline-start: calc(var(--sf-disclosure-marker-size) * 0.8) solid
+      var(--sf-disclosure-marker-color);
+    content: '';
+  }
+
+  .sf-disclosure[open] > .sf-disclosure__summary::before {
+    border-block: 0;
+    border-block-start: calc(var(--sf-disclosure-marker-size) * 0.8) solid
+      var(--sf-disclosure-marker-color);
+    border-inline: calc(var(--sf-disclosure-marker-size) / 2) solid transparent;
+  }
+
+  /* A heading inside keeps the summary's look (R-148): its level is for the outline, not its size. */
+  .sf-disclosure__title {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sf-disclosure-gap);
+    min-width: 0;
+    margin: 0;
+    font: inherit;
+  }
+
+  @media (hover: hover) {
+    .sf-disclosure__summary:hover {
+      background-color: var(--sf-color-hover);
+    }
+  }
+
+  /* After a key only (R-98). */
+  .sf-disclosure__summary:focus-visible {
+    outline: none;
+  }
+
+  :where(:root:not([data-sf-input='pointer']))
+    .sf-disclosure__summary:focus-visible {
+    outline: 2px solid var(--sf-color-focus);
+    outline-offset: 2px;
+  }
+
+  .sf-disclosure__body {
+    padding-block-start: var(--sf-disclosure-body-gap);
+    padding-inline-start: var(--sf-disclosure-body-indent);
+  }
+
+  /* The marker is drawn with borders: forced colours keep it in the text's colour. */
+  @media (forced-colors: active) {
+    .sf-disclosure__summary::before {
+      --sf-disclosure-marker-color: CanvasText;
+
+      forced-color-adjust: none;
+    }
+
+    :where(:root:not([data-sf-input='pointer']))
+      .sf-disclosure__summary:focus-visible {
+      outline-color: CanvasText;
+    }
+  }
+
+  /* R-134: `hidden` hides it, although its display beats the browser's own [hidden] rule. */
+  .sf-disclosure[hidden]:not([hidden='until-found']) {
+    display: none;
+  }
+}

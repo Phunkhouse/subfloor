@@ -99,6 +99,12 @@ export const pages: {
     kind: 'in flow',
     group: 'content',
   },
+  {
+    href: '/disclosure/',
+    label: 'Disclosure',
+    kind: 'in flow',
+    group: 'content',
+  },
   { href: '/button/', label: 'Button', kind: 'in flow', group: 'controls' },
   { href: '/react/', label: 'React adapter' },
 ]

@@ -2,8 +2,8 @@
 
 import { setIndeterminate } from '@subfloor/core'
 import { useLayoutEffect, useReducer, useRef, type ReactNode } from 'react'
-import { given } from './ChoiceOptions'
 import { Count } from './Count'
+import { given } from './given'
 import { Toggle, type ToggleInputProps, type ToggleRowProps } from './Toggle'
 
 /** Without a visible label, a checkbox needs a name of its own, and has no hint or error. */

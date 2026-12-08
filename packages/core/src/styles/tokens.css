@@ -138,6 +138,17 @@
     --sf-empty-state-title-font-size: 1.125rem;
     --sf-empty-state-max-width: 40rem;
 
+    /* Disclosure. The summary row is a touch target tall; the body starts under its left edge
+       unless indented. */
+    --sf-disclosure-padding: var(--sf-space-2);
+    --sf-disclosure-gap: var(--sf-space-2);
+    --sf-disclosure-title-weight: var(--sf-title-weight);
+    --sf-disclosure-marker-size: 0.625em;
+    --sf-disclosure-marker-color: currentColor;
+    --sf-disclosure-body-gap: var(--sf-space-2);
+    --sf-disclosure-body-indent: 0px;
+    --sf-radius-disclosure: var(--sf-radius-control);
+
     /* Button. The edge of a secondary or danger button needs a contrast of 3:1 (R-47). */
     --sf-button-bg: var(--sf-color-surface);
     --sf-button-color: var(--sf-color-text);

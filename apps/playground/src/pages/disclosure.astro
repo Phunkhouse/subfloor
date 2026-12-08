@@ -1,0 +1,222 @@
+---
+import { Code } from 'astro:components'
+import Disclosure from '@subfloor/astro/Disclosure.astro'
+import Docs from '../layouts/Docs.astro'
+import ReactDisclosureDemo from '../components/ReactDisclosureDemo'
+import TokenTable from '../components/TokenTable.astro'
+import { url } from '../lib/url'
+
+const astro = `---
+import Disclosure from '@subfloor/astro/Disclosure.astro'
+---
+<Disclosure title="Archived accounts" titleAs="h2" count={2}>
+  <ul>…</ul>
+</Disclosure>
+
+<!-- One open at a time: the same name. -->
+<Disclosure name="faq" title="When do you deliver?">…</Disclosure>
+<Disclosure name="faq" title="Can I pay on delivery?">…</Disclosure>`
+
+const react = `import { Disclosure } from '@subfloor/react'
+
+// Held open while a search finds something in it.
+<Disclosure
+  title="Hidden from the catalogue"
+  titleAs="h2"
+  count={hidden.length}
+  open={open || found}
+  onOpenChange={(now) => found || setOpen(now)}
+>
+  <HiddenProducts />
+</Disclosure>`
+
+const markup = `<details class="sf-disclosure">
+  <summary class="sf-disclosure__summary">
+    <h2 class="sf-disclosure__title">
+      Archived accounts <span class="sf-count sf-disclosure__count" data-tone="neutral">2</span>
+    </h2>
+  </summary>
+  <div class="sf-disclosure__body">…</div>
+</details>`
+
+const custom = `/* Indented contents, a plain title, a marker in the brand colour. */
+.your-disclosure {
+  --sf-disclosure-body-indent: calc(var(--sf-disclosure-padding) * 2 + 0.5em);
+  --sf-disclosure-title-weight: 400;
+  --sf-disclosure-marker-color: var(--sf-color-focus);
+}`
+---
+
+<Docs
+  title="Disclosure"
+  description="A section that its summary shows or hides: native details and summary."
+>
+  <section class="demo stack disclosures" aria-label="Demo">
+    <h3>Closed, with a count</h3>
+    <Disclosure id="d-basic" title="Archived accounts" count={2}>
+      <ul>
+        <li>Shop (closed 2024)</li>
+        <li>Old studio</li>
+      </ul>
+    </Disclosure>
+
+    <h3>Open at first, the title a heading</h3>
+    <Disclosure
+      id="d-heading"
+      title="How these numbers are worked out"
+      titleAs="h4"
+      open
+    >
+      Each month adds the resources of every project once, also when a resource
+      is in two projects.
+    </Disclosure>
+
+    <h3>One open at a time</h3>
+    <div class="faq">
+      <Disclosure id="d-faq-1" name="faq" title="When do you deliver?">
+        Tuesday and Friday mornings, before 9:00.
+      </Disclosure>
+      <Disclosure id="d-faq-2" name="faq" title="Can I pay on delivery?">
+        Yes, by card or in cash.
+      </Disclosure>
+      <Disclosure id="d-faq-3" name="faq" title="Do you deliver on holidays?">
+        Not on public holidays: the order moves to the next delivery day.
+      </Disclosure>
+    </div>
+
+    <h3>Right to left</h3>
+    <div dir="rtl" lang="ar">
+      <Disclosure id="d-rtl" title="الحسابات المؤرشفة" count={2}>
+        متجر، استوديو قديم.
+      </Disclosure>
+    </div>
+
+    <h3>A long title</h3>
+    <div class="narrow">
+      <Disclosure
+        id="d-long"
+        title="project-resources-shared-pool-across-every-account"
+        count={12}
+      >
+        Twelve resources.
+      </Disclosure>
+    </div>
+
+    <h3>Indented, by tokens</h3>
+    <Disclosure id="d-custom" class="your-disclosure" title="Step 2 changed">
+      The date is now taken from the invoice, not from the bank statement.
+    </Disclosure>
+  </section>
+
+  <h2>React</h2>
+  <ReactDisclosureDemo client:load />
+
+  <h2>Usage</h2>
+  <p>
+    Use it for a section that most people skip: archived or hidden items,
+    details behind a summary, the answer to a question. Give the title a heading
+    level that fits your page with <code>titleAs</code> when the section belongs
+    in the page's outline; it is a <code>span</code> otherwise. A{' '}
+    <code>count</code> after the title says how much is inside, and is part of
+    its name.
+  </p>
+  <p>
+    Disclosures with the same <code>name</code> open one at a time. In React,
+    <code>open</code> and <code>onOpenChange</code> make it controlled, for
+    example held open while a search finds something in it.
+  </p>
+  <p>
+    A button that opens something somewhere else, such as a filter panel or a
+    row's details, is not a disclosure: use a{' '}
+    <a href={url('/button/')}>Button</a> with <code>aria-expanded</code> and{' '}
+    <code>aria-controls</code>.
+  </p>
+  <p>Astro:</p>
+  <Code code={astro} lang="astro" />
+  <p>React:</p>
+  <Code code={react} lang="tsx" />
+
+  <h2>Markup</h2>
+  <Code code={markup} lang="html" />
+
+  <h2>Behaviour</h2>
+  <ul>
+    <li>
+      The summary is the control: a press, Enter or Space opens and closes it,
+      and screen readers say whether it is open. Its name is the title and the
+      count.
+    </li>
+    <li>
+      The marker points to the end of the line (to the left, right to left)
+      while closed and down while open. It does not move, so there is nothing to
+      turn off for reduced motion.
+    </li>
+    <li>
+      The summary is at least <code>--sf-touch-target</code> tall. Hover tints
+      it; the focus ring shows after keys only.
+    </li>
+    <li>
+      A heading from <code>titleAs</code> sits inside the summary and keeps the
+      summary's size and weight.
+    </li>
+    <li>
+      Chromium opens a closed one when find-in-page finds something in it; other
+      browsers may not yet.
+    </li>
+    <li>
+      The contents stay in the page while closed. To keep a big list out of the
+      page, render it only while open (in React, from <code>open</code> and{' '}
+      <code>onOpenChange</code>).
+    </li>
+    <li>
+      In React, a press before React hydrates is kept and reported once with{' '}
+      <code>onOpenChange</code>.
+    </li>
+  </ul>
+
+  <h2>Without JavaScript</h2>
+  <p>
+    All of it works: the browser opens and closes it, and closes the others with
+    the same <code>name</code>. The script only reports changes in React.
+  </p>
+
+  <h2>Customisation</h2>
+  <p>
+    The tokens below set the summary's padding, the marker and the space before
+    the contents. Indent the contents under the title with{' '}
+    <code>--sf-disclosure-body-indent</code>.
+  </p>
+  <Code code={custom} lang="css" />
+  <TokenTable only={['disclosure']} />
+</Docs>
+
+<style is:global>
+  .disclosures h3 {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+  }
+
+  .disclosures .faq {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .disclosures .narrow {
+    width: 14rem;
+    max-width: 100%;
+  }
+
+  .disclosure-log {
+    display: block;
+    min-height: 1.5rem;
+    color: var(--sf-color-muted);
+    font-size: 0.875rem;
+    white-space: pre-line;
+  }
+
+  .your-disclosure {
+    --sf-disclosure-body-indent: calc(var(--sf-disclosure-padding) * 2 + 0.5em);
+    --sf-disclosure-title-weight: 400;
+    --sf-disclosure-marker-color: var(--sf-color-focus);
+  }
+</style>

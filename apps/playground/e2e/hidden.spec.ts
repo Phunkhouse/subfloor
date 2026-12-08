@@ -61,6 +61,7 @@ test('the roots are found', () => {
       'sf-banner',
       'sf-tag',
       'sf-empty-state',
+      'sf-disclosure',
       'sf-button',
     ]),
   )
@@ -105,11 +106,11 @@ test('every root with a display of its own takes no space with hidden', async ({
   }
 })
 
-test('a banner, a tag, an empty state and a button with hidden are not seen', async ({
+test('a banner, a tag, an empty state, a disclosure and a button with hidden are not seen', async ({
   page,
 }) => {
   await page.goto('/test/hidden/')
-  for (const id of ['banner', 'tag', 'empty', 'button']) {
+  for (const id of ['banner', 'tag', 'empty', 'disclosure', 'button']) {
     const el = page.locator(`#hidden-${id}`)
     await expect(el).toBeAttached()
     await expect(el).toBeHidden()

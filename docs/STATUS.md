@@ -6,16 +6,16 @@ Updated: 2026-12-08 by Claude (agent)
 
 ## Goal
 
-SUB-65: chips, `RadioGroup` and `CheckboxGroup` `look="chips"` with a `count` per option and `scroll` for one row (R-143 to R-145, D-38), for `0.19.0`. Scope approved by the owner on 2026-12-08. SUB-66 comes later.
+SUB-66: `Disclosure` on native `<details>` and `<summary>`, in React and Astro (R-146 to R-149, D-39), for `0.19.0` with SUB-65. Scope approved by the owner on 2026-12-08.
 
 ## State
 
-- `0.18.0` is on npm and `latest`, from `8440ac6`. Kultomat can drop its own widening of the `Banner` type (KUL-39) once it moves to it.
-- On branch `feat/sub-65-chips`, in review: chips CSS in `choice.css` and `--sf-chip-*` tokens; `look`, `scroll` and `count` in React and Astro (a shared `ChoiceOptions` in each adapter; the core's `choice` module re-exports the scroll row's functions for eject); demos and docs on the Checkbox, radio and switch page; `e2e/chip-looks.spec.ts`, a no-JS test, the Next.js fixture's choices page and test; SPEC, the consumer rule and a minor changeset. Looked at in the browser pane, light and dark, desktop and phone.
+- `0.18.0` is on npm and `latest`, from `8440ac6`. SUB-65 (chips) is merged (#127, `2f94e38`) and not released.
+- On branch `feat/sub-66-disclosure`, in review: `disclosure.css` and `--sf-disclosure-*` tokens; React `Disclosure` (controlled and uncontrolled, early press reported once) and Astro `Disclosure`; `given()` moved to its own React file; eject entry; the playground page, gallery card and hidden test case; `e2e/disclosure.spec.ts`, a no-JS test, the Next.js fixture's `/disclosure` page and early-press tests; SPEC, the consumer rule and a minor changeset. Looked at in the browser pane (Chromium): the heading inside the summary is in the accessibility tree.
 
 ## Next step
 
-The owner reviews the SUB-65 PR, checks the Chips section in Safari and merges it. Then SUB-66, or release `0.19.0`.
+The owner reviews the SUB-66 PR and merges it. Then release `0.19.0` (SUB-65 and SUB-66) when the owner says so.
 
 ## Blockers and open questions
 
@@ -29,8 +29,6 @@ The owner reviews the SUB-65 PR, checks the Chips section in Safari and merges i
 
 ## Last verified
 
-SUB-65 on `dfca72e` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-08: `pnpm verify` (164 Vitest tests, the eject test included); Playwright on all five projects for chip-looks, choices, radio-looks, no-js and inline-spaces (438 passed, 120 skipped by design, in the first run); `pnpm test:next` (113 passed). The first run found two faults, fixed and run again: WebKit does not wrap the arrow keys from the last radio to the first (the browser's), so the test walks back with ArrowLeft (chip-looks again: 76 passed); and the Next.js fixture's choices page now loads the count and scroll-row styles, which its chips use (`test:next` again: 113 passed).
+SUB-66 on `2f94e38` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-08: `pnpm verify` (165 Vitest tests); Playwright on all five projects for disclosure, no-js, hidden, gallery, site, chip-looks and choices (630 passed, 15 skipped by design); `pnpm test:next` (121 passed). The first runs found faults, fixed and run again: the marker test read the colour of a side with no border; WebKit keeps focus on a summary at Tab, so the ring test checks the focused summary; Firefox evaluates nothing without JavaScript, so the no-JS test reads the `open` attribute; and in React, a press before hydration on a controlled disclosure was undone before it was seen, and after one on an uncontrolled disclosure the next press went unreported.
 
 `0.18.0` on `8440ac6`, 2026-12-08: release run 48141450628 passed, all 15 jobs (`check`, `pack`, `install`, both `changes`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.18.0` as `latest` for all three packages with SLSA provenance, published 19:36 UTC. Tags `@subfloor/{core,react,astro}@0.18.0` point at `8440ac6`.
-
-SUB-64 (#123) and SUB-77 (#124): CI passed, all 8 checks each.

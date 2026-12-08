@@ -147,6 +147,30 @@ for (const [id, line, kept] of [
   })
 }
 
+for (const [id, line, kept] of [
+  ['disclosure', 'disclosure true', true],
+  ['shown', 'shown true', true],
+  ['kept-closed', 'kept-closed true', false],
+] as const) {
+  test(`R-149: ${id}: a disclosure opened before React is reported once, and shows what the parent wants`, async ({
+    page,
+  }) => {
+    const hydrate = await holdScripts(page)
+    const details = page.locator(`#${id}`)
+    await details.locator('summary').evaluate((el: HTMLElement) => el.click())
+    await hydrate()
+    await expect(page.locator('#log')).toHaveText(line)
+    await expect(details).toHaveJSProperty('open', kept)
+    // A press after React is reported too, once.
+    await details.locator('summary').click()
+    await expect(page.locator('#log')).toHaveText(
+      kept ? `${line}, ${id} false` : `${line}, ${id} true`,
+    )
+    // Closed again: by the press, or by a parent that keeps it closed.
+    await expect(details).toHaveJSProperty('open', false)
+  })
+}
+
 for (const [id, entered, shown] of [
   ['query', 'hi', 'hi'],
   ['kept', 'hi', ''],

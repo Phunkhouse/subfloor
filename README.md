@@ -27,7 +27,7 @@ Like a subfloor, it is the layer under the visible design. The components alread
 - **Overlays:** Modal, Sidepanel, Sheet, Mobile nav, Popover, Menu, Theme menu, Snackbar
 - **Form fields:** TextField, TextArea, Select, NumberField, DateField, TimeField
 - **Choices:** Checkbox, CheckboxGroup, RadioGroup, Switch, Segmented, SegmentedLinks
-- **Content:** ScrollRow, Skeleton, Banner, Note, Tag, Count, EmptyState
+- **Content:** ScrollRow, Skeleton, Banner, Note, Tag, Count, EmptyState, Disclosure
 - **Actions:** Button, ButtonLink, ButtonLook
 
 Each one has a page in the [documentation](https://phunkhouse.github.io/subfloor/) with a live demo, its markup, its tokens and how to customise it.
