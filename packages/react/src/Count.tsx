@@ -1,10 +1,10 @@
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/count.css'
-import type { HTMLAttributes, ReactNode } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 
 export type CountTone = 'neutral' | 'attention' | 'problem'
 
-export interface CountProps extends HTMLAttributes<HTMLSpanElement> {
+export interface CountProps extends ComponentPropsWithRef<'span'> {
   /** `neutral` by default; a project may name its own and colour it with `--sf-count-tone`. */
   tone?: CountTone | (string & {}) | undefined
   /** Solid instead of a tint, to be seen on a button or a nav item. */

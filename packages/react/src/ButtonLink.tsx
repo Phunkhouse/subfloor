@@ -2,18 +2,19 @@
 
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/button.css'
-import { useId, type AnchorHTMLAttributes, type ReactNode } from 'react'
+import { useId, type ComponentPropsWithRef, type ReactNode } from 'react'
 import { ButtonBadge, describedBy, hasBadge } from './ButtonBadge'
 import { ButtonContent, type ButtonVariant } from './ButtonContent'
 
-export type ButtonLinkRenderProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
+/** Carries the `ref` too: pass it on to the `<a>` (`next/link` does). */
+export type ButtonLinkRenderProps = ComponentPropsWithRef<'a'> & {
   href: string
   children: ReactNode
   'data-variant': ButtonVariant
   'data-icon-only'?: '' | undefined
 }
 
-interface ButtonLinkBaseProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+interface ButtonLinkBaseProps extends ComponentPropsWithRef<'a'> {
   href: string
   /** `secondary` by default. */
   variant?: ButtonVariant | undefined

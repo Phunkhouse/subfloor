@@ -1,9 +1,9 @@
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/empty-state.css'
-import type { HTMLAttributes, ReactNode } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 
 export interface EmptyStateProps extends Omit<
-  HTMLAttributes<HTMLDivElement>,
+  ComponentPropsWithRef<'div'>,
   'title'
 > {
   /** A short title: what is missing ("No projects yet"). */

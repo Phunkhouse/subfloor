@@ -1,8 +1,8 @@
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/skeleton.css'
-import type { CSSProperties, HTMLAttributes, ReactNode } from 'react'
+import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
 
-export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
+export interface SkeletonProps extends ComponentPropsWithRef<'div'> {
   /** What a screen reader hears: "Loading…" unless you give your own words. */
   label?: string | undefined
   /**
@@ -45,7 +45,7 @@ export function Skeleton({
 type Length = string | number
 
 export interface SkeletonLineProps extends Omit<
-  HTMLAttributes<HTMLSpanElement>,
+  ComponentPropsWithRef<'span'>,
   'children'
 > {
   /** Its length: 60% of the column unless you give one. */
@@ -75,7 +75,7 @@ export function SkeletonLine({
 }
 
 export interface SkeletonBoxProps extends Omit<
-  HTMLAttributes<HTMLSpanElement>,
+  ComponentPropsWithRef<'span'>,
   'children'
 > {
   /** All of its column unless you give one. */
