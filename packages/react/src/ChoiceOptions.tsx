@@ -8,11 +8,6 @@ import type { ReactNode } from 'react'
 /** How a group's options are drawn: RadioGroup takes all four, CheckboxGroup `list` and `chips`. */
 export type ChoiceLook = 'list' | 'cards' | 'tiles' | 'chips'
 
-/** Whether there is something to draw: not for nothing, `false` or `''`. */
-export function given(node: ReactNode): boolean {
-  return node !== null && node !== undefined && node !== false && node !== ''
-}
-
 /**
  * The options' box of a RadioGroup or CheckboxGroup: none for rows, as before; a box for cards,
  * tiles and chips; a ScrollRow's box for chips in one row (R-145). Not exported from the package.

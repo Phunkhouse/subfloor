@@ -3,6 +3,7 @@
 import {
   Checkbox,
   DateField,
+  Disclosure,
   Menu,
   MobileNav,
   Modal,
@@ -29,6 +30,7 @@ export function EarlyDemo({ startOpen }: { startOpen: boolean }) {
   const [controlled, setControlled] = useState(false)
   const [removed, setRemoved] = useState(false)
   const [ticked, setTicked] = useState(false)
+  const [shown, setShown] = useState(false)
   const [query, setQuery] = useState('')
   const [unit, setUnit] = useState('kg')
   const [day, setDay] = useState('')
@@ -90,6 +92,32 @@ export function EarlyDemo({ startOpen }: { startOpen: boolean }) {
           { value: 'compact', label: 'Compact' },
         ]}
       />
+      <Disclosure
+        id="disclosure"
+        title="Uncontrolled"
+        onOpenChange={(open) => add(`disclosure ${open}`)}
+      >
+        Inside.
+      </Disclosure>
+      <Disclosure
+        id="shown"
+        title="Controlled"
+        open={shown}
+        onOpenChange={(open) => {
+          add(`shown ${open}`)
+          setShown(open)
+        }}
+      >
+        Inside.
+      </Disclosure>
+      <Disclosure
+        id="kept-closed"
+        title="Held closed by its parent"
+        open={false}
+        onOpenChange={(open) => add(`kept-closed ${open}`)}
+      >
+        Inside.
+      </Disclosure>
       <Checkbox
         id="ticked"
         label="Controlled"

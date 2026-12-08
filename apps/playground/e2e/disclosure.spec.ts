@@ -1,0 +1,251 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+
+// Disclosure: requirements R-146 to R-149 in docs/SPEC.md (Next.js's CSS build and presses before
+// React hydrates in apps/next-fixture).
+
+async function load(page: Page) {
+  await page.goto('/disclosure/')
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+}
+
+const summary = (page: Page, id: string) => page.locator(`#${id} > summary`)
+
+const isOpen = (page: Page, id: string, open: boolean) =>
+  expect(page.locator(`#${id}`)).toHaveJSProperty('open', open)
+
+/** Which sides of the marker's triangle are drawn: the one it points from is coloured. */
+const marker = (locator: Locator) =>
+  locator.evaluate((el) => {
+    const style = getComputedStyle(el, '::before')
+    // A side that is set, and not see-through.
+    const drawn = (side: 'Left' | 'Right' | 'Top') =>
+      style.getPropertyValue(`border-${side.toLowerCase()}-style`) !== 'none' &&
+      style.getPropertyValue(`border-${side.toLowerCase()}-color`) !==
+        'rgba(0, 0, 0, 0)'
+    return { left: drawn('Left'), right: drawn('Right'), top: drawn('Top') }
+  })
+
+test('R-146: a press opens and closes it; the contents show only while open', async ({
+  page,
+}) => {
+  await load(page)
+  const body = page.locator('#d-basic .sf-disclosure__body')
+  await expect(body).toBeHidden()
+  await summary(page, 'd-basic').click()
+  await isOpen(page, 'd-basic', true)
+  await expect(body).toBeVisible()
+  await expect(body.getByRole('listitem')).toHaveCount(2)
+  await summary(page, 'd-basic').click()
+  await isOpen(page, 'd-basic', false)
+  await expect(body).toBeHidden()
+})
+
+test('R-146: Enter and Space open and close it', async ({ page }) => {
+  await load(page)
+  await summary(page, 'd-basic').focus()
+  await page.keyboard.press('Enter')
+  await isOpen(page, 'd-basic', true)
+  await page.keyboard.press('Space')
+  await isOpen(page, 'd-basic', false)
+})
+
+test('R-146: the title and the count name it; an open one starts open', async ({
+  page,
+}) => {
+  await load(page)
+  await expect(summary(page, 'd-basic')).toHaveText('Archived accounts 2')
+  await expect(page.locator('#d-basic .sf-count')).toHaveText('2')
+  await isOpen(page, 'd-heading', true)
+})
+
+test('R-146: with the same name, one opens at a time', async ({ page }) => {
+  await load(page)
+  await summary(page, 'd-faq-1').click()
+  await isOpen(page, 'd-faq-1', true)
+  await summary(page, 'd-faq-2').click()
+  await isOpen(page, 'd-faq-2', true)
+  await isOpen(page, 'd-faq-1', false)
+  await isOpen(page, 'd-faq-3', false)
+})
+
+test('R-147: the summary is a touch target tall; the browser marker is replaced', async ({
+  page,
+}) => {
+  await load(page)
+  for (const id of ['d-basic', 'd-heading', 'd-faq-1', 'd-rtl']) {
+    const box = (await summary(page, id).boundingBox())!
+    expect(box.height, id).toBeGreaterThanOrEqual(44)
+  }
+  const style = await summary(page, 'd-basic').evaluate((el) => ({
+    display: getComputedStyle(el).display,
+    list: getComputedStyle(el).listStyleType,
+  }))
+  expect(style).toEqual({ display: 'flex', list: 'none' })
+})
+
+test('R-147: the marker points to the end of the line while closed, down while open, also right to left', async ({
+  page,
+}) => {
+  await load(page)
+  expect(await marker(summary(page, 'd-basic'))).toEqual({
+    left: true,
+    right: false,
+    top: false,
+  })
+  expect(await marker(summary(page, 'd-rtl'))).toEqual({
+    left: false,
+    right: true,
+    top: false,
+  })
+  expect(await marker(summary(page, 'd-heading'))).toEqual({
+    left: false,
+    right: false,
+    top: true,
+  })
+  // Before the title: at the left, and at the right right to left.
+  const left = async (locator: Locator) => (await locator.boundingBox())!.x
+  expect(await left(summary(page, 'd-rtl'))).toBeLessThan(
+    await left(page.locator('#d-rtl .sf-count')),
+  )
+  await summary(page, 'd-rtl').click()
+  expect(await marker(summary(page, 'd-rtl'))).toEqual({
+    left: false,
+    right: false,
+    top: true,
+  })
+})
+
+test('R-147: the title stays put when it opens', async ({ page }) => {
+  await load(page)
+  const title = page.locator('#d-basic .sf-disclosure__title')
+  const before = (await title.boundingBox())!.x
+  await summary(page, 'd-basic').click()
+  await isOpen(page, 'd-basic', true)
+  expect(Math.abs((await title.boundingBox())!.x - before)).toBeLessThan(0.5)
+})
+
+test('R-147: hover tints the summary', async ({ page }, info) => {
+  test.skip(info.project.name.startsWith('mobile-'), 'needs a mouse')
+  await load(page)
+  const tint = () =>
+    summary(page, 'd-basic').evaluate(
+      (el) => getComputedStyle(el).backgroundColor,
+    )
+  const before = await tint()
+  await summary(page, 'd-basic').hover()
+  expect(await tint()).not.toBe(before)
+})
+
+test('R-147: the focus ring shows after keys only', async ({ page }) => {
+  await load(page)
+  const ring = (id: string) =>
+    summary(page, id).evaluate((el) => getComputedStyle(el).outlineStyle)
+  await summary(page, 'd-basic').click()
+  await summary(page, 'd-basic').focus()
+  expect(await ring('d-basic')).toBe('none')
+  // A key: the ring shows. Chromium and Firefox move on to the next summary; WebKit leaves a
+  // summary out of the Tab order (also with Option), so the key marks the one it is on.
+  await page.keyboard.press('Tab')
+  const focused = page.locator('summary:focus')
+  await expect(focused).toHaveCount(1)
+  expect(
+    await focused.evaluate((el) => getComputedStyle(el).outlineStyle),
+  ).toBe('solid')
+})
+
+test('R-147: the marker shows in forced colours', async ({ page }, info) => {
+  test.skip(
+    info.project.name.includes('webkit'),
+    "Playwright's WebKit does not apply forced colours",
+  )
+  await page.emulateMedia({ forcedColors: 'active' })
+  await load(page)
+  expect(await marker(summary(page, 'd-basic'))).toEqual({
+    left: true,
+    right: false,
+    top: false,
+  })
+})
+
+test('R-147: a long title wraps inside its column', async ({ page }) => {
+  await load(page)
+  const column = (await page.locator('#d-long').boundingBox())!
+  const title = (await page
+    .locator('#d-long .sf-disclosure__title')
+    .boundingBox())!
+  expect(title.x + title.width).toBeLessThanOrEqual(
+    column.x + column.width + 0.5,
+  )
+})
+
+test('R-148: a heading from titleAs is inside the summary and keeps its look', async ({
+  page,
+}) => {
+  await load(page)
+  const heading = summary(page, 'd-heading').getByRole('heading', {
+    level: 4,
+    name: 'How these numbers are worked out',
+  })
+  await expect(heading).toBeVisible()
+  const [own, around] = await Promise.all(
+    [heading, summary(page, 'd-heading')].map((locator) =>
+      locator.evaluate((el) => {
+        const style = getComputedStyle(el)
+        return `${style.fontSize} ${style.fontWeight}`
+      }),
+    ),
+  )
+  expect(own).toBe(around)
+  // Pressing the heading opens and closes it like the rest of the summary.
+  await heading.click()
+  await isOpen(page, 'd-heading', false)
+  // Without titleAs, the title is no heading.
+  await expect(summary(page, 'd-basic').getByRole('heading')).toHaveCount(0)
+})
+
+test('R-149: React: an uncontrolled one reports each change once', async ({
+  page,
+}) => {
+  await load(page)
+  await expect(page.locator('section[data-hydrated]')).toHaveCount(1)
+  await summary(page, 'react-disclosure').click()
+  await isOpen(page, 'react-disclosure', true)
+  await summary(page, 'react-disclosure').click()
+  await isOpen(page, 'react-disclosure', false)
+  await expect(page.locator('#react-disclosure-log')).toHaveText(
+    'uncontrolled: true\nuncontrolled: false',
+  )
+})
+
+test('R-149: React: a controlled one is held open while a search finds something in it', async ({
+  page,
+}) => {
+  await load(page)
+  await expect(page.locator('section[data-hydrated]')).toHaveCount(1)
+  await isOpen(page, 'react-disclosure-held', false)
+  await expect(
+    summary(page, 'react-disclosure-held').getByRole('heading', { level: 3 }),
+  ).toHaveText('Hidden from the catalogue 3')
+  await page.locator('#react-disclosure-search').fill('rye')
+  await isOpen(page, 'react-disclosure-held', true)
+  // A press is reported, but the parent keeps it open.
+  await summary(page, 'react-disclosure-held').click()
+  await expect(page.locator('#react-disclosure-log')).toHaveText(
+    'controlled: false',
+  )
+  await isOpen(page, 'react-disclosure-held', true)
+  await page.locator('#react-disclosure-search').fill('')
+  await isOpen(page, 'react-disclosure-held', false)
+  await summary(page, 'react-disclosure-held').click()
+  await isOpen(page, 'react-disclosure-held', true)
+  await expect(page.locator('#react-disclosure-log')).toHaveText(
+    'controlled: false\ncontrolled: true',
+  )
+})
+
+test('gallery: the Disclosure card has a live one', async ({ page }) => {
+  await page.goto('/')
+  const card = page.locator('#gallery-disclosure')
+  await card.locator('summary').click()
+  await expect(card).toHaveJSProperty('open', true)
+})

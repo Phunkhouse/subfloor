@@ -291,6 +291,27 @@ test('chips: a press chooses or ticks, the chosen chip is filled, a long row scr
   expect(await row.evaluate((el) => el.scrollLeft)).toBe(0)
 })
 
+test('disclosure: a press opens and closes it, the same name opens one at a time, React too (R-146, R-149)', async ({
+  page,
+}) => {
+  await page.goto('/disclosure/')
+  // Firefox evaluates nothing in a page without JavaScript: the attribute, not the property.
+  const open = (id: string, value: boolean) =>
+    value
+      ? expect(page.locator(`#${id}`)).toHaveAttribute('open')
+      : expect(page.locator(`#${id}`)).not.toHaveAttribute('open')
+  await page.locator('#d-basic > summary').click()
+  await open('d-basic', true)
+  await expect(page.locator('#d-basic .sf-disclosure__body')).toBeVisible()
+  await page.locator('#d-faq-1 > summary').click()
+  await page.locator('#d-faq-2 > summary').click()
+  await open('d-faq-1', false)
+  await open('d-faq-2', true)
+  // React's server-rendered one works as plain HTML.
+  await page.locator('#react-disclosure > summary').click()
+  await open('react-disclosure', true)
+})
+
 test('text fields: no clear button that does nothing; search and a suffix are sent', async ({
   page,
 }) => {

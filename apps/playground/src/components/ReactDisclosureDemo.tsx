@@ -1,0 +1,70 @@
+import { Disclosure, TextField } from '@subfloor/react'
+import { useEffect, useRef, useState } from 'react'
+
+const hidden = ['Rye bread', 'Poppy-seed roll', 'Spelt loaf']
+
+/** Demo and test target: Disclosure from React, uncontrolled and held open by a search. */
+export default function ReactDisclosureDemo() {
+  // For the tests: React has hydrated everything here. Not by state, which would render it again.
+  const section = useRef<HTMLElement>(null)
+  useEffect(() => section.current?.setAttribute('data-hydrated', ''), [])
+
+  const [log, setLog] = useState<string[]>([])
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const found = hidden.filter(
+    (name) => query && name.toLowerCase().includes(query.toLowerCase()),
+  )
+  // A search that finds something in the section holds it open.
+  const held = found.length > 0
+
+  return (
+    <section
+      ref={section}
+      className="demo stack disclosures"
+      aria-label="React demo"
+    >
+      <Disclosure
+        id="react-disclosure"
+        title="Delivery notes"
+        onOpenChange={(now) =>
+          setLog((lines) => [...lines, `uncontrolled: ${now}`])
+        }
+      >
+        Leave it at the back door after 6:00.
+      </Disclosure>
+
+      <TextField
+        id="react-disclosure-search"
+        type="search"
+        label="Search the price list"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+      />
+      <Disclosure
+        id="react-disclosure-held"
+        title="Hidden from the catalogue"
+        titleAs="h3"
+        count={hidden.length}
+        open={open || held}
+        onOpenChange={(now) => {
+          setLog((lines) => [...lines, `controlled: ${now}`])
+          // While a search holds it open, a press does not close it.
+          if (!held) setOpen(now)
+        }}
+      >
+        <ul>
+          {hidden.map((name) => (
+            <li key={name} data-found={found.includes(name) ? '' : undefined}>
+              {name}
+            </li>
+          ))}
+        </ul>
+      </Disclosure>
+
+      <output id="react-disclosure-log" className="disclosure-log">
+        {log.join('\n')}
+      </output>
+    </section>
+  )
+}

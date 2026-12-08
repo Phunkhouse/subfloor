@@ -28,6 +28,7 @@ const components = [
   'tag.css',
   'count.css',
   'empty-state.css',
+  'disclosure.css',
   'button.css',
   'choice.css',
   'date.css',
