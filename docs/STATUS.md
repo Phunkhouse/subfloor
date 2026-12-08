@@ -29,6 +29,8 @@ The owner reviews and merges the SUB-64 PR. Then SUB-65 or SUB-66, or release `0
 
 ## Last verified
 
+SUB-64 review fixes (points 1, 2, 4 and 6 of Claude's review on #123) on the branch's first commit with these changes uncommitted, 2026-12-08: `pnpm verify`; Playwright on all five projects for radio-looks and choices (237 passed, 8 skipped by design).
+
 SUB-64 on `553a3db` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-08: `pnpm verify`; Playwright on all five projects for radio-looks, choices, no-js and inline-spaces (346 passed, 116 skipped by design, in the first run); `pnpm test:next` (112 passed). The first run found three faults in the new tests, fixed and radio-looks run again (81 passed): Playwright would not click through the label's cover on a picture (the press now goes to its place), WebKit does not focus a pressed radio before the arrow keys, and Firefox measured a card a hundred-thousandth of a pixel apart. WebKit does not wrap the arrow keys past a disabled last radio; that is the browser's, so the test no longer asks for it.
 
 `0.17.0` on `c55c1b9`, 2026-12-08: release run 48112587271 passed, all 13 jobs (`check`, `pack`, `install`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.17.0` as `latest` for all three packages with SLSA provenance, published 17:17 UTC. Tags `@subfloor/{core,react,astro}@0.17.0` point at `c55c1b9`.

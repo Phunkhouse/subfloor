@@ -456,7 +456,7 @@
   .sf-choice-group[data-look='tiles']
     .sf-choice:has(> .sf-choice__input:checked) {
     box-shadow:
-      0 0 0 var(--sf-radio-tile-ring-gap) var(--sf-color-surface),
+      0 0 0 var(--sf-radio-tile-ring-gap) var(--sf-radio-tile-ring-gap-color),
       0 0 0
         calc(var(--sf-radio-tile-ring-gap) + var(--sf-radio-tile-ring-width))
         var(--sf-radio-tile-ring-color);
@@ -519,6 +519,15 @@
 
     .sf-choice-group[data-look] .sf-choice:has(> .sf-choice__input:checked) {
       border: 3px solid Highlight;
+    }
+
+    /* A card keeps its size: the thicker edge takes its room from the padding. A tile's size is
+       fixed already. */
+    .sf-choice-group[data-look='cards']
+      .sf-choice:has(> .sf-choice__input:checked) {
+      padding: calc(
+        var(--sf-radio-card-padding) - (3px - var(--sf-radio-card-border-width))
+      );
     }
 
     .sf-choice-group[data-look] .sf-choice:has(> .sf-choice__input:disabled) {

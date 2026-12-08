@@ -473,9 +473,17 @@ const custom = `:root {
     <li>
       Tiles: squares of <code>--sf-radio-tile-size</code>, never less than{' '}
       <code>--sf-touch-target</code>. With a picture, only the picture shows and
-      the name and description are read out; without one, the tile shows its
-      name. Size an icon in a tile yourself; a swatch fills it. The chosen tile
-      has a ring around it.
+      the name is read out; without one, the tile shows its name, so keep names
+      short. A tile never shows its description (<code>hint</code>), though it
+      is read out: put nothing there that everyone must see. Size an icon in a
+      tile yourself; a swatch fills it. The chosen tile has a ring around it,
+      with a gap in <code>--sf-radio-tile-ring-gap-color</code>: set it to the
+      colour under the tiles where that is not the surface.
+    </li>
+    <li>
+      Cards take the width of their place, and add none of their own: in a flex
+      row or a grid that sizes its items to their content, give the group a
+      width (or <code>justify-self: stretch</code>), or it shrinks to its title.
     </li>
   </ul>
 

@@ -333,6 +333,15 @@ test('R-141: a press and arrow keys choose; the chosen tile has a ring; disabled
   await load(page)
   const shadow = (id: string) => style(card(page, id), 'box-shadow')
   expect(await shadow('colour-tiles-0')).not.toBe('none')
+  // The gap is the ground's colour, by its own token.
+  await page
+    .locator('#colour-tiles')
+    .evaluate((el) =>
+      el.style.setProperty('--sf-radio-tile-ring-gap-color', 'rgb(1, 2, 3)'),
+    )
+  expect(await shadow('colour-tiles-0')).toMatch(
+    /^rgb\(1, 2, 3\) 0px 0px 0px 2px, /,
+  )
   expect(await shadow('colour-tiles-1')).toBe('none')
   await card(page, 'colour-tiles-1').click()
   await expect(page.locator('#colour-tiles-1')).toBeChecked()
@@ -372,6 +381,16 @@ test('R-140, R-141: the chosen card and tile show in forced colours', async ({
       await style(card(page, other), 'border-top-color'),
     )
   }
+  // The card keeps its size: the thicker edge takes its room from the padding.
+  const dark = card(page, 'theme-cards-1')
+  const before = await box(dark)
+  await dark.click()
+  expect(await style(dark, 'border-top-width')).toBe('3px')
+  const after = await box(dark)
+  const round = (n: number) => Math.round(n * 10) / 10
+  expect([after.width, after.height].map(round)).toEqual(
+    [before.width, before.height].map(round),
+  )
 })
 
 /** The WCAG contrast of two opaque `rgb()` colours. */

@@ -184,6 +184,8 @@
     --sf-radio-tile-ring-color: var(--sf-choice-checked-bg);
     --sf-radio-tile-ring-width: 2px;
     --sf-radio-tile-ring-gap: 2px;
+    /* The gap between a chosen tile and its ring: the colour around it. */
+    --sf-radio-tile-ring-gap-color: var(--sf-color-surface);
     --sf-radius-radio-tile: var(--sf-radius-control);
 
     /* Date field. Seven days side by side must fit a 320px screen. */
