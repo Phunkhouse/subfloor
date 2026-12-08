@@ -7,6 +7,7 @@
 import '@subfloor/core/styles/field.css'
 import '@subfloor/core/styles/choice.css'
 import type { HTMLAttributes } from 'astro/types'
+import Count from './Count.astro'
 
 export interface RowProps {
   id: string
@@ -29,6 +30,8 @@ export type Props = InputProps &
   Partial<RowProps> & {
     role?: 'switch' | undefined
     'data-sf-indeterminate'?: '' | undefined
+    /** Checkbox's: a number after the label, part of its name. */
+    count?: string | number | undefined
   }
 
 const {
@@ -38,6 +41,7 @@ const {
   error,
   fieldClass,
   role,
+  count,
   class: className,
   'aria-describedby': describedBy,
   'aria-invalid': invalid,
@@ -70,6 +74,12 @@ const attributes = {
     <input {...attributes} class:list={['sf-choice__input', className]} />
     <label class="sf-choice__label" for={id}>
       {label}
+      {count !== undefined && count !== '' && (
+        <>
+          {' '}
+          <Count class="sf-choice__count">{count}</Count>
+        </>
+      )}
     </label>
     {hasHint && (
       <p class="sf-field__hint" id={`${id}-hint`}>

@@ -1,7 +1,9 @@
 'use client'
 
 import { setIndeterminate } from '@subfloor/core'
-import { useLayoutEffect, useReducer, useRef } from 'react'
+import { useLayoutEffect, useReducer, useRef, type ReactNode } from 'react'
+import { given } from './ChoiceOptions'
+import { Count } from './Count'
 import { Toggle, type ToggleInputProps, type ToggleRowProps } from './Toggle'
 
 /** Without a visible label, a checkbox needs a name of its own, and has no hint or error. */
@@ -13,9 +15,13 @@ export type CheckboxProps = ToggleInputProps & {
    */
   indeterminate?: boolean | undefined
 } & (
-    | ToggleRowProps
+    | (ToggleRowProps & {
+        /** A number after the label, such as in a chip (R-143); part of its name. */
+        count?: ReactNode
+      })
     | {
         label?: undefined
+        count?: undefined
         'aria-label': string
         hint?: undefined
         error?: undefined
@@ -27,6 +33,7 @@ export type CheckboxProps = ToggleInputProps & {
 export function Checkbox({
   indeterminate = false,
   onChange,
+  count,
   ...props
 }: CheckboxProps) {
   const input = useRef<HTMLInputElement>(null)
@@ -38,6 +45,15 @@ export function Checkbox({
   return (
     <Toggle
       {...props}
+      label={
+        given(count) ? (
+          <>
+            {props.label} <Count className="sf-choice__count">{count}</Count>
+          </>
+        ) : (
+          props.label
+        )
+      }
       inputRef={input}
       onChange={(event) => {
         onChange?.(event)

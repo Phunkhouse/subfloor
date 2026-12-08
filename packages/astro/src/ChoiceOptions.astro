@@ -1,0 +1,35 @@
+---
+/**
+ * The options' box of a RadioGroup or CheckboxGroup: none for rows, as before; a box for cards,
+ * tiles and chips; a ScrollRow's box for chips in one row (R-145). Not exported from the package.
+ */
+// A group that scrolls is a ScrollRow too (decision 0006: each component brings its own styles).
+import '@subfloor/core/styles/scroll-row.css'
+
+export interface Props {
+  look: 'list' | 'cards' | 'tiles' | 'chips'
+  scroll: boolean
+}
+
+const { look, scroll } = Astro.props
+const rows = look === 'chips' && scroll
+---
+
+{look === 'list' ? (
+  <slot />
+) : rows ? (
+  <div class="sf-choice-group__options sf-scroll-row" data-sf-scroll-row="">
+    <slot />
+  </div>
+) : (
+  <div class="sf-choice-group__options">
+    <slot />
+  </div>
+)}
+
+<script>
+  import { initScrollRows } from '@subfloor/core'
+
+  initScrollRows()
+  document.addEventListener('astro:page-load', () => initScrollRows())
+</script>

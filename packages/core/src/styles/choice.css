@@ -1,7 +1,8 @@
 /*
  * Choice: checkboxes, radio buttons and switches, and groups of them. Native inputs, drawn by the
  * kit. Markup: see the playground's Checkbox, radio and switch page. Requirements: docs/SPEC.md
- * (R-53 to R-58), decision 0013. The hint and error are the field's (field.css).
+ * (R-53 to R-58, R-138 to R-141, R-143 to R-145), decision 0013. The hint and error are the
+ * field's (field.css).
  */
 @layer subfloor {
   .sf-choice-group {
@@ -413,8 +414,11 @@
     text-align: center;
   }
 
-  /* The radio covers the tile, unseen: the label is hidden, so its cover cannot be the target. */
-  .sf-choice-group[data-look='tiles'] .sf-choice > .sf-choice__input {
+  /* The input covers the tile or chip, unseen: a tile's label is hidden, so its cover cannot be the
+     target, and a chip's cover is its mark. */
+  .sf-choice-group:is([data-look='tiles'], [data-look='chips'])
+    .sf-choice
+    > .sf-choice__input {
     position: absolute;
     z-index: 1;
     inset: 0;
@@ -444,7 +448,10 @@
   /* With a picture, the name and description are for screen readers only. Without one, the tile
      shows its name. The description is never shown in a tile. */
   .sf-choice-group[data-look='tiles'] .sf-choice__media ~ .sf-choice__label,
-  .sf-choice-group[data-look='tiles'] .sf-choice > .sf-field__hint {
+  .sf-choice-group[data-look='tiles'] .sf-choice > .sf-field__hint,
+  .sf-choice-group[data-look='chips']
+    .sf-choice
+    > :is(.sf-field__hint, .sf-field__error) {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -470,6 +477,91 @@
     .sf-choice:has(> .sf-choice__input:disabled) {
     border-style: dashed;
     cursor: not-allowed;
+  }
+
+  /*
+   * Chips: RadioGroup's and CheckboxGroup's `look="chips"` (R-143 to R-145, D-38). The same native
+   * radio buttons and checkboxes, drawn as pills in a row that wraps, or in one row that scrolls
+   * when the options box is also a ScrollRow (`data-sf-scroll-row`). A count is a `.sf-count`
+   * inside the label, so it is part of the chip's name.
+   */
+  .sf-choice-group[data-look='chips'] .sf-choice-group__options {
+    display: flex;
+    gap: var(--sf-chip-gap);
+  }
+
+  .sf-choice-group[data-look='chips']
+    .sf-choice-group__options:not([data-sf-scroll-row]) {
+    flex-wrap: wrap;
+  }
+
+  /* A row that scrolls keeps the room it takes for focus rings out of the layout (R-105). */
+  .sf-choice-group[data-look='chips']
+    .sf-choice-group__options[data-sf-scroll-row] {
+    margin-block-start: calc(var(--sf-space-2) - var(--sf-scroll-row-ring));
+  }
+
+  .sf-choice-group[data-look='chips'] .sf-choice {
+    display: inline-flex;
+    align-items: center;
+    min-height: max(var(--sf-chip-height), var(--sf-touch-target));
+    padding: var(--sf-space-1) var(--sf-chip-padding);
+    border: var(--sf-chip-border-width) solid var(--sf-chip-border-color);
+    border-radius: var(--sf-radius-chip);
+    background: var(--sf-chip-bg);
+    color: var(--sf-chip-color);
+  }
+
+  .sf-choice-group[data-look='chips'] .sf-choice__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sf-chip-mark-gap);
+  }
+
+  /* The label's cover is not needed under the input: it is the tick of a chosen chip instead. */
+  .sf-choice-group[data-look='chips'] .sf-choice__label::before {
+    position: static;
+    display: none;
+    flex: none;
+    width: var(--sf-chip-mark-size);
+    height: var(--sf-chip-mark-size);
+    background: currentColor;
+    clip-path: polygon(14% 44%, 0 59%, 40% 100%, 100% 22%, 86% 8%, 40% 70%);
+  }
+
+  /* Chosen: filled, and a tick before the words, never colour alone (R-144). */
+  .sf-choice-group[data-look='chips']
+    .sf-choice:has(> .sf-choice__input:checked) {
+    border-color: var(--sf-chip-checked-bg);
+    background-color: var(--sf-chip-checked-bg);
+    color: var(--sf-chip-checked-color);
+  }
+
+  .sf-choice-group[data-look='chips']
+    .sf-choice:has(> .sf-choice__input:checked)
+    > .sf-choice__label::before {
+    display: block;
+  }
+
+  .sf-choice-group[data-look='chips'][data-invalid] .sf-choice,
+  .sf-choice-group[data-look='chips']
+    .sf-choice:has(> .sf-choice__input[aria-invalid='true']) {
+    border-color: var(--sf-color-danger);
+    box-shadow: inset 0 0 0 1px var(--sf-color-danger);
+  }
+
+  .sf-choice-group[data-look='chips']
+    .sf-choice:has(> .sf-choice__input:disabled) {
+    border-style: dashed;
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  /* The muted words of a disabled row would be faint twice. */
+  .sf-choice-group[data-look='chips']
+    .sf-choice__input:disabled
+    ~ .sf-choice__label {
+    color: inherit;
   }
 
   /* Hover tints the card or tile, not the radio (R-140). */
@@ -532,6 +624,17 @@
 
     .sf-choice-group[data-look] .sf-choice:has(> .sf-choice__input:disabled) {
       border-color: GrayText;
+    }
+
+    /* The tick is drawn with a background, which forced colours would take away. */
+    .sf-choice-group[data-look='chips'] .sf-choice__label::before {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .sf-choice-group[data-look='chips']
+      .sf-choice:has(> .sf-choice__input:disabled) {
+      opacity: 1;
     }
 
     :where(:root:not([data-sf-input='pointer']))

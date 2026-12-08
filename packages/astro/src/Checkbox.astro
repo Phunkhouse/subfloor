@@ -13,10 +13,14 @@ export type Props = InputProps & {
    */
   indeterminate?: boolean | undefined
 } & (
-    | RowProps
+    | (RowProps & {
+        /** A number after the label, such as in a chip (R-143); part of its name. */
+        count?: string | number | undefined
+      })
     | {
         id?: string | undefined
         label?: undefined
+        count?: undefined
         'aria-label': string
         hint?: undefined
         error?: undefined

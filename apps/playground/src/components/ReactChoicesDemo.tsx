@@ -4,6 +4,21 @@ import { useRef, useState } from 'react'
 const toppings = ['Cheese', 'Olives', 'Basil'] as const
 type Plan = 'free' | 'pro'
 
+const categories = [
+  { value: 'all', label: 'All', count: 24 },
+  { value: 'bread', label: 'Bread', count: 8 },
+  { value: 'cakes', label: 'Cakes', count: 6 },
+  { value: 'desserts', label: 'Desserts', count: 10 },
+] as const
+
+const diets = [
+  { id: 'vegan', name: 'Vegan', count: 5 },
+  { id: 'gluten-free', name: 'Gluten-free', count: 3 },
+  { id: 'nut-free', name: 'Nut-free', count: 0 },
+  { id: 'lactose-free', name: 'Lactose-free', count: 2 },
+  { id: 'halal', name: 'Halal', count: 1 },
+] as const
+
 const colours = [
   { value: 'teal', label: 'Teal', colour: '#0f766e' },
   { value: 'amber', label: 'Amber', colour: '#b45309' },
@@ -19,6 +34,8 @@ export default function ReactChoicesDemo() {
   const [plan, setPlan] = useState<Plan | ''>('')
   const [look, setLook] = useState('light')
   const [chosen, setChosen] = useState<string[]>(['Olives'])
+  const [category, setCategory] = useState('all')
+  const [diet, setDiet] = useState<string[]>(['halal'])
   const [checked, setChecked] = useState(false)
   const [renders, setRenders] = useState(0)
   const [sent, setSent] = useState('nothing')
@@ -199,6 +216,43 @@ export default function ReactChoicesDemo() {
           ),
         }))}
       />
+
+      <RadioGroup
+        id="react-chips"
+        label="Category, as chips"
+        look="chips"
+        value={category}
+        onValueChange={(next) => {
+          add(`category ${next}`)
+          setCategory(next)
+        }}
+        options={categories}
+      />
+
+      <div className="narrow">
+        <CheckboxGroup
+          id="react-filter"
+          label="Diet, in one row"
+          look="chips"
+          scroll
+        >
+          {diets.map(({ id, name, count }) => (
+            <Checkbox
+              key={id}
+              id={`react-${id}`}
+              label={name}
+              count={count}
+              checked={diet.includes(id)}
+              onCheckedChange={(on) => {
+                add(`diet ${id} ${on}`)
+                setDiet((all) =>
+                  on ? [...all, id] : all.filter((each) => each !== id),
+                )
+              }}
+            />
+          ))}
+        </CheckboxGroup>
+      </div>
 
       <div className="actions">
         <button

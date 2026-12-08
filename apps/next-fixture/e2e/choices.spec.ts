@@ -78,3 +78,42 @@ test('radio cards and tiles keep their layout and marks after the CSS build (R-1
   expect(await shadow('colour-1')).not.toBe('none')
   expect(await shadow('colour-0')).toBe('none')
 })
+
+test('chips keep their count, fill and scrolling row after the CSS build (R-143 to R-145)', async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  await page.goto('/choices')
+  const chip = (id: string) => page.locator(`.sf-choice:has(> #${id})`)
+  // The count was rendered on the server, inside the label.
+  await expect(page.locator('#category-1')).toHaveAccessibleName('Bread 8')
+  await expect(page.locator('#vegan')).toHaveAccessibleName('Vegan 5')
+  const fill = (id: string) =>
+    chip(id).evaluate((el) => getComputedStyle(el).backgroundColor)
+  expect(await fill('category-1')).toBe('rgb(24, 24, 27)')
+  expect(await fill('category-0')).not.toBe('rgb(24, 24, 27)')
+  const height = (await chip('category-0').boundingBox())!.height
+  expect(height).toBeGreaterThanOrEqual(44)
+  // One row that scrolls, started at the ticked chip once the core runs.
+  const row = page.locator('#diet .sf-choice-group__options')
+  await expect(row).toHaveAttribute('data-dir', 'ltr')
+  await expect
+    .poll(() =>
+      row.evaluate((el) => {
+        const outer = el.getBoundingClientRect()
+        const inner = el
+          .querySelector('.sf-choice:has(> :checked)')!
+          .getBoundingClientRect()
+        return inner.left >= outer.left - 1 && inner.right <= outer.right + 1
+      }),
+    )
+    .toBe(true)
+  await chip('category-0').click()
+  await expect(page.locator('#category-0')).toBeChecked()
+  await chip('vegan').click()
+  await expect(page.locator('#vegan')).toBeChecked()
+  expect(errors).toEqual([])
+})

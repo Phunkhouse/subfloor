@@ -8,6 +8,8 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from 'react'
+import { ChoiceOptions, given } from './ChoiceOptions'
+import { Count } from './Count'
 import { describe, ErrorText, Hint } from './Toggle'
 import { useEarlyChange } from './useEarlyChange'
 
@@ -22,10 +24,15 @@ export interface RadioOption<V extends string = string> {
    * it is all that shows, and the label is read only by screen readers.
    */
   media?: ReactNode
+  /** A number after the label, such as how many things the option holds; part of its name. */
+  count?: ReactNode
 }
 
-/** How the options are drawn: rows (the default), cards, or square tiles (R-138 to R-141). */
-export type RadioGroupLook = 'list' | 'cards' | 'tiles'
+/**
+ * How the options are drawn: rows (the default), cards, square tiles (R-138 to R-141) or chips
+ * (R-143 to R-145).
+ */
+export type RadioGroupLook = 'list' | 'cards' | 'tiles' | 'chips'
 
 export interface RadioGroupProps<V extends string = string> extends Omit<
   ComponentPropsWithoutRef<'fieldset'>,
@@ -51,21 +58,20 @@ export interface RadioGroupProps<V extends string = string> extends Omit<
   name?: string | undefined
   /** One has to be chosen. The browser checks it only when there is a `name`. */
   required?: boolean | undefined
-  /** Rows (`list`, the default), cards with a picture, title and description, or square tiles. */
+  /**
+   * Rows (`list`, the default), cards with a picture, title and description, square tiles, or
+   * chips: pills in rows that wrap, for a filter or a short choice of many.
+   */
   look?: RadioGroupLook | undefined
-}
-
-/** Whether there is a picture to draw: not for nothing, `false` or `''`. */
-function hasMedia(media: ReactNode): boolean {
-  return (
-    media !== null && media !== undefined && media !== false && media !== ''
-  )
+  /** Chips only: one row that scrolls sideways when it does not fit, as a ScrollRow. */
+  scroll?: boolean | undefined
 }
 
 /**
  * One choice of a few, all in view: native radio buttons in a `<fieldset>` (decision 0013).
  * `disabled` disables all of them. For two to five short choices in a row, use Segmented.
- * `look="cards"` or `"tiles"` draws them as cards or tiles, with an optional picture each.
+ * `look="cards"` or `"tiles"` draws them as cards or tiles, with an optional picture each;
+ * `look="chips"` as chips, with an optional count each.
  */
 export function RadioGroup<V extends string = string>({
   label,
@@ -78,6 +84,7 @@ export function RadioGroup<V extends string = string>({
   name,
   required,
   look = 'list',
+  scroll = false,
   id: ownId,
   className,
   ...fieldset
@@ -125,13 +132,13 @@ export function RadioGroup<V extends string = string>({
     >
       <legend className="sf-choice-group__label">{label}</legend>
       <Hint id={hintId}>{hint}</Hint>
-      <Options look={look}>
+      <ChoiceOptions look={look} scroll={scroll}>
         {options.map((option, index) => {
           const optionId = `${id}-${index}`
           const { hintId: optionHint } = describe(optionId, option.hint, null)
           return (
             <div key={option.value} className="sf-choice">
-              {look !== 'list' && hasMedia(option.media) && (
+              {look !== 'list' && given(option.media) && (
                 <span className="sf-choice__media" aria-hidden="true">
                   {option.media}
                 </span>
@@ -155,28 +162,19 @@ export function RadioGroup<V extends string = string>({
               />
               <label className="sf-choice__label" htmlFor={optionId}>
                 {option.label}
+                {given(option.count) && (
+                  <>
+                    {' '}
+                    <Count className="sf-choice__count">{option.count}</Count>
+                  </>
+                )}
               </label>
               <Hint id={optionHint}>{option.hint}</Hint>
             </div>
           )
         })}
-      </Options>
+      </ChoiceOptions>
       <ErrorText id={errorId}>{error}</ErrorText>
     </fieldset>
-  )
-}
-
-/** Cards and tiles are laid out in a box of their own; rows are not, as before. */
-function Options({
-  look,
-  children,
-}: {
-  look: RadioGroupLook
-  children: ReactNode
-}) {
-  return look === 'list' ? (
-    <>{children}</>
-  ) : (
-    <div className="sf-choice-group__options">{children}</div>
   )
 }
