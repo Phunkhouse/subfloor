@@ -1,5 +1,9 @@
 import { keepArrowFocus } from './arrow-focus'
 
+// Chips in one row are a ScrollRow too (R-145). Here as well, so an ejected copy of the choice
+// components, whose adapters import from this module, has them.
+export { enhanceScrollRow, initScrollRows } from './scroll-row'
+
 /**
  * Checkboxes, radio buttons and switches (`.sf-choice__input`) are native inputs: the keyboard,
  * forms, reset and `required` are the browser's. This fills two gaps (docs/SPEC.md):

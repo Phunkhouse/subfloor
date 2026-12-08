@@ -188,6 +188,21 @@
     --sf-radio-tile-ring-gap-color: var(--sf-color-surface);
     --sf-radius-radio-tile: var(--sf-radius-control);
 
+    /* Chips (RadioGroup and CheckboxGroup `look="chips"`). The chosen fill needs 3:1 against the
+       ground, and its words 4.5:1 against the fill (R-144). */
+    --sf-chip-height: var(--sf-touch-target);
+    --sf-chip-padding: var(--sf-space-3);
+    --sf-chip-gap: var(--sf-space-2);
+    --sf-chip-bg: var(--sf-color-surface);
+    --sf-chip-color: var(--sf-color-text);
+    --sf-chip-border-width: 1px;
+    --sf-chip-border-color: var(--sf-field-border-color);
+    --sf-chip-checked-bg: var(--sf-choice-checked-bg);
+    --sf-chip-checked-color: var(--sf-choice-checked-color);
+    --sf-chip-mark-size: 0.875em;
+    --sf-chip-mark-gap: var(--sf-space-2);
+    --sf-radius-chip: calc(var(--sf-chip-height) / 2);
+
     /* Date field. Seven days side by side must fit a 320px screen. */
     --sf-calendar-day-size: var(--sf-touch-target);
     --sf-calendar-padding: 6px;

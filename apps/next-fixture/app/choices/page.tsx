@@ -74,6 +74,30 @@ export default function Choices() {
           },
         ]}
       />
+      {/* Chips (R-143 to R-145): counts rendered on the server, `:has()` for the chosen fill, and
+          a row that scrolls and starts at the chosen chip once the core runs. */}
+      <RadioGroup
+        id="category"
+        label="Category"
+        look="chips"
+        defaultValue="bread"
+        options={[
+          { value: 'all', label: 'All', count: 24 },
+          { value: 'bread', label: 'Bread', count: 8 },
+        ]}
+      />
+      <CheckboxGroup
+        id="diet"
+        label="Diet"
+        look="chips"
+        scroll
+        style={{ width: '12rem' }}
+      >
+        <Checkbox id="vegan" label="Vegan" count={5} />
+        <Checkbox id="gluten-free" label="Gluten-free" count={3} />
+        <Checkbox id="nut-free" label="Nut-free" />
+        <Checkbox id="halal" label="Halal" count={1} defaultChecked />
+      </CheckboxGroup>
     </main>
   )
 }

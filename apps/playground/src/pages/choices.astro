@@ -34,6 +34,15 @@ import Switch from '@subfloor/astro/Switch.astro'
   { value: 'pro', label: 'Pro', hint: 'With support.' },
 ]} />
 
+<!-- Chips, with a count each; scroll makes them one row that scrolls. -->
+<RadioGroup id="category" name="category" label="Category" look="chips" value="all" options={[
+  { value: 'all', label: 'All', count: 24 },
+  { value: 'bread', label: 'Bread', count: 8 },
+]} />
+<CheckboxGroup id="diet" label="Diet" look="chips" scroll>
+  <Checkbox id="vegan" name="diet" value="vegan" label="Vegan" count={5} />
+</CheckboxGroup>
+
 <!-- Cards or tiles; an option's picture is the slot media-<value>. -->
 <RadioGroup id="look" name="look" label="Look" look="cards" value="light" options={[
   { value: 'light', label: 'Light', hint: 'Dark words on a light ground.' },
@@ -62,6 +71,16 @@ const react = `import { Checkbox, RadioGroup, Switch } from '@subfloor/react'
 // Cards or tiles, with a picture each (screen readers skip it).
 <RadioGroup label="Colour" look="tiles" value={colour} onValueChange={setColour}
   options={colours.map((c) => ({ value: c.id, label: c.name, media: <Swatch colour={c} /> }))} />
+
+// Chips: one of many with RadioGroup, several with CheckboxGroup; a count each.
+<RadioGroup label="Category" look="chips" value={category} onValueChange={setCategory}
+  options={categories.map((c) => ({ value: c.id, label: c.name, count: c.items }))} />
+<CheckboxGroup label="Diet" look="chips" scroll>
+  {diets.map((d) => (
+    <Checkbox key={d.id} label={d.name} count={d.items} checked={chosen.includes(d.id)}
+      onCheckedChange={(on) => choose(d.id, on)} />
+  ))}
+</CheckboxGroup>
 
 <Switch label="Alerts" checked={on} onCheckedChange={save}
   hint={<>One e-mail a day. <a href="/example">See an example</a></>} />`
@@ -104,10 +123,25 @@ const markup = `<div class="sf-choice">
   </div>
 </fieldset>
 
+<!-- Chips: data-look="chips", and a count in the label (part of the name).
+     In one row that scrolls, the options' box is a ScrollRow too. -->
+<fieldset class="sf-choice-group" role="radiogroup" data-look="chips">
+  <legend class="sf-choice-group__label">Category</legend>
+  <div class="sf-choice-group__options sf-scroll-row" data-sf-scroll-row>
+    <div class="sf-choice">
+      <input class="sf-choice__input" type="radio" id="all" name="category" value="all" checked>
+      <label class="sf-choice__label" for="all">All
+        <span class="sf-count sf-choice__count" data-tone="neutral">24</span></label>
+    </div>
+    …
+  </div>
+</fieldset>
+
 <script type="module">
-  import { initChoices, setIndeterminate } from '@subfloor/core'
+  import { initChoices, initScrollRows, setIndeterminate } from '@subfloor/core'
   // data-sf-indeterminate, and the focus ring after arrow keys in WebKit.
   initChoices()
+  initScrollRows() // only for chips in one row that scrolls
   // Later: setIndeterminate(checkbox, true)
 </script>`
 
@@ -381,6 +415,90 @@ const custom = `:root {
     />
   </section>
 
+  <h2>Chips</h2>
+  <p>
+    <code>look="chips"</code> draws radio buttons or checkboxes as chips: one of
+    many, or several, such as a filter above a list. Each can have a count. With{' '}
+    <code>scroll</code>, they are one row that scrolls sideways when it does not
+    fit, as a <a href={url('/scroll-row/')}>ScrollRow</a>.
+  </p>
+  <section class="demo stack looks" aria-label="Chips">
+    <RadioGroup
+      id="category-chips"
+      name="category"
+      label="Category"
+      look="chips"
+      value="all"
+      options={[
+        { value: 'all', label: 'All', count: 24 },
+        { value: 'bread', label: 'Bread', count: 8 },
+        { value: 'cakes', label: 'Cakes', count: 6, hint: 'Whole only.' },
+        { value: 'desserts', label: 'Desserts', count: 10 },
+        { value: 'seasonal', label: 'Seasonal', count: 0, disabled: true },
+      ]}
+    />
+    <CheckboxGroup id="diet-chips" label="Diet" look="chips">
+      <Checkbox
+        id="vegan"
+        name="diet"
+        value="vegan"
+        label="Vegan"
+        count={5}
+        checked
+      />
+      <Checkbox
+        id="gluten-free"
+        name="diet"
+        value="gluten-free"
+        label="Gluten-free"
+        count={3}
+      />
+      <Checkbox id="nut-free" name="diet" value="nut-free" label="Nut-free" />
+    </CheckboxGroup>
+    <div class="narrow">
+      <RadioGroup
+        id="day-chips"
+        name="day"
+        label="Day, in one row"
+        look="chips"
+        scroll
+        value="sun"
+        options={[
+          { value: 'mon', label: 'Monday' },
+          { value: 'tue', label: 'Tuesday' },
+          { value: 'wed', label: 'Wednesday' },
+          { value: 'thu', label: 'Thursday' },
+          { value: 'fri', label: 'Friday' },
+          { value: 'sat', label: 'Saturday' },
+          { value: 'sun', label: 'Sunday' },
+        ]}
+      />
+    </div>
+    <CheckboxGroup
+      id="chips-error"
+      label="Allergens"
+      look="chips"
+      error="Choose at least one."
+    >
+      <Checkbox id="milk" name="allergens" value="milk" label="Milk" />
+      <Checkbox id="eggs" name="allergens" value="eggs" label="Eggs" />
+    </CheckboxGroup>
+    <div dir="rtl">
+      <RadioGroup
+        id="rtl-chips"
+        name="rtl-size"
+        label="Right to left"
+        look="chips"
+        value="m"
+        options={[
+          { value: 's', label: 'Small', count: 2 },
+          { value: 'm', label: 'Medium', count: 4 },
+          { value: 'l', label: 'Large' },
+        ]}
+      />
+    </div>
+  </section>
+
   <h2>React</h2>
   <ReactChoicesDemo client:load />
 
@@ -417,6 +535,14 @@ const custom = `:root {
       </strong>
       : one of many small pictures, such as colours or icons, whose names are
       read out.
+    </li>
+    <li>
+      <strong>
+        <code>look="chips"</code>
+      </strong>
+      : short choices that sit in a row, such as a filter above a list: one of
+      many with RadioGroup, several with CheckboxGroup. Each can show a count.
+      For two to five that fill a bar, use Segmented.
     </li>
     <li>
       <strong>Switch</strong>: a setting that is on or off, often saved at once.
@@ -481,6 +607,15 @@ const custom = `:root {
       colour under the tiles where that is not the surface.
     </li>
     <li>
+      Chips: the whole chip can be pressed, at least{' '}
+      <code>--sf-touch-target</code> tall. The chosen chip is filled and has a
+      tick before its words. A count is part of the chip's name (“Bread 8”). A
+      chip never shows its description or a row's error, though they are read
+      out; the group's error shows under the chips. They wrap onto more rows;
+      with <code>scroll</code>, they stay in one row that scrolls, starts at the
+      chosen chip and fades at a side with more.
+    </li>
+    <li>
       Cards take the width of their place, and add none of their own: in a flex
       row or a grid that sizes its items to their content, give the group a
       width (or <code>justify-self: stretch</code>), or it shrinks to its title.
@@ -490,7 +625,8 @@ const custom = `:root {
   <h2>Without JavaScript</h2>
   <p>
     Everything works, except that a partly ticked box shows as ticked or not,
-    and WebKit loses a radio button’s focus ring after an arrow key.
+    WebKit loses a radio button’s focus ring after an arrow key, and chips in
+    one row start at the first chip, not the chosen one.
   </p>
 
   <h2>Customisation</h2>
@@ -501,6 +637,7 @@ const custom = `:root {
       'switch',
       'radio-card',
       'radio-tile',
+      'chip',
       'color-focus',
       'color-danger',
     ]}

@@ -133,11 +133,17 @@ export const COMPONENTS = {
     core: [
       'src/choice.ts',
       'src/arrow-focus.ts',
+      'src/scroll-row.ts',
+      'src/scroll-current.ts',
       'src/styles/field.css',
       'src/styles/choice.css',
+      'src/styles/scroll-row.css',
+      'src/styles/count.css',
     ],
     react: [
       'src/useEarlyChange.ts',
+      'src/ChoiceOptions.tsx',
+      'src/Count.tsx',
       'src/Toggle.tsx',
       'src/Checkbox.tsx',
       'src/CheckboxGroup.tsx',
@@ -147,6 +153,8 @@ export const COMPONENTS = {
     astro: [
       'src/Choice.astro',
       'src/ChoiceGroup.astro',
+      'src/ChoiceOptions.astro',
+      'src/Count.astro',
       'src/Checkbox.astro',
       'src/CheckboxGroup.astro',
       'src/RadioGroup.astro',

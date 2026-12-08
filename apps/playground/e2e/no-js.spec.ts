@@ -269,6 +269,28 @@ test('radio cards and tiles: a press chooses, and the chosen one is marked (R-14
   ).not.toBe('none')
 })
 
+test('chips: a press chooses or ticks, the chosen chip is filled, a long row scrolls (R-143 to R-145)', async ({
+  page,
+}) => {
+  await page.goto('/choices/')
+  const chip = (id: string) => page.locator(`.sf-choice:has(> #${id})`)
+  await chip('category-chips-1').click()
+  await expect(page.locator('#category-chips-1')).toBeChecked()
+  await expect(page.locator('#category-chips-0')).not.toBeChecked()
+  const fill = (id: string) =>
+    chip(id).evaluate((el) => getComputedStyle(el).backgroundColor)
+  expect(await fill('category-chips-1')).not.toBe(
+    await fill('category-chips-0'),
+  )
+  await chip('gluten-free').click()
+  await expect(page.locator('#gluten-free')).toBeChecked()
+  await expect(page.locator('#vegan')).toBeChecked()
+  // One row that scrolls; it starts at the first chip, as the script is not there to move it.
+  const row = page.locator('#day-chips .sf-choice-group__options')
+  expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true)
+  expect(await row.evaluate((el) => el.scrollLeft)).toBe(0)
+})
+
 test('text fields: no clear button that does nothing; search and a suffix are sent', async ({
   page,
 }) => {

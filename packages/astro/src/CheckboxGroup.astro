@@ -2,12 +2,23 @@
 /**
  * Checkboxes that belong together, in a native `<fieldset>` (decision 0013). `disabled` disables
  * all of them. Browsers cannot require "at least one": your project checks that and sets `error`.
+ * `look="chips"` draws them as chips (R-143 to R-145), with an optional `count` on each Checkbox.
  */
 import ChoiceGroup, { type GroupProps } from './ChoiceGroup.astro'
+import ChoiceOptions from './ChoiceOptions.astro'
 
-export type Props = GroupProps
+export type Props = GroupProps & {
+  /** Rows (`list`, the default), or chips: pills in rows that wrap, such as a filter of several. */
+  look?: 'list' | 'chips' | undefined
+  /** Chips only: one row that scrolls sideways when it does not fit, as a ScrollRow. */
+  scroll?: boolean | undefined
+}
+
+const { look = 'list', scroll = false, ...group } = Astro.props
 ---
 
-<ChoiceGroup {...Astro.props}>
-  <slot />
+<ChoiceGroup {...group} data-look={look === 'list' ? undefined : look}>
+  <ChoiceOptions look={look} scroll={scroll}>
+    <slot />
+  </ChoiceOptions>
 </ChoiceGroup>

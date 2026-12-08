@@ -126,8 +126,8 @@ const pages = [
   },
   {
     path: '/choices',
-    what: 'a server component',
-    styles: ['sf-field', 'sf-choice'],
+    what: 'a server component, with chips that count and scroll',
+    styles: ['sf-field', 'sf-scroll-row', 'sf-count', 'sf-choice'],
   },
   {
     path: '/date',

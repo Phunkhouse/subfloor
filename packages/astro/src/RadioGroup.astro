@@ -6,8 +6,11 @@
  *
  * `look="cards"` or `"tiles"` draws them as cards or square tiles (R-138 to R-141). An option's
  * picture is the slot `media-<value>`, which screen readers skip; in a tile it is all that shows.
+ * `look="chips"` draws them as chips (R-143 to R-145), with an optional `count` each.
  */
 import ChoiceGroup, { type GroupProps } from './ChoiceGroup.astro'
+import ChoiceOptions from './ChoiceOptions.astro'
+import Count from './Count.astro'
 
 export interface RadioOption {
   value: string
@@ -15,6 +18,8 @@ export interface RadioOption {
   /** A quiet line under the label: the option's description. */
   hint?: string | undefined
   disabled?: boolean | undefined
+  /** A number after the label, such as how many things the option holds; part of its name. */
+  count?: string | number | undefined
 }
 
 export type Props = GroupProps & {
@@ -26,8 +31,13 @@ export type Props = GroupProps & {
   value?: string | undefined
   /** One has to be chosen. */
   required?: boolean | undefined
-  /** Rows (`list`, the default), cards with a picture, title and description, or square tiles. */
-  look?: 'list' | 'cards' | 'tiles' | undefined
+  /**
+   * Rows (`list`, the default), cards with a picture, title and description, square tiles, or
+   * chips: pills in rows that wrap, for a filter or a short choice of many.
+   */
+  look?: 'list' | 'cards' | 'tiles' | 'chips' | undefined
+  /** Chips only: one row that scrolls sideways when it does not fit, as a ScrollRow. */
+  scroll?: boolean | undefined
 }
 
 const {
@@ -37,6 +47,7 @@ const {
   value,
   required = false,
   look = 'list',
+  scroll = false,
   'aria-invalid': invalid,
   ...group
 } = Astro.props
@@ -57,10 +68,6 @@ const rows = options.map((option, index) => ({
   media: media[index] ?? '',
   id: `${id}-${index}`,
 }))
-// Cards and tiles are laid out in a box of their own; rows are not, as before.
-const Options = look === 'list' ? Fragment : 'div'
-const optionsProps =
-  look === 'list' ? {} : { class: 'sf-choice-group__options' }
 ---
 
 <ChoiceGroup
@@ -71,7 +78,7 @@ const optionsProps =
   aria-required={required ? 'true' : undefined}
   data-look={look === 'list' ? undefined : look}
 >
-  <Options {...optionsProps}>
+  <ChoiceOptions look={look} scroll={scroll}>
     {rows.map(({ option, media: picture, id: optionId }) => (
       <div class="sf-choice">
         {picture && (
@@ -92,6 +99,12 @@ const optionsProps =
         />
         <label class="sf-choice__label" for={optionId}>
           {option.label}
+          {option.count !== undefined && option.count !== '' && (
+            <>
+              {' '}
+              <Count class="sf-choice__count">{option.count}</Count>
+            </>
+          )}
         </label>
         {option.hint && (
           <p class="sf-field__hint" id={`${optionId}-hint`}>
@@ -100,7 +113,7 @@ const optionsProps =
         )}
       </div>
     ))}
-  </Options>
+  </ChoiceOptions>
 </ChoiceGroup>
 
 <script>
