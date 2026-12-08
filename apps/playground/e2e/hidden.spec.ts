@@ -8,8 +8,24 @@ import { expect, test } from '@playwright/test'
 
 const styles = '../../packages/core/src/styles'
 
-/** Every `.sf-x` root that a rule of its own gives a display other than `none`. */
-const roots = readdirSync(styles)
+/** Splits a selector list at its top-level commas, not those inside `:is()` or `:has()`. */
+function split(list: string) {
+  const parts: string[] = []
+  let depth = 0
+  let part = ''
+  for (const char of list) {
+    if (char === '(') depth++
+    if (char === ')') depth--
+    if (char === ',' && depth === 0) {
+      parts.push(part.trim())
+      part = ''
+    } else part += char
+  }
+  return [...parts, part.trim()]
+}
+
+/** Every selector in the kit's CSS whose rule sets a display other than `none`. */
+const displayed = readdirSync(styles)
   .filter((file) => file.endsWith('.css'))
   .flatMap((file) => {
     const css = readFileSync(join(styles, file), 'utf8').replace(
@@ -19,12 +35,25 @@ const roots = readdirSync(styles)
     const found: string[] = []
     for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       const display = /(?:^|[;\s])display:\s*([^;]+)/.exec(body!)?.[1]?.trim()
-      if (!display || display === 'none') continue
-      for (const selector of selectors!.split(',').map((s) => s.trim()))
-        if (/^\.sf-[a-z-]+$/.test(selector)) found.push(selector.slice(1))
+      if (display && display !== 'none') found.push(...split(selectors!))
     }
     return found
   })
+
+/** The roots: `.sf-x` alone. */
+const roots = displayed
+  .filter((selector) => /^\.sf-[a-z-]+$/.test(selector))
+  .map((selector) => selector.slice(1))
+
+/**
+ * A display on the root itself with more weight than `.sf-x`, such as `.sf-x[data-a][data-b]` or
+ * `.sf-x:has(…)`: it could outweigh the hidden rule, which the sandbox test below would not see.
+ * Parts (`.sf-x__part`, `.sf-x > …`) and pseudo-elements are not the root.
+ */
+const weightier = displayed.filter((selector) => {
+  const outside = selector.replace(/\([^()]*(\([^()]*\))*[^()]*\)/g, '()')
+  return /^\.sf-[a-z-]+[[:]/.test(outside) && !/[\s>+~]|::/.test(outside)
+})
 
 test('the roots are found', () => {
   expect(roots).toEqual(
@@ -36,6 +65,14 @@ test('the roots are found', () => {
     ]),
   )
   expect(roots.length).toBeGreaterThanOrEqual(18)
+})
+
+test('no root gets its display from a weightier rule the hidden rule could lose to', () => {
+  // A dialog and a menu show only while open and are never given `hidden`.
+  expect(weightier.sort()).toEqual([
+    '.sf-dialog[open]',
+    '.sf-menu:popover-open',
+  ])
 })
 
 test('every root with a display of its own takes no space with hidden', async ({
