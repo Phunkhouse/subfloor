@@ -1,0 +1,13 @@
+---
+// A project's own wrapper, as Job Assistant's kit has (R-135): it forwards every optional slot.
+import type { ComponentProps } from 'astro/types'
+import Banner from '@subfloor/astro/Banner.astro'
+
+type Props = ComponentProps<typeof Banner>
+---
+
+<Banner {...Astro.props}>
+  <slot name="icon" slot="icon" />
+  <slot />
+  <slot name="action" slot="action" />
+</Banner>

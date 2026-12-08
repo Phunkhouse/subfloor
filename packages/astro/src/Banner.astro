@@ -32,7 +32,17 @@ const named = Boolean(title)
 const titleId = id
   ? `${id}-title`
   : `sf-banner-${crypto.randomUUID().slice(0, 8)}`
-const hasBody = Astro.slots.has('default')
+// Rendered first and trimmed (as in Dialog and Choice), so a slot that a project's wrapper forwards
+// empty draws no empty box (R-135): Astro reports a forwarded slot as present even when it is empty.
+const icon = Astro.slots.has('icon')
+  ? (await Astro.slots.render('icon')).trim()
+  : ''
+const body = Astro.slots.has('default')
+  ? (await Astro.slots.render('default')).trim()
+  : ''
+const action = Astro.slots.has('action')
+  ? (await Astro.slots.render('action')).trim()
+  : ''
 ---
 
 <div
@@ -46,9 +56,9 @@ const hasBody = Astro.slots.has('default')
   data-tone={tone}
 >
   <div class="sf-banner__main">
-    {Astro.slots.has('icon') && (
+    {icon && (
       <span class="sf-banner__icon" aria-hidden="true">
-        <slot name="icon" />
+        <Fragment set:html={icon} />
       </span>
     )}
     <div class="sf-banner__text">
@@ -57,16 +67,16 @@ const hasBody = Astro.slots.has('default')
           {title}
         </Title>
       )}
-      {hasBody && (
+      {body && (
         <div class="sf-banner__body">
-          <slot />
+          <Fragment set:html={body} />
         </div>
       )}
     </div>
   </div>
-  {Astro.slots.has('action') && (
+  {action && (
     <div class="sf-banner__action">
-      <slot name="action" />
+      <Fragment set:html={action} />
     </div>
   )}
 </div>

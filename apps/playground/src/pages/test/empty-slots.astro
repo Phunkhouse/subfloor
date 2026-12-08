@@ -1,0 +1,49 @@
+---
+// A test page, not in the site's navigation (R-135): components inside a project's wrapper that
+// forwards their optional slots, once with nothing in them and once with something.
+import ButtonLink from '@subfloor/astro/ButtonLink.astro'
+import KitBanner from '../../components/wrapped/KitBanner.astro'
+import KitEmptyState from '../../components/wrapped/KitEmptyState.astro'
+import KitTag from '../../components/wrapped/KitTag.astro'
+import Docs from '../../layouts/Docs.astro'
+---
+
+<Docs
+  title="Forwarded slots"
+  description="A test page: a wrapper that forwards empty slots leaves no empty box."
+>
+  <h2>Nothing in the forwarded slots</h2>
+  <KitBanner id="empty-banner" tone="attention" title="Elsewhere" />
+  <p>
+    <KitTag id="empty-tag">Paid</KitTag>
+  </p>
+  <KitEmptyState id="empty-empty" title="Nothing found" />
+
+  <h2>Something in them</h2>
+  <KitBanner id="full-banner" tone="attention" title="Elsewhere">
+    <svg slot="icon" viewBox="0 0 16 16">
+      <circle cx="8" cy="8" r="6"></circle>
+    </svg>
+    This job is also listed elsewhere.
+    <ButtonLink slot="action" href="#full-banner">
+      Open it
+    </ButtonLink>
+  </KitBanner>
+  <p>
+    <KitTag id="full-tag">
+      <svg slot="icon" viewBox="0 0 16 16">
+        <circle cx="8" cy="8" r="6"></circle>
+      </svg>
+      Paid
+    </KitTag>
+  </p>
+  <KitEmptyState id="full-empty" title="Nothing found">
+    <svg slot="art" viewBox="0 0 16 16">
+      <circle cx="8" cy="8" r="6"></circle>
+    </svg>
+    Try other words.
+    <ButtonLink slot="action" href="#full-empty">
+      Clear the search
+    </ButtonLink>
+  </KitEmptyState>
+</Docs>
