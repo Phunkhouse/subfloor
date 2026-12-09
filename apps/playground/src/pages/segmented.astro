@@ -290,6 +290,11 @@ form:has(.sf-segmented__item[data-current]:not(:has(:checked))) .confirm {
   </section>
 
   <section class="demo stack" aria-label="Choices that wrap">
+    <p>
+      Saved stage: Interview. The underline marks the saved value, the one the
+      page loaded with; choosing another gives that one the edge until the form
+      is sent.
+    </p>
     <Segmented
       id="stages"
       label="Stage"
@@ -408,6 +413,24 @@ form:has(.sf-segmented__item[data-current]:not(:has(:checked))) .confirm {
       for a dot before the label, such as the colour of a phase in the list
       below; screen readers skip it, so the label must say the same. In forced
       colours the dot takes the text's colour.
+    </li>
+    <li>
+      With <code>wrap</code>, a row never scrolls: the choices take its whole
+      width in equal columns, as many as fit at{' '}
+      <code>--sf-segmented-wrap-min-width</code>, or exactly{' '}
+      <code>--sf-segmented-columns</code>, which you may change in a media
+      query. A long label wraps inside its choice.
+    </li>
+    <li>
+      <code>current</code> (Segmented) marks the value the page loaded with,
+      such as the one saved on the server, with a bar inside its bottom edge,
+      apart from the chosen one, until the form is sent. The bar does not name
+      itself, so say the saved value in words nearby, such as in a heading
+      ("Phase: Interview"). Its choice has <code>data-current</code>, so your
+      CSS can show something only after a change. <code>currentLabel</code> adds
+      words that only screen readers hear after its name, such as "(saved)".
+      Give it your own pair of colours with <code>--sf-segmented-saved-bg</code>{' '}
+      and <code>--sf-segmented-saved-color</code>, and check them at 4.5:1.
     </li>
   </ul>
 
