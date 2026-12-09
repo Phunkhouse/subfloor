@@ -10,9 +10,12 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from 'react'
+import { SegmentedContent, type SegmentedExtras } from './SegmentedContent'
 import { useEarlyChange } from './useEarlyChange'
 
-export interface SegmentedOption<V extends string = string> {
+export interface SegmentedOption<
+  V extends string = string,
+> extends SegmentedExtras {
   value: V
   label: ReactNode
   disabled?: boolean | undefined
@@ -98,7 +101,12 @@ export function Segmented<V extends string = string>({
                 : { checked: option.value === value })}
               onChange={() => onValueChange?.(option.value)}
             />
-            <span>{option.label}</span>
+            <SegmentedContent
+              label={<span>{option.label}</span>}
+              count={option.count}
+              countLabel={option.countLabel}
+              mark={option.mark}
+            />
           </label>
         ))}
       </div>

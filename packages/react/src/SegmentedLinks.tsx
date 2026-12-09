@@ -3,6 +3,7 @@
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/segmented.css'
 import { enhanceSegmented } from '@subfloor/core'
+import { SegmentedContent, type SegmentedExtras } from './SegmentedContent'
 import {
   Fragment,
   useCallback,
@@ -13,7 +14,7 @@ import {
   type ReactNode,
 } from 'react'
 
-export interface SegmentedLink {
+export interface SegmentedLink extends SegmentedExtras {
   href: string
   label: ReactNode
   /** The page or view now shown. */
@@ -100,7 +101,14 @@ export function SegmentedLinks({
                   ? 'page'
                   : 'true'
                 : undefined,
-              children: link.label,
+              children: (
+                <SegmentedContent
+                  label={link.label}
+                  count={link.count}
+                  countLabel={link.countLabel}
+                  mark={link.mark}
+                />
+              ),
             })}
           </Fragment>
         ))}

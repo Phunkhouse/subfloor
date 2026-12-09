@@ -1,0 +1,34 @@
+---
+/**
+ * The inside of a Segmented choice or a SegmentedLinks link: an optional dot, the label (the
+ * default slot), an optional count (R-150, R-151). Used by those two; not exported on its own.
+ */
+import Count from './Count.astro'
+
+export interface Props {
+  /** A number after the label, drawn as a `Count`; part of the choice's name ("Open 5"). */
+  count?: string | number | undefined
+  /** What the count counts, read after it by screen readers only ("positions"). */
+  countLabel?: string | undefined
+  /** A CSS colour for a dot before the label, such as a phase's colour. Screen readers skip it. */
+  mark?: string | undefined
+}
+
+const { count, countLabel, mark } = Astro.props
+const hasCount = count !== undefined && count !== ''
+---
+
+{mark !== undefined && mark !== '' && (
+  <span
+    class="sf-segmented__mark"
+    aria-hidden="true"
+    style={`--sf-segmented-mark-color: ${mark}`}
+  />
+)}
+<slot />
+{hasCount && ' '}
+{hasCount && (
+  <Count class="sf-segmented__count" label={countLabel}>
+    {count}
+  </Count>
+)}

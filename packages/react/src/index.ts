@@ -59,6 +59,7 @@ export {
   type SegmentedLink,
   type SegmentedLinkProps,
 } from './SegmentedLinks'
+export type { SegmentedExtras } from './SegmentedContent'
 export { ScrollRow, type ScrollRowProps } from './ScrollRow'
 export { Banner, type BannerProps, type BannerTone } from './Banner'
 export { Note, type NoteProps } from './Note'

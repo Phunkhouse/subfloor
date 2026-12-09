@@ -21,6 +21,23 @@ export default async function SegmentedPage({
           { value: 'l', label: 'Large' },
         ]}
       />
+      {/* SUB-69: a dot and a count on each choice. */}
+      <Segmented
+        id="counted"
+        label="Phase"
+        name="phase"
+        defaultValue="offer"
+        options={[
+          { value: 'all', label: 'All', count: 7, countLabel: 'positions' },
+          {
+            value: 'offer',
+            label: 'Offer',
+            count: 1,
+            countLabel: 'positions',
+            mark: 'rgb(22, 163, 74)',
+          },
+        ]}
+      />
       <ViewLinks view={view} />
       <p id="view">{view}</p>
       <ComingLinks />

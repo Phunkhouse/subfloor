@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
-// Segmented in a server component, and SegmentedLinks with next/link (R-36, R-40, R-131).
+// Segmented in a server component, and SegmentedLinks with next/link (R-36, R-40, R-131,
+// R-150, R-151).
 
 test('SegmentedLinks navigates with next/link, without a page load', async ({
   page,
@@ -39,7 +40,9 @@ test("the fade survives Next.js's CSS build", async ({ page }) => {
   // A minifier that folds the timeline into `animation` would lose the fade.
   await page.setViewportSize({ width: 320, height: 600 })
   await page.goto('/segmented')
-  const row = page.locator('[role="radiogroup"] .sf-segmented__row')
+  const row = page
+    .getByRole('radiogroup', { name: 'Size' })
+    .locator('.sf-segmented__row')
   await row.evaluate((el) => {
     el.style.width = '60px'
   })
@@ -52,4 +55,30 @@ test("the fade survives Next.js's CSS build", async ({ page }) => {
       ),
     )
     .toBeGreaterThan(0)
+})
+
+test("a choice's dot and count survive Next.js's CSS build", async ({
+  page,
+}) => {
+  await page.goto('/segmented')
+  const offer = page
+    .locator('#counted')
+    .getByRole('radio', { name: 'Offer 1 positions' })
+  await expect(offer).toBeChecked()
+  const item = page.locator('#counted .sf-segmented__item').nth(1)
+  const mark = item.locator('.sf-segmented__mark')
+  expect(
+    await mark.evaluate((el) => {
+      const style = getComputedStyle(el)
+      return [style.width, style.height, style.backgroundColor]
+    }),
+  ).toEqual(['8px', '8px', 'rgb(22, 163, 74)'])
+  // The count's own look, and the gap between the dot, the words and the number.
+  const count = item.locator('.sf-segmented__count')
+  expect(await count.evaluate((el) => getComputedStyle(el).borderRadius)).toBe(
+    '999px',
+  )
+  expect(await item.evaluate((el) => getComputedStyle(el).columnGap)).toBe(
+    '8px',
+  )
 })

@@ -1,7 +1,7 @@
 /*
  * Segmented: a short row of choices, as native radio buttons (Segmented) or links (SegmentedLinks).
- * Markup: see the playground's Segmented page. Requirements: docs/SPEC.md (R-35 to R-40), decision
- * 0008.
+ * Markup: see the playground's Segmented page. Requirements: docs/SPEC.md (R-35 to R-40, R-150 to
+ * R-152), decisions 0008 and D-40.
  */
 @layer subfloor {
   /* How far each end of the row fades (R-40); registered, so a scroll timeline can animate them. */
@@ -52,6 +52,8 @@
     flex: none;
     align-items: center;
     justify-content: center;
+    /* Between a mark, the words and a count (R-150, R-151). */
+    gap: var(--sf-segmented-item-gap);
     min-width: var(--sf-touch-target);
     min-height: var(--sf-touch-target);
     padding: var(--sf-space-1) var(--sf-segmented-padding);
@@ -79,6 +81,15 @@
     appearance: none;
     cursor: inherit;
     opacity: 0;
+  }
+
+  /* A dot before the words, in the colour the choice is given (R-151). Screen readers skip it. */
+  .sf-segmented__mark {
+    flex: none;
+    width: var(--sf-segmented-mark-size);
+    height: var(--sf-segmented-mark-size);
+    border-radius: 50%;
+    background: var(--sf-segmented-mark-color, currentColor);
   }
 
   .sf-segmented__item:hover {
@@ -134,6 +145,39 @@
     .sf-segmented__item:has(:disabled) {
       color: GrayText;
       opacity: 1;
+    }
+
+    /* A colour would be lost: the dot takes its choice's text colour, so it is still seen (R-151).
+       Named, not `currentColor`: with its own colours kept, the dot would get the colour from
+       before forced colours. */
+    .sf-segmented__mark {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    .sf-segmented__item[href] .sf-segmented__mark {
+      background: LinkText;
+    }
+
+    .sf-segmented__item:has(:disabled) .sf-segmented__mark {
+      background: GrayText;
+    }
+
+    .sf-segmented__item:is(
+        :has(:checked),
+        [aria-current]:not([aria-current='false'])
+      )
+      .sf-segmented__mark {
+      background: HighlightText;
+    }
+
+    /* A count is the system's own pair, named for the same reason, so its number and edge are
+       seen on the highlight of the current choice too (R-150). */
+    .sf-segmented__count {
+      forced-color-adjust: none;
+      outline-color: CanvasText;
+      background: Canvas;
+      color: CanvasText;
     }
 
     .sf-segmented__item:has(:disabled:checked) {

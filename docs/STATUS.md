@@ -6,16 +6,16 @@ Updated: 2026-12-09 by Claude (agent)
 
 ## Goal
 
-The owner picks the next work.
+SUB-69: a `count`, `countLabel` and `mark` on each `Segmented` option and `SegmentedLinks` link (R-150 to R-152, D-40), for `0.20.0` with SUB-70, which follows as its own PR. Scope approved by the owner on 2026-12-09.
 
 ## State
 
-- `0.19.0` is on npm and `latest`, from `a3b8a8b`: SUB-65 (chips, `RadioGroup` and `CheckboxGroup` `look="chips"`) and SUB-66 (`Disclosure` on native `<details>` and `<summary>`). Both are Done in Vikunja.
-- Santana can replace its own two disclosures (SUB-66's ask, from its pilot report, item 7) once it moves to `0.19.0`.
+- `0.19.0` is on npm and `latest`, from `a3b8a8b`.
+- On branch `feat/sub-69-segmented-count-mark`, in review: the dot and count CSS with `--sf-segmented-item-gap` and `--sf-segmented-mark-size`; `SegmentedContent` in React and Astro, used by both components; the eject entry; demos on the Segmented page (Astro and React); Playwright tests (R-150, R-151, and the new rows in R-39 and R-48); the Next.js fixture's counted Segmented and its CSS check; SPEC, the consumer rule and a minor changeset.
 
 ## Next step
 
-The owner chooses the next task.
+The owner reviews the SUB-69 PR and merges it. Then SUB-70 (more than five choices), its own PR, and `0.20.0` with both.
 
 ## Blockers and open questions
 
@@ -28,6 +28,8 @@ The owner chooses the next task.
 - Not known: whether npm allows a rejected version to be staged again (staging `0.13.0` a second time worked; whether the first staged ones were rejected before it is not recorded).
 
 ## Last verified
+
+SUB-69 on `1be9132` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-09: `pnpm verify` (165 Vitest tests); Playwright on all five projects for segmented, no-js, inline-spaces, site and gallery (578 passed, 117 skipped by design); `pnpm test:next` (122 passed). The first runs found faults, fixed and run again: the new demo row shared the name "View" with a React row (R-35's test found two); in forced colours the dot read the colour from before forced colours, and WebKit forces no colours at all, so the dot and the count now name their system colours and the test compares with those; the Next.js fade test's locator found the new second radio group.
 
 `0.19.0` on `a3b8a8b`, 2026-12-09: release run 48242875333 passed, all 15 jobs (`check`, `pack`, `install`, both `changes`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.19.0` as `latest` for all three packages with SLSA provenance, published 06:40 UTC. Tags `@subfloor/{core,react,astro}@0.19.0` point at `a3b8a8b`.
 

@@ -120,13 +120,22 @@ export const COMPONENTS = {
       'src/scroll-current.ts',
       'src/arrow-focus.ts',
       'src/styles/segmented.css',
+      'src/styles/count.css',
     ],
     react: [
       'src/useEarlyChange.ts',
+      'src/given.ts',
+      'src/Count.tsx',
+      'src/SegmentedContent.tsx',
       'src/Segmented.tsx',
       'src/SegmentedLinks.tsx',
     ],
-    astro: ['src/Segmented.astro', 'src/SegmentedLinks.astro'],
+    astro: [
+      'src/Count.astro',
+      'src/SegmentedContent.astro',
+      'src/Segmented.astro',
+      'src/SegmentedLinks.astro',
+    ],
   },
   choice: {
     entry: './choice',
