@@ -39,7 +39,10 @@
     line-height: 1.25;
     text-align: center;
     text-decoration: none;
-    transition: background-color var(--sf-duration-exit) var(--sf-ease-exit);
+    /* The edge too, as a project's hover edge changes with the ground (R-159). */
+    transition:
+      background-color var(--sf-duration-exit) var(--sf-ease-exit),
+      border-color var(--sf-duration-exit) var(--sf-ease-exit);
   }
 
   .sf-button[data-variant='primary'] {
@@ -192,7 +195,7 @@
   /* `--sf-button-pressed-scale` (1, none) may shrink it while pressed: at once, not animated. Not
      only the look (R-99): the control around it is what is pressed. */
   .sf-button:not(:disabled, [aria-busy='true'], [data-look]):active {
-    scale: var(--sf-button-pressed-scale);
+    scale: var(--sf-button-pressed-scale, 1);
   }
 
   /* Only the look (R-99): the link or button around it is the control. Its hover and pressed
@@ -225,7 +228,8 @@
       border-color: ButtonText;
     }
 
-    /* Hovered and pressed, the edge stays the system's (R-159). */
+    /* Hovered and pressed, the edge stays the system's (R-159). Both selectors: the second alone
+       is weaker than the primary rule, which would keep its own edge. */
     .sf-button[data-variant],
     .sf-button {
       --_hover-border: ButtonText;
