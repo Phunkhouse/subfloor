@@ -6,16 +6,16 @@ Updated: 2026-12-09 by Claude (agent)
 
 ## Goal
 
-SUB-69: a `count`, `countLabel` and `mark` on each `Segmented` option and `SegmentedLinks` link (R-150 to R-152, D-40), for `0.20.0` with SUB-70, which follows as its own PR. Scope approved by the owner on 2026-12-09.
+SUB-70: `wrap` on `Segmented` and `SegmentedLinks`, and `current` with `currentLabel` on `Segmented` (R-153 to R-156, D-41), for `0.20.0` with SUB-69. Scope approved by the owner on 2026-12-09.
 
 ## State
 
-- `0.19.0` is on npm and `latest`, from `a3b8a8b`.
-- On branch `feat/sub-69-segmented-count-mark`, in review: the dot and count CSS with `--sf-segmented-item-gap` and `--sf-segmented-mark-size`; `SegmentedContent` in React and Astro, used by both components; the eject entry; demos on the Segmented page (Astro and React); Playwright tests (R-150, R-151, and the new rows in R-39 and R-48); the Next.js fixture's counted Segmented and its CSS check; SPEC, the consumer rule and a minor changeset.
+- `0.19.0` is on npm and `latest`. SUB-69 (a count and a mark per choice) is merged (#131, `3379979`) and not released.
+- On branch `feat/sub-70-segmented-wrap`, in review: the wrapped grid and the saved bar in `segmented.css` with three new tokens and the saved hook pair; the props in React and Astro; demos on the Segmented page (Astro and React); Playwright tests for R-153 to R-156 and a no-JS check; the Next.js fixture's wrapped Segmented and its check; SPEC, D-41, a note on decision 0008, the consumer rule and a minor changeset.
 
 ## Next step
 
-The owner reviews the SUB-69 PR and merges it. Then SUB-70 (more than five choices), its own PR, and `0.20.0` with both.
+The owner reviews the SUB-70 PR and merges it. Then the `0.20.0` release (SUB-69 and SUB-70) when the owner says so.
 
 ## Blockers and open questions
 
@@ -28,6 +28,8 @@ The owner reviews the SUB-69 PR and merges it. Then SUB-70 (more than five choic
 - Not known: whether npm allows a rejected version to be staged again (staging `0.13.0` a second time worked; whether the first staged ones were rejected before it is not recorded).
 
 ## Last verified
+
+SUB-70 on `3379979` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-09: `pnpm verify` (165 Vitest tests); Playwright on all five projects for segmented, no-js, inline-spaces, site and gallery (618 passed, 117 skipped by design); `pnpm test:next` (123 passed). The first run found two faults, fixed and run again: a wrapped row is no scroll container, so Chromium's `scroll-initial-target` on its chosen choice scrolled the page to it (wrapped choices now turn it off, and a test checks the page stays at the top); and the long-label test measured the label, which the radio button overreaches by 1px (R-109), so it measures the words.
 
 Review point 1 on `a40aba1` with these changes uncommitted, 2026-12-09: `pnpm build`; ESLint, Prettier and `tsc` on the changed files; Playwright on all five projects for segmented (233 passed, 2 skipped by design). The stricter test found that the count's forced colours never applied (`.sf-count` loads later with the same specificity); the rule is now scoped to its item.
 

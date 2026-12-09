@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 // Segmented in a server component, and SegmentedLinks with next/link (R-36, R-40, R-131,
-// R-150, R-151).
+// R-150, R-151, R-153 to R-155).
 
 test('SegmentedLinks navigates with next/link, without a page load', async ({
   page,
@@ -81,4 +81,31 @@ test("a choice's dot and count survive Next.js's CSS build", async ({
   expect(await item.evaluate((el) => getComputedStyle(el).columnGap)).toBe(
     '8px',
   )
+})
+
+test("wrapped columns and the saved bar survive Next.js's CSS build", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 700 })
+  await page.goto('/segmented')
+  const group = page.getByRole('radiogroup', { name: 'Stage' })
+  await expect(
+    group.getByRole('radio', { name: 'Offer (saved)', exact: true }),
+  ).toBeChecked()
+  const tops = await group
+    .locator('.sf-segmented__item')
+    .evaluateAll((items) =>
+      items.map((el) => Math.round(el.getBoundingClientRect().top)),
+    )
+  // Three columns: five stages on two lines, three on the first.
+  expect(tops.filter((top) => top === tops[0]).length).toBe(3)
+  expect(
+    await group
+      .locator('.sf-segmented__row')
+      .evaluate((el) => el.scrollWidth - el.clientWidth),
+  ).toBeLessThanOrEqual(0)
+  const saved = group.locator('.sf-segmented__item[data-current]')
+  expect(
+    await saved.evaluate((el) => getComputedStyle(el, '::after').height),
+  ).toBe('3px')
 })

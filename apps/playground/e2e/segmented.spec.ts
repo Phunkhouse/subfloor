@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Segmented and SegmentedLinks: requirements R-35 to R-40, R-48, R-109, R-131 and R-150 to R-152 in docs/SPEC.md (no-JS in no-js.spec.ts,
+// Segmented and SegmentedLinks: requirements R-35 to R-40, R-48, R-109, R-131 and R-150 to R-156 in docs/SPEC.md (no-JS in no-js.spec.ts,
 // next/link in apps/next-fixture).
 
 async function load(page: Page) {
@@ -383,7 +383,10 @@ test('R-38: 44px choices on one line, and nothing wider than a 320px screen', as
 }) => {
   await page.setViewportSize({ width: 320, height: 700 })
   await load(page)
-  for (const item of await page.locator('.sf-segmented__item').all()) {
+  // One row each; wrapped rows have R-153.
+  for (const item of await page
+    .locator('.sf-segmented:not([data-wrap]) .sf-segmented__item')
+    .all()) {
     const box = (await item.boundingBox())!
     // Firefox adds a rounding error of 0.00003px, depending on where the row is on the page.
     expect(box.height).toBeCloseTo(44, 2)
@@ -847,6 +850,189 @@ test("R-151: in forced colours a dot takes its choice's system colour, and a cou
       await system(name === 'GrayText' ? 'GrayText' : 'CanvasText'),
     )
   }
+})
+
+/** Each choice's box in a wrapped row, and how its row is scrolled. */
+const layout = (page: Page, id: string) =>
+  page.locator(`#${id}`).evaluate((root) => {
+    const row = root.querySelector<HTMLElement>('.sf-segmented__row')!
+    const items = [...row.querySelectorAll('.sf-segmented__item')].map((el) =>
+      el.getBoundingClientRect(),
+    )
+    return {
+      root: root.getBoundingClientRect(),
+      // The parent's content width, which a wrapped row fills.
+      place: (() => {
+        const parent = root.parentElement!
+        const style = getComputedStyle(parent)
+        return (
+          parent.clientWidth -
+          parseFloat(style.paddingLeft) -
+          parseFloat(style.paddingRight)
+        )
+      })(),
+      overflow: row.scrollWidth - row.clientWidth,
+      mask: getComputedStyle(row).maskImage,
+      items: items.map((box) => ({
+        left: Math.round(box.left),
+        right: Math.round(box.right),
+        top: Math.round(box.top),
+        width: box.width,
+        height: box.height,
+      })),
+    }
+  })
+
+/** How many choices share the first line. */
+const perRow = (items: { top: number }[]) =>
+  items.filter((item) => item.top === items[0]!.top).length
+
+for (const width of [320, 1000])
+  test(`R-153: wrapped choices are equal columns over the whole width, with no scrolling (${width}px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await load(page)
+    for (const id of ['stages', 'links-wrap', 'react-stages']) {
+      const box = await layout(page, id)
+      expect(box.overflow, id).toBeLessThanOrEqual(0)
+      expect(box.mask, id).toBe('none')
+      expect(Math.abs(box.root.width - box.place), id).toBeLessThan(1)
+      expect(box.root.right, id).toBeLessThanOrEqual(width)
+      for (const item of box.items) {
+        expect(item.height, id).toBeGreaterThanOrEqual(43.9)
+        expect(Math.abs(item.width - box.items[0]!.width), id).toBeLessThan(1)
+      }
+    }
+    // Six stages: more than one line on a phone, one line on a wide screen.
+    const stages = await layout(page, 'stages')
+    if (width === 320) expect(perRow(stages.items)).toBeLessThan(6)
+    else expect(perRow(stages.items)).toBe(6)
+    // Nothing to scroll to: the page stays at the top.
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  })
+
+for (const width of [320, 1000])
+  test(`R-154: --sf-segmented-columns fixes the columns and never overflows (${width}px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await load(page)
+    const box = await layout(page, 'stages-columns')
+    expect(perRow(box.items)).toBe(3)
+    expect(box.overflow).toBeLessThanOrEqual(0)
+    expect(box.root.right).toBeLessThanOrEqual(width)
+    // A long label wraps inside its own column; its neighbour stays as wide.
+    const long = await layout(page, 'long-wrap')
+    expect(perRow(long.items)).toBe(2)
+    expect(Math.abs(long.items[0]!.width - long.items[1]!.width)).toBeLessThan(
+      1,
+    )
+    // The words stay inside their choice (the radio button reaches 1px past it, R-109).
+    const words = await page
+      .locator('#long-wrap label')
+      .first()
+      .evaluate((el) => {
+        const outer = el.getBoundingClientRect()
+        const inner = el.querySelector('span')!.getBoundingClientRect()
+        return [inner.left - outer.left, outer.right - inner.right]
+      })
+    for (const room of words) expect(room).toBeGreaterThanOrEqual(0)
+    if (width === 320)
+      expect(long.items[0]!.height).toBeGreaterThan(long.items[1]!.height - 1)
+  })
+
+test('R-154: wrapped choices start on the right, right to left', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await load(page)
+  const box = await layout(page, 'rtl-stages')
+  expect(box.items[0]!.right).toBeGreaterThan(box.items[1]!.right)
+  expect(
+    Math.abs(box.items[0]!.right - Math.round(box.root.right)),
+  ).toBeLessThan(12)
+})
+
+/** The bar of a saved choice: its height and colour, or nothing. */
+const bar = (item: Locator) =>
+  item.evaluate((el) => {
+    const style = getComputedStyle(el, '::after')
+    return style.content === 'none'
+      ? null
+      : { height: style.height, colour: style.backgroundColor }
+  })
+
+test('R-155: the saved choice has a bar and words of its own, apart from the chosen one', async ({
+  page,
+}) => {
+  await load(page)
+  const group = page.getByRole('radiogroup', { name: 'Stage', exact: true })
+  const saved = choice(page, 'stages', 'interview')
+  await expect(saved).toHaveAttribute('data-current', '')
+  await expect(
+    group.getByRole('radio', { name: 'Interview (saved)', exact: true }),
+  ).toBeChecked()
+  const text = await style(saved, 'color')
+  expect(await bar(saved)).toEqual({ height: '3px', colour: text })
+  expect(await bar(choice(page, 'stages', 'offer'))).toBeNull()
+  // Choosing another: the new one gets the chosen edge, the saved one keeps its bar.
+  await choice(page, 'stages', 'offer').click()
+  await expect(input(page, 'stages', 'offer')).toBeChecked()
+  expect(await bar(saved)).not.toBeNull()
+  await expect(choice(page, 'stages', 'offer')).not.toHaveAttribute(
+    'data-current',
+  )
+  expect(
+    await style(choice(page, 'stages', 'offer'), 'border-top-color'),
+  ).not.toBe(await style(saved, 'border-top-color'))
+  // React marks it the same way.
+  await expect(
+    page
+      .getByRole('radiogroup', { name: 'Stage in React' })
+      .getByRole('radio', { name: 'Offer (saved)', exact: true }),
+  ).toBeChecked()
+  await expect(choice(page, 'react-stages', 'offer')).toHaveAttribute(
+    'data-current',
+    '',
+  )
+})
+
+test("R-155: in forced colours the saved bar takes its choice's system colour", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await load(page)
+  test.skip(
+    !(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)),
+    'this engine has no forced colours',
+  )
+  const system = (name: string) =>
+    page.evaluate((value) => {
+      const probe = document.createElement('span')
+      probe.style.cssText = `forced-color-adjust: none; color: ${value}`
+      document.body.append(probe)
+      const colour = getComputedStyle(probe).color
+      probe.remove()
+      return colour
+    }, name)
+  const saved = choice(page, 'stages', 'interview')
+  expect((await bar(saved))!.colour).toBe(await system('HighlightText'))
+  await choice(page, 'stages', 'offer').click()
+  expect((await bar(saved))!.colour).toBe(await system('CanvasText'))
+})
+
+test('R-156: wrapped choices keep the arrow keys', async ({ page }) => {
+  await load(page)
+  await input(page, 'stages', 'interview').focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(input(page, 'stages', 'offer')).toBeChecked()
+  await expect(input(page, 'stages', 'offer')).toBeFocused()
+  // The saved one stays marked.
+  await expect(choice(page, 'stages', 'interview')).toHaveAttribute(
+    'data-current',
+    '',
+  )
 })
 
 test('gallery: the Segmented card has a live one', async ({ page }) => {

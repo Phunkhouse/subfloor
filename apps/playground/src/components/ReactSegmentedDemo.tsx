@@ -192,6 +192,24 @@ export default function ReactSegmentedDemo() {
         ]}
       />
 
+      {/* R-153, R-155: wrapped, with the saved value marked, from React. */}
+      <Segmented
+        id="react-stages"
+        label="Stage in React"
+        defaultValue="offer"
+        current="offer"
+        currentLabel="(saved)"
+        wrap
+        options={[
+          'Applied',
+          'Screening',
+          'Interview',
+          'Offer',
+          'Waiting',
+          'Close…',
+        ].map((label) => ({ value: label.toLowerCase(), label }))}
+      />
+
       {/* R-131: a link in the middle comes and goes; the ones after it keep their elements. */}
       <SegmentedLinks
         id="react-coming"

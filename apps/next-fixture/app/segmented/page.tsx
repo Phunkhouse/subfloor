@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { Segmented } from '@subfloor/react'
 import { ComingLinks } from './coming'
 import { ViewLinks } from './links'
@@ -37,6 +38,20 @@ export default async function SegmentedPage({
             mark: 'rgb(22, 163, 74)',
           },
         ]}
+      />
+      {/* SUB-70: choices that wrap into three columns, the saved one marked. */}
+      <Segmented
+        id="wrapped"
+        label="Stage"
+        name="stage"
+        defaultValue="offer"
+        current="offer"
+        currentLabel="(saved)"
+        wrap
+        style={{ '--sf-segmented-columns': 3 } as CSSProperties}
+        options={['Applied', 'Screening', 'Interview', 'Offer', 'Waiting'].map(
+          (label) => ({ value: label.toLowerCase(), label }),
+        )}
       />
       <ViewLinks view={view} />
       <p id="view">{view}</p>

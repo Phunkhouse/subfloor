@@ -16,6 +16,7 @@ SUB-11 planned ARIA tabs (a tablist with roving focus). A search of the owner's 
 - Added 2026-11-30 (R-48): a `ResizeObserver` on the choices shows the current one again when their widths change, as when a web font arrives late, unless the row was scrolled since. The fonts' `loadingdone` event was tried first: it fixed Firefox, but a WebKit row was still wrong after it.
 - The fade at the ends of a long row is CSS only (a scroll-driven animation). Its timeline is in a separate, more specific rule, because minifiers fold it into the `animation` shorthand, which browsers then reject (seen in the playground's build).
 - Real tabs (panels on one page) wait until a project needs them.
+- Amended 2026-12-09 (SUB-70, D-41 in `docs/SPEC.md`): with `wrap`, the choices are equal columns that wrap into rows instead of a row that scrolls, for up to about eight choices; one row stays two to five. `current` marks the value the page loaded with, apart from the chosen one.
 
 Probed in Playwright 1.65.1's builds on 2026-11-29: `scroll-initial-target` in Chromium only; scroll-driven animations in all five projects. Playwright's builds can differ from released browsers.
 

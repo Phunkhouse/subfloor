@@ -1,7 +1,7 @@
 /*
  * Segmented: a short row of choices, as native radio buttons (Segmented) or links (SegmentedLinks).
  * Markup: see the playground's Segmented page. Requirements: docs/SPEC.md (R-35 to R-40, R-150 to
- * R-152), decisions 0008 and D-40.
+ * R-156), decisions 0008, D-40 and D-41.
  */
 @layer subfloor {
   /* How far each end of the row fades (R-40); registered, so a scroll timeline can animate them. */
@@ -109,6 +109,41 @@
     scroll-initial-target: nearest;
   }
 
+  /* The value the page loaded with, such as a saved one (R-155): a bar inside its bottom edge, so
+     not by colour alone, besides the edge of the chosen one. A project's own pair, when it sets
+     one, else the state's own colours. */
+  .sf-segmented__item[data-current] {
+    background: var(--sf-segmented-saved-bg, transparent);
+    color: var(--sf-segmented-saved-color, var(--sf-color-text));
+  }
+
+  .sf-segmented__item[data-current]:has(:checked) {
+    background: var(--sf-segmented-saved-bg, var(--sf-segmented-current-bg));
+  }
+
+  .sf-segmented__item[data-current]::after {
+    content: '';
+    position: absolute;
+    inset-inline: var(--sf-segmented-padding);
+    inset-block-end: var(--sf-space-1);
+    height: var(--sf-segmented-saved-bar-width);
+    border-radius: var(--sf-segmented-saved-bar-width);
+    background: var(--sf-segmented-saved-bar-color);
+    pointer-events: none;
+  }
+
+  /* Words for screen readers only, after the label (R-155). `pre` keeps the space before them. */
+  .sf-segmented__current-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: pre;
+  }
+
   /* Inside the choice: the row scrolls, and would cut a ring around it. After a key only (R-98). */
   :where(:root:not([data-sf-input='pointer']))
     .sf-segmented__item:is(
@@ -187,6 +222,16 @@
       color: GrayText;
     }
 
+    /* The bar keeps the text's colour of its choice (R-155). */
+    .sf-segmented__item[data-current]::after {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    .sf-segmented__item[data-current]:has(:checked)::after {
+      background: HighlightText;
+    }
+
     .sf-segmented__item:has(:disabled:checked) {
       border-color: GrayText;
       background: Canvas;
@@ -263,6 +308,45 @@
     to {
       --sf-segmented-fade-end: 0px;
     }
+  }
+
+  /* `wrap` (R-153, R-154): equal columns that wrap into rows instead of one row that scrolls. The
+     well takes its place's width. Columns fit by a least width, or a project fixes their number;
+     a column never asks for more than its share, so fixed columns never overflow. */
+  .sf-segmented[data-wrap] {
+    grid-template-columns: minmax(0, 1fr);
+    /* Also in a parent that aligns its items to the start. */
+    width: 100%;
+  }
+
+  .sf-segmented[data-wrap] > .sf-segmented__row {
+    display: grid;
+    grid-template-columns: repeat(
+      var(--sf-segmented-columns, auto-fit),
+      minmax(
+        min(
+          var(--sf-segmented-wrap-min-width),
+          (
+              100% - (var(--sf-segmented-columns, 1) - 1) *
+                var(--sf-segmented-gap)
+            ) /
+            var(--sf-segmented-columns, 1)
+        ),
+        1fr
+      )
+    );
+    overflow: visible;
+    mask-image: none;
+    animation: none;
+  }
+
+  /* A long label wraps inside its own choice. Nothing to scroll to: without this, a browser with
+     `scroll-initial-target` would scroll the page to the chosen one. */
+  .sf-segmented[data-wrap] .sf-segmented__item {
+    min-width: 0;
+    text-align: center;
+    white-space: normal;
+    scroll-initial-target: none;
   }
 
   /* R-134: `hidden` hides it, although its display beats the browser's own [hidden] rule. */
