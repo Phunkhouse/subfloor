@@ -121,11 +121,20 @@
     background: var(--sf-segmented-saved-bg, var(--sf-segmented-current-bg));
   }
 
+  /* Hover still tints a saved choice that is not the chosen one, as its neighbours. */
+  .sf-segmented__item[data-current]:not(:has(:checked)):hover {
+    background: var(--sf-segmented-saved-bg, var(--sf-color-hover));
+  }
+
   .sf-segmented__item[data-current]::after {
     content: '';
     position: absolute;
     inset-inline: var(--sf-segmented-padding);
-    inset-block-end: var(--sf-space-1);
+    /* In the choice's bottom padding, below its words, also when a long label wraps. */
+    inset-block-end: max(
+      0px,
+      calc(var(--sf-space-1) - var(--sf-segmented-saved-bar-width))
+    );
     height: var(--sf-segmented-saved-bar-width);
     border-radius: var(--sf-segmented-saved-bar-width);
     background: var(--sf-segmented-saved-bar-color);

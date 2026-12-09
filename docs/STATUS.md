@@ -29,6 +29,8 @@ The owner reviews the SUB-70 PR and merges it. Then the `0.20.0` release (SUB-69
 
 ## Last verified
 
+Review points 1 to 3 on `a1ddf8a` with these changes uncommitted, 2026-12-09: `pnpm build`; ESLint, Prettier and `astro check` (0 errors, 0 warnings); Playwright on all five projects for segmented (281 passed, 4 skipped by design: hover on touch devices, forced colours where an engine has none). A saved choice keeps its hover tint; its bar sits in the bottom padding, below the words of a wrapped label.
+
 SUB-70 on `3379979` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-09: `pnpm verify` (165 Vitest tests); Playwright on all five projects for segmented, no-js, inline-spaces, site and gallery (618 passed, 117 skipped by design); `pnpm test:next` (123 passed). The first run found two faults, fixed and run again: a wrapped row is no scroll container, so Chromium's `scroll-initial-target` on its chosen choice scrolled the page to it (wrapped choices now turn it off, and a test checks the page stays at the top); and the long-label test measured the label, which the radio button overreaches by 1px (R-109), so it measures the words.
 
 Review point 1 on `a40aba1` with these changes uncommitted, 2026-12-09: `pnpm build`; ESLint, Prettier and `tsc` on the changed files; Playwright on all five projects for segmented (233 passed, 2 skipped by design). The stricter test found that the count's forced colours never applied (`.sf-count` loads later with the same specificity); the rule is now scoped to its item.

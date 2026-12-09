@@ -998,6 +998,51 @@ test('R-155: the saved choice has a bar and words of its own, apart from the cho
   )
 })
 
+test('R-155: hover tints a saved choice that is not the chosen one', async ({
+  page,
+}) => {
+  await load(page)
+  test.skip(
+    !(await page.evaluate(() => matchMedia('(hover: hover)').matches)),
+    'this device has no hover',
+  )
+  // Interview is saved; choose another, then hover the saved one and compare with a plain one.
+  await choice(page, 'stages', 'offer').click()
+  const saved = choice(page, 'stages', 'interview')
+  const plain = choice(page, 'stages', 'waiting')
+  const resting = await style(saved, 'background-color')
+  await plain.hover()
+  const tint = await style(plain, 'background-color')
+  await saved.hover()
+  await expect.poll(() => style(saved, 'background-color')).toBe(tint)
+  expect(tint).not.toBe(resting)
+})
+
+test('R-155: the saved bar sits below the words, also when a long label wraps', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await load(page)
+  for (const [id, value] of [
+    ['long-wrap', 'a'],
+    ['stages', 'interview'],
+  ] as const) {
+    const room = await choice(page, id, value).evaluate((el) => {
+      const range = document.createRange()
+      range.selectNodeContents(el.querySelector('span')!)
+      const words = range.getBoundingClientRect()
+      const item = el.getBoundingClientRect()
+      const bar = getComputedStyle(el, '::after')
+      const border = parseFloat(getComputedStyle(el).borderBottomWidth)
+      // The bar's top, from its distance to the bottom of the padding box.
+      const top =
+        item.bottom - border - parseFloat(bar.bottom) - parseFloat(bar.height)
+      return top - words.bottom
+    })
+    expect(room, id).toBeGreaterThanOrEqual(0)
+  }
+})
+
 test("R-155: in forced colours the saved bar takes its choice's system colour", async ({
   page,
 }) => {

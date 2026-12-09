@@ -95,9 +95,12 @@ const {
         >
           <span>{option.label}</span>
         </SegmentedContent>
-        {current !== undefined && option.value === current && currentLabel && (
-          <span class="sf-segmented__current-label">{` ${currentLabel}`}</span>
-        )}
+        {current !== undefined &&
+          option.value === current &&
+          currentLabel !== undefined &&
+          currentLabel !== '' && (
+            <span class="sf-segmented__current-label">{` ${currentLabel}`}</span>
+          )}
       </label>
     ))}
   </div>
