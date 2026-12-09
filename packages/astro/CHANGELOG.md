@@ -1,5 +1,20 @@
 # @subfloor/astro
 
+## 0.20.0
+
+### Minor Changes
+
+- 3ac7887: An icon-only Button's or ButtonLink's `badge` is now part of its name, after the `aria-label` ("Notices 3 new"), instead of its description: the kit sets `aria-labelledby` to the button itself and the badge, and gives the button an id if it has none. axe's label-in-name check (`label-content-name-mismatch`, WCAG 2.5.3) passes, and the count is heard once. Keep the count out of `aria-label`. A test that expected the count in the button's description finds it in the name.
+- 3379979: A count and a mark on each Segmented choice (SUB-69). A `Segmented` option and a `SegmentedLinks` link take `count` (a `Count` after the label, part of the choice's name: "Open 5"), `countLabel` (what it counts, for screen readers only: "Open 5 positions") and `mark` (a CSS colour for a dot before the label, which screen readers skip and which takes the text's colour in forced colours). A row with them still starts at its current choice. In plain HTML: `<span class="sf-segmented__mark" aria-hidden="true" style="--sf-segmented-mark-color: …">` before the words and `<span class="sf-count sf-segmented__count" data-tone="neutral">` after them, inside the `.sf-segmented__item`. New tokens: `--sf-segmented-item-gap`, `--sf-segmented-mark-size`. React exports the `SegmentedExtras` type. `subfloor eject segmented` also copies the Count it now uses.
+- 426d3ea: Segmented choices that wrap, and the saved value marked (SUB-70). `wrap` on `Segmented` and `SegmentedLinks` makes the choices equal columns over the whole width that wrap into rows instead of one row that scrolls, for up to about eight choices: as many as fit at `--sf-segmented-wrap-min-width` (`6rem`), or exactly `--sf-segmented-columns`, which a project may change in a media query. `current` on `Segmented` marks the value the page loaded with, such as a saved one, with `data-current` and a bar inside its bottom edge, apart from the chosen one; `currentLabel` adds words for screen readers only ("(saved)"), and `--sf-segmented-saved-bg` and `--sf-segmented-saved-color` give it a project's own pair. In plain HTML: `data-wrap` on the `.sf-segmented`, `data-current` on the saved `.sf-segmented__item` and `<span class="sf-segmented__current-label"> (saved)</span>` at the end of it. New tokens: `--sf-segmented-wrap-min-width`, `--sf-segmented-saved-bar-width`, `--sf-segmented-saved-bar-color`.
+
+### Patch Changes
+
+- Updated dependencies [3ac7887]
+- Updated dependencies [3379979]
+- Updated dependencies [426d3ea]
+  - @subfloor/core@0.20.0
+
 ## 0.19.0
 
 ### Minor Changes
