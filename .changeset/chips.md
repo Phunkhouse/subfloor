@@ -1,7 +1,0 @@
----
-'@subfloor/core': minor
-'@subfloor/react': minor
-'@subfloor/astro': minor
----
-
-Chips (SUB-65). `RadioGroup` (one of many) and `CheckboxGroup` (several) take `look="chips"`: each option is a pill holding its native radio button or checkbox, filled and ticked when chosen, at least `--sf-touch-target` tall. A number on a chip is `count`, on a `RadioGroup` option or on a `Checkbox`: a `Count` inside the label, so part of the chip's name ("Bread 8"). The chips wrap; with `scroll`, they are one row that scrolls sideways (a ScrollRow), starts at the chosen chip and fades on a side with more. A chip never shows its `hint`, which is still read out. The keyboard, forms and use without JavaScript are the browser's. In plain HTML: `data-look="chips"` on the `.sf-choice-group`, the options in `.sf-choice-group__options` (also `sf-scroll-row` with `data-sf-scroll-row` for one row), and a `<span class="sf-count sf-choice__count" data-tone="neutral">` in a label. New tokens: `--sf-chip-height`, `--sf-chip-padding`, `--sf-chip-gap`, `--sf-chip-bg`, `--sf-chip-color`, `--sf-chip-border-width`, `--sf-chip-border-color`, `--sf-chip-checked-bg`, `--sf-chip-checked-color`, `--sf-chip-mark-size`, `--sf-chip-mark-gap`, `--sf-radius-chip`. React's `RadioGroupLook` adds `'chips'`. The core's `choice` module also exports `enhanceScrollRow` and `initScrollRows`, for an ejected copy. `subfloor eject choice` copies the Count and scroll row parts it now uses.
