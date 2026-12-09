@@ -3,7 +3,7 @@
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/button.css'
 import { useId, type ComponentPropsWithRef, type ReactNode } from 'react'
-import { ButtonBadge, describedBy, hasBadge } from './ButtonBadge'
+import { ButtonBadge, badgeLabelledBy, hasBadge } from './ButtonBadge'
 import { ButtonContent, type ButtonVariant } from './ButtonContent'
 
 /** Carries the `ref` too: pass it on to the `<a>` (`next/link` does). */
@@ -39,8 +39,9 @@ export type ButtonLinkProps = ButtonLinkBaseProps &
         iconOnly: true
         'aria-label': string
         /**
-         * A `Count` on the link's corner, such as items in a cart (R-136). Read after the name, as
-         * its description; give the Count a `label` that says what it counts.
+         * A `Count` on the link's corner, such as items in a cart (R-136). Read as part of its name,
+         * after the `aria-label` ("Cart 12 in the cart", R-157); give the Count a `label` that says
+         * what it counts, and leave the count out of `aria-label`.
          */
         badge?: ReactNode
       }
@@ -65,10 +66,15 @@ export function ButtonLink({
     'data-variant': variant,
     'data-icon-only': iconOnly ? '' : undefined,
     'aria-busy': pending || link['aria-busy'],
-    'aria-describedby': describedBy(
-      link['aria-describedby'],
-      badged && badgeId,
-    ),
+    // With a badge, the link names itself and the badge (R-157), so it needs an id.
+    id: badged ? (link.id ?? `${badgeId}self`) : link.id,
+    'aria-labelledby': badged
+      ? badgeLabelledBy(
+          link['aria-labelledby'],
+          link.id ?? `${badgeId}self`,
+          badgeId,
+        )
+      : link['aria-labelledby'],
     children: (
       <>
         <ButtonContent>{children}</ButtonContent>

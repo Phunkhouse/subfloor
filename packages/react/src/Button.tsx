@@ -9,7 +9,7 @@ import {
   type ComponentPropsWithRef,
   type ReactNode,
 } from 'react'
-import { ButtonBadge, describedBy, hasBadge } from './ButtonBadge'
+import { ButtonBadge, badgeLabelledBy, hasBadge } from './ButtonBadge'
 import { ButtonContent, type ButtonVariant } from './ButtonContent'
 
 interface ButtonBaseProps extends ComponentPropsWithRef<'button'> {
@@ -33,8 +33,9 @@ export type ButtonProps = ButtonBaseProps &
         'aria-label': string
         busyLabel?: undefined
         /**
-         * A `Count` on the button's corner, such as unread notices (R-136). Read after the name, as
-         * its description; give the Count a `label` that says what it counts.
+         * A `Count` on the button's corner, such as unread notices (R-136). Read as part of its
+         * name, after the `aria-label` ("Notices 3 new", R-157); give the Count a `label` that says
+         * what it counts, and leave the count out of `aria-label`.
          */
         badge?: ReactNode
       }
@@ -65,10 +66,17 @@ export function Button({
       data-icon-only={iconOnly ? '' : undefined}
       aria-busy={busy || button['aria-busy']}
       aria-disabled={busy || button['aria-disabled']}
-      aria-describedby={describedBy(
-        button['aria-describedby'],
-        badged && badgeId,
-      )}
+      // With a badge, the button names itself and the badge (R-157), so it needs an id.
+      id={badged ? (button.id ?? `${badgeId}self`) : button.id}
+      aria-labelledby={
+        badged
+          ? badgeLabelledBy(
+              button['aria-labelledby'],
+              button.id ?? `${badgeId}self`,
+              badgeId,
+            )
+          : button['aria-labelledby']
+      }
     >
       <ButtonContent busyLabel={busyLabel}>{children}</ButtonContent>
       {badged && <ButtonBadge id={badgeId}>{badge}</ButtonBadge>}

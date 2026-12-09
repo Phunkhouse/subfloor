@@ -98,7 +98,7 @@ test('ButtonLink shows that its page loads with useLinkStatus, and its clicks st
   await expect(page.getByRole('heading', { name: 'Slow page' })).toBeVisible()
 })
 
-test("R-136: a count on an icon-only button's corner survives server rendering, hydration and the CSS build", async ({
+test("R-136, R-157: a count on an icon-only button's corner, in its name, survives server rendering, hydration and the CSS build", async ({
   page,
 }) => {
   const errors: string[] = []
@@ -107,9 +107,15 @@ test("R-136: a count on an icon-only button's corner survives server rendering, 
   })
   page.on('pageerror', (error) => errors.push(error.message))
   await load(page)
-  const button = page.locator('#badge')
-  await expect(button).toHaveAccessibleName('Notices')
-  await expect(button).toHaveAccessibleDescription('3 new')
+  const button = page.locator('.badged')
+  await expect(button).toHaveAccessibleName('Notices 3 new')
+  await expect(button).toHaveAccessibleDescription('')
+  // The button names itself first, by an id that useId gave it (R-157).
+  const [id, labelledBy] = await Promise.all([
+    button.getAttribute('id'),
+    button.getAttribute('aria-labelledby'),
+  ])
+  expect(labelledBy?.split(' ')[0]).toBe(id)
   const badge = button.locator('> .sf-button__badge')
   await expect(badge).toHaveCSS('position', 'absolute')
   expect(await badge.evaluate((el) => getComputedStyle(el).boxShadow)).toMatch(
