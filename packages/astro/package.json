@@ -1,6 +1,6 @@
 {
   "name": "@subfloor/astro",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "description": "Astro components for @subfloor/core, shipped as source.",
   "license": "MIT",
   "homepage": "https://phunkhouse.github.io/subfloor/",

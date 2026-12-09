@@ -2,20 +2,20 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page; history lives in Git.
 
-Updated: 2026-12-08 by Claude (agent)
+Updated: 2026-12-09 by Claude (agent)
 
 ## Goal
 
-SUB-66: `Disclosure` on native `<details>` and `<summary>`, in React and Astro (R-146 to R-149, D-39), for `0.19.0` with SUB-65. Scope approved by the owner on 2026-12-08.
+Release `0.19.0` of `@subfloor/core`, `@subfloor/react` and `@subfloor/astro`: SUB-65 (chips) and SUB-66 (Disclosure), as planned with the owner on 2026-12-08.
 
 ## State
 
-- `0.18.0` is on npm and `latest`, from `8440ac6`. SUB-65 (chips) is merged (#127, `2f94e38`) and not released.
-- On branch `feat/sub-66-disclosure`, in review: `disclosure.css` and `--sf-disclosure-*` tokens; React `Disclosure` (controlled and uncontrolled, early press reported once) and Astro `Disclosure`; `given()` moved to its own React file; eject entry; the playground page, gallery card and hidden test case; `e2e/disclosure.spec.ts`, a no-JS test, the Next.js fixture's `/disclosure` page and early-press tests; SPEC, the consumer rule and a minor changeset. Looked at in the browser pane (Chromium): the heading inside the summary is in the accessibility tree.
+- `0.18.0` is on npm and `latest`. `main` at `1616cab` holds both tasks: SUB-65 (#127) and SUB-66 (#128). Both are Done in Vikunja.
+- Branch `chore/release-v0.19.0`: `pnpm changeset version` (the three packages at `0.19.0`, their changelogs, the two changesets removed), SPEC marks SUB-65 and SUB-66 "done, for 0.19.0".
 
 ## Next step
 
-The owner reviews the SUB-66 PR and merges it. Then release `0.19.0` (SUB-65 and SUB-66) when the owner says so.
+The owner merges the release PR, checks the changed pages in Safari (Checkbox, radio and switch for chips; Disclosure), starts a new `release.yml` run on `main` with `0.19.0` and Test run off, approves the staged packages on npm (`@subfloor/core` first) and approves the `tag` job. Then an agent verifies npm and the tags and records the release here.
 
 ## Blockers and open questions
 
@@ -29,8 +29,10 @@ The owner reviews the SUB-66 PR and merges it. Then release `0.19.0` (SUB-65 and
 
 ## Last verified
 
-Review fixes on `8980852` with these changes uncommitted, 2026-12-08: `pnpm verify` (165 Vitest tests); Playwright on all five projects for disclosure (71 passed, 4 skipped by design). The `ref` dependency the review suggested drew a lint warning (React re-attaches a changed `ref` itself), so it was left out; ESLint, Prettier and `tsc` on that file passed after.
+`0.19.0` release branch on `1616cab` plus the version bump, 2026-12-09: `VERSION=0.19.0 TEST_RUN=true node scripts/release/release.mjs check` says "0.19.0 can be tried"; Prettier on the changelogs and manifests. The release run tests everything again.
 
-SUB-66 on `2f94e38` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-08: `pnpm verify` (165 Vitest tests); Playwright on all five projects for disclosure, no-js, hidden, gallery, site, chip-looks and choices (630 passed, 15 skipped by design); `pnpm test:next` (121 passed). The first runs found faults, fixed and run again: the marker test read the colour of a side with no border; WebKit keeps focus on a summary at Tab, so the ring test checks the focused summary; Firefox evaluates nothing without JavaScript, so the no-JS test reads the `open` attribute; and in React, a press before hydration on a controlled disclosure was undone before it was seen, and after one on an uncontrolled disclosure the next press went unreported.
+SUB-66 (#128, merged as `1616cab`): CI on `074eb0e` passed, all checks (`check`, five browsers, `next`, `playwright`); the first CI run had found two missing spaces before inline code on the Disclosure page (`inline-spaces.spec.ts`), fixed in `074eb0e`. Locally on `8980852`: `pnpm verify` (165 Vitest tests), Playwright on all five projects (630 passed, 15 skipped by design), `pnpm test:next` (121 passed).
+
+SUB-65 (#127, merged as `2f94e38`): CI passed, all checks.
 
 `0.18.0` on `8440ac6`, 2026-12-08: release run 48141450628 passed, all 15 jobs (`check`, `pack`, `install`, both `changes`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.18.0` as `latest` for all three packages with SLSA provenance, published 19:36 UTC. Tags `@subfloor/{core,react,astro}@0.18.0` point at `8440ac6`.
