@@ -7,10 +7,11 @@ export default function ButtonPage() {
   return (
     <main>
       <Button id="server">From the server</Button>
-      {/* R-136: a count on an icon-only button's corner, rendered on the server; its id comes from
-          useId, so the description must survive hydration. */}
+      {/* R-136, R-157: a count on an icon-only button's corner, rendered on the server. With no id
+          of the project's, the button's and the badge's ids come from useId, so its name ("Notices
+          3 new", through aria-labelledby) must survive hydration. */}
       <Button
-        id="badge"
+        className="badged"
         iconOnly
         aria-label="Notices"
         badge={

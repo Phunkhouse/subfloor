@@ -1,7 +1,8 @@
+import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Button and ButtonLink: requirements R-42 to R-47, R-132 and R-136 in docs/SPEC.md (no-JS in no-js.spec.ts;
+// Button and ButtonLink: requirements R-42 to R-47, R-132, R-136 and R-157 in docs/SPEC.md (no-JS in no-js.spec.ts;
 // useLinkStatus, production and Strict Mode in apps/next-fixture).
 
 const VARIANTS = ['secondary', 'primary', 'quiet', 'danger'] as const
@@ -810,7 +811,7 @@ async function corner(button: Locator) {
   }
 }
 
-test("R-136: a count sits on an icon-only button's top end corner, ringed, and is its description", async ({
+test("R-136: a count sits on an icon-only button's top end corner, ringed, and is part of its name", async ({
   page,
 }) => {
   await load(page)
@@ -828,14 +829,14 @@ test("R-136: a count sits on an icon-only button's top end corner, ringed, and i
       id,
     ).toMatch(/2px/)
   }
-  await expect(page.locator('#badge-button')).toHaveAccessibleName('Notices')
-  await expect(page.locator('#badge-button')).toHaveAccessibleDescription(
-    '3 new',
+  await expect(page.locator('#badge-button')).toHaveAccessibleName(
+    'Notices 3 new',
   )
-  await expect(page.locator('#badge-link')).toHaveAccessibleName('Cart')
-  await expect(page.locator('#badge-link')).toHaveAccessibleDescription(
-    '12 in the cart',
+  await expect(page.locator('#badge-button')).toHaveAccessibleDescription('')
+  await expect(page.locator('#badge-link')).toHaveAccessibleName(
+    'Cart 12 in the cart',
   )
+  await expect(page.locator('#badge-link')).toHaveAccessibleDescription('')
 })
 
 test('R-136: in a right-to-left page the count is on the other corner', async ({
@@ -851,7 +852,7 @@ test('R-136: in a right-to-left page the count is on the other corner', async ({
 test('R-136: a press on the count presses the button', async ({ page }) => {
   await load(page)
   const button = page.locator('#react-badge')
-  await expect(button).toHaveAccessibleDescription('2 new')
+  await expect(button).toHaveAccessibleName('Notices 2 new')
   // Mouse coordinates are the viewport's, so the button must be in it.
   await button.scrollIntoViewIfNeeded()
   // On the part of the count that lies over the button.
@@ -861,10 +862,10 @@ test('R-136: a press on the count presses the button', async ({ page }) => {
     badge!.x + badge!.width / 2,
     Math.max(badge!.y + badge!.height / 2, box!.y + 2),
   )
-  await expect(button).toHaveAccessibleDescription('1 new')
+  await expect(button).toHaveAccessibleName('Notices 1 new')
 })
 
-test('R-136: React draws no badge without a count (also `unread && …` at 0), and keeps its own description', async ({
+test('R-136: React draws no badge without a count (also `unread && …` at 0), and keeps its own name and description', async ({
   page,
 }) => {
   await load(page)
@@ -872,11 +873,82 @@ test('R-136: React draws no badge without a count (also `unread && …` at 0), a
   await button.click()
   await button.click()
   await expect(button.locator('.sf-button__badge')).toHaveCount(0)
-  await expect(button).not.toHaveAttribute('aria-describedby')
+  await expect(button).not.toHaveAttribute('aria-labelledby')
   // No stray zero: the button shows only its icon.
   await expect(button).not.toContainText('0')
   await expect(button).toHaveAccessibleName('Notices')
-  await expect(page.locator('#react-badge-link')).toHaveAccessibleDescription(
-    'Press the bell to read a notice. 12 in the cart',
+  await expect(page.locator('#react-badge-link')).toHaveAccessibleName(
+    'Cart 12 in the cart',
   )
+  await expect(page.locator('#react-badge-link')).toHaveAccessibleDescription(
+    'Press the bell to read a notice.',
+  )
+})
+
+const BADGED = ['badge-button', 'badge-link', 'react-badge', 'react-badge-link']
+
+/** axe's label-in-name rule (WCAG 2.5.3) on the badged buttons: the ids of those it fails. */
+async function labelInName(page: Page) {
+  if (!(await page.evaluate(() => 'axe' in window))) {
+    await page.addScriptTag({
+      path: createRequire(import.meta.url).resolve('axe-core/axe.min.js'),
+    })
+  }
+  return page.evaluate(async (ids) => {
+    const { axe } = window as unknown as {
+      axe: {
+        run: (
+          context: unknown,
+          options: unknown,
+        ) => Promise<{ violations: { nodes: { target: string[] }[] }[] }>
+      }
+    }
+    const result = await axe.run(
+      { include: ids.map((id) => [`#${id}`]) },
+      { runOnly: { type: 'rule', values: ['label-content-name-mismatch'] } },
+    )
+    return result.violations.flatMap((v) => v.nodes.map((n) => n.target[0]))
+  }, BADGED)
+}
+
+test("R-157: a badge passes axe's label-in-name check, as part of the name", async ({
+  page,
+}) => {
+  await load(page)
+  // No name checks of Playwright's here (the R-136 tests have them): in Firefox, the page crashes
+  // when they and axe run on the same page.
+  expect(await labelInName(page)).toEqual([])
+  // The check finds the problem it guards against: named by `aria-label` alone, the same buttons
+  // fail it.
+  await page.evaluate((ids) => {
+    for (const id of ids) {
+      document.getElementById(id)!.removeAttribute('aria-labelledby')
+    }
+  }, BADGED)
+  expect(await labelInName(page)).toEqual(BADGED.map((id) => `#${id}`))
+})
+
+test("R-157: the browser's own tree names the button with its count, once", async ({
+  page,
+  browserName,
+}) => {
+  // Playwright computes names itself; Chromium's own tree is reachable through CDP.
+  test.skip(browserName !== 'chromium', 'reads the tree through CDP')
+  await load(page)
+  const cdp = await page.context().newCDPSession(page)
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree')
+  for (const [id, name] of [
+    ['badge-button', 'Notices 3 new'],
+    ['badge-link', 'Cart 12 in the cart'],
+  ]) {
+    const { result } = await cdp.send('Runtime.evaluate', {
+      expression: `document.getElementById('${id}')`,
+    })
+    const { node } = await cdp.send('DOM.describeNode', {
+      objectId: result.objectId!,
+    })
+    const button = nodes.find((n) => n.backendDOMNodeId === node.backendNodeId)
+    expect(button?.name?.value, id).toBe(name)
+    expect(button?.description?.value ?? '', id).toBe('')
+  }
 })

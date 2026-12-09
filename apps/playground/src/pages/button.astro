@@ -82,7 +82,7 @@ const markup = `<button class="sf-button" data-variant="primary" type="submit"
 </button>
 
 <a class="sf-button" data-variant="secondary" data-icon-only href="/cart/"
-  aria-label="Cart" aria-describedby="cart-badge">
+  id="cart" aria-label="Cart" aria-labelledby="cart cart-badge">
   <span class="sf-button__label"><svg aria-hidden="true">…</svg></span>
   <span class="sf-button__busy">
     <span class="sf-button__spinner" aria-hidden="true"></span>
@@ -186,11 +186,13 @@ const custom = `:root {
     An icon-only button or link can carry a <code>Count</code> on its corner:
     the <code>badge</code> slot in Astro, the <code>badge</code> prop in React.
     Subfloor places it over the top end corner, on the other side in a
-    right-to-left page, and rings it in the surface colour. Screen readers hear
-    it after the button's name, as its description, so give the Count a{' '}
-    <code>label</code> that says what it counts. It reaches past the button, so
-    a container that clips (<code>overflow: hidden</code>, a scroll row) needs
-    room around the button.
+    right-to-left page, and rings it in the surface colour. It is part of the
+    button's name, after its <code>aria-label</code> ("Notices 3 new"), so give
+    the Count a <code>label</code> that says what it counts and keep the count
+    out of <code>aria-label</code>: the number is heard once and is in the name
+    it is drawn in (WCAG 2.5.3, axe's label-in-name check). It reaches past the
+    button, so a container that clips (<code>overflow: hidden</code>, a scroll
+    row) needs room around the button.
   </p>
   <section class="demo" aria-label="Counts on buttons">
     <div class="actions">
