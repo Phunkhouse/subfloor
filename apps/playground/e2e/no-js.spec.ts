@@ -213,6 +213,18 @@ test('segmented: choices, the form and links work; the row scrolls', async ({
   const last = page.locator('#first-day label', { hasText: 'Sun' })
   await last.click()
   await expect(last.locator('input')).toBeChecked()
+  // Wrapped choices are a grid of columns, and the saved one is marked, without the script.
+  await page.setViewportSize({ width: 320, height: 800 })
+  const stages = page.locator('#stages .sf-segmented__row')
+  expect(await stages.evaluate((el) => getComputedStyle(el).display)).toBe(
+    'grid',
+  )
+  expect(
+    await stages.evaluate((el) => el.scrollWidth - el.clientWidth),
+  ).toBeLessThanOrEqual(0)
+  await expect(page.locator('#stages label[data-current]')).toHaveText(
+    /Interview/,
+  )
 })
 
 test('button: buttons, links and forms work, and nothing looks busy', async ({

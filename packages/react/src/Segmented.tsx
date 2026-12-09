@@ -27,7 +27,7 @@ export interface SegmentedProps<V extends string = string> extends Omit<
 > {
   /** The group's accessible name, such as "Group by". An `aria-labelledby` you pass wins. */
   label: string
-  /** Two to five short choices; for more, use a Select. */
+  /** Two to five short choices in one row; with `wrap`, up to about eight. For more, a Select. */
   options: readonly SegmentedOption<V>[]
   /** The chosen value when controlled. */
   value?: V | undefined
@@ -39,6 +39,18 @@ export interface SegmentedProps<V extends string = string> extends Omit<
   name?: string | undefined
   /** Disables every choice. */
   disabled?: boolean | undefined
+  /**
+   * Equal columns that wrap into rows instead of one row that scrolls (R-153). Set the columns with
+   * `--sf-segmented-columns` or their least width with `--sf-segmented-wrap-min-width`.
+   */
+  wrap?: boolean | undefined
+  /**
+   * The value the page loaded with, such as one saved on the server: its choice is marked apart
+   * from the chosen one until it is sent (R-155).
+   */
+  current?: V | undefined
+  /** Words read after the `current` choice's name by screen readers only, such as "(saved)". */
+  currentLabel?: string | undefined
 }
 
 /**
@@ -53,6 +65,9 @@ export function Segmented<V extends string = string>({
   onValueChange,
   name,
   disabled,
+  wrap,
+  current,
+  currentLabel,
   className,
   ...rest
 }: SegmentedProps<V>) {
@@ -82,11 +97,18 @@ export function Segmented<V extends string = string>({
       aria-label={label}
       className={className ? `sf-segmented ${className}` : 'sf-segmented'}
       data-sf-segmented=""
+      data-wrap={wrap ? '' : undefined}
     >
       {/* Not a Tab stop of its own: Firefox makes a row that scrolls one. */}
       <div className="sf-segmented__row" tabIndex={-1}>
         {options.map((option) => (
-          <label key={option.value} className="sf-segmented__item">
+          <label
+            key={option.value}
+            className="sf-segmented__item"
+            data-current={
+              current !== undefined && option.value === current ? '' : undefined
+            }
+          >
             <input
               className="sf-segmented__input"
               type="radio"
@@ -107,6 +129,14 @@ export function Segmented<V extends string = string>({
               countLabel={option.countLabel}
               mark={option.mark}
             />
+            {current !== undefined &&
+              option.value === current &&
+              currentLabel !== undefined &&
+              currentLabel !== '' && (
+                <span className="sf-segmented__current-label">
+                  {` ${currentLabel}`}
+                </span>
+              )}
           </label>
         ))}
       </div>

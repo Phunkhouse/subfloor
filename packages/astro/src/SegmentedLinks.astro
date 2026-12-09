@@ -33,9 +33,21 @@ export type Props = Omit<
    * of the same page, in a group, with `aria-current="true"`.
    */
   kind?: 'page' | 'view' | undefined
+  /**
+   * Equal columns that wrap into rows instead of one row that scrolls (R-153). Set the columns with
+   * `--sf-segmented-columns` or their least width with `--sf-segmented-wrap-min-width`.
+   */
+  wrap?: boolean | undefined
 }
 
-const { label, links, kind = 'page', class: className, ...rest } = Astro.props
+const {
+  label,
+  links,
+  kind = 'page',
+  wrap = false,
+  class: className,
+  ...rest
+} = Astro.props
 const Row = kind === 'page' ? 'nav' : 'div'
 ---
 
@@ -45,6 +57,7 @@ const Row = kind === 'page' ? 'nav' : 'div'
   aria-label={label}
   class:list={['sf-segmented', className]}
   data-sf-segmented=""
+  data-wrap={wrap ? '' : undefined}
 >
   {/* Not a Tab stop of its own: Firefox makes a row that scrolls one. */}
   <div class="sf-segmented__row" tabindex="-1">

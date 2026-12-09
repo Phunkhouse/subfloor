@@ -31,6 +31,16 @@ const phases = [
   current: key === 'offer',
 }))
 
+// SUB-70: six phases that wrap, with the saved one marked.
+const stages = [
+  { value: 'applied', label: 'Applied' },
+  { value: 'screening', label: 'Screening' },
+  { value: 'interview', label: 'Interview' },
+  { value: 'offer', label: 'Offer' },
+  { value: 'waiting', label: 'Waiting' },
+  { value: 'closed', label: 'Close…' },
+]
+
 const astro = `---
 import Segmented from '@subfloor/astro/Segmented.astro'
 import SegmentedLinks from '@subfloor/astro/SegmentedLinks.astro'
@@ -44,6 +54,10 @@ import SegmentedLinks from '@subfloor/astro/SegmentedLinks.astro'
   { href: '/sites/', label: 'Websites', current: true },
   { href: '/social/', label: 'Social' },
 ]} />
+
+<!-- Six choices that wrap into equal columns; the saved one marked apart. -->
+<Segmented label="Phase" name="phase" value="interview" current="interview"
+  currentLabel="(saved)" wrap options={phases} />
 
 <!-- A count after the label, a dot before it. -->
 <SegmentedLinks label="Phase" kind="view" links={[
@@ -91,6 +105,19 @@ const markup = `<div class="sf-segmented" role="radiogroup" aria-label="Period" 
   </div>
 </nav>
 
+<!-- Wrapped: data-wrap on the root. The saved choice: data-current on its item, and words for
+     screen readers after its label. -->
+<div class="sf-segmented" role="radiogroup" aria-label="Phase" data-sf-segmented data-wrap>
+  <div class="sf-segmented__row" tabindex="-1">
+    <label class="sf-segmented__item" data-current>
+      <input class="sf-segmented__input" type="radio" name="phase" value="interview" checked>
+      <span>Interview</span>
+      <span class="sf-segmented__current-label"> (saved)</span>
+    </label>
+    …
+  </div>
+</div>
+
 <!-- A dot and a count inside a choice (a link, or a label after its input). -->
 <a class="sf-segmented__item" href="?phase=offer">
   <span class="sf-segmented__mark" aria-hidden="true" style="--sf-segmented-mark-color: #16a34a"></span>
@@ -107,6 +134,21 @@ const markup = `<div class="sf-segmented" role="radiogroup" aria-label="Period" 
 const custom = `:root {
   --sf-radius-segmented: 999px;
   --sf-segmented-current-bg: var(--brand);
+}
+
+/* Wrapped choices: three columns on a phone, six on a wide screen. */
+.phase-choice { --sf-segmented-columns: 3; }
+@media (min-width: 900px) {
+  .phase-choice { --sf-segmented-columns: 6; }
+}
+
+/* The saved choice's own pair (check it at 4.5:1), and something shown only after a change. */
+.phase-choice {
+  --sf-segmented-saved-bg: var(--ink);
+  --sf-segmented-saved-color: var(--surface);
+}
+form:has(.sf-segmented__item[data-current]:not(:has(:checked))) .confirm {
+  display: flex;
 }
 
 /* The current choice, and one row only. */
@@ -247,6 +289,59 @@ const custom = `:root {
     />
   </section>
 
+  <section class="demo stack" aria-label="Choices that wrap">
+    <Segmented
+      id="stages"
+      label="Stage"
+      name="stage"
+      value="interview"
+      current="interview"
+      currentLabel="(saved)"
+      wrap
+      options={stages}
+    />
+    <Segmented
+      id="stages-columns"
+      label="Stage, three columns"
+      name="stage-columns"
+      value="applied"
+      wrap
+      style="--sf-segmented-columns: 3"
+      options={stages}
+    />
+    <div dir="rtl" style="justify-self: stretch">
+      <Segmented
+        id="rtl-stages"
+        label="Stage, right to left"
+        name="rtl-stage"
+        value="offer"
+        current="offer"
+        wrap
+        options={stages}
+      />
+    </div>
+    <Segmented
+      id="long-wrap"
+      label="Long labels"
+      name="long-wrap"
+      value="b"
+      current="a"
+      wrap
+      style="--sf-segmented-columns: 2"
+      options={[
+        { value: 'a', label: 'Waiting for the employer to answer' },
+        { value: 'b', label: 'Short' },
+      ]}
+    />
+    <SegmentedLinks
+      id="links-wrap"
+      label="Sections, wrapped"
+      kind="view"
+      wrap
+      links={sections}
+    />
+  </section>
+
   <h2>React</h2>
   <ReactSegmentedDemo client:load />
 
@@ -269,7 +364,9 @@ const custom = `:root {
       ) are in a group.
     </li>
     <li>
-      Keep it to two to five short labels. For more, use a{' '}
+      Keep one row to two to five short labels. With <code>wrap</code>, the
+      choices become equal columns that wrap into rows, for up to about eight,
+      such as a phase chosen every day on a phone. For more, use a{' '}
       <a href={url('/form-fields/')}>Select</a>.
     </li>
   </ul>

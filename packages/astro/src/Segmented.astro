@@ -29,12 +29,24 @@ export type Props = Omit<
   label: string
   /** The form field's name; it also makes the choices one group. */
   name: string
-  /** Two to five short choices; for more, use a Select. */
+  /** Two to five short choices in one row; with `wrap`, up to about eight. For more, a Select. */
   options: readonly SegmentedOption[]
   /** The value chosen at first. */
   value?: string | undefined
   /** Disables every choice. */
   disabled?: boolean | undefined
+  /**
+   * Equal columns that wrap into rows instead of one row that scrolls (R-153). Set the columns with
+   * `--sf-segmented-columns` or their least width with `--sf-segmented-wrap-min-width`.
+   */
+  wrap?: boolean | undefined
+  /**
+   * The value the page loaded with, such as one saved on the server: its choice is marked apart
+   * from the chosen one until it is sent (R-155). `value` is the one chosen at first.
+   */
+  current?: string | undefined
+  /** Words read after the `current` choice's name by screen readers only, such as "(saved)". */
+  currentLabel?: string | undefined
 }
 
 const {
@@ -43,6 +55,9 @@ const {
   options,
   value,
   disabled = false,
+  wrap = false,
+  current,
+  currentLabel,
   class: className,
   ...rest
 } = Astro.props
@@ -54,11 +69,17 @@ const {
   aria-label={label}
   class:list={['sf-segmented', className]}
   data-sf-segmented=""
+  data-wrap={wrap ? '' : undefined}
 >
   {/* Not a Tab stop of its own: Firefox makes a row that scrolls one. */}
   <div class="sf-segmented__row" tabindex="-1">
     {options.map((option) => (
-      <label class="sf-segmented__item">
+      <label
+        class="sf-segmented__item"
+        data-current={
+          current !== undefined && option.value === current ? '' : undefined
+        }
+      >
         <input
           class="sf-segmented__input"
           type="radio"
@@ -74,6 +95,12 @@ const {
         >
           <span>{option.label}</span>
         </SegmentedContent>
+        {current !== undefined &&
+          option.value === current &&
+          currentLabel !== undefined &&
+          currentLabel !== '' && (
+            <span class="sf-segmented__current-label">{` ${currentLabel}`}</span>
+          )}
       </label>
     ))}
   </div>
