@@ -172,12 +172,19 @@
     }
 
     /* A count is the system's own pair, named for the same reason, so its number and edge are
-       seen on the highlight of the current choice too (R-150). */
-    .sf-segmented__count {
+       seen on the highlight of the current choice too (R-150). Inside its item, so it wins over
+       `.sf-count`, whichever loads last. */
+    .sf-segmented__item .sf-segmented__count {
       forced-color-adjust: none;
       outline-color: CanvasText;
       background: Canvas;
       color: CanvasText;
+    }
+
+    /* A disabled choice's count is grey like its words and its dot (R-150). */
+    .sf-segmented__item:has(:disabled) .sf-segmented__count {
+      outline-color: GrayText;
+      color: GrayText;
     }
 
     .sf-segmented__item:has(:disabled:checked) {

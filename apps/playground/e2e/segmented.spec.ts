@@ -842,6 +842,10 @@ test("R-151: in forced colours a dot takes its choice's system colour, and a cou
     expect(await style(count, 'color'), selector).not.toBe(
       await style(count, 'background-color'),
     )
+    // A disabled choice's count is grey like its dot; the others' is the text's colour.
+    expect(await style(count, 'color'), selector).toBe(
+      await system(name === 'GrayText' ? 'GrayText' : 'CanvasText'),
+    )
   }
 })
 

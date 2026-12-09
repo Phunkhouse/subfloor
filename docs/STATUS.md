@@ -29,6 +29,8 @@ The owner reviews the SUB-69 PR and merges it. Then SUB-70 (more than five choic
 
 ## Last verified
 
+Review point 1 on `a40aba1` with these changes uncommitted, 2026-12-09: `pnpm build`; ESLint, Prettier and `tsc` on the changed files; Playwright on all five projects for segmented (233 passed, 2 skipped by design). The stricter test found that the count's forced colours never applied (`.sf-count` loads later with the same specificity); the rule is now scoped to its item.
+
 SUB-69 on `1be9132` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-09: `pnpm verify` (165 Vitest tests); Playwright on all five projects for segmented, no-js, inline-spaces, site and gallery (578 passed, 117 skipped by design); `pnpm test:next` (122 passed). The first runs found faults, fixed and run again: the new demo row shared the name "View" with a React row (R-35's test found two); in forced colours the dot read the colour from before forced colours, and WebKit forces no colours at all, so the dot and the count now name their system colours and the test compares with those; the Next.js fade test's locator found the new second radio group.
 
 `0.19.0` on `a3b8a8b`, 2026-12-09: release run 48242875333 passed, all 15 jobs (`check`, `pack`, `install`, both `changes`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.19.0` as `latest` for all three packages with SLSA provenance, published 06:40 UTC. Tags `@subfloor/{core,react,astro}@0.19.0` point at `a3b8a8b`.
