@@ -24,6 +24,28 @@ export default function ReactBannerDemo() {
       >
         Pick it up on Friday at 8:00.
       </Banner>
+      <div className="paired">
+        <Banner
+          id="react-paired"
+          tone="attention"
+          title="Your card expires soon"
+          icon={
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <circle cx="10" cy="10" r="8" />
+              <path d="M10 6v5M10 14v.5" />
+            </svg>
+          }
+        >
+          Add a new one before March.
+        </Banner>
+      </div>
       <h3 id="react-hours-heading">Opening hours</h3>
       <Banner
         id="react-hours"

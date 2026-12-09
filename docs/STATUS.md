@@ -6,16 +6,18 @@ Updated: 2026-12-09 by Claude (agent)
 
 ## Goal
 
-None in progress. `0.20.0` (SUB-69, SUB-70, SUB-78) is released; the owner picks the next task.
+SUB-71: `--sf-banner-bg` and `--sf-banner-color`, a banner tone's own pair of colours (R-158), for the next minor. Scope approved by the owner on 2026-12-09.
 
 ## State
 
 - `0.20.0` of `@subfloor/core`, `@subfloor/react` and `@subfloor/astro` is on npm and `latest`: a count and a mark on each Segmented choice (SUB-69), Segmented choices that wrap with the saved value marked (SUB-70), and a Button's badge as part of its name (SUB-78). All three tasks are Done.
 - SUB-78 changes what a badge button is called: "Notices 3 new" as its name, no longer the count as its description. Projects upgrading from 0.17 to 0.19 that test the description must look in the name; the changelog and consumer rule say so.
 
+- SUB-71 in review on `feat/sub-71-banner-pair`: the pair hooks in `banner.css` (the icon follows the words, the bar keeps the tone), Astro and React demos, R-158 tests, SPEC, consumer rule and a minor changeset.
+
 ## Next step
 
-The owner chooses the next task from the Vikunja queue. Consumer projects (Job Assistant for SUB-69 and SUB-70, the project that found SUB-78) can upgrade to `0.20.0`.
+The owner reviews the SUB-71 PR and merges it. Consumer projects (Job Assistant for SUB-69 and SUB-70, the project that found SUB-78) can upgrade to `0.20.0`.
 
 ## Blockers and open questions
 
@@ -30,6 +32,8 @@ The owner chooses the next task from the Vikunja queue. Consumer projects (Job A
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+SUB-71 on `2a012cd` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-09: `pnpm verify` (165 Vitest tests); Playwright banner, no-js and inline-spaces on all five projects (220 passed, 115 skipped by design).
 
 `0.20.0` on `3b393eb`, 2026-12-09: release run 48404549640 passed, all 15 jobs (`check`, `pack`, `install`, both `changes`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.20.0` as `latest` for all three packages with SLSA provenance, published 21:16 UTC. Tags `@subfloor/{core,react,astro}@0.20.0` point at `3b393eb`.
 

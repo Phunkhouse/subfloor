@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Banner and Note: requirements R-114 to R-117 in docs/SPEC.md (Next.js's CSS build in
+// Banner and Note: requirements R-114 to R-117 and R-158 in docs/SPEC.md (Next.js's CSS build in
 // apps/next-fixture).
 
 async function load(page: Page) {
@@ -279,3 +279,46 @@ test.describe('without JavaScript', () => {
     ).toContain('!')
   })
 })
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`R-158: a tone's own pair of colours is used exactly (${colorScheme})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme })
+    await load(page)
+    await expect(page.locator('section[data-hydrated]')).toHaveCount(1)
+    const ground = 'light-dark(#fef3c7, #451a03)'
+    const words = 'light-dark(#78350f, #fde68a)'
+    for (const id of ['b-paired', 'react-paired']) {
+      const banner = page.locator(`#${id}`)
+      expect(await colourOf(banner, 'background-color'), id).toEqual(
+        await rgb(banner, ground),
+      )
+      expect(await colourOf(banner, 'color'), id).toEqual(
+        await rgb(banner, words),
+      )
+      // The icon takes the pair's words; the bar keeps the tone.
+      expect(
+        await colourOf(banner.locator('.sf-banner__icon'), 'color'),
+        id,
+      ).toEqual(await rgb(banner, words))
+      expect(await colourOf(banner, 'border-left-color'), id).toEqual(
+        await rgb(banner, 'var(--sf-color-attention)'),
+      )
+    }
+    // Unset, the same tone keeps its mix, the text colour and a tone-coloured icon.
+    const mixed = page.locator('#b-attention')
+    expect(await colourOf(mixed, 'background-color')).toEqual(
+      await rgb(
+        mixed,
+        'color-mix(in srgb, var(--sf-color-attention) var(--sf-banner-tint), var(--sf-color-surface))',
+      ),
+    )
+    expect(await colourOf(mixed, 'color')).toEqual(
+      await rgb(mixed, 'var(--sf-color-text)'),
+    )
+    expect(await colourOf(mixed.locator('.sf-banner__icon'), 'color')).toEqual(
+      await rgb(mixed, 'var(--sf-color-attention)'),
+    )
+  })
+}

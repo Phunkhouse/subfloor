@@ -48,6 +48,12 @@ const markup = `<div class="sf-banner" data-tone="attention" role="group" aria-l
 
 <p class="sf-note">Prices include VAT.</p>
 <p class="sf-note" data-tone="problem" role="alert">The file could not be read.</p>`
+
+const paired = `/* Your own tested pair for the attention tone (check it at 4.5:1). */
+.sf-banner[data-tone='attention'] {
+  --sf-banner-bg: light-dark(#fef3c7, #451a03);
+  --sf-banner-color: light-dark(#78350f, #fde68a);
+}`
 ---
 
 <Docs
@@ -117,6 +123,25 @@ const markup = `<div class="sf-banner" data-tone="attention" role="group" aria-l
     <Banner id="b-rtl" dir="rtl" lang="ar" tone="problem" title="لم يُرسل الطلب">
       لم يرد المخبز.
     </Banner>
+
+    <h3>A tone's own pair of colours</h3>
+    <div class="paired">
+      <Banner id="b-paired" tone="attention" title="Two answers are overdue">
+        <svg
+          slot="icon"
+          width="20"
+          height="20"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <circle cx="10" cy="10" r="8"></circle>
+          <path d="M10 5v5l3 2"></path>
+        </svg>
+        Write to them this week.
+      </Banner>
+    </div>
 
     <h3>In a dark section</h3>
     <div class="dark-section">
@@ -197,6 +222,15 @@ const markup = `<div class="sf-banner" data-tone="attention" role="group" aria-l
     <code>--sf-color-danger</code>, <code>--sf-color-success</code>, and the
     muted colour for <code>neutral</code>).
   </p>
+  <p>
+    When your tone has a pair of ground and words you tested together, set it
+    exactly instead of the mix: <code>--sf-banner-bg</code> and{' '}
+    <code>--sf-banner-color</code> on the tone's <code>data-tone</code>, with{' '}
+    <code>light-dark()</code> for dark. The icon takes the pair's words; the bar
+    keeps the tone's colour. Check the pair at 4.5:1 yourself, and never set{' '}
+    <code>background</code> or <code>color</code> on the kit's classes.
+  </p>
+  <Code code={paired} lang="css" />
   <TokenTable only={['banner', 'note', 'attention']} />
 </Docs>
 
@@ -212,6 +246,11 @@ const markup = `<div class="sf-banner" data-tone="attention" role="group" aria-l
 
   .banners .narrow {
     width: min(18rem, 100%);
+  }
+
+  .banners .paired .sf-banner[data-tone='attention'] {
+    --sf-banner-bg: light-dark(#fef3c7, #451a03);
+    --sf-banner-color: light-dark(#78350f, #fde68a);
   }
 
   .banners .dark-section {
