@@ -6,18 +6,16 @@ Updated: 2026-12-09 by Claude (agent)
 
 ## Goal
 
-SUB-71: `--sf-banner-bg` and `--sf-banner-color`, a banner tone's own pair of colours (R-158), for the next minor. Scope approved by the owner on 2026-12-09.
+SUB-72: a button's own hover and pressed colours and press scale (R-159, D-43), then the `0.21.0` release with SUB-71. Scope approved by the owner on 2026-12-09.
 
 ## State
 
-- `0.20.0` of `@subfloor/core`, `@subfloor/react` and `@subfloor/astro` is on npm and `latest`: a count and a mark on each Segmented choice (SUB-69), Segmented choices that wrap with the saved value marked (SUB-70), and a Button's badge as part of its name (SUB-78). All three tasks are Done.
-- SUB-78 changes what a badge button is called: "Notices 3 new" as its name, no longer the count as its description. Projects upgrading from 0.17 to 0.19 that test the description must look in the name; the changelog and consumer rule say so.
-
-- SUB-71 in review on `feat/sub-71-banner-pair`: the pair hooks in `banner.css` (the icon follows the words, the bar keeps the tone), Astro and React demos, R-158 tests, SPEC, consumer rule and a minor changeset.
+- `0.20.0` is on npm and `latest`. SUB-71 (a banner tone's own pair of colours, R-158) is merged (#137, `ac1d4df`) and Done, not released.
+- SUB-72 on `feat/sub-72-button-states`: the state hooks and `--sf-button-pressed-scale` in `button.css` and `tokens.css`, Astro and React demos ("Your own hover and pressed colours"), R-159 tests on the desktop projects, SPEC, D-43, the consumer rule and a minor changeset.
 
 ## Next step
 
-The owner reviews the SUB-71 PR and merges it. Consumer projects (Job Assistant for SUB-69 and SUB-70, the project that found SUB-78) can upgrade to `0.20.0`.
+The owner reviews the SUB-72 PR and merges it. Then the `0.21.0` release (SUB-71 and SUB-72).
 
 ## Blockers and open questions
 
@@ -32,6 +30,8 @@ The owner reviews the SUB-71 PR and merges it. Consumer projects (Job Assistant 
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+SUB-72 on `ac1d4df` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-09: `pnpm verify` (165 Vitest tests); Playwright on all five projects for button, button-look, no-js, inline-spaces and site (465 passed, 124 skipped by design; the first run found that a ButtonLook still shrank when pressed on itself, fixed with a test, then button and button-look again: 171 passed, 9 skipped); `pnpm test:next` (123 passed); ESLint.
 
 SUB-71 on `2a012cd` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-09: `pnpm verify` (165 Vitest tests); Playwright banner, no-js and inline-spaces on all five projects (220 passed, 115 skipped by design).
 

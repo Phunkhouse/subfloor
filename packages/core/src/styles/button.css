@@ -1,7 +1,7 @@
 /*
  * Button: a native `<button>`, or a link that looks like one (`<a>`, ButtonLink), or only the look
  * inside a bigger link or button (`<span data-look>`, ButtonLook, R-99).
- * Markup: see the playground's Button page. Requirements: docs/SPEC.md (R-42 to R-47), decision
+ * Markup: see the playground's Button page. Requirements: docs/SPEC.md (R-42 to R-47, R-159), decision
  * 0011.
  */
 @layer subfloor {
@@ -9,6 +9,16 @@
     --_bg: var(--sf-button-bg);
     --_color: var(--sf-button-color);
     --_border: var(--sf-button-border-color);
+    /* Hover and pressed (R-47, R-159): a step towards the words' colour, which works on any
+       background and keeps their contrast; or a project's own colours, set by the state tokens.
+       Those are read here, not given defaults in tokens.css, because the steps mix this button's
+       own colours, which the page's root does not have. */
+    --_hover-mix: color-mix(in srgb, var(--_bg), var(--_color) 8%);
+    --_pressed-mix: color-mix(in srgb, var(--_bg), var(--_color) 14%);
+    --_hover-bg: var(--sf-button-hover-bg, var(--_hover-mix));
+    --_pressed-bg: var(--sf-button-pressed-bg, var(--_pressed-mix));
+    --_hover-border: var(--sf-button-hover-border-color, var(--_border));
+    --_pressed-border: var(--_hover-border);
 
     box-sizing: border-box;
     display: inline-grid;
@@ -29,13 +39,21 @@
     line-height: 1.25;
     text-align: center;
     text-decoration: none;
-    transition: background-color var(--sf-duration-exit) var(--sf-ease-exit);
+    /* The edge too, as a project's hover edge changes with the ground (R-159). */
+    transition:
+      background-color var(--sf-duration-exit) var(--sf-ease-exit),
+      border-color var(--sf-duration-exit) var(--sf-ease-exit);
   }
 
   .sf-button[data-variant='primary'] {
     --_bg: var(--sf-button-primary-bg);
     --_color: var(--sf-button-primary-color);
     --_border: var(--sf-button-primary-bg);
+    /* Its edge is its ground, so it follows the state's own ground when the project sets one. */
+    --_hover-bg: var(--sf-button-primary-hover-bg, var(--_hover-mix));
+    --_pressed-bg: var(--sf-button-primary-pressed-bg, var(--_pressed-mix));
+    --_hover-border: var(--sf-button-primary-hover-bg, var(--_border));
+    --_pressed-border: var(--sf-button-primary-pressed-bg, var(--_border));
   }
 
   /* Its own resting background, so hover and pressed still step from it (R-132). */
@@ -47,6 +65,14 @@
   .sf-button[data-variant='danger'] {
     --_color: var(--sf-color-danger);
     --_border: var(--sf-color-danger);
+  }
+
+  /* Quiet and danger keep the steps: the secondary button's state tokens are not theirs. */
+  .sf-button:is([data-variant='quiet'], [data-variant='danger']) {
+    --_hover-bg: var(--_hover-mix);
+    --_pressed-bg: var(--_pressed-mix);
+    --_hover-border: var(--_border);
+    --_pressed-border: var(--_border);
   }
 
   .sf-button[data-icon-only] {
@@ -156,13 +182,20 @@
     outline-offset: 2px;
   }
 
-  /* A step towards the words' colour: it works on any background, and keeps their contrast. */
   .sf-button:not(:disabled, [aria-busy='true']):hover {
-    background-color: color-mix(in srgb, var(--_bg), var(--_color) 8%);
+    border-color: var(--_hover-border);
+    background-color: var(--_hover-bg);
   }
 
   .sf-button:not(:disabled, [aria-busy='true']):active {
-    background-color: color-mix(in srgb, var(--_bg), var(--_color) 14%);
+    border-color: var(--_pressed-border);
+    background-color: var(--_pressed-bg);
+  }
+
+  /* `--sf-button-pressed-scale` (1, none) may shrink it while pressed: at once, not animated. Not
+     only the look (R-99): the control around it is what is pressed. */
+  .sf-button:not(:disabled, [aria-busy='true'], [data-look]):active {
+    scale: var(--sf-button-pressed-scale, 1);
   }
 
   /* Only the look (R-99): the link or button around it is the control. Its hover and pressed
@@ -173,12 +206,15 @@
 
   :is(a[href], button:not(:disabled), [role='link'], [role='button']):hover
     .sf-button[data-look] {
-    background-color: color-mix(in srgb, var(--_bg), var(--_color) 8%);
+    border-color: var(--_hover-border);
+    background-color: var(--_hover-bg);
   }
 
+  /* Not scaled: the control is the link or button around it. */
   :is(a[href], button:not(:disabled), [role='link'], [role='button']):active
     .sf-button[data-look] {
-    background-color: color-mix(in srgb, var(--_bg), var(--_color) 14%);
+    border-color: var(--_pressed-border);
+    background-color: var(--_pressed-bg);
   }
 
   .sf-button:disabled {
@@ -190,6 +226,14 @@
   @media (forced-colors: active) {
     .sf-button {
       border-color: ButtonText;
+    }
+
+    /* Hovered and pressed, the edge stays the system's (R-159). Both selectors: the second alone
+       is weaker than the primary rule, which would keep its own edge. */
+    .sf-button[data-variant],
+    .sf-button {
+      --_hover-border: ButtonText;
+      --_pressed-border: ButtonText;
     }
 
     .sf-button[data-variant='primary'] {
