@@ -77,6 +77,13 @@ export default function ReactButtonDemo() {
         Sent: <output id="react-sends">{sends}</output>
       </p>
 
+      <div className="actions state-colours">
+        <Button id="react-states">Own hover</Button>
+        <Button id="react-states-primary" variant="primary">
+          Own hover, primary
+        </Button>
+      </div>
+
       <div className="actions">
         <ButtonLink
           id="react-link"

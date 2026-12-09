@@ -161,6 +161,8 @@
     --sf-button-primary-bg: var(--sf-color-text);
     --sf-button-primary-color: var(--sf-color-surface);
     --sf-button-quiet-bg: transparent;
+    /* 1 keeps its size; 0.97 shrinks it a little while pressed (R-159). */
+    --sf-button-pressed-scale: 1;
     --sf-button-weight: 600;
     --sf-button-padding: var(--sf-space-4);
     --sf-button-gap: var(--sf-space-2);

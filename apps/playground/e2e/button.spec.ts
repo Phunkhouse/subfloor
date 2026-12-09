@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Button and ButtonLink: requirements R-42 to R-47, R-132, R-136 and R-157 in docs/SPEC.md (no-JS in no-js.spec.ts;
+// Button and ButtonLink: requirements R-42 to R-47, R-132, R-136, R-157 and R-159 in docs/SPEC.md (no-JS in no-js.spec.ts;
 // useLinkStatus, production and Strict Mode in apps/next-fixture).
 
 const VARIANTS = ['secondary', 'primary', 'quiet', 'danger'] as const
@@ -952,3 +952,99 @@ test("R-157: the browser's own tree names the button with its count, once", asyn
     expect(button?.description?.value ?? '', id).toBe('')
   }
 })
+
+/** `colour` resolved inside `where` (so its custom properties count), drawn on the page: [r, g, b]. */
+const painted = (where: Locator, colour: string) =>
+  where.evaluate((el, value) => {
+    const probe = document.createElement('i')
+    probe.style.backgroundColor = value
+    el.append(probe)
+    const resolved = getComputedStyle(probe).backgroundColor
+    probe.remove()
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1
+    const context = canvas.getContext('2d')!
+    context.fillStyle = getComputedStyle(
+      document.documentElement,
+    ).backgroundColor
+    context.fillRect(0, 0, 1, 1)
+    context.fillStyle = resolved
+    context.fillRect(0, 0, 1, 1)
+    return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
+  }, colour)
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`R-159: a project's own hover and pressed colours, and a press that shrinks (${colorScheme})`, async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name.startsWith('mobile-'), 'hover needs a mouse')
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+    await load(page)
+    // A press here is a click: keep the row's link from leaving the page.
+    await page.evaluate(() =>
+      document.addEventListener('click', (event) => event.preventDefault(), {
+        capture: true,
+      }),
+    )
+    const grey = 'light-dark(#e5e7eb, #374151)'
+    const edge = 'light-dark(#4b5563, #d1d5db)'
+    const dark = 'light-dark(#374151, #d1d5db)'
+    const mix = (share: number) =>
+      `color-mix(in srgb, var(--_bg), var(--_color) ${share}%)`
+    for (const [id, pointAt, hovered, hoveredEdge, pressed, scale] of [
+      ['states-secondary', 'states-secondary', grey, edge, grey, '0.97'],
+      ['react-states', 'react-states', grey, edge, grey, '0.97'],
+      ['states-primary', 'states-primary', dark, dark, dark, '0.97'],
+      [
+        'react-states-primary',
+        'react-states-primary',
+        dark,
+        dark,
+        dark,
+        '0.97',
+      ],
+      // Quiet and danger keep their steps; only the scale is theirs too.
+      // A quiet edge is clear, so it shows the ground under it.
+      ['states-quiet', 'states-quiet', mix(8), mix(8), mix(14), '0.97'],
+      [
+        'states-danger',
+        'states-danger',
+        mix(8),
+        'var(--_border)',
+        mix(14),
+        '0.97',
+      ],
+      // Only the look: the row is the control, and the look is not scaled, also pressed on itself.
+      ['states-look', 'states-row', grey, edge, grey, 'none'],
+      ['states-look', 'states-look', grey, edge, grey, 'none'],
+      // Without the tokens, as before.
+      ['secondary', 'secondary', mix(8), 'var(--_border)', mix(14), '1'],
+      ['primary', 'primary', mix(8), 'var(--_border)', mix(14), '1'],
+    ] as const) {
+      const button = page.locator(`#${id}`)
+      await page.locator(`#${pointAt}`).hover()
+      expect(await drawn(button, 'background-color'), `${id}: hovered`).toEqual(
+        await painted(button, hovered),
+      )
+      expect(await drawn(button, 'border-top-color'), `${id}: edge`).toEqual(
+        await painted(button, hoveredEdge),
+      )
+      await page.mouse.down()
+      expect(await drawn(button, 'background-color'), `${id}: pressed`).toEqual(
+        await painted(button, pressed),
+      )
+      await expect(button, `${id}: scale`).toHaveCSS('scale', scale)
+      // The words still read on the state's ground.
+      expect(
+        contrast(
+          await drawn(button, 'color'),
+          await drawn(button, 'background-color'),
+        ),
+        `${id}: words, pressed`,
+      ).toBeGreaterThanOrEqual(4.5)
+      // Let go in place (WebKit keeps a press let go elsewhere active).
+      await page.mouse.up()
+      await page.mouse.move(0, 0)
+    }
+  })
+}
