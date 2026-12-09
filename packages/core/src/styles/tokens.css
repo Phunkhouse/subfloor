@@ -85,6 +85,8 @@
     --sf-segmented-gap: 3px;
     --sf-segmented-padding: var(--sf-space-3);
     --sf-segmented-fade: 2rem;
+    --sf-segmented-item-gap: var(--sf-space-2);
+    --sf-segmented-mark-size: 0.5rem;
     --sf-radius-segmented: var(--sf-radius-control);
 
     /* Scroll row. Room for a focus ring of 2px outside a 2px gap, which the row would cut off. */

@@ -92,8 +92,8 @@ const pages = [
   },
   {
     path: '/segmented',
-    what: 'a server component and a client one',
-    styles: ['sf-segmented'],
+    what: 'a server component and a client one, with counts',
+    styles: ['sf-segmented', 'sf-count'],
   },
   {
     path: '/scroll-row',

@@ -176,6 +176,22 @@ export default function ReactSegmentedDemo() {
         )}
       />
 
+      {/* R-150, R-151: a count and a dot, from React. */}
+      <Segmented
+        id="react-counted"
+        label="Inbox"
+        defaultValue="new"
+        options={[
+          { value: 'new', label: 'New', count: 4, mark: 'rgb(37, 99, 235)' },
+          {
+            value: 'seen',
+            label: 'Seen',
+            count: '99+',
+            countLabel: 'messages',
+          },
+        ]}
+      />
+
       {/* R-131: a link in the middle comes and goes; the ones after it keep their elements. */}
       <SegmentedLinks
         id="react-coming"

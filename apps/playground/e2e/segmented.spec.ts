@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Segmented and SegmentedLinks: requirements R-35 to R-40, R-48, R-109 and R-131 in docs/SPEC.md (no-JS in no-js.spec.ts,
+// Segmented and SegmentedLinks: requirements R-35 to R-40, R-48, R-109, R-131 and R-150 to R-152 in docs/SPEC.md (no-JS in no-js.spec.ts,
 // next/link in apps/next-fixture).
 
 async function load(page: Page) {
@@ -418,7 +418,14 @@ for (const display of ['flex', 'inline-flex', 'grid', 'block']) {
   })
 }
 
-for (const id of ['days', 'rtl-days', 'react-days', 'far-links']) {
+for (const id of [
+  'days',
+  'rtl-days',
+  'react-days',
+  'far-links',
+  'phases',
+  'rtl-phases',
+]) {
   test(`R-39: ${id} starts at its current choice, and the page does not move`, async ({
     page,
   }) => {
@@ -557,7 +564,15 @@ for (const size of ['150%', '70%']) {
     page,
   }) => {
     const arrive = await loadWithLateFont(page, size)
-    const ids = ['days', 'rtl-days', 'react-days', 'far-links', 'first-day']
+    const ids = [
+      'days',
+      'rtl-days',
+      'react-days',
+      'far-links',
+      'first-day',
+      'phases',
+      'rtl-phases',
+    ]
     // A choice that changed before the font arrived.
     await page
       .locator('#react-far-sun')
@@ -682,6 +697,156 @@ test('R-40: the row fades only on the side that has more', async ({ page }) => {
   // The start is on the right in a right-to-left row.
   expect(await style(row(page, 'days'), 'mask-image')).toContain('to right')
   expect(await style(row(page, 'rtl-days'), 'mask-image')).toContain('to left')
+})
+
+test("R-150: a count is part of the choice's name, after its label", async ({
+  page,
+}) => {
+  await load(page)
+  const views = page.locator('#counted-views')
+  await expect(views).toHaveRole('group')
+  await expect(
+    views.getByRole('link', { name: 'Open 5 positions', exact: true }),
+  ).toHaveAttribute('aria-current', 'true')
+  await expect(
+    views.getByRole('link', { name: 'Closed 2 positions', exact: true }),
+  ).toBeVisible()
+  const reports = page.getByRole('radiogroup', { name: 'Reports' })
+  await expect(
+    reports.getByRole('radio', { name: 'New 4', exact: true }),
+  ).toBeChecked()
+  await expect(
+    reports.getByRole('radio', { name: 'Archived 30', exact: true }),
+  ).toBeDisabled()
+  const react = page.getByRole('radiogroup', { name: 'Inbox' })
+  await expect(
+    react.getByRole('radio', { name: 'New 4', exact: true }),
+  ).toBeChecked()
+  await expect(
+    react.getByRole('radio', { name: 'Seen 99+ messages', exact: true }),
+  ).toBeVisible()
+  // The Count's own look; its words are for screen readers only.
+  const link = page.locator('#counted-views a').first()
+  const count = link.locator('.sf-count.sf-segmented__count')
+  await expect(count).toHaveText(/^5\s*positions$/)
+  expect(
+    (await count.locator('.sf-count__label').boundingBox())!.width,
+  ).toBeLessThanOrEqual(1)
+  const [words, number] = await link.evaluate((el) => {
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    const text = [...el.childNodes].find(
+      (node) => node.nodeType === 3 && node.textContent!.trim(),
+    )!
+    range.selectNode(text)
+    return [
+      range.getBoundingClientRect().right,
+      el.querySelector('.sf-count')!.getBoundingClientRect().left,
+    ]
+  })
+  expect(number).toBeGreaterThan(words)
+})
+
+test('R-150: a choice with a count is 44px tall and keeps its current edge', async ({
+  page,
+}) => {
+  await load(page)
+  for (const item of await page
+    .locator(
+      '#counted-views .sf-segmented__item, #counted-period .sf-segmented__item',
+    )
+    .all())
+    expect((await item.boundingBox())!.height).toBeCloseTo(44, 2)
+  const current = page.locator('#counted-views a[aria-current]')
+  const other = page.locator('#counted-views a:not([aria-current])')
+  expect(await style(current, 'border-top-color')).not.toBe(
+    await style(other, 'border-top-color'),
+  )
+  // A disabled choice's count fades with it.
+  expect(await style(choice(page, 'counted-period', 'old'), 'opacity')).toBe(
+    '0.6',
+  )
+})
+
+for (const id of ['phases', 'rtl-phases'])
+  test(`R-151: a dot in the given colour before the label, skipped by screen readers (${id})`, async ({
+    page,
+  }) => {
+    await load(page)
+    const offer = page.locator(`#${id} a[aria-current]`)
+    await expect(offer).toHaveAccessibleName('Offer 1 positions')
+    const mark = offer.locator('.sf-segmented__mark')
+    await expect(mark).toHaveAttribute('aria-hidden', 'true')
+    expect(await style(mark, 'background-color')).toBe('rgb(22, 163, 74)')
+    const [dot, text] = await offer.evaluate((el) => {
+      const range = document.createRange()
+      const node = [...el.childNodes].find(
+        (child) => child.nodeType === 3 && child.textContent!.trim(),
+      )!
+      range.selectNode(node)
+      return [
+        el.querySelector('.sf-segmented__mark')!.getBoundingClientRect(),
+        range.getBoundingClientRect(),
+      ].map((box) => ({
+        left: box.left,
+        right: box.right,
+        middle: box.top + box.height / 2,
+        width: box.width,
+      }))
+    })
+    expect(dot.width).toBeCloseTo(8, 0)
+    // Before the words, in the line's own direction, and centred on them.
+    if (id === 'phases') expect(dot.right).toBeLessThanOrEqual(text.left)
+    else expect(dot.left).toBeGreaterThanOrEqual(text.right)
+    expect(Math.abs(dot.middle - text.middle)).toBeLessThanOrEqual(2)
+    // "All" has no colour of its own, so no dot.
+    await expect(
+      page.locator(`#${id} a`).first().locator('.sf-segmented__mark'),
+    ).toHaveCount(0)
+  })
+
+test("R-151: in forced colours a dot takes its choice's system colour, and a count stays readable", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await load(page)
+  test.skip(
+    !(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)),
+    'this engine has no forced colours',
+  )
+  // What a system colour resolves to here. WebKit matches the media query but forces nothing
+  // itself, so the test reads the kit's own choice of colour, not the item's forced one.
+  const system = (name: string) =>
+    page.evaluate((value) => {
+      const probe = document.createElement('span')
+      probe.style.cssText = `forced-color-adjust: none; color: ${value}`
+      document.body.append(probe)
+      const colour = getComputedStyle(probe).color
+      probe.remove()
+      return colour
+    }, name)
+  const cases = [
+    ['#phases a[aria-current]', 'HighlightText'],
+    ['#phases a:not([aria-current]) >> nth=1', 'LinkText'],
+    ['#counted-period label:has(:checked)', 'HighlightText'],
+    ['#counted-period label:has(input[value="seen"])', 'CanvasText'],
+    ['#counted-period label:has(:disabled)', 'GrayText'],
+  ] as const
+  for (const [selector, name] of cases) {
+    const item = page.locator(selector)
+    expect(
+      await style(item.locator('.sf-segmented__mark'), 'background-color'),
+      selector,
+    ).toBe(await system(name))
+    const count = item.locator('.sf-segmented__count')
+    expect(await style(count, 'color'), selector).not.toBe(
+      await style(count, 'background-color'),
+    )
+    // A disabled choice's count is grey like its dot; the others' is the text's colour.
+    expect(await style(count, 'color'), selector).toBe(
+      await system(name === 'GrayText' ? 'GrayText' : 'CanvasText'),
+    )
+  }
 })
 
 test('gallery: the Segmented card has a live one', async ({ page }) => {

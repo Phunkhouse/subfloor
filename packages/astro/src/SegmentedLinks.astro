@@ -6,12 +6,19 @@
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/segmented.css'
 import type { HTMLAttributes } from 'astro/types'
+import SegmentedContent from './SegmentedContent.astro'
 
 export interface SegmentedLink {
   href: string
   label: string
   /** The page or view now shown. */
   current?: boolean | undefined
+  /** A number after the label, drawn as a `Count`; part of the choice's name ("Open 5"). */
+  count?: string | number | undefined
+  /** What the count counts, read after it by screen readers only ("positions"). */
+  countLabel?: string | undefined
+  /** A CSS colour for a dot before the label, such as a phase's colour. Screen readers skip it. */
+  mark?: string | undefined
 }
 
 export type Props = Omit<
@@ -49,7 +56,13 @@ const Row = kind === 'page' ? 'nav' : 'div'
           link.current ? (kind === 'page' ? 'page' : 'true') : undefined
         }
       >
-        {link.label}
+        <SegmentedContent
+          count={link.count}
+          countLabel={link.countLabel}
+          mark={link.mark}
+        >
+          {link.label}
+        </SegmentedContent>
       </a>
     ))}
   </div>
