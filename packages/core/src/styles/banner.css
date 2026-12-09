@@ -1,6 +1,6 @@
 /*
  * Banner: a notice above the content it is about. CSS only. Markup: see the playground's Banner
- * and Note page. Requirements: docs/SPEC.md (R-114 to R-116), D-27.
+ * and Note page. Requirements: docs/SPEC.md (R-114 to R-116, R-158), D-27.
  */
 @layer subfloor {
   /* The words carry the meaning; the tone tints the ground and draws a bar on the starting edge
@@ -18,12 +18,17 @@
     border: var(--sf-border-width) solid var(--sf-color-border);
     border-inline-start: var(--sf-banner-accent-width) solid var(--_tone);
     border-radius: var(--sf-radius-banner);
-    background: color-mix(
-      in srgb,
-      var(--_tone) var(--sf-banner-tint),
-      var(--sf-color-surface)
+    /* A project's own tested pair, when it sets one on a tone, else the mix (R-158, as Tag's
+       R-129). The bar keeps the tone's colour. */
+    background: var(
+      --sf-banner-bg,
+      color-mix(
+        in srgb,
+        var(--_tone) var(--sf-banner-tint),
+        var(--sf-color-surface)
+      )
     );
-    color: var(--sf-color-text);
+    color: var(--sf-banner-color, var(--sf-color-text));
   }
 
   .sf-banner[data-tone='attention'] {
@@ -52,7 +57,8 @@
     flex: none;
     align-items: center;
     height: 1lh;
-    color: var(--_tone);
+    /* With a project's own pair, the pair's words (R-158), else the tone. */
+    color: var(--sf-banner-color, var(--_tone));
   }
 
   .sf-banner__text {
