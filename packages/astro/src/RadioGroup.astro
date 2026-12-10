@@ -38,6 +38,11 @@ export type Props = GroupProps & {
   look?: 'list' | 'cards' | 'tiles' | 'chips' | undefined
   /** Chips only: one row that scrolls sideways when it does not fit, as a ScrollRow. */
   scroll?: boolean | undefined
+  /**
+   * Cards only: the radio before the words (`start`, the default) or in the card's top end corner
+   * (`corner`), so the picture and words start at the card's edge (R-161).
+   */
+  indicator?: 'start' | 'corner' | undefined
 }
 
 const {
@@ -48,6 +53,7 @@ const {
   required = false,
   look = 'list',
   scroll = false,
+  indicator = 'start',
   'aria-invalid': invalid,
   ...group
 } = Astro.props
@@ -77,6 +83,9 @@ const rows = options.map((option, index) => ({
   aria-invalid={group.error ? 'true' : invalid}
   aria-required={required ? 'true' : undefined}
   data-look={look === 'list' ? undefined : look}
+  data-indicator={
+    look === 'cards' && indicator === 'corner' ? 'corner' : undefined
+  }
 >
   <ChoiceOptions look={look} scroll={scroll}>
     {rows.map(({ option, media: picture, id: optionId }) => (

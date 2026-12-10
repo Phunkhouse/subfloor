@@ -38,6 +38,23 @@ export default function Choices() {
           { value: 'dark', label: 'Dark' },
         ]}
       />
+      {/* The radio in a card's corner (R-161): out of the grid, by logical insets. */}
+      <RadioGroup
+        id="corner"
+        label="Corner"
+        look="cards"
+        indicator="corner"
+        defaultValue="light"
+        style={{ width: '22rem' }}
+        options={[
+          {
+            value: 'light',
+            label: 'Light',
+            media: <svg viewBox="0 0 120 80" width="120" height="80" />,
+          },
+          { value: 'dark', label: 'Dark' },
+        ]}
+      />
       <RadioGroup
         id="colour"
         label="Colour"

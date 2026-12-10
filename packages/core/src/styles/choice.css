@@ -363,6 +363,40 @@
     }
   }
 
+  /* The radio in the card's top end corner, in no column of its own (R-161, D-44): out of the
+     grid, so the picture and words start at the card's edge, level with the name's first line.
+     Placed by the card's padding box, not a grid area, so `grid-column` is reset. */
+  .sf-choice-group[data-look='cards'][data-indicator='corner']
+    .sf-choice
+    > .sf-choice__input {
+    position: absolute;
+    grid-area: auto;
+    inset-block-start: var(--sf-radio-card-padding);
+    inset-inline-end: var(--sf-radio-card-padding);
+    margin: calc((1lh - var(--_height)) / 2) 0 0;
+  }
+
+  /* The name keeps room at its end for the radio, so a long one never runs under it. */
+  .sf-choice-group[data-look='cards'][data-indicator='corner']
+    .sf-choice__label {
+    padding-inline-end: calc(var(--sf-choice-size) + var(--sf-choice-gap));
+  }
+
+  /* A picture above the words takes the first line: the radio sits over its corner. */
+  .sf-choice-group[data-look='cards'][data-indicator='corner']
+    .sf-choice__media
+    ~ .sf-choice__label {
+    padding-inline-end: 0;
+  }
+
+  @container sf-radio-card (min-width: 16rem) {
+    .sf-choice-group[data-look='cards'][data-indicator='corner']
+      .sf-choice__media
+      ~ .sf-choice__label {
+      padding-inline-end: calc(var(--sf-choice-size) + var(--sf-choice-gap));
+    }
+  }
+
   /* Chosen: a thicker edge besides the filled radio, never colour alone (R-140). Drawn inside, so
      the card keeps its size. */
   .sf-choice-group[data-look='cards']
@@ -618,6 +652,18 @@
     .sf-choice-group[data-look='cards']
       .sf-choice:has(> .sf-choice__input:checked) {
       padding: calc(
+        var(--sf-radio-card-padding) - (3px - var(--sf-radio-card-border-width))
+      );
+    }
+
+    /* The radio in the corner keeps its place too (R-161): its insets lose the same room. */
+    .sf-choice-group[data-look='cards'][data-indicator='corner']
+      .sf-choice:has(> .sf-choice__input:checked)
+      > .sf-choice__input {
+      inset-block-start: calc(
+        var(--sf-radio-card-padding) - (3px - var(--sf-radio-card-border-width))
+      );
+      inset-inline-end: calc(
         var(--sf-radio-card-padding) - (3px - var(--sf-radio-card-border-width))
       );
     }

@@ -52,6 +52,9 @@ import Switch from '@subfloor/astro/Switch.astro'
   <img slot="media-dark" src="/dark.svg" alt="" />
 </RadioGroup>
 
+<!-- Cards with the radio in their top end corner. -->
+<RadioGroup id="group" name="group" label="Group" look="cards" indicator="corner" options={…} />
+
 <Switch id="alerts" name="alerts" label="Alerts" checked />`
 
 const react = `import { Checkbox, RadioGroup, Switch } from '@subfloor/react'
@@ -110,6 +113,7 @@ const markup = `<div class="sf-choice">
 <!-- Cards or tiles: data-look on the group, the options in a box of their own,
      and an optional picture first in each option. -->
 <fieldset class="sf-choice-group" role="radiogroup" data-look="cards">
+  <!-- With data-indicator="corner", the radio sits in the card's top end corner. -->
   <legend class="sf-choice-group__label">Look</legend>
   <div class="sf-choice-group__options">
     <div class="sf-choice">
@@ -413,6 +417,87 @@ const custom = `:root {
         { value: 'l', label: 'L' },
       ]}
     />
+  </section>
+
+  <h2 id="corner">The radio in a card's corner</h2>
+  <p>
+    With <code>indicator="corner"</code>, a card's radio sits in its top end
+    corner (top left, right to left) and takes no column: the picture and words
+    start at the card's edge, whether the picture is beside them or above them.
+    The name keeps room for the radio; above the words, the picture's corner
+    holds it. The whole card is still pressed, and the chosen one still has the
+    thicker edge and the filled radio. Make the radio smaller with{' '}
+    <code>--sf-choice-size</code> on the group.
+  </p>
+  <section class="demo stack looks" aria-label="The radio in a card's corner">
+    <RadioGroup
+      id="corner-cards"
+      name="corner-theme"
+      label="Look, radio in the corner"
+      look="cards"
+      indicator="corner"
+      value="light"
+      options={[
+        {
+          value: 'light',
+          label: 'Light',
+          hint: 'Dark words on a light ground.',
+        },
+        {
+          value: 'dark',
+          label: 'Dark, with light words on a dark ground all day long',
+        },
+      ]}
+    >
+      <ScreenPicture slot="media-light" ground="#ffffff" ink="#18181b" />
+      <ScreenPicture slot="media-dark" ground="#18181b" ink="#fafafa" />
+    </RadioGroup>
+    <div class="narrow">
+      <RadioGroup
+        id="corner-narrow"
+        name="corner-narrow"
+        label="In a narrow column, a smaller radio"
+        look="cards"
+        indicator="corner"
+        value="dark"
+        style="--sf-choice-size: 16px"
+        options={[
+          { value: 'light', label: 'Light' },
+          { value: 'dark', label: 'Dark' },
+        ]}
+      >
+        <ScreenPicture slot="media-light" ground="#ffffff" ink="#18181b" />
+        <ScreenPicture slot="media-dark" ground="#18181b" ink="#fafafa" />
+      </RadioGroup>
+    </div>
+    <RadioGroup
+      id="corner-plain"
+      name="corner-plain"
+      label="Plan, without pictures"
+      look="cards"
+      indicator="corner"
+      options={[
+        { value: 'free', label: 'Free', hint: 'One project.' },
+        { value: 'pro', label: 'Pro', hint: 'Any number, with support.' },
+      ]}
+    />
+    <div dir="rtl" lang="ar">
+      <RadioGroup
+        id="corner-rtl"
+        name="corner-rtl"
+        label="المظهر"
+        look="cards"
+        indicator="corner"
+        value="light"
+        options={[
+          { value: 'light', label: 'فاتح' },
+          { value: 'dark', label: 'داكن' },
+        ]}
+      >
+        <ScreenPicture slot="media-light" ground="#ffffff" ink="#18181b" />
+        <ScreenPicture slot="media-dark" ground="#18181b" ink="#fafafa" />
+      </RadioGroup>
+    </div>
   </section>
 
   <h2>Chips</h2>

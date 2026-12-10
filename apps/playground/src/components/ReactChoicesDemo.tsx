@@ -196,6 +196,26 @@ export default function ReactChoicesDemo() {
         ]}
       />
       <RadioGroup
+        id="react-corner"
+        label="Look, radio in the corner"
+        look="cards"
+        indicator="corner"
+        defaultValue="dark"
+        onValueChange={(next) => add(`corner ${next}`)}
+        options={[
+          {
+            value: 'light',
+            label: 'Light',
+            media: <Screen ground="#ffffff" ink="#18181b" />,
+          },
+          {
+            value: 'dark',
+            label: 'Dark',
+            media: <Screen ground="#18181b" ink="#fafafa" />,
+          },
+        ]}
+      />
+      <RadioGroup
         id="react-tiles"
         label="Colour, as tiles"
         look="tiles"
