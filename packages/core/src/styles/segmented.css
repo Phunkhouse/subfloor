@@ -117,8 +117,11 @@
     color: var(--sf-segmented-saved-color, var(--sf-color-text));
   }
 
+  /* Saved and chosen, as a page starts: the project's pair still holds (R-160). Later than the
+     chosen rule, at the same specificity, so its words win over that rule's text colour too. */
   .sf-segmented__item[data-current]:has(:checked) {
     background: var(--sf-segmented-saved-bg, var(--sf-segmented-current-bg));
+    color: var(--sf-segmented-saved-color, var(--sf-color-text));
   }
 
   /* Hover still tints a saved choice that is not the chosen one, as its neighbours. */

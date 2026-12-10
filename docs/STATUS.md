@@ -6,16 +6,16 @@ Updated: 2026-12-10 by Claude (agent)
 
 ## Goal
 
-None in progress. `0.21.0` (SUB-71, SUB-72) is released; the owner picks the next task.
+SUB-79: a saved Segmented choice's own pair of colours holds while it is also the chosen one (R-160), a patch for `0.21.1`. Scope approved by the owner on 2026-12-10.
 
 ## State
 
-- `0.21.0` of `@subfloor/core`, `@subfloor/react` and `@subfloor/astro` is on npm and `latest`: a banner tone's own pair of colours (SUB-71) and a button's own hover and pressed colours with a press scale (SUB-72). Both tasks are Done.
-- Job Assistant can now drop its `background` and `color` on `.sf-banner` and its state rules on `.sf-button` (its own change).
+- `0.21.0` is on npm and `latest`.
+- SUB-79 on `fix/sub-79-saved-pair-checked`: one line in `segmented.css` (the saved-and-chosen rule also sets the saved words' colour), a `#saved-pair` demo on the Segmented page, R-160 tests, SPEC and a patch changeset.
 
 ## Next step
 
-The owner chooses the next task from the Vikunja queue.
+The owner reviews the SUB-79 PR and merges it. Then a `0.21.1` release when the owner says so; Job Assistant can then set its saved pair.
 
 ## Blockers and open questions
 
@@ -30,6 +30,8 @@ The owner chooses the next task from the Vikunja queue.
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+SUB-79 on `a90ab34` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-10: `pnpm build`; `pnpm lint`; `pnpm format:check`; Playwright segmented and no-js on all five projects (391 passed, 4 skipped by design), with R-160 in light and dark.
 
 `0.21.0` on `50c6335`, 2026-12-10: release run 48480336457 passed, all 15 jobs (`check`, `pack`, `install`, both `changes`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.21.0` as `latest` for all three packages with SLSA provenance, published 05:46 UTC. Tags `@subfloor/{core,react,astro}@0.21.0` point at `50c6335`.
 
