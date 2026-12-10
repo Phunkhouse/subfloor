@@ -2,22 +2,20 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page; history lives in Git.
 
-Updated: 2026-12-09 by Claude (agent)
+Updated: 2026-12-10 by Claude (agent)
 
 ## Goal
 
-Release `0.21.0` of `@subfloor/core`, `@subfloor/react` and `@subfloor/astro`: SUB-71 (a banner tone's own pair of colours) and SUB-72 (a button's own hover and pressed colours, and a press scale).
+None in progress. `0.21.0` (SUB-71, SUB-72) is released; the owner picks the next task.
 
 ## State
 
-- `0.20.0` is on npm and `latest`.
-- Merged for `0.21.0`: SUB-71 (#137, `ac1d4df`) and SUB-72 (#138, `9679a1a`). Both tasks are Done.
-- On branch `chore/release-v0.21.0`: `pnpm changeset version` (all three packages at `0.21.0`, the two changesets in the changelogs), SPEC marks both tasks "done, for 0.21.0".
-- Both add tokens only, unset by default (and `--sf-button-pressed-scale: 1`), so nothing changes for a project that sets none.
+- `0.21.0` of `@subfloor/core`, `@subfloor/react` and `@subfloor/astro` is on npm and `latest`: a banner tone's own pair of colours (SUB-71) and a button's own hover and pressed colours with a press scale (SUB-72). Both tasks are Done.
+- Job Assistant can now drop its `background` and `color` on `.sf-banner` and its state rules on `.sf-button` (its own change).
 
 ## Next step
 
-The owner merges the release PR, starts a new `release.yml` run on `main` with `0.21.0` (test run off), approves the staged packages on npm and the `tag` job, then says "Released". Then a docs PR marks both tasks "released in 0.21.0" and rewrites this file.
+The owner chooses the next task from the Vikunja queue.
 
 ## Blockers and open questions
 
@@ -33,10 +31,8 @@ The owner merges the release PR, starts a new `release.yml` run on `main` with `
 
 ## Last verified
 
-`0.21.0` on `9679a1a` with the version changes uncommitted, 2026-12-09: `VERSION=0.21.0 TEST_RUN=true node scripts/release/release.mjs check` ("0.21.0 can be tried"); `pnpm format:check`.
+`0.21.0` on `50c6335`, 2026-12-10: release run 48480336457 passed, all 15 jobs (`check`, `pack`, `install`, both `changes`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.21.0` as `latest` for all three packages with SLSA provenance, published 05:46 UTC. Tags `@subfloor/{core,react,astro}@0.21.0` point at `50c6335`.
 
 SUB-72 (#138): CI passed on `2fb931e`, all checks. Locally: `pnpm verify` (165 Vitest tests); Playwright button, button-look, no-js, inline-spaces and site on all five projects (465 passed), then after the review fixes button, button-look and inline-spaces (204 passed); `pnpm test:next` (123 passed).
 
 SUB-71 (#137): CI passed on `3e05843`, all checks. Locally: `pnpm verify`; Playwright banner, no-js and inline-spaces on all five projects (220 passed).
-
-`0.20.0` on `3b393eb`, 2026-12-09: release run 48404549640 passed, all 15 jobs (`check`, `pack`, `install`, both `changes`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.20.0` as `latest` for all three packages with SLSA provenance, published 21:16 UTC. Tags `@subfloor/{core,react,astro}@0.20.0` point at `3b393eb`.
