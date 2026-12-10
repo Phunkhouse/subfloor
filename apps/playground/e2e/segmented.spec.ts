@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Segmented and SegmentedLinks: requirements R-35 to R-40, R-48, R-109, R-131 and R-150 to R-156 in docs/SPEC.md (no-JS in no-js.spec.ts,
+// Segmented and SegmentedLinks: requirements R-35 to R-40, R-48, R-109, R-131, R-150 to R-156 and R-160 in docs/SPEC.md (no-JS in no-js.spec.ts,
 // next/link in apps/next-fixture).
 
 async function load(page: Page) {
@@ -1085,3 +1085,52 @@ test('gallery: the Segmented card has a live one', async ({ page }) => {
   await choice(page, 'gallery-segmented', 'board').click()
   await expect(input(page, 'gallery-segmented', 'board')).toBeChecked()
 })
+
+/** `colour` resolved inside `where`, so its custom properties and `light-dark()` count. */
+const resolved = (where: Locator, colour: string) =>
+  where.evaluate((el, value) => {
+    const probe = document.createElement('i')
+    probe.style.color = value
+    el.append(probe)
+    const result = getComputedStyle(probe).color
+    probe.remove()
+    return result
+  }, colour)
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`R-160: a saved choice's own pair holds, also while it is the chosen one (${colorScheme})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme })
+    await load(page)
+    const saved = choice(page, 'saved-pair', 'interview')
+    await expect(input(page, 'saved-pair', 'interview')).toBeChecked()
+    const words = await resolved(saved, 'light-dark(#ffffff, #111827)')
+    const ground = await resolved(saved, 'light-dark(#111827, #f9fafb)')
+    const check = async (state: string) => {
+      expect(await style(saved, 'color'), `${state}: words`).toBe(words)
+      expect(await style(saved, 'background-color'), `${state}: ground`).toBe(
+        ground,
+      )
+      expect(
+        contrast(
+          parse(await style(saved, 'color')),
+          parse(await style(saved, 'background-color')),
+        ),
+        `${state}: contrast`,
+      ).toBeGreaterThanOrEqual(4.5)
+    }
+    await check('saved and chosen')
+    // Choosing another: the saved one keeps its pair.
+    await choice(page, 'saved-pair', 'offer').click()
+    await expect(input(page, 'saved-pair', 'offer')).toBeChecked()
+    await page.mouse.move(0, 0)
+    await check('saved, not chosen')
+    // Without the pair, a saved and chosen choice keeps the text colour, as before.
+    const plain = choice(page, 'stages', 'interview')
+    await expect(input(page, 'stages', 'interview')).toBeChecked()
+    expect(await style(plain, 'color')).toBe(
+      await resolved(plain, 'var(--sf-color-text)'),
+    )
+  })
+}

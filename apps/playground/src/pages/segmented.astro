@@ -326,6 +326,17 @@ form:has(.sf-segmented__item[data-current]:not(:has(:checked))) .confirm {
       />
     </div>
     <Segmented
+      id="saved-pair"
+      label="Stage with its own saved colours"
+      name="saved-pair"
+      value="interview"
+      current="interview"
+      currentLabel="(saved)"
+      wrap
+      style="--sf-segmented-saved-bg: light-dark(#111827, #f9fafb); --sf-segmented-saved-color: light-dark(#ffffff, #111827)"
+      options={stages}
+    />
+    <Segmented
       id="long-wrap"
       label="Long labels"
       name="long-wrap"
