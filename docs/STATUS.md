@@ -6,16 +6,18 @@ Updated: 2026-12-09 by Claude (agent)
 
 ## Goal
 
-SUB-72: a button's own hover and pressed colours and press scale (R-159, D-43), then the `0.21.0` release with SUB-71. Scope approved by the owner on 2026-12-09.
+Release `0.21.0` of `@subfloor/core`, `@subfloor/react` and `@subfloor/astro`: SUB-71 (a banner tone's own pair of colours) and SUB-72 (a button's own hover and pressed colours, and a press scale).
 
 ## State
 
-- `0.20.0` is on npm and `latest`. SUB-71 (a banner tone's own pair of colours, R-158) is merged (#137, `ac1d4df`) and Done, not released.
-- SUB-72 on `feat/sub-72-button-states`: the state hooks and `--sf-button-pressed-scale` in `button.css` and `tokens.css`, Astro and React demos ("Your own hover and pressed colours"), R-159 tests on the desktop projects, SPEC, D-43, the consumer rule and a minor changeset.
+- `0.20.0` is on npm and `latest`.
+- Merged for `0.21.0`: SUB-71 (#137, `ac1d4df`) and SUB-72 (#138, `9679a1a`). Both tasks are Done.
+- On branch `chore/release-v0.21.0`: `pnpm changeset version` (all three packages at `0.21.0`, the two changesets in the changelogs), SPEC marks both tasks "done, for 0.21.0".
+- Both add tokens only, unset by default (and `--sf-button-pressed-scale: 1`), so nothing changes for a project that sets none.
 
 ## Next step
 
-The owner reviews the SUB-72 PR and merges it. Then the `0.21.0` release (SUB-71 and SUB-72).
+The owner merges the release PR, starts a new `release.yml` run on `main` with `0.21.0` (test run off), approves the staged packages on npm and the `tag` job, then says "Released". Then a docs PR marks both tasks "released in 0.21.0" and rewrites this file.
 
 ## Blockers and open questions
 
@@ -31,12 +33,10 @@ The owner reviews the SUB-72 PR and merges it. Then the `0.21.0` release (SUB-71
 
 ## Last verified
 
-SUB-72 on `ac1d4df` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-09: `pnpm verify` (165 Vitest tests); Playwright on all five projects for button, button-look, no-js, inline-spaces and site (465 passed, 124 skipped by design; the first run found that a ButtonLook still shrank when pressed on itself, fixed with a test, then button and button-look again: 171 passed, 9 skipped); `pnpm test:next` (123 passed); ESLint.
+`0.21.0` on `9679a1a` with the version changes uncommitted, 2026-12-09: `VERSION=0.21.0 TEST_RUN=true node scripts/release/release.mjs check` ("0.21.0 can be tried"); `pnpm format:check`.
 
-SUB-71 on `2a012cd` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-09: `pnpm verify` (165 Vitest tests); Playwright banner, no-js and inline-spaces on all five projects (220 passed, 115 skipped by design).
+SUB-72 (#138): CI passed on `2fb931e`, all checks. Locally: `pnpm verify` (165 Vitest tests); Playwright button, button-look, no-js, inline-spaces and site on all five projects (465 passed), then after the review fixes button, button-look and inline-spaces (204 passed); `pnpm test:next` (123 passed).
+
+SUB-71 (#137): CI passed on `3e05843`, all checks. Locally: `pnpm verify`; Playwright banner, no-js and inline-spaces on all five projects (220 passed).
 
 `0.20.0` on `3b393eb`, 2026-12-09: release run 48404549640 passed, all 15 jobs (`check`, `pack`, `install`, both `changes`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.20.0` as `latest` for all three packages with SLSA provenance, published 21:16 UTC. Tags `@subfloor/{core,react,astro}@0.20.0` point at `3b393eb`.
-
-SUB-78 (#134): CI passed on `9b1075e`, all checks. Locally: `pnpm verify` (165 Vitest tests); Playwright button, no-js and inline-spaces on all five projects (284 passed); R-136 and R-157 five times on all five projects (135 passed, 15 skipped by design); `pnpm test:next` (123 passed).
-
-SUB-70 (#132, #133) and SUB-69 (#131): CI passed, all checks each.
