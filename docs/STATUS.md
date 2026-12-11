@@ -6,16 +6,17 @@ Updated: 2026-12-12 by Claude (agent)
 
 ## Goal
 
-`0.24.0` is released. The owner picks what comes next from the Vikunja queue.
+The next release (`0.25.0`, planned): SUB-75, SUB-93 and SUB-88, in that order, one PR each (owner, 2026-12-12). Now SUB-75: the "Nothing yet" and "Upgrading Subfloor" consumer rules.
 
 ## State
 
 - `0.24.0` is on npm and `latest` for all three packages (published 2026-12-11 23:03 UTC, with provenance; tags `@subfloor/{core,react,astro}@0.24.0` on `3b9cf8f`): SUB-82 (a Disclosure's marker at the end), SUB-90 (a Disclosure's own summary; `ButtonLook` as its own module), SUB-91 (an icon before a Disclosure's and a dialog's title, `--sf-disclosure-title-color`), SUB-86 (`addTestStandIns()` for jsdom), SUB-89 (link chips and a section label stay a project's own). All five tasks are Done.
-- SUB-88 (a date range) waits for the owner's decision to build it.
+- SUB-75 on `docs/sub-75-rules-note-upgrade`: the two consumer rules, a SPEC section and research row, a patch changeset.
+- Next: SUB-93 (tokens for the text button's underline, so it can show only on hover), then SUB-88, whose shape is the owner's to choose (proposal: an exported `Calendar` with `mode="range"` for a project's own sheet); scope proposed before each is built.
 
 ## Next step
 
-Install `0.24.0` in one consuming project and run its checks (runbook step 7; the owner's call which, and when). Then whatever the owner picks next, its scope proposed first.
+Run `pnpm verify` (after the owner's OK), then the PR for SUB-75. Installing `0.24.0` in one consuming project (runbook step 7) is still the owner's call.
 
 ## Blockers and open questions
 
@@ -30,6 +31,8 @@ Install `0.24.0` in one consuming project and run its checks (runbook step 7; th
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+SUB-75 on `62fef1c` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-12: `pnpm verify` passed (177 tests). Markdown only, so no browser run.
 
 `0.24.0` on `3b9cf8f`, 2026-12-11: [release run 48892588946](https://github.com/Phunkhouse/subfloor/actions/runs/48892588946) passed, all 15 jobs; on 2026-12-12 `npm view` showed `0.24.0` as `latest` with SLSA provenance for all three packages, and the three tags point at `3b9cf8f`.
 
