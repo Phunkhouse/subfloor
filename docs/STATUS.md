@@ -2,22 +2,20 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page; history lives in Git.
 
-Updated: 2026-12-11 by Claude (agent)
+Updated: 2026-12-12 by Claude (agent)
 
 ## Goal
 
-Release `0.24.0` of `@subfloor/core`, `@subfloor/react` and `@subfloor/astro`: SUB-82, SUB-90, SUB-91, SUB-86 and SUB-89. The owner asked for the release PR on 2026-12-11.
+`0.24.0` is released. The owner picks what comes next from the Vikunja queue.
 
 ## State
 
-- `0.23.0` is on npm and `latest` for all three packages (2026-12-11).
-- In `main` for `0.24.0`, all five tasks Done: SUB-82 (#157, a Disclosure's marker at the end), SUB-90 (#158, a Disclosure's own summary; `ButtonLook` as its own module), SUB-91 (#159, an icon before a Disclosure's and a dialog's title, `--sf-disclosure-title-color`), SUB-86 (#160, `addTestStandIns()` for jsdom), SUB-89 (#161, link chips and a section label stay a project's own).
-- The release PR on `chore/release-0.24.0`: `pnpm changeset version` (all three at `0.24.0`, their changelogs, the five changesets removed), SPEC marking the five sections "done, for 0.24.0", this STATUS.
+- `0.24.0` is on npm and `latest` for all three packages (published 2026-12-11 23:03 UTC, with provenance; tags `@subfloor/{core,react,astro}@0.24.0` on `3b9cf8f`): SUB-82 (a Disclosure's marker at the end), SUB-90 (a Disclosure's own summary; `ButtonLook` as its own module), SUB-91 (an icon before a Disclosure's and a dialog's title, `--sf-disclosure-title-color`), SUB-86 (`addTestStandIns()` for jsdom), SUB-89 (link chips and a section label stay a project's own). All five tasks are Done.
 - SUB-88 (a date range) waits for the owner's decision to build it.
 
 ## Next step
 
-The owner merges the release PR, checks the new demos in Safari if wanted, starts a new `release.yml` run on `main` with `0.24.0` and Test run off, approves the staged packages on npm and the `tag` job, then says "Released"; the agent verifies npm and the tags and records it.
+Install `0.24.0` in one consuming project and run its checks (runbook step 7; the owner's call which, and when). Then whatever the owner picks next, its scope proposed first.
 
 ## Blockers and open questions
 
@@ -33,7 +31,7 @@ The owner merges the release PR, checks the new demos in Safari if wanted, start
 
 ## Last verified
 
-Release PR for `0.24.0` on `3ebe035` with its changes uncommitted (the commit holds exactly these), 2026-12-11: `VERSION=0.24.0 TEST_RUN=true node scripts/release/release.mjs check` said "0.24.0 can be tried"; `pnpm format:check` passed. The release run tests everything again.
+`0.24.0` on `3b9cf8f`, 2026-12-11: [release run 48892588946](https://github.com/Phunkhouse/subfloor/actions/runs/48892588946) passed, all 15 jobs; on 2026-12-12 `npm view` showed `0.24.0` as `latest` with SLSA provenance for all three packages, and the three tags point at `3b9cf8f`.
 
 SUB-89 (#161): CI passed on `a1f465f`, all checks; locally `pnpm verify` (177 tests).
 
