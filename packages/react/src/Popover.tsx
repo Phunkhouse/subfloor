@@ -153,7 +153,7 @@ export function Popover({
               : 'sf-button'
             : triggerProps?.className
         }
-        data-variant={triggerVariant}
+        {...(triggerVariant ? { 'data-variant': triggerVariant } : {})}
         popoverTarget={popoverId}
         aria-controls={popoverId}
         style={{ anchorName: anchor, ...triggerProps?.style }}

@@ -124,7 +124,7 @@ export function Menu({
               : 'sf-button'
             : triggerProps?.className
         }
-        data-variant={triggerVariant}
+        {...(triggerVariant ? { 'data-variant': triggerVariant } : {})}
         popoverTarget={menuId}
         aria-haspopup="menu"
         aria-controls={menuId}
