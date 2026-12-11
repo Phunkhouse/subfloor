@@ -13,6 +13,9 @@ import Disclosure from '@subfloor/astro/Disclosure.astro'
   <ul>…</ul>
 </Disclosure>
 
+<!-- The marker at the end of the row, pointing down, and up while open. -->
+<Disclosure marker="end" title="Why do you keep the data?">…</Disclosure>
+
 <!-- One open at a time: the same name. -->
 <Disclosure name="faq" title="When do you deliver?">…</Disclosure>
 <Disclosure name="faq" title="Can I pay on delivery?">…</Disclosure>`
@@ -37,7 +40,10 @@ const markup = `<details class="sf-disclosure">
     </h2>
   </summary>
   <div class="sf-disclosure__body">…</div>
-</details>`
+</details>
+
+<!-- The marker at the end of the row. -->
+<details class="sf-disclosure" data-marker="end">…</details>`
 
 const custom = `/* Indented contents, a plain title, a marker in the brand colour. */
 .your-disclosure {
@@ -87,6 +93,27 @@ const custom = `/* Indented contents, a plain title, a marker in the brand colou
     <h3>Right to left</h3>
     <div dir="rtl" lang="ar">
       <Disclosure id="d-rtl" title="الحسابات المؤرشفة" count={2}>
+        متجر، استوديو قديم.
+      </Disclosure>
+    </div>
+
+    <h3>The marker at the end</h3>
+    <div class="faq">
+      <Disclosure id="d-end" marker="end" title="Why do you keep the data?">
+        Only as long as the account is open.
+      </Disclosure>
+      <Disclosure
+        id="d-end-open"
+        marker="end"
+        title="How it is worked out"
+        count={3}
+        open
+      >
+        Each resource once.
+      </Disclosure>
+    </div>
+    <div dir="rtl" lang="ar">
+      <Disclosure id="d-end-rtl" marker="end" title="الحسابات المؤرشفة">
         متجر، استوديو قديم.
       </Disclosure>
     </div>
@@ -151,8 +178,10 @@ const custom = `/* Indented contents, a plain title, a marker in the brand colou
     </li>
     <li>
       The marker points to the end of the line (to the left, right to left)
-      while closed and down while open. It does not move, so there is nothing to
-      turn off for reduced motion.
+      while closed and down while open. With <code>marker="end"</code> it sits
+      at the end of the row instead and points down while closed and up while
+      open, as a row that unrolls below it; the title keeps the start of the
+      row. It does not move, so there is nothing to turn off for reduced motion.
     </li>
     <li>
       The summary is at least <code>--sf-touch-target</code> tall. Hover tints

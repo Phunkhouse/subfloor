@@ -1,7 +1,8 @@
 import { Disclosure } from '@subfloor/react'
 
 // Disclosure in a server component: only its styles (and its count's) must come, and the marker,
-// the summary's height and the heading inside it must survive the CSS build (R-147, R-148).
+// the summary's height and the heading inside it must survive the CSS build (R-147, R-148), also
+// a marker at the end (R-168).
 export default function DisclosurePage() {
   return (
     <main style={{ padding: 16, maxWidth: 720 }}>
@@ -11,6 +12,9 @@ export default function DisclosurePage() {
       </Disclosure>
       <Disclosure id="open" title="How it is worked out" defaultOpen>
         Each resource once.
+      </Disclosure>
+      <Disclosure id="end" title="Why do you keep the data?" marker="end">
+        Only while the account is open.
       </Disclosure>
       <div dir="rtl">
         <Disclosure id="rtl" title="مؤرشف">

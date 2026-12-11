@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-// Disclosure after Next.js's CSS build (R-146 to R-148); the playground covers the browsers.
+// Disclosure after Next.js's CSS build (R-146 to R-148, R-168); the playground covers the browsers.
 
 test('the summary, its marker and a heading inside survive the CSS build', async ({
   page,
@@ -29,6 +29,24 @@ test('the summary, its marker and a heading inside survive the CSS build', async
   expect(await marker('closed')).toEqual([true, false, false])
   expect(await marker('rtl')).toEqual([false, true, false])
   expect(await marker('open')).toEqual([false, false, true])
+  // At the end of the row: after the title, pointing down, then up (R-168).
+  const end = page.locator('#end summary')
+  const sides = () =>
+    end.evaluate((el) => {
+      const style = getComputedStyle(el, '::before')
+      return ['top', 'bottom'].map(
+        (side) =>
+          style.getPropertyValue(`border-${side}-style`) !== 'none' &&
+          parseFloat(style.getPropertyValue(`border-${side}-width`)) > 0,
+      )
+    })
+  expect(
+    await end.evaluate((el) => getComputedStyle(el, '::before').order),
+  ).toBe('1')
+  expect(await sides()).toEqual([true, false])
+  await end.click()
+  await expect(page.locator('#end')).toHaveJSProperty('open', true)
+  expect(await sides()).toEqual([false, true])
   await summary.click()
   await expect(closed).toHaveJSProperty('open', true)
   await expect(closed.getByText('Shop, Old studio.')).toBeVisible()

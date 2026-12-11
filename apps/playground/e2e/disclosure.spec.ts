@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Disclosure: requirements R-146 to R-149 in docs/SPEC.md (Next.js's CSS build and presses before
+// Disclosure: requirements R-146 to R-149 and R-168 in docs/SPEC.md (Next.js's CSS build and presses before
 // React hydrates in apps/next-fixture).
 
 async function load(page: Page) {
@@ -113,6 +113,105 @@ test('R-147: the marker points to the end of the line while closed, down while o
     right: false,
     top: true,
   })
+})
+
+/** Which of the marker's top and bottom sides are drawn: down is the top, up the bottom. */
+const pointing = (locator: Locator) =>
+  locator.evaluate((el) => {
+    const style = getComputedStyle(el, '::before')
+    const drawn = (side: 'top' | 'bottom') =>
+      style.getPropertyValue(`border-${side}-style`) !== 'none' &&
+      parseFloat(style.getPropertyValue(`border-${side}-width`)) > 0 &&
+      style.getPropertyValue(`border-${side}-color`) !== 'rgba(0, 0, 0, 0)'
+    if (drawn('top') && !drawn('bottom')) return 'down'
+    if (drawn('bottom') && !drawn('top')) return 'up'
+    return 'neither'
+  })
+
+/** Where the title and the marker sit in the summary: px from its start and end edges. */
+const placed = (locator: Locator) =>
+  locator.evaluate((el) => {
+    const style = getComputedStyle(el)
+    const marker = getComputedStyle(el, '::before')
+    const rtl = style.direction === 'rtl'
+    const box = el.getBoundingClientRect()
+    const title = el
+      .querySelector('.sf-disclosure__title')!
+      .getBoundingClientRect()
+    const padding = parseFloat(style.paddingLeft)
+    // The marker's room after the title: its auto margin, then its own width.
+    const room =
+      parseFloat(rtl ? marker.marginRight : marker.marginLeft) +
+      parseFloat(marker.borderLeftWidth) +
+      parseFloat(marker.borderRightWidth)
+    const gap = parseFloat(style.columnGap)
+    return {
+      // The title from the row's start edge, past the padding.
+      titleFromStart: rtl
+        ? box.right - padding - title.right
+        : title.left - box.left - padding,
+      // The marker's end edge from the row's end edge, past the padding.
+      markerFromEnd: rtl
+        ? title.left - gap - room - (box.left + padding)
+        : box.right - padding - (title.right + gap + room),
+    }
+  })
+
+for (const [id, dir] of [
+  ['d-end', 'ltr'],
+  ['d-end-rtl', 'rtl'],
+  ['react-disclosure-end', 'ltr'],
+] as const) {
+  test(`R-168: with marker="end" the marker is at the row's end, down while closed and up while open (${id})`, async ({
+    page,
+  }) => {
+    await load(page)
+    const row = summary(page, id)
+    await expect(page.locator(`#${id}`)).toHaveAttribute('data-marker', 'end')
+    const where = await placed(row)
+    // Nothing before the title; the marker ends at the row's end edge.
+    expect(Math.abs(where.titleFromStart), `${dir}: title`).toBeLessThan(0.5)
+    expect(Math.abs(where.markerFromEnd), `${dir}: marker`).toBeLessThan(1)
+    expect(await pointing(row)).toBe('down')
+    expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    const title = page.locator(`#${id} .sf-disclosure__title`)
+    const before = (await title.boundingBox())!.x
+    await row.click()
+    await isOpen(page, id, true)
+    expect(await pointing(row)).toBe('up')
+    // The title stays put, and the marker at the end.
+    expect(Math.abs((await title.boundingBox())!.x - before)).toBeLessThan(0.5)
+    expect(Math.abs((await placed(row)).markerFromEnd)).toBeLessThan(1)
+    await row.click()
+    await isOpen(page, id, false)
+    expect(await pointing(row)).toBe('down')
+  })
+}
+
+test('R-168: an open one with marker="end" points up; one without keeps its marker before the title', async ({
+  page,
+}) => {
+  await load(page)
+  expect(await pointing(summary(page, 'd-end-open'))).toBe('up')
+  expect(await page.locator('#d-basic').getAttribute('data-marker')).toBeNull()
+  expect(await marker(summary(page, 'd-basic'))).toEqual({
+    left: true,
+    right: false,
+    top: false,
+  })
+})
+
+test('R-168: the marker at the end shows in forced colours', async ({
+  page,
+}, info) => {
+  test.skip(
+    info.project.name.includes('webkit'),
+    "Playwright's WebKit does not apply forced colours",
+  )
+  await page.emulateMedia({ forcedColors: 'active' })
+  await load(page)
+  expect(await pointing(summary(page, 'd-end'))).toBe('down')
+  expect(await pointing(summary(page, 'd-end-open'))).toBe('up')
 })
 
 test('R-147: the title stays put when it opens', async ({ page }) => {

@@ -34,6 +34,10 @@ export default function ReactDisclosureDemo() {
         Leave it at the back door after 6:00.
       </Disclosure>
 
+      <Disclosure id="react-disclosure-end" marker="end" title="Opening hours">
+        Monday to Friday, 7:00 to 18:00.
+      </Disclosure>
+
       <TextField
         id="react-disclosure-search"
         type="search"
