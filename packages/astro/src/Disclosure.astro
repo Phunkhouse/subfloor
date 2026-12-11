@@ -2,7 +2,8 @@
 /**
  * A section that its summary shows or hides: native `<details>` and `<summary>` (R-146 to R-149,
  * D-39). The default slot is the section; the `summary` slot, your own summary in place of `title`
- * (R-169). CSS only: it needs no script.
+ * (R-169); the `icon` slot, your own drawing before the title, hidden from screen readers (R-170).
+ * CSS only: it needs no script.
  */
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/disclosure.css'
@@ -43,6 +44,10 @@ const {
 } = Astro.props
 const hasCount = count !== undefined && count !== ''
 const own = Astro.slots.has('summary')
+// Rendered first, so a slot forwarded empty by a wrapper leaves no empty icon (R-135).
+const icon = Astro.slots.has('icon')
+  ? (await Astro.slots.render('icon')).trim()
+  : ''
 ---
 
 <details
@@ -58,6 +63,11 @@ const own = Astro.slots.has('summary')
       </span>
     ) : (
       <Title class="sf-disclosure__title">
+        {icon && (
+          <span class="sf-disclosure__icon" aria-hidden="true">
+            <Fragment set:html={icon} />
+          </span>
+        )}
         {title}
         {hasCount && ' '}
         {hasCount && <Count class="sf-disclosure__count">{count}</Count>}

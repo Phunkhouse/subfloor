@@ -23,6 +23,11 @@ interface DisclosureTitle {
   titleAs?: 'span' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | undefined
   /** A number after the title, such as how many things the section holds; part of its name. */
   count?: ReactNode
+  /**
+   * Your own drawing before the title, such as an SVG (R-170): hidden from screen readers, in the
+   * title's colour (`currentColor`), at the size you draw it.
+   */
+  icon?: ReactNode
   summary?: undefined
 }
 
@@ -37,6 +42,7 @@ interface DisclosureSummary {
   title?: undefined
   titleAs?: undefined
   count?: undefined
+  icon?: undefined
 }
 
 interface DisclosureBase extends Omit<
@@ -77,6 +83,7 @@ export function Disclosure({
   title,
   titleAs: Title = 'span',
   count,
+  icon,
   summary,
   marker,
   open,
@@ -154,6 +161,11 @@ export function Disclosure({
           <span className="sf-disclosure__content">{summary}</span>
         ) : (
           <Title className="sf-disclosure__title">
+            {given(icon) && (
+              <span className="sf-disclosure__icon" aria-hidden="true">
+                {icon}
+              </span>
+            )}
             {title}
             {given(count) && (
               <>

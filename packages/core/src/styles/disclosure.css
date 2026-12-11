@@ -1,7 +1,7 @@
 /*
  * Disclosure: a section that its summary shows or hides, on native `<details>` and `<summary>`
  * (D-39). CSS only. Markup: see the playground's Disclosure page. Requirements: docs/SPEC.md
- * (R-146 to R-149, R-168, R-169), D-49 and D-50.
+ * (R-146 to R-149, R-168 to R-170), D-49 to D-51.
  */
 @layer subfloor {
   .sf-disclosure {
@@ -20,6 +20,8 @@
     padding-inline: var(--sf-disclosure-padding);
     border-radius: var(--sf-radius-disclosure);
     cursor: pointer;
+    /* A project's own, such as a muted "Delete…" line (R-170); the marker follows it. */
+    color: var(--sf-disclosure-title-color, inherit);
     font-weight: var(--sf-disclosure-title-weight);
     list-style: none;
     overflow-wrap: anywhere;
@@ -80,6 +82,16 @@
     min-width: 0;
     margin: 0;
     font: inherit;
+  }
+
+  /* The project's own drawing before the words (R-170, D-51), hidden from the name, on the first
+     line and in the title's colour; the drawing sets its size. */
+  .sf-disclosure__icon {
+    display: inline-flex;
+    flex: none;
+    align-self: flex-start;
+    align-items: center;
+    height: 1lh;
   }
 
   /* A project's own summary (R-169, D-50): a picture, a heading, a date, a button's look, in a row

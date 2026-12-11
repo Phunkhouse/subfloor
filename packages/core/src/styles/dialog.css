@@ -202,6 +202,21 @@
     line-height: var(--sf-title-line-height);
   }
 
+  /* The project's own drawing before the title (R-170, D-51), such as a bell on a tile: hidden from
+     the dialog's name, on the first line, the words wrapping beside it; the drawing sets its size. */
+  .sf-dialog__title:has(> .sf-dialog__icon) {
+    display: flex;
+    gap: var(--sf-space-2);
+    align-items: flex-start;
+  }
+
+  .sf-dialog__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    min-height: 1lh;
+  }
+
   .sf-dialog__close-form {
     display: contents;
   }
