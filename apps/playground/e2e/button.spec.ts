@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Button and ButtonLink: requirements R-42 to R-47, R-132, R-136, R-157 and R-159 in docs/SPEC.md (no-JS in no-js.spec.ts;
+// Button and ButtonLink: requirements R-42 to R-47, R-132, R-136, R-157, R-159 and R-164 in docs/SPEC.md (no-JS in no-js.spec.ts;
 // useLinkStatus, production and Strict Mode in apps/next-fixture).
 
 const VARIANTS = ['secondary', 'primary', 'quiet', 'danger'] as const
@@ -1048,3 +1048,116 @@ for (const colorScheme of ['light', 'dark'] as const) {
     }
   })
 }
+
+test('R-164: a button or link for the current item is filled like a chosen chip, whatever its variant', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await load(page)
+  for (const id of ['current-a', 'current-link', 'react-current-nosferatu']) {
+    const item = page.locator(`#${id}`)
+    const background = await drawn(item, 'background-color')
+    expect(background, id).toEqual(
+      await painted(item, 'var(--sf-chip-checked-bg)'),
+    )
+    expect(await drawn(item, 'color'), id).toEqual(
+      await painted(item, 'var(--sf-chip-checked-color)'),
+    )
+    expect(
+      contrast(await drawn(item, 'color'), background),
+      id,
+    ).toBeGreaterThanOrEqual(4.5)
+  }
+  // Not current: none, or `false`.
+  const ground = await drawn(page.locator('#current-b'), 'page')
+  for (const id of ['current-b', 'current-c', 'current-other-link'])
+    expect(
+      await drawn(page.locator(`#${id}`), 'background-color'),
+      id,
+    ).not.toEqual(
+      await painted(page.locator(`#${id}`), 'var(--sf-chip-checked-bg)'),
+    )
+  expect(await drawn(page.locator('#current-b'), 'background-color')).toEqual(
+    ground,
+  )
+  // A project's own colours, by the tokens.
+  const own = page.locator('#current-own')
+  expect(await drawn(own, 'background-color')).toEqual(
+    await painted(own, 'light-dark(#dbeafe, #1e3a8a)'),
+  )
+  expect(await drawn(own, 'color')).toEqual(
+    await painted(own, 'light-dark(#1e3a8a, #dbeafe)'),
+  )
+  // The edge follows a fill set on a part of the page, not the root's.
+  expect(await drawn(own, 'border-top-color')).toEqual(
+    await drawn(own, 'background-color'),
+  )
+  for (const id of ['current-a', 'current-link'])
+    expect(await drawn(page.locator(`#${id}`), 'border-top-color'), id).toEqual(
+      await drawn(page.locator(`#${id}`), 'background-color'),
+    )
+})
+
+test('R-164: hover and pressed step from the fill, and the current item follows a press', async ({
+  page,
+}, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await load(page)
+  const current = page.locator('#current-a')
+  if (!info.project.name.startsWith('mobile-')) {
+    const rest = await drawn(current, 'background-color')
+    await current.hover()
+    const hovered = await drawn(current, 'background-color')
+    expect(hovered).not.toEqual(rest)
+    // Still the fill's family: a step, not the quiet button's own hover.
+    expect(contrast(hovered, rest)).toBeLessThan(1.5)
+    await page.mouse.down()
+    expect(await drawn(current, 'background-color')).not.toEqual(hovered)
+    await page.mouse.up()
+    await page.mouse.move(0, 0)
+  }
+  for (const [from, to] of [
+    ['current-a', 'current-b'],
+    ['react-current-nosferatu', 'react-current-metropolis'],
+  ]) {
+    await page.locator(`#${to}`).click()
+    await expect(page.locator(`#${to}`)).toHaveAttribute('aria-current', 'true')
+    await expect(page.locator(`#${from}`)).not.toHaveAttribute('aria-current')
+    await page.mouse.move(0, 0)
+    expect(await drawn(page.locator(`#${to}`), 'background-color'), to).toEqual(
+      await painted(page.locator(`#${to}`), 'var(--sf-chip-checked-bg)'),
+    )
+  }
+})
+
+test('R-164: in forced colours, the current item is in the highlight colours', async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await load(page)
+  test.skip(
+    !(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)),
+    'this engine has no forced colours',
+  )
+  for (const id of ['current-a', 'current-link']) {
+    const item = page.locator(`#${id}`)
+    expect(await drawn(item, 'background-color'), id).toEqual(
+      await painted(item, 'Highlight'),
+    )
+    expect(await drawn(item, 'color'), id).toEqual(
+      await painted(item, 'HighlightText'),
+    )
+  }
+  expect(
+    await drawn(page.locator('#current-b'), 'background-color'),
+  ).not.toEqual(await painted(page.locator('#current-b'), 'Highlight'))
+  // A disabled current item stays disabled: not drawn in the highlight. (Its GrayText is not
+  // compared: WebKit draws it with its own alpha.)
+  const disabled = page.locator('#current-disabled')
+  expect(await drawn(disabled, 'background-color')).not.toEqual(
+    await painted(disabled, 'Highlight'),
+  )
+  expect(await drawn(disabled, 'color')).not.toEqual(
+    await painted(disabled, 'HighlightText'),
+  )
+})

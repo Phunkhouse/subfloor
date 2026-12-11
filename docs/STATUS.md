@@ -6,17 +6,18 @@ Updated: 2026-12-11 by Claude (agent)
 
 ## Goal
 
-SUB-84: `triggerVariant` draws a Menu's or Popover's button as a kit Button (R-163, D-45), the first of Kultomat's reports (SUB-82 to SUB-89) for `0.23.0`. Scope approved by the owner on 2026-12-11.
+SUB-85: a `Button` for the current item (`aria-current`) is filled like a chosen chip (R-164, D-46), the second of the reports planned for `0.23.0`. Scope approved by the owner on 2026-12-11.
 
 ## State
 
 - `0.22.0` is on npm and `latest`.
 - Proposed plan for the projects' reports (owner chose SUB-84 first; SUB-90 to SUB-92 from Job Assistant added on 2026-12-11): `0.23.0` with the Button work, SUB-84, SUB-85, SUB-83, SUB-92 (hover and pressed tokens for danger and quiet), and SUB-87; `0.24.0` with the Disclosure work, SUB-82 (marker at the end), SUB-90 (a richer summary), SUB-91 (an icon before a Disclosure's and a Modal's title, a title colour token), and SUB-86 and the owner's answer on SUB-89; SUB-88 (a date range) only if the owner decides to build it. Each scope is proposed before it is built.
-- SUB-84 on `feat/sub-84-trigger-variant`: `triggerVariant` in the React and Astro Menu and Popover, the caret's turn and forced colours inside a Button's label (`trigger.css`), a playground section (Astro and React), R-163 tests, a Next.js fixture check, SPEC, D-45, the consumer rule and a minor changeset.
+- SUB-84 (`triggerVariant` on Menu and Popover) is merged in `main` (#150, `f0dbbd4`), for `0.23.0`.
+- SUB-85 on `feat/sub-85-button-current`: the current item's fill and its three tokens in `button.css`, the highlight colours in forced colours, a playground section (Astro and React), R-164 tests, SPEC, D-46, the consumer rule and a minor changeset.
 
 ## Next step
 
-The owner reviews the SUB-84 PR and merges it. Then the next scope for `0.23.0` (SUB-85 proposed next).
+Run the checks (after the owner's OK), then the PR for SUB-85. Next in `0.23.0`: SUB-83.
 
 ## Blockers and open questions
 
@@ -32,7 +33,9 @@ The owner reviews the SUB-84 PR and merges it. Then the next scope for `0.23.0` 
 
 ## Last verified
 
-SUB-84 on `8168e16` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` (165 Vitest tests); Playwright trigger-variant, popover, no-js, focus-rings and menu-description on all five projects (413 passed, 22 skipped by design); `pnpm test:next` (125 passed). The first runs found the eject lists missing `button.css` and `ButtonContent.tsx`, a caret in a forced-colours primary trigger drawn in the fill's colour (Chromium takes `currentcolor` from before forced colours), and caret rules in `caret.css` that made a Select page load Button selectors; all fixed (`trigger.css`), then everything again.
+SUB-85 on `f0dbbd4` with the branch's changes, 2026-12-11: `pnpm verify` (167 Vitest tests) and Playwright `button` on all five projects (173 passed, 7 skipped by design) after Claude's review fixes (a disabled current item in forced colours, the edge following a fill set on a part of the page); before them also `no-js` (273 passed with `button`). `pnpm test:next` not run: plain CSS with defaults, as R-159.
+
+SUB-84 (#150): CI passed on `c4801b0`, all checks; locally `pnpm verify`, Playwright on five projects and `pnpm test:next`.
 
 `0.22.0` on `6ed62bc`, 2026-12-11: release run 48805064096 passed, all 15 jobs (`check`, `pack`, `install`, both `changes`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.22.0` as `latest` for all three packages with SLSA provenance, published 14:54 UTC. Tags `@subfloor/{core,react,astro}@0.22.0` point at `6ed62bc`. Five earlier runs on `dedb0b0` failed (Sigstore's log, then Astro's plugin; see the runbook).
 

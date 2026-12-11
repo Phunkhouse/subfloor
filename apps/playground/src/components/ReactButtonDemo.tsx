@@ -11,6 +11,7 @@ export default function ReactButtonDemo() {
   const [heldPresses, setHeldPresses] = useState(0)
   const [loading, setLoading] = useState(false)
   const [unread, setUnread] = useState(2)
+  const [film, setFilm] = useState('Nosferatu')
   const [sends, send, sending] = useActionState(async (count: number) => {
     await wait(600)
     return count + 1
@@ -83,6 +84,21 @@ export default function ReactButtonDemo() {
           Own hover, primary
         </Button>
       </div>
+
+      <ul className="current-list" aria-label="Films">
+        {['Nosferatu', 'Metropolis'].map((name) => (
+          <li key={name}>
+            <Button
+              id={`react-current-${name.toLowerCase()}`}
+              variant="quiet"
+              aria-current={name === film ? 'true' : undefined}
+              onClick={() => setFilm(name)}
+            >
+              {name}
+            </Button>
+          </li>
+        ))}
+      </ul>
 
       <div className="actions">
         <ButtonLink
