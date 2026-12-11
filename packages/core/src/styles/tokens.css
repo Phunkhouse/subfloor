@@ -148,6 +148,8 @@
     --sf-disclosure-padding: var(--sf-space-2);
     --sf-disclosure-gap: var(--sf-space-2);
     --sf-disclosure-title-weight: var(--sf-title-weight);
+    /* The words of a disclosure's own summary (R-169); a heading in it keeps the title's weight. */
+    --sf-disclosure-content-weight: 400;
     --sf-disclosure-marker-size: 0.625em;
     --sf-disclosure-marker-color: currentColor;
     --sf-disclosure-body-gap: var(--sf-space-2);

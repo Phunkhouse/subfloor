@@ -1,4 +1,4 @@
-import { Disclosure, TextField } from '@subfloor/react'
+import { ButtonLook, Disclosure, TextField } from '@subfloor/react'
 import { useEffect, useRef, useState } from 'react'
 
 const hidden = ['Rye bread', 'Poppy-seed roll', 'Spelt loaf']
@@ -36,6 +36,20 @@ export default function ReactDisclosureDemo() {
 
       <Disclosure id="react-disclosure-end" marker="end" title="Opening hours">
         Monday to Friday, 7:00 to 18:00.
+      </Disclosure>
+
+      <Disclosure
+        id="react-disclosure-own"
+        marker="end"
+        summary={
+          <>
+            <h3 className="sf-disclosure__title">Offer</h3>
+            <span className="muted">since 9 December</span>
+            <ButtonLook>Change phase</ButtonLook>
+          </>
+        }
+      >
+        Applied, Replied, Interview, <strong>Offer</strong>, Closed.
       </Disclosure>
 
       <TextField

@@ -122,8 +122,8 @@ const pages = [
   },
   {
     path: '/disclosure',
-    what: 'a server component, with a count',
-    styles: ['sf-count', 'sf-disclosure'],
+    what: "a server component, with a count and a summary's ButtonLook",
+    styles: ['sf-count', 'sf-disclosure', 'sf-button'],
   },
   {
     path: '/button',

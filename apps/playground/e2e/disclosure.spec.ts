@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Disclosure: requirements R-146 to R-149 and R-168 in docs/SPEC.md (Next.js's CSS build and presses before
+// Disclosure: requirements R-146 to R-149, R-168 and R-169 in docs/SPEC.md (Next.js's CSS build and presses before
 // React hydrates in apps/next-fixture).
 
 async function load(page: Page) {
@@ -212,6 +212,128 @@ test('R-168: the marker at the end shows in forced colours', async ({
   await load(page)
   expect(await pointing(summary(page, 'd-end'))).toBe('down')
   expect(await pointing(summary(page, 'd-end-open'))).toBe('up')
+})
+
+test('R-169: your own summary names the one button that opens it, its heading in the outline', async ({
+  page,
+}) => {
+  await load(page)
+  const row = summary(page, 'd-own')
+  await expect(row).toHaveText(/Interview\s*since 3 December\s*Change phase/)
+  await expect(
+    row.getByRole('heading', { level: 4, name: 'Interview' }),
+  ).toBeVisible()
+  await expect(page.locator('#d-own .sf-disclosure__content')).toHaveCount(1)
+  // Nothing inside it is pressed or focused on its own: one control.
+  expect(
+    await row.evaluate(
+      (el) =>
+        el.querySelectorAll('a, button, input, select, textarea, [tabindex]')
+          .length,
+    ),
+  ).toBe(0)
+  await expect(row.getByRole('button')).toHaveCount(0)
+  await expect(row.getByRole('link')).toHaveCount(0)
+  // React's, the same.
+  const react = summary(page, 'react-disclosure-own')
+  await expect(react).toHaveText(/Offer\s*since 9 December\s*Change phase/)
+  await expect(
+    react.getByRole('heading', { level: 3, name: 'Offer' }),
+  ).toBeVisible()
+})
+
+test('R-169: Enter and Space open and close your own summary; Tab leaves it', async ({
+  page,
+}) => {
+  await load(page)
+  for (const id of ['d-own', 'react-disclosure-own']) {
+    const row = summary(page, id)
+    await row.focus()
+    await page.keyboard.press('Enter')
+    await isOpen(page, id, true)
+    await page.keyboard.press('Space')
+    await isOpen(page, id, false)
+    await row.focus()
+    await page.keyboard.press('Tab')
+    // Focus moves on, never to something inside the summary.
+    expect(
+      await row.evaluate(
+        (el) =>
+          el.contains(document.activeElement) && el !== document.activeElement,
+      ),
+      id,
+    ).toBe(false)
+  }
+})
+
+test('R-169: your own summary keeps the touch target, the marker and the title look; its words are plain', async ({
+  page,
+}) => {
+  await load(page)
+  const row = summary(page, 'd-own')
+  expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  expect(await pointing(row)).toBe('down')
+  const weight = (selector: string) =>
+    page.locator(selector).evaluate((el) => getComputedStyle(el).fontWeight)
+  expect(await weight('#d-own .sf-disclosure__title')).toBe(
+    await weight('#d-basic .sf-disclosure__title'),
+  )
+  expect(await weight('#d-own .muted')).toBe('400')
+  // The marker stays at the row's end, after the contents and the button's look.
+  const fromEnd = await row.evaluate((el) => {
+    const style = getComputedStyle(el)
+    const marker = getComputedStyle(el, '::before')
+    const content = el
+      .querySelector('.sf-disclosure__content')!
+      .getBoundingClientRect()
+    const width =
+      parseFloat(marker.marginLeft) +
+      parseFloat(marker.borderLeftWidth) +
+      parseFloat(marker.borderRightWidth)
+    return (
+      el.getBoundingClientRect().right -
+      parseFloat(style.paddingRight) -
+      (content.right + parseFloat(style.columnGap) + width)
+    )
+  })
+  expect(Math.abs(fromEnd)).toBeLessThan(1)
+  const look = (await page.locator('#d-own-look').boundingBox())!
+  const box = (await row.boundingBox())!
+  expect(look.x + look.width).toBeLessThan(box.x + box.width)
+})
+
+test('R-169: your own summary wraps on a narrow screen, inside its row', async ({
+  page,
+}) => {
+  await load(page)
+  await page
+    .locator('.own-summary')
+    .evaluate((el) => ((el as HTMLElement).style.width = '14rem'))
+  const row = (await summary(page, 'd-own').boundingBox())!
+  const heading = (await page
+    .locator('#d-own .sf-disclosure__title')
+    .boundingBox())!
+  const look = (await page.locator('#d-own-look').boundingBox())!
+  // The look moved to a line below the heading, and nothing sticks out.
+  expect(look.y).toBeGreaterThan(heading.y + heading.height - 1)
+  for (const part of [heading, look]) {
+    expect(part.x + part.width).toBeLessThanOrEqual(row.x + row.width + 0.5)
+  }
+})
+
+test("R-169: a ButtonLook in a summary takes the summary's hover", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name.startsWith('mobile-'), 'needs a mouse')
+  await load(page)
+  const look = page.locator('#d-own-look')
+  const ground = () =>
+    look.evaluate((el) => getComputedStyle(el).backgroundColor)
+  await page.mouse.move(0, 0)
+  const resting = await ground()
+  // On the heading, away from the look.
+  await page.locator('#d-own .sf-disclosure__title').hover()
+  await expect.poll(ground).not.toBe(resting)
 })
 
 test('R-147: the title stays put when it opens', async ({ page }) => {

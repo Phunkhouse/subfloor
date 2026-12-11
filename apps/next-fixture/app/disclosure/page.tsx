@@ -1,8 +1,8 @@
-import { Disclosure } from '@subfloor/react'
+import { ButtonLook, Disclosure } from '@subfloor/react'
 
 // Disclosure in a server component: only its styles (and its count's) must come, and the marker,
 // the summary's height and the heading inside it must survive the CSS build (R-147, R-148), also
-// a marker at the end (R-168).
+// a marker at the end (R-168) and your own summary (R-169).
 export default function DisclosurePage() {
   return (
     <main style={{ padding: 16, maxWidth: 720 }}>
@@ -15,6 +15,18 @@ export default function DisclosurePage() {
       </Disclosure>
       <Disclosure id="end" title="Why do you keep the data?" marker="end">
         Only while the account is open.
+      </Disclosure>
+      <Disclosure
+        id="own"
+        summary={
+          <>
+            <h2 className="sf-disclosure__title">Interview</h2>
+            <span>since 3 December</span>
+            <ButtonLook>Change phase</ButtonLook>
+          </>
+        }
+      >
+        Applied, Replied, Interview.
       </Disclosure>
       <div dir="rtl">
         <Disclosure id="rtl" title="مؤرشف">

@@ -1,7 +1,8 @@
 ---
 /**
  * A section that its summary shows or hides: native `<details>` and `<summary>` (R-146 to R-149,
- * D-39). The default slot is the section. CSS only: it needs no script.
+ * D-39). The default slot is the section; the `summary` slot, your own summary in place of `title`
+ * (R-169). CSS only: it needs no script.
  */
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/disclosure.css'
@@ -9,8 +10,13 @@ import type { HTMLAttributes } from 'astro/types'
 import Count from './Count.astro'
 
 export type Props = Omit<HTMLAttributes<'details'>, 'title'> & {
-  /** What the summary says: it names the section, and is read as a button that opens it. */
-  title: string
+  /**
+   * What the summary says: it names the section, and is read as a button that opens it. Not with
+   * the `summary` slot, your own summary (R-169): a picture, a heading (with the class
+   * `sf-disclosure__title` for the title's look), a date, a `ButtonLook`, nothing that is pressed
+   * or focused; its text is the name. Then neither `titleAs` nor `count`.
+   */
+  title?: string | undefined
   /** The title's element: a `span` by default, or a heading at your page's level (R-148). */
   titleAs?: 'span' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | undefined
   /** A number after the title, such as how many things the section holds; part of its name. */
@@ -36,6 +42,7 @@ const {
   ...rest
 } = Astro.props
 const hasCount = count !== undefined && count !== ''
+const own = Astro.slots.has('summary')
 ---
 
 <details
@@ -45,11 +52,17 @@ const hasCount = count !== undefined && count !== ''
   open={open}
 >
   <summary class="sf-disclosure__summary">
-    <Title class="sf-disclosure__title">
-      {title}
-      {hasCount && ' '}
-      {hasCount && <Count class="sf-disclosure__count">{count}</Count>}
-    </Title>
+    {own ? (
+      <span class="sf-disclosure__content">
+        <slot name="summary" />
+      </span>
+    ) : (
+      <Title class="sf-disclosure__title">
+        {title}
+        {hasCount && ' '}
+        {hasCount && <Count class="sf-disclosure__count">{count}</Count>}
+      </Title>
+    )}
   </summary>
   <div class="sf-disclosure__body">
     <slot />
