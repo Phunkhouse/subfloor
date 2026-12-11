@@ -17,7 +17,8 @@
     transition: rotate var(--sf-duration-exit) var(--sf-ease-enter);
   }
 
-  /* A button turns it with `aria-expanded` (set by the script); a Select does in select.css. */
+  /* A button turns it with `aria-expanded` (set by the script); a Select does in select.css, a
+     Button look's label in button.css. */
   [aria-expanded='true'] > .sf-caret {
     rotate: 180deg;
   }

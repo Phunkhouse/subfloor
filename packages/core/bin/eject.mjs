@@ -59,8 +59,10 @@ export const COMPONENTS = {
       'src/scroll-lock.ts',
       'src/styles/popover.css',
       'src/styles/caret.css',
+      'src/styles/button.css',
+      'src/styles/trigger.css',
     ],
-    react: ['src/Popover.tsx'],
+    react: ['src/Popover.tsx', 'src/ButtonContent.tsx'],
     astro: ['src/Popover.astro'],
   },
   menu: {
@@ -77,8 +79,10 @@ export const COMPONENTS = {
       'src/styles/popover.css',
       'src/styles/menu.css',
       'src/styles/caret.css',
+      'src/styles/button.css',
+      'src/styles/trigger.css',
     ],
-    react: ['src/Menu.tsx', 'src/Popover.tsx'],
+    react: ['src/Menu.tsx', 'src/Popover.tsx', 'src/ButtonContent.tsx'],
     astro: ['src/Menu.astro'],
   },
   'theme-menu': {

@@ -7,6 +7,8 @@
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/caret.css'
 import '@subfloor/core/styles/popover.css'
+import '@subfloor/core/styles/button.css'
+import '@subfloor/core/styles/trigger.css'
 import type { HTMLAttributes } from 'astro/types'
 
 export interface Props extends Omit<HTMLAttributes<'div'>, 'popover'> {
@@ -19,6 +21,11 @@ export interface Props extends Omit<HTMLAttributes<'div'>, 'popover'> {
   caret?: boolean
   /** Classes for the button. */
   triggerClass?: string
+  /**
+   * Draws the button as a kit Button of this variant (`sf-button` with `data-variant`, its content
+   * in `sf-button__label`). Without it, the button has no look of the kit's (R-163).
+   */
+  triggerVariant?: 'primary' | 'secondary' | 'quiet' | 'danger'
 }
 
 const {
@@ -27,6 +34,7 @@ const {
   placement = 'bottom-start',
   caret = false,
   triggerClass,
+  triggerVariant,
   class: className,
   ...rest
 } = Astro.props
@@ -36,13 +44,23 @@ const anchor = `--sf-anchor-${id}`
 <button
   type="button"
   id={`${id}-trigger`}
-  class={triggerClass}
+  class:list={[triggerVariant && 'sf-button', triggerClass]}
+  data-variant={triggerVariant}
   popovertarget={id}
   aria-controls={id}
   style={`anchor-name: ${anchor}`}
 >
-  <slot name="trigger">{label}</slot>
-  {caret && <span class="sf-caret" aria-hidden="true" />}
+  {triggerVariant ? (
+    <span class="sf-button__label">
+      <slot name="trigger">{label}</slot>
+      {caret && <span class="sf-caret" aria-hidden="true" />}
+    </span>
+  ) : (
+    <Fragment>
+      <slot name="trigger">{label}</slot>
+      {caret && <span class="sf-caret" aria-hidden="true" />}
+    </Fragment>
+  )}
 </button>
 <div
   {...rest}

@@ -82,8 +82,8 @@ const pages = [
   { path: '/snackbar-only', what: 'a client page', styles: ['sf-snackbar'] },
   {
     path: '/menu-only',
-    what: 'a server component',
-    styles: ['sf-popover', 'sf-menu', 'sf-caret'],
+    what: 'a server component, with a trigger drawn as a Button',
+    styles: ['sf-popover', 'sf-menu', 'sf-caret', 'sf-button'],
   },
   {
     path: '/select-only',
@@ -168,7 +168,10 @@ for (const part of ['ltr', 'rtl'] as const)
     await page.setViewportSize({ width: 1000, height: 800 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/menu-only')
-    const menu = page.getByRole('menu', { includeHidden: true })
+    const menu = page.getByRole('menu', {
+      name: 'Actions',
+      includeHidden: true,
+    })
     const gap = await menu.evaluate((el, part) => {
       const trigger = document.querySelector<HTMLElement>(
         `[popovertarget="${el.id}"]`,
@@ -187,3 +190,37 @@ for (const part of ['ltr', 'rtl'] as const)
     expect(gap.start).toBeCloseTo(0, 0)
     expect(gap.below).toBeCloseTo(4, 0)
   })
+
+test("R-163: a menu's button drawn as a Button keeps the Button's look and its caret turns after the CSS build", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/menu-only')
+  const look = (selector: string) =>
+    page.locator(selector).evaluate((el) => {
+      const s = getComputedStyle(el)
+      return [
+        s.backgroundColor,
+        s.color,
+        s.borderTopColor,
+        s.borderTopLeftRadius,
+        s.minHeight,
+        s.fontWeight,
+      ]
+    })
+  const trigger = page.locator('#variant-menu-trigger')
+  await expect(trigger).toHaveAttribute('data-variant', 'primary')
+  expect(await look('#variant-menu-trigger')).toEqual(
+    await look('#variant-reference'),
+  )
+  const caret = trigger.locator('.sf-button__label > .sf-caret')
+  const turn = () => caret.evaluate((el) => getComputedStyle(el).rotate)
+  expect(await turn()).toBe('none')
+  await expect(page.locator('#variant-menu')).toHaveAttribute(
+    'data-state',
+    'closed',
+  )
+  await trigger.click()
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  expect(await turn()).toBe('180deg')
+})

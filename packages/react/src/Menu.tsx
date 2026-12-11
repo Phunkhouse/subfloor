@@ -3,6 +3,8 @@
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/caret.css'
 import '@subfloor/core/styles/popover.css'
+import '@subfloor/core/styles/button.css'
+import '@subfloor/core/styles/trigger.css'
 import '@subfloor/core/styles/menu.css'
 import { createMenu } from '@subfloor/core'
 import {
@@ -14,6 +16,7 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from 'react'
+import type { ButtonVariant } from './ButtonContent'
 import type { PopoverPlacement } from './Popover'
 
 export type MenuItem =
@@ -60,6 +63,12 @@ export interface MenuProps extends Omit<
   placement?: PopoverPlacement
   /** Props for the button. */
   triggerProps?: ComponentPropsWithoutRef<'button'>
+  /**
+   * Draws the button as a kit Button of this variant (`sf-button` with `data-variant`, its content
+   * in `sf-button__label`), with the same focus ring, hover and pressed colours. Without it, the
+   * button has no look of the kit's (R-163).
+   */
+  triggerVariant?: ButtonVariant
   /** Renders link items, e.g. `(props) => <Link {...props} />` for the Next.js router. */
   renderLink?: (props: MenuLinkProps) => ReactNode
 }
@@ -75,6 +84,7 @@ export function Menu({
   caret = false,
   placement = 'bottom-start',
   triggerProps,
+  triggerVariant,
   renderLink = (props) => <a {...props} />,
   className,
   id,
@@ -107,13 +117,30 @@ export function Menu({
         type="button"
         {...triggerProps}
         id={triggerProps?.id ?? `${menuId}-trigger`}
+        className={
+          triggerVariant
+            ? triggerProps?.className
+              ? `sf-button ${triggerProps.className}`
+              : 'sf-button'
+            : triggerProps?.className
+        }
+        {...(triggerVariant ? { 'data-variant': triggerVariant } : {})}
         popoverTarget={menuId}
         aria-haspopup="menu"
         aria-controls={menuId}
         style={{ anchorName: anchor, ...triggerProps?.style }}
       >
-        {label}
-        {caret ? <span className="sf-caret" aria-hidden="true" /> : null}
+        {triggerVariant ? (
+          <span className="sf-button__label">
+            {label}
+            {caret ? <span className="sf-caret" aria-hidden="true" /> : null}
+          </span>
+        ) : (
+          <>
+            {label}
+            {caret ? <span className="sf-caret" aria-hidden="true" /> : null}
+          </>
+        )}
       </button>
       <div
         {...rest}

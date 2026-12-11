@@ -1,5 +1,6 @@
 ---
 import { Code } from 'astro:components'
+import Button from '@subfloor/astro/Button.astro'
 import Menu from '@subfloor/astro/Menu.astro'
 import Popover from '@subfloor/astro/Popover.astro'
 import Docs from '../layouts/Docs.astro'
@@ -37,7 +38,8 @@ import Popover from '@subfloor/astro/Popover.astro'
 ]} />
 
 <!-- placement: "bottom-start" (default) | "bottom-end" | "top-start" | "top-end" -->
-<Popover id="filters" label="Filters" placement="bottom-end">
+<!-- triggerVariant: the button drawn as a Button ("primary", "secondary", "quiet", "danger") -->
+<Popover id="filters" label="Filters" placement="bottom-end" triggerVariant="secondary" caret>
   …
 </Popover>
 
@@ -60,6 +62,8 @@ import { Menu, Popover } from '@subfloor/react'
     { label: 'Delete', onSelect: remove, danger: true },
   ]}
   renderLink={(props) => <Link {...props} />}
+  triggerVariant="secondary"
+  caret
 />
 
 // Controlled: set open in onOpenChange. If open stays true after the user
@@ -85,7 +89,16 @@ const markup = `<button type="button" popovertarget="actions" aria-haspopup="men
   <hr class="sf-menu__separator" role="separator">
   <button type="button" class="sf-menu__item" role="menuitem" tabindex="-1"
     data-danger>Delete</button>
-</div>`
+</div>
+
+<!-- With triggerVariant: the button is a kit Button, its words and caret in its label
+     (styles: button.css and trigger.css, or components.css) -->
+<button type="button" class="sf-button" data-variant="secondary"
+  popovertarget="actions" aria-haspopup="menu" aria-controls="actions"
+  style="anchor-name: --sf-anchor-actions">
+  <span class="sf-button__label">Actions<span class="sf-caret"
+    aria-hidden="true"></span></span>
+</button>`
 
 const custom = `.compact-menu {
   --sf-popover-min-width: 9rem;
@@ -103,7 +116,7 @@ const custom = `.compact-menu {
       label="Actions"
       menuLabel="Project actions"
       items={items}
-      triggerClass="primary"
+      triggerVariant="primary"
     />
     <Popover id="filter-popover" label="Filters">
       <form class="popover-form" onsubmit="return false">
@@ -140,6 +153,39 @@ const custom = `.compact-menu {
   <p>
     Chosen: <output id="visibility-log">none</output>
   </p>
+
+  <h2 id="button-look">The button as a Button</h2>
+  <p>
+    <code>triggerVariant</code> draws the button as a kit Button of that
+    variant, with its focus ring, hover and pressed colours; the caret goes with
+    the words. Without it, the button has no look of the kit's. Buttons beside
+    them for comparison.
+  </p>
+  <section class="demo" aria-label="Buttons with a Button look">
+    <Menu
+      id="variant-menu"
+      label="Sort"
+      menuLabel="Sort by"
+      items={[
+        { label: 'Newest', value: 'newest' },
+        { label: 'Oldest', value: 'oldest' },
+      ]}
+      triggerVariant="secondary"
+      caret
+    />
+    <Button id="variant-reference-secondary">Sort</Button>
+    <Popover
+      id="variant-popover"
+      label="Filters"
+      triggerVariant="primary"
+      caret
+    >
+      <p class="popover-note">A primary button opened this.</p>
+    </Popover>
+    <Button id="variant-reference-primary" variant="primary">
+      Filters
+    </Button>
+  </section>
 
   <h2>Inside a box that clips</h2>
   <div class="clip-box" id="clip-box">
