@@ -6,19 +6,20 @@ Updated: 2026-12-11 by Claude (agent)
 
 ## Goal
 
-SUB-91: an icon before a Disclosure's and a dialog's title, and `--sf-disclosure-title-color` (R-170, D-51), the third of the Disclosure work planned for `0.24.0`. Scope approved by the owner on 2026-12-11.
+SUB-86: `addTestStandIns()` in `@subfloor/core/testing`, stand-ins for the browser APIs jsdom lacks (R-171), the last task planned for `0.24.0` before the owner's answer on SUB-89. Scope approved by the owner on 2026-12-11.
 
 ## State
 
 - `0.23.0` is on npm and `latest` for all three packages (2026-12-11): SUB-84 (`triggerVariant` on Menu and Popover), SUB-85 (a Button for the current item), SUB-83 (a text Button), SUB-92 (quiet and danger state tokens), SUB-87 (tag tint guidance). All five tasks are Done.
 - SUB-82 (a Disclosure's marker at the end, `marker="end"`) is merged in `main` (#157, `3a3b886`), for `0.24.0`.
 - SUB-90 (a Disclosure's own summary, and `ButtonLook` as its own module) is merged in `main` (#158, `0634db9`).
-- SUB-91 on `feat/sub-91-title-icon`: icon parts in `disclosure.css` and `dialog.css`, the title colour token, `icon` in React and Astro (Disclosure, Dialog, Modal, Sidepanel), demos on the Disclosure and Modal pages, R-170 tests, a types test, SPEC, D-51, the consumer rules and a minor changeset.
+- SUB-91 (an icon before a Disclosure's and a dialog's title, a Disclosure title colour) is merged in `main` (#159, `989fb97`).
+- SUB-86 on `feat/sub-86-test-stand-ins`: `addTestStandIns()` in `packages/core/src/testing.ts`, Vitest under jsdom and happy-dom, a jsdom Menu test in `packages/react/test/`, SPEC, R-171, the "Component tests" consumer rule, `AGENTS.md`'s test list and a minor changeset.
 - Proposed plan: `0.24.0` with the Disclosure work, SUB-82 (marker at the end), SUB-90 (a richer summary), SUB-91 (an icon before a Disclosure's and a Modal's title, a title colour token), SUB-86 and the owner's answer on SUB-89; SUB-88 (a date range) only if the owner decides to build it. Each scope is proposed before it is built.
 
 ## Next step
 
-Run the checks (after the owner's OK), then the PR for SUB-91. Next in `0.24.0`: SUB-86 and the owner's answer on SUB-89, each scope proposed first.
+Run the checks (after the owner's OK), then the PR for SUB-86. Then the owner's answer on SUB-89 (its scope proposed first), and the `0.24.0` release when the owner asks.
 
 ## Blockers and open questions
 
@@ -34,7 +35,9 @@ Run the checks (after the owner's OK), then the PR for SUB-91. Next in `0.24.0`:
 
 ## Last verified
 
-SUB-91 on `0634db9` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` (169 Vitest tests); Playwright `title-icon`, `disclosure`, `no-js`, `dialog` and `dialog-busy` on all five projects (489 passed, 30 skipped by design, 6 failed in `title-icon` only); after fixing the test (an SVG title counted in the text, and the dialog measured while it slid in) `title-icon` three times on five projects (105 passed). After the review fixes (`given()` in React's `Dialog`, so `given.ts` joins the Dialog and MobileNav ejects, and a marker sentence in the rule), on `610ac74` with those changes: `pnpm verify` (169 passed) and `title-icon` on five projects (35 passed).
+SUB-86 on `989fb97` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` passed (17 test files, 177 Vitest tests, among them the new jsdom and happy-dom stand-in tests and the jsdom Menu test). No Playwright run: nothing the browsers read changed. After the review notes (comments and the rule only), on `a19c08d` with those changes: `pnpm verify` passed again (177 tests).
+
+SUB-91 (#159): CI passed on `ceb7d8f`, all checks; locally `pnpm verify` and Playwright `title-icon` on five projects.
 
 SUB-90 (#158): CI passed on `13aeeb4`, all checks; locally `pnpm verify`, Playwright `disclosure`, `no-js`, `button-look` on five projects and `pnpm test:next`.
 
