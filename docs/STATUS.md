@@ -6,19 +6,16 @@ Updated: 2026-12-11 by Claude (agent)
 
 ## Goal
 
-Release `0.23.0` of `@subfloor/core`, `@subfloor/react` and `@subfloor/astro`: the Button work from the projects' reports, SUB-84, SUB-85, SUB-83, SUB-92, and SUB-87's tag tint guidance.
+Choose and scope the next work. Proposed: `0.24.0` with the Disclosure work from the projects' reports.
 
 ## State
 
-- `0.22.0` is on npm and `latest`.
-- Merged for `0.23.0`, all tasks Done: SUB-84 (#150, `f0dbbd4`, minor, `triggerVariant` on Menu and Popover), SUB-85 (#151, `ec446f9`, minor, a Button for the current item), SUB-83 (#152, `3d3ed50`, minor, a text Button), SUB-92 (#153, `aa784fe`, minor, quiet and danger state tokens), SUB-87 (#154, `284373b`, patch, tag tint guidance).
-- On branch `chore/release-v0.23.0`: `pnpm changeset version` (all three packages at `0.23.0`, the five changesets in the changelogs), SPEC marks the five sections "done, for 0.23.0".
-- One visible change on upgrade: a `Button` or `ButtonLink` with `aria-current` (not `false`) is now filled like a chosen chip (SUB-85). Everything else is new props, variants or unset tokens.
-- Planned next: `0.24.0` with the Disclosure work, SUB-82, SUB-90, SUB-91, SUB-86 and the owner's answer on SUB-89; SUB-88 (a date range) only if the owner decides to build it. Each scope is proposed before it is built.
+- `0.23.0` is on npm and `latest` for all three packages (2026-12-11): SUB-84 (`triggerVariant` on Menu and Popover), SUB-85 (a Button for the current item), SUB-83 (a text Button), SUB-92 (quiet and danger state tokens), SUB-87 (tag tint guidance). All five tasks are Done.
+- Proposed plan: `0.24.0` with the Disclosure work, SUB-82 (marker at the end), SUB-90 (a richer summary), SUB-91 (an icon before a Disclosure's and a Modal's title, a title colour token), SUB-86 and the owner's answer on SUB-89; SUB-88 (a date range) only if the owner decides to build it. Each scope is proposed before it is built.
 
 ## Next step
 
-The owner merges the release PR, starts a new `release.yml` run on `main` with `0.23.0` (test run off), approves the staged packages on npm and the `tag` job, then says "Released". Then a docs PR marks the five sections "released in 0.23.0" and rewrites this file.
+The owner names the next task; its scope is proposed before it is built.
 
 ## Blockers and open questions
 
@@ -34,13 +31,9 @@ The owner merges the release PR, starts a new `release.yml` run on `main` with `
 
 ## Last verified
 
-`0.23.0` on `284373b` with the version changes uncommitted, 2026-12-11: `VERSION=0.23.0 TEST_RUN=true node scripts/release/release.mjs check` ("0.23.0 can be tried"); `pnpm format:check`.
+`0.23.0` on `ba3d96a`, 2026-12-11: release run 48854318429 passed, all 15 jobs (`check`, `pack`, `install`, both `changes`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.23.0` as `latest` for all three packages with SLSA provenance, published 19:22 UTC. Tags `@subfloor/{core,react,astro}@0.23.0` point at `ba3d96a`.
 
-SUB-87 (#154): CI passed on `e9007ba`, all checks; locally `pnpm verify` and Playwright `tag`, `inline-spaces` on five projects.
-
-SUB-92 (#153): CI passed on `99930c8`, all checks; locally `pnpm verify` and Playwright `button` on five projects.
-
-SUB-83 (#152), SUB-85 (#151), SUB-84 (#150): CI passed on `70941f1`, `7a28990` and `c4801b0`, all checks.
+SUB-87 (#154), SUB-92 (#153), SUB-83 (#152), SUB-85 (#151), SUB-84 (#150): CI passed on `e9007ba`, `99930c8`, `70941f1`, `7a28990` and `c4801b0`, all checks.
 
 `0.22.0` on `6ed62bc`, 2026-12-11: release run 48805064096 passed, all 15 jobs (`check`, `pack`, `install`, both `changes`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.22.0` as `latest` for all three packages with SLSA provenance, published 14:54 UTC. Tags `@subfloor/{core,react,astro}@0.22.0` point at `6ed62bc`. Five earlier runs on `dedb0b0` failed (Sigstore's log, then Astro's plugin; see the runbook).
 
