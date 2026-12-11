@@ -34,7 +34,7 @@ Run the checks (after the owner's OK), then the PR for SUB-83. Next in `0.23.0`:
 
 ## Last verified
 
-SUB-83 on `ec446f9` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` (167 Vitest tests); Playwright `button`, `no-js`, `focus-rings` and `inline-spaces` on all five projects (358 passed, 122 skipped by design, mostly `inline-spaces` outside Chromium). The first run found the R-47 size check counting text buttons (whose target is the box over their words) and two test mistakes; fixed, then the Playwright run again.
+SUB-83 on `ec446f9` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` (167 Vitest tests); Playwright `button`, `no-js`, `focus-rings` and `inline-spaces` on all five projects (358 passed, 122 skipped by design, mostly `inline-spaces` outside Chromium). The first run found the R-47 size check counting text buttons (whose target is the box over their words) and two test mistakes; fixed, then the Playwright run again. After Claude's review (words above the touch boxes of the next line's text buttons, the hover colour on `ButtonLook`, the types refusing `text` with `iconOnly`): `pnpm verify` (168 Vitest tests, the type test included) and Playwright `button` and `inline-spaces` on all five projects (226 passed, 119 skipped by design).
 
 SUB-85 (#151): CI passed on `7a28990`, all checks; locally `pnpm verify` and Playwright `button` on five projects.
 

@@ -32,6 +32,8 @@ export type ButtonProps = ButtonBaseProps &
         iconOnly: true
         'aria-label': string
         busyLabel?: undefined
+        /** Not `text`: underlined words need words (R-165). */
+        variant?: Exclude<ButtonVariant, 'text'> | undefined
         /**
          * A `Count` on the button's corner, such as unread notices (R-136). Read as part of its
          * name, after the `aria-label` ("Notices 3 new", R-157); give the Count a `label` that says

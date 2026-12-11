@@ -29,7 +29,13 @@ export type Props = Base &
         /** What is happening, such as "Saving…": shown while busy, without changing the width. */
         busyLabel?: string | undefined
       }
-    | { iconOnly: true; 'aria-label': string; busyLabel?: undefined }
+    | {
+        iconOnly: true
+        'aria-label': string
+        busyLabel?: undefined
+        /** Not `text`: underlined words need words (R-165). */
+        variant?: 'primary' | 'secondary' | 'quiet' | 'danger' | undefined
+      }
   )
 
 const {

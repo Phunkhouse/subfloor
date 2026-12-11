@@ -111,6 +111,13 @@
     vertical-align: baseline;
   }
 
+  /* The words sit above every text button's touch box, so a press on them is always theirs, also
+     where the box of a text button on the next line reaches over them. */
+  .sf-button[data-variant='text'] > :is(.sf-button__label, .sf-button__busy) {
+    position: relative;
+    z-index: 1;
+  }
+
   .sf-button[data-variant='text']
     > :is(.sf-button__label, .sf-button__busy-label) {
     text-decoration: underline;
@@ -129,7 +136,9 @@
     width: auto;
   }
 
-  .sf-button[data-variant='text']:not(:disabled, [aria-busy='true']):hover {
+  .sf-button[data-variant='text']:not(:disabled, [aria-busy='true']):hover,
+  :is(a[href], button:not(:disabled), [role='link'], [role='button']):hover
+    .sf-button[data-look][data-variant='text'] {
     color: var(--sf-button-text-hover-color, var(--_color));
   }
 
@@ -141,6 +150,8 @@
     text-decoration-thickness: max(2px, 0.1em);
   }
 
+  /* Dimmed, not a step towards another colour as the other variants: the words have no ground of
+     their own to step from. */
   .sf-button[data-variant='text']:not(:disabled, [aria-busy='true']):active,
   :is(a[href], button:not(:disabled), [role='link'], [role='button']):active
     .sf-button[data-look][data-variant='text'] {

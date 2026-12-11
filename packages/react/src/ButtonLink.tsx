@@ -38,6 +38,8 @@ export type ButtonLinkProps = ButtonLinkBaseProps &
     | {
         iconOnly: true
         'aria-label': string
+        /** Not `text`: underlined words need words (R-165). */
+        variant?: Exclude<ButtonVariant, 'text'> | undefined
         /**
          * A `Count` on the link's corner, such as items in a cart (R-136). Read as part of its name,
          * after the `aria-label` ("Cart 12 in the cart", R-157); give the Count a `label` that says

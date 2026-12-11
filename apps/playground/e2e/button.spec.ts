@@ -1204,6 +1204,22 @@ test('R-165: a text button is underlined words in the colour of the text around 
     )
     expect(hit, `${dy}px from the middle`).toBe('text-inline')
   }
+  // Two on consecutive lines: a press on either's words is its own, though the lower one's box
+  // reaches over the upper one's words.
+  for (const [id, dy] of [
+    ['text-stack-a', 8],
+    ['text-stack-b', -8],
+  ] as const) {
+    const item = page.locator(`#${id}`)
+    await item.scrollIntoViewIfNeeded()
+    const at = (await item.boundingBox())!
+    const hit = await page.evaluate(
+      ([x, y]) =>
+        document.elementFromPoint(x, y)?.closest('.sf-button')?.id ?? null,
+      [at.x + at.width / 2, at.y + at.height / 2 + dy],
+    )
+    expect(hit, id).toBe(id)
+  }
   // A project's own colour.
   const own = page.locator('#text-own')
   expect(await drawn(own, 'color')).toEqual(
