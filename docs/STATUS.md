@@ -6,7 +6,7 @@ Updated: 2026-12-11 by Claude (agent)
 
 ## Goal
 
-SUB-86: `addTestStandIns()` in `@subfloor/core/testing`, stand-ins for the browser APIs jsdom lacks (R-171), the last task planned for `0.24.0` before the owner's answer on SUB-89. Scope approved by the owner on 2026-12-11.
+SUB-89: the owner decided that link chips and a section label stay a project's own (D-52); one line in the consumer rules says so. The last task planned for `0.24.0`.
 
 ## State
 
@@ -14,12 +14,13 @@ SUB-86: `addTestStandIns()` in `@subfloor/core/testing`, stand-ins for the brows
 - SUB-82 (a Disclosure's marker at the end, `marker="end"`) is merged in `main` (#157, `3a3b886`), for `0.24.0`.
 - SUB-90 (a Disclosure's own summary, and `ButtonLook` as its own module) is merged in `main` (#158, `0634db9`).
 - SUB-91 (an icon before a Disclosure's and a dialog's title, a Disclosure title colour) is merged in `main` (#159, `989fb97`).
-- SUB-86 on `feat/sub-86-test-stand-ins`: `addTestStandIns()` in `packages/core/src/testing.ts`, Vitest under jsdom and happy-dom, a jsdom Menu test in `packages/react/test/`, SPEC, R-171, the "Component tests" consumer rule, `AGENTS.md`'s test list and a minor changeset.
-- Proposed plan: `0.24.0` with the Disclosure work, SUB-82 (marker at the end), SUB-90 (a richer summary), SUB-91 (an icon before a Disclosure's and a Modal's title, a title colour token), SUB-86 and the owner's answer on SUB-89; SUB-88 (a date range) only if the owner decides to build it. Each scope is proposed before it is built.
+- SUB-86 (`addTestStandIns()` for jsdom) is merged in `main` (#160, `344a840`).
+- SUB-89 on `docs/sub-89-own-chips-label`: the consumer rule line, SPEC section, research row, D-52 and a patch changeset.
+- `0.24.0` (planned, not released): SUB-82, SUB-90, SUB-91 and SUB-86 are merged; SUB-89 is the last. SUB-88 (a date range) only if the owner decides to build it.
 
 ## Next step
 
-Run the checks (after the owner's OK), then the PR for SUB-86. Then the owner's answer on SUB-89 (its scope proposed first), and the `0.24.0` release when the owner asks.
+Run the checks (after the owner's OK), then the PR for SUB-89. Then the `0.24.0` release when the owner asks.
 
 ## Blockers and open questions
 
@@ -35,7 +36,9 @@ Run the checks (after the owner's OK), then the PR for SUB-86. Then the owner's 
 
 ## Last verified
 
-SUB-86 on `989fb97` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` passed (17 test files, 177 Vitest tests, among them the new jsdom and happy-dom stand-in tests and the jsdom Menu test). No Playwright run: nothing the browsers read changed. After the review notes (comments and the rule only), on `a19c08d` with those changes: `pnpm verify` passed again (177 tests).
+SUB-89 on `344a840` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` passed (177 tests). Markdown only, so no browser run.
+
+SUB-86 (#160): CI passed on `08c5b7b`, all checks; locally `pnpm verify` (177 tests).
 
 SUB-91 (#159): CI passed on `ceb7d8f`, all checks; locally `pnpm verify` and Playwright `title-icon` on five projects.
 
