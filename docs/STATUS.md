@@ -6,17 +6,17 @@ Updated: 2026-12-11 by Claude (agent)
 
 ## Goal
 
-Release `0.22.0` of `@subfloor/core`, `@subfloor/react` and `@subfloor/astro`: SUB-80 (the radio in a radio card's corner), SUB-79 (a saved Segmented choice's own pair holds while chosen) and SUB-81 (Astro 7.5 for the install check, and a consumer rule for Astro 7.4.x).
+`0.22.0` is released. The owner picks the next task.
 
 ## State
 
-- `0.21.0` is on npm and `latest`. Nothing of `0.22.0` is public.
-- The release PR (#143, `dedb0b0`) is merged. Five release runs on it failed: three in `stage` (Sigstore's log returned 500; the first run staged core and React before Astro failed) and two in `install` (`@astrojs/vite-plugin-astro` 0.1.5 breaks `astro build` on Astro 7.4.x, withastro/astro#19028).
-- SUB-81 on `fix/sub-81-astro-7-5`: the playground on `astro` 7.5.0 and `@astrojs/react` 7.1.10 (the install check follows it), a consumer rule, SPEC (section, research row, R-162), the runbook, and a hand-written line under `0.22.0` in the core and Astro changelogs (no changeset: `0.22.0` is not published).
+- `0.22.0` is on npm and `latest` for all three packages: SUB-80 (`indicator="corner"` on radio cards, R-161), SUB-79 (a saved Segmented choice's own pair holds while chosen, R-160) and SUB-81 (the playground and the install check on Astro 7.5.0, and a consumer rule for Astro 7.4.x projects, R-162).
+- Projects on Astro 7.4.x fail `astro build` after a fresh install until Astro fixes withastro/astro#19028; the consumer rule says to move to Astro 7.5.0 or pin `@astrojs/vite-plugin-astro` to 0.1.4.
+- SUB-80 unblocks Santana's group cards (their own task).
 
 ## Next step
 
-The owner reviews and merges the SUB-81 PR. Once https://status.sigstore.dev no longer reports Rekor failing: check Staged Packages on npm and reject any `0.22.0` still there, then start a new `release.yml` run on `main` with `0.22.0` (test run off), approve the staged packages (core first) and the `tag` job, and say "Released".
+The owner chooses the next task.
 
 ## Blockers and open questions
 
@@ -32,9 +32,10 @@ The owner reviews and merges the SUB-81 PR. Once https://status.sigstore.dev no 
 
 ## Last verified
 
-SUB-81 on `dedb0b0` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` (165 Vitest tests, `astro check` and the playground build on Astro 7.5.0); `pnpm test:install` ("0.22.0 installs and builds in both apps", with `astro` 7.5.0). Before the change, `pnpm test:install` failed here as in CI, also with `0.21.0` from npm, and passed with the plugin at 0.1.4. The browser suites on Astro 7.5.0 were left to CI.
+`0.22.0` on `6ed62bc`, 2026-12-11: release run 48805064096 passed, all 15 jobs (`check`, `pack`, `install`, both `changes`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.22.0` as `latest` for all three packages with SLSA provenance, published 14:54 UTC. Tags `@subfloor/{core,react,astro}@0.22.0` point at `6ed62bc`. Five earlier runs on `dedb0b0` failed (Sigstore's log, then Astro's plugin; see the runbook).
 
-SUB-80 (#142): CI passed on `0d4d98a`, all checks. Locally on `24e3832` with the branch's changes, 2026-12-10: `pnpm verify` (165 Vitest tests); Playwright radio-looks, choices and no-js on all five projects (352 passed, 8 skipped by design; the first run found that in forced colours a chosen corner card's thicker edge moved its radio 2px inward, fixed, then all again); `pnpm test:next` (124 passed); ESLint. Playwright's browsers were missing from this Mac and were reinstalled first (owner's OK).
+SUB-81 (#147): CI passed on `2f3f629`, all checks. Locally: `pnpm verify`; `pnpm test:install` with Astro 7.5.0.
 
-SUB-79 (#141): CI passed on `f94ad93`, all checks. Locally on `a90ab34` with the branch's changes, 2026-12-10: `pnpm build`; `pnpm lint`; `pnpm format:check`; Playwright segmented and no-js on all five projects (391 passed, 4 skipped by design), with R-160 in light and dark.
+SUB-80 (#142): CI passed on `0d4d98a`, all checks.
 
+SUB-79 (#141): CI passed on `f94ad93`, all checks.
