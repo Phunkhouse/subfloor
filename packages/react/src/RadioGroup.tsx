@@ -35,6 +35,9 @@ export interface RadioOption<V extends string = string> {
  */
 export type RadioGroupLook = 'list' | 'cards' | 'tiles' | 'chips'
 
+/** Where a card's radio sits: before the words (the default) or in its top end corner (R-161). */
+export type RadioGroupIndicator = 'start' | 'corner'
+
 export interface RadioGroupProps<V extends string = string> extends Omit<
   ComponentPropsWithoutRef<'fieldset'>,
   'children' | 'defaultValue' | 'role'
@@ -66,6 +69,11 @@ export interface RadioGroupProps<V extends string = string> extends Omit<
   look?: RadioGroupLook | undefined
   /** Chips only: one row that scrolls sideways when it does not fit, as a ScrollRow. */
   scroll?: boolean | undefined
+  /**
+   * Cards only: the radio before the words (`start`, the default) or in the card's top end corner
+   * (`corner`), so the picture and words start at the card's edge.
+   */
+  indicator?: RadioGroupIndicator | undefined
 }
 
 /**
@@ -86,6 +94,7 @@ export function RadioGroup<V extends string = string>({
   required,
   look = 'list',
   scroll = false,
+  indicator = 'start',
   id: ownId,
   className,
   ...fieldset
@@ -130,6 +139,9 @@ export function RadioGroup<V extends string = string>({
       aria-required={required || undefined}
       data-invalid={error ? '' : undefined}
       data-look={look === 'list' ? undefined : look}
+      data-indicator={
+        look === 'cards' && indicator === 'corner' ? 'corner' : undefined
+      }
     >
       <legend className="sf-choice-group__label">{label}</legend>
       <Hint id={hintId}>{hint}</Hint>

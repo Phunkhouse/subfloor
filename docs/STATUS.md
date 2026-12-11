@@ -6,16 +6,16 @@ Updated: 2026-12-10 by Claude (agent)
 
 ## Goal
 
-SUB-79: a saved Segmented choice's own pair of colours holds while it is also the chosen one (R-160), a patch for `0.21.1`. Scope approved by the owner on 2026-12-10.
+SUB-80: on radio cards, `indicator="corner"` puts the radio in the card's top end corner (R-161, D-44). Then the `0.22.0` release with SUB-79. Scope approved by the owner on 2026-12-10.
 
 ## State
 
-- `0.21.0` is on npm and `latest`.
-- SUB-79 on `fix/sub-79-saved-pair-checked`: one line in `segmented.css` (the saved-and-chosen rule also sets the saved words' colour), a `#saved-pair` demo on the Segmented page, R-160 tests, SPEC and a patch changeset.
+- `0.21.0` is on npm and `latest`. SUB-79 (a saved Segmented choice's own pair while chosen, R-160) is merged (#141, `24e3832`) and Done, not released; its patch changeset joins `0.22.0`.
+- SUB-80 on `feat/sub-80-corner-radio`: corner rules in `choice.css`, `indicator` in React and Astro, a section on the Checkbox, radio and switch page (Astro and React), R-161 tests, a Next.js fixture check, SPEC, D-44, the consumer rule and a minor changeset.
 
 ## Next step
 
-The owner reviews the SUB-79 PR and merges it. Then a `0.21.1` release when the owner says so; Job Assistant can then set its saved pair.
+The owner reviews the SUB-80 PR and merges it. Then the `0.22.0` release (SUB-79 and SUB-80).
 
 ## Blockers and open questions
 
@@ -30,6 +30,8 @@ The owner reviews the SUB-79 PR and merges it. Then a `0.21.1` release when the 
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+SUB-80 on `24e3832` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-10: `pnpm verify` (165 Vitest tests); Playwright radio-looks, choices and no-js on all five projects (352 passed, 8 skipped by design; the first run found that in forced colours a chosen corner card's thicker edge moved its radio 2px inward, fixed, then all again); `pnpm test:next` (124 passed); ESLint. Playwright's browsers were missing from this Mac and were reinstalled first (owner's OK).
 
 SUB-79 on `a90ab34` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-10: `pnpm build`; `pnpm lint`; `pnpm format:check`; Playwright segmented and no-js on all five projects (391 passed, 4 skipped by design), with R-160 in light and dark.
 

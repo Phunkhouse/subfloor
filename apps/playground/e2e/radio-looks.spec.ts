@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// RadioGroup's cards and tiles: requirements R-138 to R-141 in docs/SPEC.md (no-JS in
+// RadioGroup's cards and tiles: requirements R-138 to R-141 and R-161 in docs/SPEC.md (no-JS in
 // no-js.spec.ts). The rows themselves are choices.spec.ts.
 
 async function load(page: Page) {
@@ -408,3 +408,165 @@ function contrast(a: string, b: string): number {
   const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
   return (light! + 0.05) / (dark! + 0.05)
 }
+
+/** A corner card's parts: its inside (within border and padding), the radio, the picture, the
+ * name's own lines (its text, not its box) and the room the name keeps at its end. */
+const corner = (page: Page, id: string) =>
+  card(page, id).evaluate((el) => {
+    const own = getComputedStyle(el)
+    const outer = el.getBoundingClientRect()
+    const px = (value: string) => parseFloat(value)
+    const inside = {
+      left: outer.left + px(own.borderLeftWidth) + px(own.paddingLeft),
+      right: outer.right - px(own.borderRightWidth) - px(own.paddingRight),
+      top: outer.top + px(own.borderTopWidth) + px(own.paddingTop),
+    }
+    const rect = (part: Element | null) => {
+      if (!part) return null
+      const { left, right, top, bottom } = part.getBoundingClientRect()
+      return { left, right, top, bottom }
+    }
+    const label = el.querySelector('.sf-choice__label')!
+    const range = document.createRange()
+    range.selectNodeContents(label)
+    const lines = [...range.getClientRects()].map(
+      ({ left, right, top, bottom }) => ({ left, right, top, bottom }),
+    )
+    const input = el.querySelector('.sf-choice__input')!
+    return {
+      inside,
+      input: rect(input)!,
+      position: getComputedStyle(input).position,
+      media: rect(el.querySelector('.sf-choice__media')),
+      label: rect(label)!,
+      lines,
+      lineHeight: px(getComputedStyle(label).lineHeight),
+    }
+  })
+
+type Box = { left: number; right: number; top: number; bottom: number }
+const overlaps = (a: Box, b: Box) =>
+  a.left < b.right - 0.5 &&
+  b.left < a.right - 0.5 &&
+  a.top < b.bottom - 0.5 &&
+  b.top < a.bottom - 0.5
+
+test("R-161: the radio sits in a card's top end corner, beside the picture and words or over the picture", async ({
+  page,
+}) => {
+  await load(page)
+  const group = page.locator('#corner-cards')
+  await expect(group).toHaveAttribute('data-indicator', 'corner')
+  // Wide: the picture beside the words, both from the card's start edge.
+  await group.evaluate((el) => (el.style.width = '22rem'))
+  for (const id of ['corner-cards-0', 'corner-cards-1']) {
+    const one = await corner(page, id)
+    expect(one.position).toBe('absolute')
+    expect(Math.abs(one.input.right - one.inside.right)).toBeLessThan(1)
+    // Level with the name's first line.
+    const line = one.lines[0]!
+    expect(
+      Math.abs(
+        (one.input.top + one.input.bottom) / 2 - (line.top + line.bottom) / 2,
+      ),
+    ).toBeLessThan(2)
+    expect(Math.abs(one.media!.left - one.inside.left)).toBeLessThan(1)
+    expect(one.media!.right).toBeLessThanOrEqual(one.label.left)
+    // The name never runs under the radio, also when it wraps.
+    for (const text of one.lines) expect(overlaps(text, one.input)).toBe(false)
+  }
+  expect((await corner(page, 'corner-cards-1')).lines.length).toBeGreaterThan(1)
+
+  // Narrow: the picture above the words, as wide as the card's inside, the radio over its corner.
+  await group.evaluate((el) => (el.style.width = '15rem'))
+  for (const id of ['corner-cards-0', 'corner-narrow-0']) {
+    const one = await corner(page, id)
+    expect(Math.abs(one.media!.left - one.inside.left)).toBeLessThan(1)
+    expect(Math.abs(one.media!.right - one.inside.right)).toBeLessThan(1)
+    expect(Math.abs(one.input.right - one.inside.right)).toBeLessThan(1)
+    expect(Math.abs(one.input.top - one.media!.top)).toBeLessThan(
+      one.lineHeight,
+    )
+    expect(one.media!.bottom).toBeLessThanOrEqual(one.label.top)
+    expect(Math.abs(one.label.left - one.inside.left)).toBeLessThan(1)
+  }
+  // The smaller radio from --sf-choice-size, still in the corner.
+  const small = await corner(page, 'corner-narrow-0')
+  expect(Math.round(small.input.right - small.input.left)).toBe(16)
+
+  // Without a picture: the words start at the card's edge.
+  const plain = await corner(page, 'corner-plain-0')
+  expect(Math.abs(plain.label.left - plain.inside.left)).toBeLessThan(1)
+  expect(Math.abs(plain.input.right - plain.inside.right)).toBeLessThan(1)
+  for (const text of plain.lines)
+    expect(overlaps(text, plain.input)).toBe(false)
+
+  // Right to left: the radio top left, the picture from the right edge.
+  const rtl = page.locator('#corner-rtl')
+  await rtl.evaluate((el) => (el.style.width = '22rem'))
+  const mirrored = await corner(page, 'corner-rtl-0')
+  expect(Math.abs(mirrored.input.left - mirrored.inside.left)).toBeLessThan(1)
+  expect(Math.abs(mirrored.media!.right - mirrored.inside.right)).toBeLessThan(
+    1,
+  )
+  expect(mirrored.media!.left).toBeGreaterThanOrEqual(mirrored.label.right)
+
+  // React draws the same; cards without the option keep the radio before the words.
+  await expect(page.locator('#react-corner')).toHaveAttribute(
+    'data-indicator',
+    'corner',
+  )
+  expect((await corner(page, 'react-corner-0')).position).toBe('absolute')
+  await expect(page.locator('#theme-cards')).not.toHaveAttribute(
+    'data-indicator',
+  )
+  expect((await corner(page, 'theme-cards-0')).position).toBe('relative')
+})
+
+test('R-161: a corner card is pressed anywhere, and the chosen one keeps both cues', async ({
+  page,
+}) => {
+  await load(page)
+  const input = page.locator('#corner-plain-1')
+  const place = card(page, 'corner-plain-1')
+  await place.scrollIntoViewIfNeeded()
+  const { width, height } = await box(place)
+  expect(height).toBeGreaterThanOrEqual(44)
+  await expect(input).not.toBeChecked()
+  // The far bottom corner, away from the radio.
+  await place.click({ position: { x: 3, y: height - 3 } })
+  await expect(input).toBeChecked()
+  expect(await style(place, 'box-shadow')).toContain('inset')
+  expect(await style(card(page, 'corner-plain-0'), 'box-shadow')).toBe('none')
+  // The radio itself.
+  const other = page.locator('#corner-plain-0')
+  await other.click()
+  await expect(other).toBeChecked()
+  expect(await style(card(page, 'corner-plain-0'), 'box-shadow')).toContain(
+    'inset',
+  )
+  expect(width).toBeGreaterThan(0)
+  // React reports each choice once.
+  await card(page, 'react-corner-0').click()
+  await expect(page.locator('#react-corner-0')).toBeChecked()
+  await expect(page.locator('#react-log')).toHaveText('corner light')
+})
+
+test('R-161: in forced colours the corner radio keeps its place and its marks', async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await load(page)
+  const one = await corner(page, 'corner-plain-0')
+  expect(Math.abs(one.input.right - one.inside.right)).toBeLessThan(1)
+  // Its drawn edge, and the chosen card's thick one (WebKit has no `forced-color-adjust` to read).
+  const input = page.locator('#corner-plain-0')
+  expect(await style(input, 'border-top-style')).toBe('solid')
+  await card(page, 'corner-plain-0').click()
+  await expect(input).toBeChecked()
+  expect(await style(card(page, 'corner-plain-0'), 'border-top-width')).toBe(
+    '3px',
+  )
+  const moved = await corner(page, 'corner-plain-0')
+  expect(Math.abs(moved.input.right - moved.inside.right)).toBeLessThan(1)
+})

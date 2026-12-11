@@ -79,6 +79,40 @@ test('radio cards and tiles keep their layout and marks after the CSS build (R-1
   expect(await shadow('colour-0')).toBe('none')
 })
 
+test("a card's radio in its corner keeps its place after the CSS build (R-161)", async ({
+  page,
+}) => {
+  await page.goto('/choices')
+  await expect(page.locator('#corner')).toHaveAttribute(
+    'data-indicator',
+    'corner',
+  )
+  const place = await page
+    .locator('.sf-choice:has(> #corner-0)')
+    .evaluate((el) => {
+      const own = getComputedStyle(el)
+      const outer = el.getBoundingClientRect()
+      const input = el.querySelector('input')!
+      const media = el.querySelector('.sf-choice__media')!
+      return {
+        position: getComputedStyle(input).position,
+        end:
+          outer.right -
+          parseFloat(own.borderRightWidth) -
+          parseFloat(own.paddingRight) -
+          input.getBoundingClientRect().right,
+        start:
+          media.getBoundingClientRect().left -
+          outer.left -
+          parseFloat(own.borderLeftWidth) -
+          parseFloat(own.paddingLeft),
+      }
+    })
+  expect(place.position).toBe('absolute')
+  expect(Math.abs(place.end)).toBeLessThan(1)
+  expect(Math.abs(place.start)).toBeLessThan(1)
+})
+
 test('chips keep their count, fill and scrolling row after the CSS build (R-143 to R-145)', async ({
   page,
 }) => {
