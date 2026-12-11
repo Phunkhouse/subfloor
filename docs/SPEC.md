@@ -238,23 +238,23 @@ Scope approved by the owner on 2026-12-11 ("Approve, build it"), from Job Assist
 
 From Kultomat's move onto Subfloor (KUL-43, KUL-53). **Decided** (owner, 2026-12-11: "Guidance and demo"). The default `--sf-tag-tint` stays 12%, so no project's tags or counts change; a project whose tones look too alike on its ground raises the token once, on `:root`, and checks every tone's words at 4.5:1 in light and dark. The Tag page shows the kit's four tones and a count at 22% beside the default, the customisation text and sample say how, a consumer rule, and a Playwright test on all five projects. Requirement R-167 below. Not included: a new default, per-tone tints, a Next.js fixture check (no new CSS).
 
-### Disclosure: the marker at the end of the row (SUB-82, done, for 0.24.0)
+### Disclosure: the marker at the end of the row (SUB-82, released in 0.24.0)
 
 From Kultomat's move onto Subfloor (KUL-44, KUL-53; its notice 21). Scope approved by the owner on 2026-12-11 ("Approve, build it"). **Decided** (owner, 2026-12-11; D-49). `marker="end"` on `Disclosure` in React and Astro (`data-marker="end"` on the `<details>` in plain HTML) puts the kit's triangle at the end of the summary row, pointing down while closed and up while open; the title keeps the start of the row. Default `start`, so nothing changes. CSS only: the same touch target, hover, focus ring, marker colour and forced-colours look, also right to left. A section on the Disclosure page (Astro and React), Playwright tests on all five projects, the no-JS test and a Next.js fixture check. Requirement R-168 below. Not included: other marker shapes (a chevron), SUB-90's richer summary.
 
-### Disclosure: your own summary (SUB-90, done, for 0.24.0)
+### Disclosure: your own summary (SUB-90, released in 0.24.0)
 
 From Job Assistant's phase strip (its D-56). Scope approved by the owner on 2026-12-11 ("Approve, build it"). **Decided** (owner, 2026-12-11; D-50). A `summary` slot in Astro and a `summary` prop in React replace the summary's title with the project's own contents, in a new part `sf-disclosure__content`: a row that wraps, plain words (`--sf-disclosure-content-weight`), a heading with `sf-disclosure__title` keeping the title's weight. The summary stays the one control and keeps the marker (also `marker="end"`), the touch target, the hover and the focus ring. React's types take a `title` (with `titleAs` and `count`) or a `summary`, not both. A `ButtonLook` inside a summary follows the summary's hover and press, as inside a link (R-99). A demo on the Disclosure page (Astro and React), Playwright tests on all five projects, the no-JS test, a Next.js fixture check and a types test. Requirement R-169 below. Found on the way: `ButtonLook` was built into `@subfloor/react`'s index, so a Next.js server component that rendered it loaded every component's CSS (against decision 0006); it is now its own module, and the fixture's CSS check covers it. Not included: hiding the marker, a look for the open state (a project sets the button tokens on `[open]`), SUB-91's icon before the title.
 
-### Disclosure and dialogs: an icon before the title, and a Disclosure title's colour (SUB-91, done, for 0.24.0)
+### Disclosure and dialogs: an icon before the title, and a Disclosure title's colour (SUB-91, released in 0.24.0)
 
 From Job Assistant (its D-56 and D-44). Scope approved by the owner on 2026-12-11 ("Approve, build it"). **Decided** (owner, 2026-12-11; D-51). An `icon` slot (Astro) or prop (React) on `Disclosure` (not with its own `summary`) and on the dialogs (`Dialog`, and so Modal, Sidepanel and Sheet): the project's own drawing before the title, in `sf-disclosure__icon` and `sf-dialog__icon`, `aria-hidden`, on the title's first line, in its colour, at the size the drawing sets. `--sf-disclosure-title-color`, unset by default, colours a Disclosure's summary words and marker, such as a muted "Delete…" line. CSS only. Demos on the Disclosure and Modal pages (Astro and React), Playwright tests on all five projects and a types test. Requirement R-170 below. Not included: a dialog title colour, a tile drawn by the kit behind the icon, a Next.js fixture check (plain CSS, nothing Next.js rewrites).
 
-### Testing: stand-ins for jsdom (SUB-86, done, for 0.24.0)
+### Testing: stand-ins for jsdom (SUB-86, released in 0.24.0)
 
 From Kultomat's move onto the kit (KUL-29 to KUL-44, KUL-53). Scope approved by the owner on 2026-12-11 ("Approve, build it"). `addTestStandIns()` in `@subfloor/core/testing` adds, only where the test DOM lacks them, the browser APIs the kit calls: `matchMedia` (nothing matches), the dialog's `showModal()`, `show()`, `close()` and `returnValue`, `ResizeObserver` (never reports), `checkVisibility()` (always visible) and `scrollIntoView()` (does nothing). jsdom 31 lacks them all; happy-dom 21 has them, so there it adds nothing. Not the popover API: a stand-in could not make `:popover-open` match. The consumer rule "Component tests" says how to test menus and popovers under jsdom. Vitest under jsdom and happy-dom; no browser change, so no Playwright test. Requirement R-171 below.
 
-### Link chips and a section label: a project's own (SUB-89, done, for 0.24.0)
+### Link chips and a section label: a project's own (SUB-89, released in 0.24.0)
 
 From Kultomat's move onto the kit (KUL-42, KUL-53), which keeps two pieces of its own: chips that are links or plain buttons (`kit/chip.tsx`) and `SectionLabel`, a small uppercase heading above a section (`kit/section-label.tsx`). **Decided** (owner, 2026-12-11; D-52): Subfloor does not offer them; they stay a project's own, built from the kit's tokens, and the consumer rules say so. Kit chips stay choices (`look="chips"`). If a second project needs either, it asks again.
 
