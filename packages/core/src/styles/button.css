@@ -81,7 +81,9 @@
   .sf-button[aria-current]:not([aria-current='false']) {
     --_bg: var(--sf-button-current-bg);
     --_color: var(--sf-button-current-color);
-    --_border: var(--sf-button-current-border-color);
+    /* Read here, not given a default in tokens.css: there it would take the fill of the page's
+       root, not one a project sets on a part of the page. */
+    --_border: var(--sf-button-current-border-color, var(--_bg));
     --_hover-bg: var(--_hover-mix);
     --_pressed-bg: var(--_pressed-mix);
     --_hover-border: var(--_border);
@@ -266,8 +268,9 @@
       background-color: ButtonFace;
     }
 
-    /* The current item in the system's highlight, as a Segmented choice (R-164). */
-    .sf-button[aria-current]:not([aria-current='false']) {
+    /* The current item in the system's highlight, as a Segmented choice (R-164); a disabled one
+       stays GrayText. */
+    .sf-button[aria-current]:not([aria-current='false'], :disabled) {
       --_bg: Highlight;
       --_color: HighlightText;
       --_border: Highlight;

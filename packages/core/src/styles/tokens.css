@@ -161,10 +161,10 @@
     --sf-button-primary-bg: var(--sf-color-text);
     --sf-button-primary-color: var(--sf-color-surface);
     --sf-button-quiet-bg: transparent;
-    /* The current item (`aria-current`, R-164): a chosen chip's fill, whatever the variant. */
+    /* The current item (`aria-current`, R-164): a chosen chip's fill, whatever the variant. Its
+       edge, `--sf-button-current-border-color`, is unset: it follows the fill (button.css). */
     --sf-button-current-bg: var(--sf-chip-checked-bg);
     --sf-button-current-color: var(--sf-chip-checked-color);
-    --sf-button-current-border-color: var(--sf-button-current-bg);
     /* 1 keeps its size; 0.97 shrinks it a little while pressed (R-159). */
     --sf-button-pressed-scale: 1;
     --sf-button-weight: 600;

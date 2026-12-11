@@ -1088,6 +1088,14 @@ test('R-164: a button or link for the current item is filled like a chosen chip,
   expect(await drawn(own, 'color')).toEqual(
     await painted(own, 'light-dark(#1e3a8a, #dbeafe)'),
   )
+  // The edge follows a fill set on a part of the page, not the root's.
+  expect(await drawn(own, 'border-top-color')).toEqual(
+    await drawn(own, 'background-color'),
+  )
+  for (const id of ['current-a', 'current-link'])
+    expect(await drawn(page.locator(`#${id}`), 'border-top-color'), id).toEqual(
+      await drawn(page.locator(`#${id}`), 'background-color'),
+    )
 })
 
 test('R-164: hover and pressed step from the fill, and the current item follows a press', async ({
@@ -1143,4 +1151,13 @@ test('R-164: in forced colours, the current item is in the highlight colours', a
   expect(
     await drawn(page.locator('#current-b'), 'background-color'),
   ).not.toEqual(await painted(page.locator('#current-b'), 'Highlight'))
+  // A disabled current item stays disabled: not drawn in the highlight. (Its GrayText is not
+  // compared: WebKit draws it with its own alpha.)
+  const disabled = page.locator('#current-disabled')
+  expect(await drawn(disabled, 'background-color')).not.toEqual(
+    await painted(disabled, 'Highlight'),
+  )
+  expect(await drawn(disabled, 'color')).not.toEqual(
+    await painted(disabled, 'HighlightText'),
+  )
 })

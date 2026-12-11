@@ -33,7 +33,7 @@ Run the checks (after the owner's OK), then the PR for SUB-85. Next in `0.23.0`:
 
 ## Last verified
 
-SUB-85 on `f0dbbd4` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` (167 Vitest tests); Playwright `button` and `no-js` on all five projects (273 passed, 7 skipped by design; the three R-164 tests ran on each). `pnpm test:next` not run: plain CSS with defaults, as R-159.
+SUB-85 on `f0dbbd4` with the branch's changes, 2026-12-11: `pnpm verify` (167 Vitest tests) and Playwright `button` on all five projects (173 passed, 7 skipped by design) after Claude's review fixes (a disabled current item in forced colours, the edge following a fill set on a part of the page); before them also `no-js` (273 passed with `button`). `pnpm test:next` not run: plain CSS with defaults, as R-159.
 
 SUB-84 (#150): CI passed on `c4801b0`, all checks; locally `pnpm verify`, Playwright on five projects and `pnpm test:next`.
 

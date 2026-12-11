@@ -124,6 +124,8 @@ const custom = `:root {
 .queue {
   --sf-button-current-bg: var(--brand-soft);
   --sf-button-current-color: var(--brand-ink);
+  /* The edge follows the fill; set it only to differ. */
+  --sf-button-current-border-color: var(--brand);
 }
 
 /* Full width, or larger: your own CSS. */
@@ -232,9 +234,11 @@ const custom = `:root {
     <code>aria-current</code> (<code>true</code>, <code>page</code>,
     <code>step</code>…): it is filled like a chosen chip, whatever its variant,
     and hover and pressed step from that fill. <code>aria-current="false"</code>
-    is not current. Set its colours with <code>--sf-button-current-*</code>,
-    never your own background. Choices the visitor makes, such as filters, are
-    chips or a Segmented control, not buttons.
+    is not current. Set its colours with <code>--sf-button-current-bg</code> and
+    <code>--sf-button-current-color</code>, never your own background; its edge
+    follows the fill unless you set{' '}
+    <code>--sf-button-current-border-color</code>. Choices the visitor makes,
+    such as filters, are chips or a Segmented control, not buttons.
   </p>
   <section class="demo stack" aria-label="The current item">
     <ul class="current-list" id="current-list">
@@ -265,6 +269,14 @@ const custom = `:root {
     <div class="actions current-colours">
       <Button id="current-own" aria-current="true">
         Own colours
+      </Button>
+      <Button
+        id="current-disabled"
+        variant="quiet"
+        aria-current="true"
+        disabled
+      >
+        Disabled
       </Button>
     </div>
   </section>
