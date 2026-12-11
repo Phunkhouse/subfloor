@@ -1,7 +1,7 @@
 /*
  * Disclosure: a section that its summary shows or hides, on native `<details>` and `<summary>`
  * (D-39). CSS only. Markup: see the playground's Disclosure page. Requirements: docs/SPEC.md
- * (R-146 to R-149).
+ * (R-146 to R-149, R-168), D-49.
  */
 @layer subfloor {
   .sf-disclosure {
@@ -51,6 +51,24 @@
       var(--sf-disclosure-marker-color);
     border-inline: calc(var(--sf-disclosure-marker-size) / 2) solid transparent;
     margin-inline-end: 0;
+  }
+
+  /* At the end of the row, with data-marker="end" (R-168, D-49): it points down while closed and up
+     while open, as a row that unrolls below it, and the title keeps the start of the row. Its own
+     summary only, not a nested disclosure's. */
+  .sf-disclosure[data-marker='end'] > .sf-disclosure__summary::before {
+    order: 1;
+    border-block: 0;
+    border-block-start: calc(var(--sf-disclosure-marker-size) * 0.8) solid
+      var(--sf-disclosure-marker-color);
+    border-inline: calc(var(--sf-disclosure-marker-size) / 2) solid transparent;
+    margin-inline: auto 0;
+  }
+
+  .sf-disclosure[data-marker='end'][open] > .sf-disclosure__summary::before {
+    border-block-start: 0;
+    border-block-end: calc(var(--sf-disclosure-marker-size) * 0.8) solid
+      var(--sf-disclosure-marker-color);
   }
 
   /* A heading inside keeps the summary's look (R-148): its level is for the outline, not its size. */

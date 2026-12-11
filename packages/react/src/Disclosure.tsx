@@ -27,6 +27,11 @@ export interface DisclosureProps extends Omit<
   /** A number after the title, such as how many things the section holds; part of its name. */
   count?: ReactNode
   /**
+   * Where the marker is: before the title (`start`, the default), or at the end of the row,
+   * pointing down while closed and up while open (`end`; R-168).
+   */
+  marker?: 'start' | 'end' | undefined
+  /**
    * Open or closed when controlled, such as held open while a search finds something in it. With a
    * shared `name`, the browser closes the others when one opens: take their `onOpenChange(false)`,
    * or each is opened again and closes the new one.
@@ -51,6 +56,7 @@ export function Disclosure({
   title,
   titleAs: Title = 'span',
   count,
+  marker,
   open,
   defaultOpen = false,
   onOpenChange,
@@ -101,6 +107,7 @@ export function Disclosure({
       // A press before React hydrated changed `open` in the page: React would warn of that.
       suppressHydrationWarning
       className={className ? `sf-disclosure ${className}` : 'sf-disclosure'}
+      data-marker={marker === 'end' ? 'end' : undefined}
       // Only at first when uncontrolled, so a render does not undo the visitor's press.
       open={open ?? defaultOpen}
       onToggle={(event) => {

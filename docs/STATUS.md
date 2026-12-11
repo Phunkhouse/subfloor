@@ -6,16 +6,17 @@ Updated: 2026-12-11 by Claude (agent)
 
 ## Goal
 
-Choose and scope the next work. Proposed: `0.24.0` with the Disclosure work from the projects' reports.
+SUB-82: `marker="end"` puts a Disclosure's marker at the end of its summary row, pointing down and up while open (R-168, D-49), the first of the Disclosure work planned for `0.24.0`. Scope approved by the owner on 2026-12-11.
 
 ## State
 
 - `0.23.0` is on npm and `latest` for all three packages (2026-12-11): SUB-84 (`triggerVariant` on Menu and Popover), SUB-85 (a Button for the current item), SUB-83 (a text Button), SUB-92 (quiet and danger state tokens), SUB-87 (tag tint guidance). All five tasks are Done.
+- SUB-82 on `feat/sub-82-disclosure-marker-end`: end marker rules in `disclosure.css`, `marker` in React and Astro, a section on the Disclosure page (Astro and React), R-168 tests, the no-JS test and a Next.js fixture check, SPEC, D-49, the consumer rule and a minor changeset.
 - Proposed plan: `0.24.0` with the Disclosure work, SUB-82 (marker at the end), SUB-90 (a richer summary), SUB-91 (an icon before a Disclosure's and a Modal's title, a title colour token), SUB-86 and the owner's answer on SUB-89; SUB-88 (a date range) only if the owner decides to build it. Each scope is proposed before it is built.
 
 ## Next step
 
-The owner names the next task; its scope is proposed before it is built.
+Run the checks (after the owner's OK), then the PR for SUB-82. Next in `0.24.0`: SUB-90, SUB-91, SUB-86 and the owner's answer on SUB-89, each scope proposed first.
 
 ## Blockers and open questions
 
@@ -30,6 +31,8 @@ The owner names the next task; its scope is proposed before it is built.
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+SUB-82 on `f55a63d` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` (168 Vitest tests); Playwright `disclosure` and `no-js` on all five projects (194 passed, 6 skipped by design); `pnpm test:next` (125 passed).
 
 `0.23.0` on `ba3d96a`, 2026-12-11: release run 48854318429 passed, all 15 jobs (`check`, `pack`, `install`, both `changes`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.23.0` as `latest` for all three packages with SLSA provenance, published 19:22 UTC. Tags `@subfloor/{core,react,astro}@0.23.0` point at `ba3d96a`.
 
