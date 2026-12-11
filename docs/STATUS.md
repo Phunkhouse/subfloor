@@ -6,17 +6,17 @@ Updated: 2026-12-11 by Claude (agent)
 
 ## Goal
 
-`0.22.0` is released. The owner picks the next task.
+SUB-84: `triggerVariant` draws a Menu's or Popover's button as a kit Button (R-163, D-45), the first of Kultomat's reports (SUB-82 to SUB-89) for `0.23.0`. Scope approved by the owner on 2026-12-11.
 
 ## State
 
-- `0.22.0` is on npm and `latest` for all three packages: SUB-80 (`indicator="corner"` on radio cards, R-161), SUB-79 (a saved Segmented choice's own pair holds while chosen, R-160) and SUB-81 (the playground and the install check on Astro 7.5.0, and a consumer rule for Astro 7.4.x projects, R-162).
-- Projects on Astro 7.4.x fail `astro build` after a fresh install until Astro fixes withastro/astro#19028; the consumer rule says to move to Astro 7.5.0 or pin `@astrojs/vite-plugin-astro` to 0.1.4.
-- SUB-80 unblocks Santana's group cards (their own task).
+- `0.22.0` is on npm and `latest`.
+- Proposed plan for the projects' reports (owner chose SUB-84 first; SUB-90 to SUB-92 from Job Assistant added on 2026-12-11): `0.23.0` with the Button work, SUB-84, SUB-85, SUB-83, SUB-92 (hover and pressed tokens for danger and quiet), and SUB-87; `0.24.0` with the Disclosure work, SUB-82 (marker at the end), SUB-90 (a richer summary), SUB-91 (an icon before a Disclosure's and a Modal's title, a title colour token), and SUB-86 and the owner's answer on SUB-89; SUB-88 (a date range) only if the owner decides to build it. Each scope is proposed before it is built.
+- SUB-84 on `feat/sub-84-trigger-variant`: `triggerVariant` in the React and Astro Menu and Popover, the caret's turn and forced colours inside a Button's label (`trigger.css`), a playground section (Astro and React), R-163 tests, a Next.js fixture check, SPEC, D-45, the consumer rule and a minor changeset.
 
 ## Next step
 
-The owner chooses the next task.
+The owner reviews the SUB-84 PR and merges it. Then the next scope for `0.23.0` (SUB-85 proposed next).
 
 ## Blockers and open questions
 
@@ -31,6 +31,8 @@ The owner chooses the next task.
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+SUB-84 on `8168e16` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` (165 Vitest tests); Playwright trigger-variant, popover, no-js, focus-rings and menu-description on all five projects (413 passed, 22 skipped by design); `pnpm test:next` (125 passed). The first runs found the eject lists missing `button.css` and `ButtonContent.tsx`, a caret in a forced-colours primary trigger drawn in the fill's colour (Chromium takes `currentcolor` from before forced colours), and caret rules in `caret.css` that made a Select page load Button selectors; all fixed (`trigger.css`), then everything again.
 
 `0.22.0` on `6ed62bc`, 2026-12-11: release run 48805064096 passed, all 15 jobs (`check`, `pack`, `install`, both `changes`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.22.0` as `latest` for all three packages with SLSA provenance, published 14:54 UTC. Tags `@subfloor/{core,react,astro}@0.22.0` point at `6ed62bc`. Five earlier runs on `dedb0b0` failed (Sigstore's log, then Astro's plugin; see the runbook).
 

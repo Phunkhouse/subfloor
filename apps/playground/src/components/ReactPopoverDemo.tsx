@@ -19,7 +19,7 @@ export default function ReactPopoverDemo() {
           id="react-menu"
           label="React menu"
           menuLabel="React actions"
-          triggerProps={{ className: 'primary' }}
+          triggerVariant="primary"
           items={[
             { label: 'Rename', onSelect: choose('Rename') },
             {
@@ -43,6 +43,25 @@ export default function ReactPopoverDemo() {
           }
         >
           <p style={{ margin: '0.5rem' }}>Uncontrolled, with onOpenChange.</p>
+        </Popover>
+        <Menu
+          id="react-variant-menu"
+          label="Sort"
+          menuLabel="Sort by"
+          triggerVariant="secondary"
+          caret
+          items={[
+            { label: 'Newest', onSelect: choose('Newest') },
+            { label: 'Oldest', onSelect: choose('Oldest') },
+          ]}
+        />
+        <Popover
+          id="react-variant-popover"
+          label="Filters"
+          triggerVariant="primary"
+          caret
+        >
+          <p style={{ margin: '0.5rem' }}>A primary button opened this.</p>
         </Popover>
       </section>
       <p>

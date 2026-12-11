@@ -1,0 +1,25 @@
+/*
+ * Trigger: a Menu's or Popover's button drawn as a Button (`triggerVariant`), whose caret is inside
+ * the Button's label. Its own file, as caret.css and button.css each come without the other (a
+ * Select brings the caret, a Button no caret). Requirement: docs/SPEC.md (R-163), decision D-45.
+ */
+@layer subfloor {
+  [aria-expanded='true'] > .sf-button__label > .sf-caret {
+    rotate: 180deg;
+  }
+
+  /* caret.css gives the caret ButtonText, which fills a primary button: take the button's own
+     system colour. Named, not `currentcolor`, which Chromium takes from the colour the button had
+     before forced colours. */
+  @media (forced-colors: active) {
+    .sf-button[data-variant='primary']:not(:disabled)
+      > .sf-button__label
+      > .sf-caret {
+      background-color: ButtonFace;
+    }
+
+    .sf-button:disabled > .sf-button__label > .sf-caret {
+      background-color: GrayText;
+    }
+  }
+}

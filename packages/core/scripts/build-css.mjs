@@ -30,6 +30,7 @@ const components = [
   'empty-state.css',
   'disclosure.css',
   'button.css',
+  'trigger.css',
   'choice.css',
   'date.css',
   'time.css',
