@@ -6,18 +6,17 @@ Updated: 2026-12-11 by Claude (agent)
 
 ## Goal
 
-Release `0.22.0` of `@subfloor/core`, `@subfloor/react` and `@subfloor/astro`: SUB-80 (the radio in a radio card's corner, `indicator="corner"`) and SUB-79 (a saved Segmented choice's own pair holds while chosen).
+Release `0.22.0` of `@subfloor/core`, `@subfloor/react` and `@subfloor/astro`: SUB-80 (the radio in a radio card's corner), SUB-79 (a saved Segmented choice's own pair holds while chosen) and SUB-81 (Astro 7.5 for the install check, and a consumer rule for Astro 7.4.x).
 
 ## State
 
-- `0.21.0` is on npm and `latest`.
-- Merged for `0.22.0`: SUB-79 (#141, `24e3832`, patch) and SUB-80 (#142, `e003c7c`, minor). Both tasks are Done.
-- On branch `chore/release-v0.22.0`: `pnpm changeset version` (all three packages at `0.22.0`, the two changesets in the changelogs), SPEC marks SUB-80 "done, for 0.22.0".
-- `indicator` defaults to `start` and the SUB-79 fix only changes a saved choice that sets its own pair, so nothing changes for a project that sets neither.
+- `0.21.0` is on npm and `latest`. Nothing of `0.22.0` is public.
+- The release PR (#143, `dedb0b0`) is merged. Five release runs on it failed: three in `stage` (Sigstore's log returned 500; the first run staged core and React before Astro failed) and two in `install` (`@astrojs/vite-plugin-astro` 0.1.5 breaks `astro build` on Astro 7.4.x, withastro/astro#19028).
+- SUB-81 on `fix/sub-81-astro-7-5`: the playground on `astro` 7.5.0 and `@astrojs/react` 7.1.10 (the install check follows it), a consumer rule, SPEC (section, research row, R-162), the runbook, and a hand-written line under `0.22.0` in the core and Astro changelogs (no changeset: `0.22.0` is not published).
 
 ## Next step
 
-The owner merges the release PR, starts a new `release.yml` run on `main` with `0.22.0` (test run off), approves the staged packages on npm and the `tag` job, then says "Released". Then a docs PR marks SUB-80 "released in 0.22.0" and rewrites this file.
+The owner reviews and merges the SUB-81 PR. Once https://status.sigstore.dev no longer reports Rekor failing: check Staged Packages on npm and reject any `0.22.0` still there, then start a new `release.yml` run on `main` with `0.22.0` (test run off), approve the staged packages (core first) and the `tag` job, and say "Released".
 
 ## Blockers and open questions
 
@@ -33,8 +32,9 @@ The owner merges the release PR, starts a new `release.yml` run on `main` with `
 
 ## Last verified
 
-`0.22.0` on `e003c7c` with the version changes uncommitted, 2026-12-11: `VERSION=0.22.0 TEST_RUN=true node scripts/release/release.mjs check` ("0.22.0 can be tried"); `pnpm format:check`.
+SUB-81 on `dedb0b0` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` (165 Vitest tests, `astro check` and the playground build on Astro 7.5.0); `pnpm test:install` ("0.22.0 installs and builds in both apps", with `astro` 7.5.0). Before the change, `pnpm test:install` failed here as in CI, also with `0.21.0` from npm, and passed with the plugin at 0.1.4. The browser suites on Astro 7.5.0 were left to CI.
 
 SUB-80 (#142): CI passed on `0d4d98a`, all checks. Locally on `24e3832` with the branch's changes, 2026-12-10: `pnpm verify` (165 Vitest tests); Playwright radio-looks, choices and no-js on all five projects (352 passed, 8 skipped by design; the first run found that in forced colours a chosen corner card's thicker edge moved its radio 2px inward, fixed, then all again); `pnpm test:next` (124 passed); ESLint. Playwright's browsers were missing from this Mac and were reinstalled first (owner's OK).
 
 SUB-79 (#141): CI passed on `f94ad93`, all checks. Locally on `a90ab34` with the branch's changes, 2026-12-10: `pnpm build`; `pnpm lint`; `pnpm format:check`; Playwright segmented and no-js on all five projects (391 passed, 4 skipped by design), with R-160 in light and dark.
+
