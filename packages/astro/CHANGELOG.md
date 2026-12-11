@@ -1,5 +1,18 @@
 # @subfloor/astro
 
+## 0.22.0
+
+### Minor Changes
+
+- e003c7c: `RadioGroup` cards can put the radio in their top end corner with `indicator="corner"` (`data-indicator="corner"` in plain HTML), so the picture and words start at the card's edge (SUB-80). The default, `start`, keeps the radio before the words.
+
+### Patch Changes
+
+- 24e3832: A saved Segmented choice's own pair of colours (`--sf-segmented-saved-bg` and `--sf-segmented-saved-color`) now holds while it is also the chosen one, as a page starts (SUB-79). Before, its words kept the default text colour there, so a dark saved ground with light words showed dark on dark.
+- Updated dependencies [e003c7c]
+- Updated dependencies [24e3832]
+  - @subfloor/core@0.22.0
+
 ## 0.21.0
 
 ### Minor Changes

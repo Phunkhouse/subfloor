@@ -2,20 +2,22 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page; history lives in Git.
 
-Updated: 2026-12-10 by Claude (agent)
+Updated: 2026-12-11 by Claude (agent)
 
 ## Goal
 
-SUB-80: on radio cards, `indicator="corner"` puts the radio in the card's top end corner (R-161, D-44). Then the `0.22.0` release with SUB-79. Scope approved by the owner on 2026-12-10.
+Release `0.22.0` of `@subfloor/core`, `@subfloor/react` and `@subfloor/astro`: SUB-80 (the radio in a radio card's corner, `indicator="corner"`) and SUB-79 (a saved Segmented choice's own pair holds while chosen).
 
 ## State
 
-- `0.21.0` is on npm and `latest`. SUB-79 (a saved Segmented choice's own pair while chosen, R-160) is merged (#141, `24e3832`) and Done, not released; its patch changeset joins `0.22.0`.
-- SUB-80 on `feat/sub-80-corner-radio`: corner rules in `choice.css`, `indicator` in React and Astro, a section on the Checkbox, radio and switch page (Astro and React), R-161 tests, a Next.js fixture check, SPEC, D-44, the consumer rule and a minor changeset.
+- `0.21.0` is on npm and `latest`.
+- Merged for `0.22.0`: SUB-79 (#141, `24e3832`, patch) and SUB-80 (#142, `e003c7c`, minor). Both tasks are Done.
+- On branch `chore/release-v0.22.0`: `pnpm changeset version` (all three packages at `0.22.0`, the two changesets in the changelogs), SPEC marks SUB-80 "done, for 0.22.0".
+- `indicator` defaults to `start` and the SUB-79 fix only changes a saved choice that sets its own pair, so nothing changes for a project that sets neither.
 
 ## Next step
 
-The owner reviews the SUB-80 PR and merges it. Then the `0.22.0` release (SUB-79 and SUB-80).
+The owner merges the release PR, starts a new `release.yml` run on `main` with `0.22.0` (test run off), approves the staged packages on npm and the `tag` job, then says "Released". Then a docs PR marks SUB-80 "released in 0.22.0" and rewrites this file.
 
 ## Blockers and open questions
 
@@ -31,12 +33,8 @@ The owner reviews the SUB-80 PR and merges it. Then the `0.22.0` release (SUB-79
 
 ## Last verified
 
-SUB-80 on `24e3832` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-10: `pnpm verify` (165 Vitest tests); Playwright radio-looks, choices and no-js on all five projects (352 passed, 8 skipped by design; the first run found that in forced colours a chosen corner card's thicker edge moved its radio 2px inward, fixed, then all again); `pnpm test:next` (124 passed); ESLint. Playwright's browsers were missing from this Mac and were reinstalled first (owner's OK).
+`0.22.0` on `e003c7c` with the version changes uncommitted, 2026-12-11: `VERSION=0.22.0 TEST_RUN=true node scripts/release/release.mjs check` ("0.22.0 can be tried"); `pnpm format:check`.
 
-SUB-79 on `a90ab34` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-10: `pnpm build`; `pnpm lint`; `pnpm format:check`; Playwright segmented and no-js on all five projects (391 passed, 4 skipped by design), with R-160 in light and dark.
+SUB-80 (#142): CI passed on `0d4d98a`, all checks. Locally on `24e3832` with the branch's changes, 2026-12-10: `pnpm verify` (165 Vitest tests); Playwright radio-looks, choices and no-js on all five projects (352 passed, 8 skipped by design; the first run found that in forced colours a chosen corner card's thicker edge moved its radio 2px inward, fixed, then all again); `pnpm test:next` (124 passed); ESLint. Playwright's browsers were missing from this Mac and were reinstalled first (owner's OK).
 
-`0.21.0` on `50c6335`, 2026-12-10: release run 48480336457 passed, all 15 jobs (`check`, `pack`, `install`, both `changes`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.21.0` as `latest` for all three packages with SLSA provenance, published 05:46 UTC. Tags `@subfloor/{core,react,astro}@0.21.0` point at `50c6335`.
-
-SUB-72 (#138): CI passed on `2fb931e`, all checks. Locally: `pnpm verify` (165 Vitest tests); Playwright button, button-look, no-js, inline-spaces and site on all five projects (465 passed), then after the review fixes button, button-look and inline-spaces (204 passed); `pnpm test:next` (123 passed).
-
-SUB-71 (#137): CI passed on `3e05843`, all checks. Locally: `pnpm verify`; Playwright banner, no-js and inline-spaces on all five projects (220 passed).
+SUB-79 (#141): CI passed on `f94ad93`, all checks. Locally on `a90ab34` with the branch's changes, 2026-12-10: `pnpm build`; `pnpm lint`; `pnpm format:check`; Playwright segmented and no-js on all five projects (391 passed, 4 skipped by design), with R-160 in light and dark.
