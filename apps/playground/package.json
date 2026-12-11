@@ -10,11 +10,11 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@astrojs/react": "7.1.9",
+    "@astrojs/react": "7.1.10",
     "@subfloor/astro": "workspace:*",
     "@subfloor/core": "workspace:*",
     "@subfloor/react": "workspace:*",
-    "astro": "7.4.13",
+    "astro": "7.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

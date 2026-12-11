@@ -8,6 +8,7 @@
 
 ### Patch Changes
 
+- The consumer rules say to use Astro 7.5.0 or later with `@subfloor/astro` (SUB-81): on Astro 7.4.x, a fresh install gets `@astrojs/vite-plugin-astro` 0.1.5, and `astro build` then fails on a page with a Subfloor component's script or a React island (withastro/astro#19028). A project that cannot move yet pins the plugin to 0.1.4 with a pnpm override until Astro fixes it. Nothing in the packages changed for it.
 - 24e3832: A saved Segmented choice's own pair of colours (`--sf-segmented-saved-bg` and `--sf-segmented-saved-color`) now holds while it is also the chosen one, as a page starts (SUB-79). Before, its words kept the default text colour there, so a dark saved ground with light words showed dark on dark.
 
 ## 0.21.0
