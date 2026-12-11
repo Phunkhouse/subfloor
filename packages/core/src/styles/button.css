@@ -1,8 +1,8 @@
 /*
  * Button: a native `<button>`, or a link that looks like one (`<a>`, ButtonLink), or only the look
  * inside a bigger link or button (`<span data-look>`, ButtonLook, R-99).
- * Markup: see the playground's Button page. Requirements: docs/SPEC.md (R-42 to R-47, R-159), decision
- * 0011.
+ * Markup: see the playground's Button page. Requirements: docs/SPEC.md (R-42 to R-47, R-159, R-164),
+ * decisions 0011 and D-46.
  */
 @layer subfloor {
   .sf-button {
@@ -69,6 +69,19 @@
 
   /* Quiet and danger keep the steps: the secondary button's state tokens are not theirs. */
   .sf-button:is([data-variant='quiet'], [data-variant='danger']) {
+    --_hover-bg: var(--_hover-mix);
+    --_pressed-bg: var(--_pressed-mix);
+    --_hover-border: var(--_border);
+    --_pressed-border: var(--_border);
+  }
+
+  /* The item now shown, such as a row of a list that opens it beside the list, or the page's own
+     link (R-164): filled, whatever the variant, as a chosen chip is. Hover and pressed step from
+     that fill; the variants' state tokens are not its own. `aria-current="false"` is not current. */
+  .sf-button[aria-current]:not([aria-current='false']) {
+    --_bg: var(--sf-button-current-bg);
+    --_color: var(--sf-button-current-color);
+    --_border: var(--sf-button-current-border-color);
     --_hover-bg: var(--_hover-mix);
     --_pressed-bg: var(--_pressed-mix);
     --_hover-border: var(--_border);
@@ -251,6 +264,22 @@
 
     .sf-button[data-variant='primary']:disabled {
       background-color: ButtonFace;
+    }
+
+    /* The current item in the system's highlight, as a Segmented choice (R-164). */
+    .sf-button[aria-current]:not([aria-current='false']) {
+      --_bg: Highlight;
+      --_color: HighlightText;
+      --_border: Highlight;
+      --_hover-bg: Highlight;
+      --_pressed-bg: Highlight;
+      --_hover-border: HighlightText;
+      --_pressed-border: HighlightText;
+
+      border-color: Highlight;
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
     }
   }
 

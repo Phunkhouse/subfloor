@@ -120,6 +120,12 @@ const custom = `:root {
   --sf-button-pressed-scale: 0.97;
 }
 
+/* The current item (aria-current) in your own colours. */
+.queue {
+  --sf-button-current-bg: var(--brand-soft);
+  --sf-button-current-color: var(--brand-ink);
+}
+
 /* Full width, or larger: your own CSS. */
 .checkout .sf-button { width: 100%; min-height: 56px; }`
 ---
@@ -217,6 +223,50 @@ const custom = `:root {
       <span>A row</span>
       <ButtonLook id="states-look">Open</ButtonLook>
     </a>
+  </section>
+
+  <h2 id="current">The current item</h2>
+  <p>
+    A button or link that stands for the item now shown, such as a row of a list
+    that opens it beside the list, or the link to the page you are on, takes{' '}
+    <code>aria-current</code> (<code>true</code>, <code>page</code>,
+    <code>step</code>…): it is filled like a chosen chip, whatever its variant,
+    and hover and pressed step from that fill. <code>aria-current="false"</code>
+    is not current. Set its colours with <code>--sf-button-current-*</code>,
+    never your own background. Choices the visitor makes, such as filters, are
+    chips or a Segmented control, not buttons.
+  </p>
+  <section class="demo stack" aria-label="The current item">
+    <ul class="current-list" id="current-list">
+      <li>
+        <Button id="current-a" variant="quiet" aria-current="true">
+          Nosferatu
+        </Button>
+      </li>
+      <li>
+        <Button id="current-b" variant="quiet">
+          Metropolis
+        </Button>
+      </li>
+      <li>
+        <Button id="current-c" variant="quiet" aria-current="false">
+          Faust
+        </Button>
+      </li>
+    </ul>
+    <nav aria-label="Steps" class="actions">
+      <ButtonLink id="current-link" href={url('/button/')} aria-current="page">
+        Button
+      </ButtonLink>
+      <ButtonLink id="current-other-link" href={url('/popover/')}>
+        Popover
+      </ButtonLink>
+    </nav>
+    <div class="actions current-colours">
+      <Button id="current-own" aria-current="true">
+        Own colours
+      </Button>
+    </div>
   </section>
 
   <h2 id="badge">A count on its corner</h2>
@@ -457,6 +507,16 @@ const custom = `:root {
 
 <script>
   let presses = 0
+  // The list's current item follows the press (the look is CSS only).
+  const list = document.getElementById('current-list')
+  list?.addEventListener('click', (event) => {
+    const pressed = (event.target as Element).closest('button')
+    if (!pressed) return
+    for (const button of list.querySelectorAll('button'))
+      if (button === pressed) button.setAttribute('aria-current', 'true')
+      else button.removeAttribute('aria-current')
+  })
+
   for (const id of ['script', 'plain'])
     document.getElementById(id)?.addEventListener('click', () => {
       presses++
@@ -478,6 +538,26 @@ const custom = `:root {
   /* A quiet button's own resting background, set by its token (R-132). */
   .quiet-ground {
     --sf-button-quiet-bg: var(--sf-color-hover);
+  }
+
+  .current-list {
+    display: grid;
+    gap: var(--sf-space-1);
+    max-width: 16rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .current-list .sf-button {
+    width: 100%;
+    justify-items: start;
+  }
+
+  /* A project's own colours for the current item (R-164). */
+  .current-colours {
+    --sf-button-current-bg: light-dark(#dbeafe, #1e3a8a);
+    --sf-button-current-color: light-dark(#1e3a8a, #dbeafe);
   }
 
   .look-rows {
