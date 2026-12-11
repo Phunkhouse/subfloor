@@ -13,7 +13,7 @@ import { ButtonBadge, badgeLabelledBy, hasBadge } from './ButtonBadge'
 import { ButtonContent, type ButtonVariant } from './ButtonContent'
 
 interface ButtonBaseProps extends ComponentPropsWithRef<'button'> {
-  /** `secondary` by default. One `primary` per screen or panel. */
+  /** `secondary` by default. One `primary` per screen or panel; `text` is underlined words in running text. */
   variant?: ButtonVariant | undefined
   /** Work in progress: the button keeps focus, and presses (also its `onClick`) and submits with it are blocked. */
   busy?: boolean | undefined

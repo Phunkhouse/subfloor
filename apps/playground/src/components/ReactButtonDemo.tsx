@@ -12,6 +12,7 @@ export default function ReactButtonDemo() {
   const [loading, setLoading] = useState(false)
   const [unread, setUnread] = useState(2)
   const [film, setFilm] = useState('Nosferatu')
+  const [signingOut, setSigningOut] = useState(false)
   const [sends, send, sending] = useActionState(async (count: number) => {
     await wait(600)
     return count + 1
@@ -84,6 +85,24 @@ export default function ReactButtonDemo() {
           Own hover, primary
         </Button>
       </div>
+
+      <p className="text-sentence">
+        Not you?{' '}
+        <Button
+          id="react-text"
+          variant="text"
+          busy={signingOut}
+          busyLabel="Signing out…"
+          onClick={async () => {
+            setSigningOut(true)
+            await wait(600)
+            setSigningOut(false)
+          }}
+        >
+          Sign out
+        </Button>{' '}
+        and sign in again.
+      </p>
 
       <ul className="current-list" aria-label="Films">
         {['Nosferatu', 'Metropolis'].map((name) => (

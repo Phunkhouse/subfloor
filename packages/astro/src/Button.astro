@@ -11,8 +11,8 @@ import type { HTMLAttributes } from 'astro/types'
 import ButtonContent from './ButtonContent.astro'
 
 type Base = HTMLAttributes<'button'> & {
-  /** `secondary` by default. One `primary` per screen or panel. */
-  variant?: 'primary' | 'secondary' | 'quiet' | 'danger' | undefined
+  /** `secondary` by default. One `primary` per screen or panel; `text` is underlined words in running text. */
+  variant?: 'primary' | 'secondary' | 'quiet' | 'danger' | 'text' | undefined
   /**
    * Busy once its form is sent by the browser, not by your script. Usable again when the visitor
    * comes back to the page, or after 10 seconds (for a download), or the number of milliseconds

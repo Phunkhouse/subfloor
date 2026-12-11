@@ -68,7 +68,7 @@ export interface MenuProps extends Omit<
    * in `sf-button__label`), with the same focus ring, hover and pressed colours. Without it, the
    * button has no look of the kit's (R-163).
    */
-  triggerVariant?: ButtonVariant
+  triggerVariant?: Exclude<ButtonVariant, 'text'>
   /** Renders link items, e.g. `(props) => <Link {...props} />` for the Next.js router. */
   renderLink?: (props: MenuLinkProps) => ReactNode
 }

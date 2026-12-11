@@ -128,6 +128,12 @@ const custom = `:root {
   --sf-button-current-border-color: var(--brand);
 }
 
+/* A text button's colours: by default the text's around it. */
+.notice {
+  --sf-button-text-color: var(--brand-ink);
+  --sf-button-text-hover-color: var(--brand);
+}
+
 /* Full width, or larger: your own CSS. */
 .checkout .sf-button { width: 100%; min-height: 56px; }`
 ---
@@ -279,6 +285,55 @@ const custom = `:root {
         Disabled
       </Button>
     </div>
+  </section>
+
+  <h2 id="text">Text: a button in running text</h2>
+  <p>
+    <code>variant="text"</code> draws a button as underlined words, for an
+    action inside a sentence or a small one under a form ("Use another e-mail",
+    "Clear recent searches"). It takes the colour and line height of the text
+    around it, keeps the kit's focus ring and busy and disabled states, and its
+    touch target reaches above and below the words without pushing the lines
+    apart. Hover thickens the underline, a press dims the words. Set the colours
+    with <code>--sf-button-text-color</code> and{' '}
+    <code>--sf-button-text-hover-color</code>. In running text, a link to
+    another page stays a plain link.
+  </p>
+  <section class="demo stack text-demo" aria-label="Text buttons">
+    <p id="text-sentence" class="text-sentence">
+      We sent a link to ana@example.org. Did not get it?{' '}
+      <Button id="text-inline" variant="text">
+        Use another e-mail
+      </Button>{' '}
+      or wait a minute and look in your spam folder too.
+    </p>
+    <!-- The same sentence with plain words, unseen: the test compares their heights. -->
+    <p
+      id="text-sentence-plain"
+      class="text-sentence text-measure"
+      aria-hidden="true"
+    >
+      We sent a link to ana@example.org. Did not get it?{' '}
+      <b>Use another e-mail</b> or wait a minute and look in your spam folder
+      too.
+    </p>
+    <div class="actions">
+      <Button id="text-lone" variant="text">
+        Clear recent searches
+      </Button>
+      <Button id="text-disabled" variant="text" disabled>
+        Clear the genres
+      </Button>
+      <ButtonLink id="text-link" variant="text" href={url('/button/?text')}>
+        Sign out
+      </ButtonLink>
+    </div>
+    <p class="text-colours">
+      In your own colours:{' '}
+      <Button id="text-own" variant="text">
+        Change
+      </Button>
+    </p>
   </section>
 
   <h2 id="badge">A count on its corner</h2>
@@ -550,6 +605,28 @@ const custom = `:root {
   /* A quiet button's own resting background, set by its token (R-132). */
   .quiet-ground {
     --sf-button-quiet-bg: var(--sf-color-hover);
+  }
+
+  /* A set width, so the unseen copy wraps the same way. */
+  .text-sentence {
+    width: 16rem;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .text-measure {
+    position: absolute;
+    visibility: hidden;
+  }
+
+  .text-measure b {
+    font-weight: var(--sf-button-weight);
+  }
+
+  /* A project's own colours for text buttons (R-165). */
+  .text-colours {
+    --sf-button-text-color: light-dark(#1d4ed8, #93c5fd);
+    --sf-button-text-hover-color: light-dark(#1e3a8a, #dbeafe);
   }
 
   .current-list {

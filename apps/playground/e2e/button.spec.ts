@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Button and ButtonLink: requirements R-42 to R-47, R-132, R-136, R-157, R-159 and R-164 in docs/SPEC.md (no-JS in no-js.spec.ts;
+// Button and ButtonLink: requirements R-42 to R-47, R-132, R-136, R-157, R-159, R-164 and R-165 in docs/SPEC.md (no-JS in no-js.spec.ts;
 // useLinkStatus, production and Strict Mode in apps/next-fixture).
 
 const VARIANTS = ['secondary', 'primary', 'quiet', 'danger'] as const
@@ -680,7 +680,10 @@ test('R-47: focus and disabled are visible, at least 44px, and nothing too wide 
 }) => {
   await page.setViewportSize({ width: 320, height: 700 })
   await load(page)
-  for (const button of await page.locator('main .sf-button').all()) {
+  // A text button's touch target is a box over its words (R-165), not its own size.
+  for (const button of await page
+    .locator("main .sf-button:not([data-variant='text'])")
+    .all()) {
     const { width, height } = await size(button)
     expect(height).toBeGreaterThanOrEqual(44)
     expect(width).toBeGreaterThanOrEqual(44)
@@ -1159,5 +1162,127 @@ test('R-164: in forced colours, the current item is in the highlight colours', a
   )
   expect(await drawn(disabled, 'color')).not.toEqual(
     await painted(disabled, 'HighlightText'),
+  )
+})
+
+test('R-165: a text button is underlined words in the colour of the text around it, and keeps its lines', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await load(page)
+  const inline = page.locator('#text-inline')
+  const label = (id: string) => page.locator(`#${id} > .sf-button__label`)
+  for (const id of ['text-inline', 'text-lone', 'text-link', 'react-text']) {
+    const item = page.locator(`#${id}`)
+    expect(await style(label(id), 'text-decoration-line'), id).toBe('underline')
+    expect(await style(item, 'border-top-width'), id).toBe('0px')
+    expect(await drawn(item, 'background-color'), id).toEqual(
+      await drawn(item, 'page'),
+    )
+  }
+  // The text's own colour, and its line height: the sentence is as tall as with plain words.
+  expect(await style(inline, 'color')).toBe(
+    await style(page.locator('#text-sentence'), 'color'),
+  )
+  expect(await style(inline, 'line-height')).toBe(
+    await style(page.locator('#text-sentence'), 'line-height'),
+  )
+  const height = async (id: string) =>
+    (await page.locator(`#${id}`).boundingBox())!.height
+  expect(await height('text-sentence')).toBeCloseTo(
+    await height('text-sentence-plain'),
+    0,
+  )
+  // Its touch target reaches a touch target's height around the words' middle.
+  await inline.scrollIntoViewIfNeeded()
+  const box = (await inline.boundingBox())!
+  for (const dy of [-20, 20]) {
+    const hit = await page.evaluate(
+      ([x, y]) =>
+        document.elementFromPoint(x, y)?.closest('.sf-button')?.id ?? null,
+      [box.x + box.width / 2, box.y + box.height / 2 + dy],
+    )
+    expect(hit, `${dy}px from the middle`).toBe('text-inline')
+  }
+  // A project's own colour.
+  const own = page.locator('#text-own')
+  expect(await drawn(own, 'color')).toEqual(
+    await painted(own, 'light-dark(#1d4ed8, #93c5fd)'),
+  )
+  // Never filled as the current item (R-164).
+  const lone = page.locator('#text-lone')
+  await lone.evaluate((el) => el.setAttribute('aria-current', 'true'))
+  expect(await drawn(lone, 'background-color')).toEqual(
+    await drawn(lone, 'page'),
+  )
+  // Disabled: greyed, with a dashed underline.
+  expect(await style(label('text-disabled'), 'text-decoration-style')).toBe(
+    'dashed',
+  )
+  expect(await style(page.locator('#text-disabled'), 'opacity')).toBe('0.6')
+})
+
+test('R-165: hover thickens the underline, a press dims the words, a key shows the ring', async ({
+  page,
+}, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await load(page)
+  // A key, before any press: the kit's focus ring.
+  await page.keyboard.press('Shift')
+  await page.locator('#text-inline').focus()
+  expect(await style(page.locator('#text-inline'), 'outline-style')).toBe(
+    'solid',
+  )
+  const own = page.locator('#text-own')
+  const ownLabel = own.locator(':scope > .sf-button__label')
+  if (!info.project.name.startsWith('mobile-')) {
+    const rest = await style(ownLabel, 'text-decoration-thickness')
+    await own.hover()
+    expect(await style(ownLabel, 'text-decoration-thickness')).not.toBe(rest)
+    const hovered = await drawn(own, 'color')
+    expect(hovered).toEqual(await painted(own, 'light-dark(#1e3a8a, #dbeafe)'))
+    await page.mouse.down()
+    expect(await drawn(own, 'color')).not.toEqual(hovered)
+    await page.mouse.up()
+    await page.mouse.move(0, 0)
+  }
+})
+
+test('R-165: a busy text button keeps its size, and its busy label is its name', async ({
+  page,
+}) => {
+  const work = await holdTimers(page, 600)
+  await load(page)
+  const button = page.locator('#react-text')
+  const before = (await button.boundingBox())!
+  await button.click()
+  await expect(button).toHaveAttribute('aria-busy', 'true')
+  await expect(button).toHaveAccessibleName('Signing out…')
+  const during = (await button.boundingBox())!
+  expect(during.width).toBeCloseTo(before.width, 0)
+  expect(during.height).toBeCloseTo(before.height, 0)
+  await work.release()
+  await expect(button).not.toHaveAttribute('aria-busy')
+})
+
+test('R-165: in forced colours, a text button is underlined words with no edge', async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await load(page)
+  test.skip(
+    !(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)),
+    'this engine has no forced colours',
+  )
+  const inline = page.locator('#text-inline')
+  expect(
+    await style(
+      inline.locator(':scope > .sf-button__label'),
+      'text-decoration-line',
+    ),
+  ).toBe('underline')
+  expect(await style(inline, 'border-top-width')).toBe('0px')
+  expect(await drawn(inline, 'color')).not.toEqual(
+    await drawn(inline, 'background-color'),
   )
 })

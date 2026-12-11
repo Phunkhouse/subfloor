@@ -1,8 +1,8 @@
 /*
  * Button: a native `<button>`, or a link that looks like one (`<a>`, ButtonLink), or only the look
  * inside a bigger link or button (`<span data-look>`, ButtonLook, R-99).
- * Markup: see the playground's Button page. Requirements: docs/SPEC.md (R-42 to R-47, R-159, R-164),
- * decisions 0011 and D-46.
+ * Markup: see the playground's Button page. Requirements: docs/SPEC.md (R-42 to R-47, R-159, R-164, R-165),
+ * decisions 0011, D-46 and D-47.
  */
 @layer subfloor {
   .sf-button {
@@ -78,7 +78,7 @@
   /* The item now shown, such as a row of a list that opens it beside the list, or the page's own
      link (R-164): filled, whatever the variant, as a chosen chip is. Hover and pressed step from
      that fill; the variants' state tokens are not its own. `aria-current="false"` is not current. */
-  .sf-button[aria-current]:not([aria-current='false']) {
+  .sf-button[aria-current]:not([aria-current='false'], [data-variant='text']) {
     --_bg: var(--sf-button-current-bg);
     --_color: var(--sf-button-current-color);
     /* Read here, not given a default in tokens.css: there it would take the fill of the page's
@@ -88,6 +88,71 @@
     --_pressed-bg: var(--_pressed-mix);
     --_hover-border: var(--_border);
     --_pressed-border: var(--_border);
+  }
+
+  /* Text (R-165): underlined words in running text, a button drawn as a link. No edge, ground or
+     side padding; the text's own colour and line height, so it sits in a sentence without moving
+     its lines. Hover thickens the underline, a press dims the words. */
+  .sf-button[data-variant='text'] {
+    --_bg: transparent;
+    --_color: var(--sf-button-text-color);
+    --_border: transparent;
+    --_hover-bg: transparent;
+    --_pressed-bg: transparent;
+    --_hover-border: transparent;
+    --_pressed-border: transparent;
+
+    position: relative;
+    min-height: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: var(--sf-radius-control);
+    line-height: inherit;
+    vertical-align: baseline;
+  }
+
+  .sf-button[data-variant='text']
+    > :is(.sf-button__label, .sf-button__busy-label) {
+    text-decoration: underline;
+    text-decoration-thickness: from-font;
+    text-underline-offset: var(--sf-button-text-underline-offset);
+  }
+
+  /* Its touch target: a box the height of one, over the line's words, that takes no room, so a
+     press a little above or below still counts and the sentence keeps its line height. Not
+     `min-height`, which would push the lines apart. */
+  .sf-button[data-variant='text']::before {
+    position: absolute;
+    inset-block: calc(50% - var(--sf-touch-target) / 2);
+    inset-inline: 0;
+    grid-area: auto;
+    width: auto;
+  }
+
+  .sf-button[data-variant='text']:not(:disabled, [aria-busy='true']):hover {
+    color: var(--sf-button-text-hover-color, var(--_color));
+  }
+
+  .sf-button[data-variant='text']:not(:disabled, [aria-busy='true']):hover
+    > .sf-button__label,
+  :is(a[href], button:not(:disabled), [role='link'], [role='button']):hover
+    .sf-button[data-look][data-variant='text']
+    > .sf-button__label {
+    text-decoration-thickness: max(2px, 0.1em);
+  }
+
+  .sf-button[data-variant='text']:not(:disabled, [aria-busy='true']):active,
+  :is(a[href], button:not(:disabled), [role='link'], [role='button']):active
+    .sf-button[data-look][data-variant='text'] {
+    color: color-mix(
+      in srgb,
+      var(--sf-button-text-hover-color, var(--_color)) 70%,
+      transparent
+    );
+  }
+
+  .sf-button[data-variant='text']:disabled > .sf-button__label {
+    text-decoration-style: dashed;
   }
 
   .sf-button[data-icon-only] {
@@ -268,9 +333,18 @@
       background-color: ButtonFace;
     }
 
+    /* Text (R-165): underlined words with no edge, enabled or not. */
+    .sf-button[data-variant='text'] {
+      border-color: transparent;
+    }
+
     /* The current item in the system's highlight, as a Segmented choice (R-164); a disabled one
        stays GrayText. */
-    .sf-button[aria-current]:not([aria-current='false'], :disabled) {
+    .sf-button[aria-current]:not(
+        [aria-current='false'],
+        :disabled,
+        [data-variant='text']
+      ) {
       --_bg: Highlight;
       --_color: HighlightText;
       --_border: Highlight;
