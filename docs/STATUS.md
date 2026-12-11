@@ -35,7 +35,7 @@ Run the checks (after the owner's OK), then the PR for SUB-86. Then the owner's 
 
 ## Last verified
 
-SUB-86 on `989fb97` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` passed (17 test files, 177 Vitest tests, among them the new jsdom and happy-dom stand-in tests and the jsdom Menu test). No Playwright run: nothing the browsers read changed.
+SUB-86 on `989fb97` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` passed (17 test files, 177 Vitest tests, among them the new jsdom and happy-dom stand-in tests and the jsdom Menu test). No Playwright run: nothing the browsers read changed. After the review notes (comments and the rule only), on `a19c08d` with those changes: `pnpm verify` passed again (177 tests).
 
 SUB-91 (#159): CI passed on `ceb7d8f`, all checks; locally `pnpm verify` and Playwright `title-icon` on five projects.
 

@@ -7,7 +7,9 @@ import { Menu } from '../src/Menu'
 
 // R-171: what the consumer rule "Component tests" says of a Menu under jsdom, which has no popover
 // API: its items are in the page, hidden while the menu is closed (so a test finds them with
-// `{ hidden: true }`), and pressing one runs its `onSelect`; its button does not open it.
+// `{ hidden: true }`), and pressing one runs its `onSelect`; its button does not open it. It relies
+// on jsdom's own stylesheet hiding a closed `[popover]` (`display: none`, jsdom 31): if a jsdom
+// upgrade fails it, check that before changing the rule.
 
 addTestStandIns()
 

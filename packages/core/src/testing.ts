@@ -51,10 +51,13 @@ export type TestStandIn =
  * in a test DOM, so they report what an empty, wide, mouse-driven page would:
  *
  * - `matchMedia`: no query matches, and none ever changes (a sidepanel's `inlineAt`, a sheet's
- *   phone width, a picker's coarse pointer).
+ *   phone width, a picker's coarse pointer). To test a change, install your own `matchMedia`
+ *   first; this then leaves it in place.
  * - The dialog's `showModal()`, `show()`, `close(value)` and `returnValue`: they set or remove
  *   `open`, keep the value and fire `close`, so `createDialog`, Modal, Sidepanel, Sheet and Mobile nav open
- *   and close. No top layer, no `inert` page and no Escape: test those in a browser.
+ *   and close. No top layer, no `inert` page and no Escape: test those in a browser. The `close`
+ *   event comes a timer later: under fake timers, advance them before waiting for it (a
+ *   controller's `close()` does not wait for it).
  * - `ResizeObserver`: observes and never reports (ScrollRow, Segmented's current choice).
  * - `checkVisibility()`: every element counts as visible (ScrollRow's Tab stop).
  * - `scrollIntoView()`: does nothing (keeping focus clear of a sticky bar, the time lists).
