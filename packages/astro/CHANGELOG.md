@@ -1,5 +1,24 @@
 # @subfloor/astro
 
+## 0.23.0
+
+### Minor Changes
+
+- ec446f9: A `Button` or `ButtonLink` with `aria-current` (any value but `false`) is filled like a chosen chip, whatever its variant, with hover and pressed stepping from that fill and the highlight colours in forced colours (SUB-85). Its colours are the new tokens `--sf-button-current-bg`, `--sf-button-current-color` and `--sf-button-current-border-color`, by default a chosen chip's, the edge following the fill. A project that sets `aria-current` on Buttons and fills them in its own CSS can drop that CSS; one that sets it without wanting the fill sees those Buttons filled after the upgrade.
+- aa784fe: Quiet and danger buttons take their own hover and pressed colours (SUB-92): `--sf-button-quiet-hover-bg`, `--sf-button-quiet-hover-border-color`, `--sf-button-quiet-pressed-bg`, `--sf-button-danger-hover-bg`, `--sf-button-danger-hover-border-color` and `--sf-button-danger-pressed-bg`, and `--sf-button-danger-border-color` for a danger button's edge at rest. All are unset by default, so nothing changes until a project sets them. Drop any CSS of your own on `.sf-button[data-variant='quiet']` or `[data-variant='danger']` and its `:hover` and `:active` for these tokens.
+- 3d3ed50: `Button`, `ButtonLink` and `ButtonLook` take `variant="text"` (plain HTML: `data-variant="text"`): underlined words in the colour and line height of the text around them, with the kit's focus ring, busy and disabled states and a touch target that does not push a sentence's lines apart: it reaches about 22 px above and below the words, over the lines next to them (SUB-83). New tokens `--sf-button-text-color`, `--sf-button-text-underline-offset` and `--sf-button-text-hover-color` (unset). `ButtonVariant` in `@subfloor/react` gains `'text'`; a Menu's or Popover's `triggerVariant` does not take it. A text button is never filled as the current item, and the types refuse it with `iconOnly`.
+- f0dbbd4: `Menu` and `Popover` can draw their own button as a Button with `triggerVariant` (`primary`, `secondary`, `quiet` or `danger`) in React and Astro (SUB-84). The button then has the Button's look, focus ring, hover and pressed colours, with its words and caret inside `sf-button__label` (plain HTML: `class="sf-button" data-variant="…"` on the button); the caret still turns while open. Without it, the button is as before. The React `Menu` and `Popover` now bring `button.css` and `trigger.css` with them; plain HTML imports `@subfloor/core/styles/trigger.css` (or `components.css`) for the caret inside the label. Stop copying `sf-button` classes or `data-variant` onto `triggerProps` or `triggerClass`.
+
+### Patch Changes
+
+- 284373b: The consumer rules say how to tell tag tones apart when they look too alike (SUB-87): raise `--sf-tag-tint` once, on `:root`, and check each tone's words at 4.5:1 again in light and dark. The default stays 12%; the kit's own four tones still read at 22%.
+- Updated dependencies [ec446f9]
+- Updated dependencies [aa784fe]
+- Updated dependencies [3d3ed50]
+- Updated dependencies [f0dbbd4]
+- Updated dependencies [284373b]
+  - @subfloor/core@0.23.0
+
 ## 0.22.0
 
 ### Minor Changes

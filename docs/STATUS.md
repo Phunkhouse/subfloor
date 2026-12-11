@@ -6,21 +6,19 @@ Updated: 2026-12-11 by Claude (agent)
 
 ## Goal
 
-SUB-87: guidance and a demo for a stronger tag tint when tones look too alike (R-167), the last of the reports planned for `0.23.0`. Owner chose guidance over a new default on 2026-12-11.
+Release `0.23.0` of `@subfloor/core`, `@subfloor/react` and `@subfloor/astro`: the Button work from the projects' reports, SUB-84, SUB-85, SUB-83, SUB-92, and SUB-87's tag tint guidance.
 
 ## State
 
 - `0.22.0` is on npm and `latest`.
-- Proposed plan for the projects' reports (owner chose SUB-84 first; SUB-90 to SUB-92 from Job Assistant added on 2026-12-11): `0.23.0` with the Button work, SUB-84, SUB-85, SUB-83, SUB-92 (hover and pressed tokens for danger and quiet), and SUB-87; `0.24.0` with the Disclosure work, SUB-82 (marker at the end), SUB-90 (a richer summary), SUB-91 (an icon before a Disclosure's and a Modal's title, a title colour token), and SUB-86 and the owner's answer on SUB-89; SUB-88 (a date range) only if the owner decides to build it. Each scope is proposed before it is built.
-- SUB-84 (`triggerVariant` on Menu and Popover) is merged in `main` (#150, `f0dbbd4`), for `0.23.0`.
-- SUB-85 (a Button for the current item, `aria-current`) is merged in `main` (#151, `ec446f9`).
-- SUB-83 (a text Button, `variant="text"`) is merged in `main` (#152, `3d3ed50`).
-- SUB-92 (quiet and danger state tokens) is merged in `main` (#153, `aa784fe`).
-- SUB-87 on `docs/sub-87-tag-tint`: the Tag page's row at a 22% tint, the customisation text and sample, an R-167 test, SPEC, the consumer rule and a patch changeset. The default stays 12%.
+- Merged for `0.23.0`, all tasks Done: SUB-84 (#150, `f0dbbd4`, minor, `triggerVariant` on Menu and Popover), SUB-85 (#151, `ec446f9`, minor, a Button for the current item), SUB-83 (#152, `3d3ed50`, minor, a text Button), SUB-92 (#153, `aa784fe`, minor, quiet and danger state tokens), SUB-87 (#154, `284373b`, patch, tag tint guidance).
+- On branch `chore/release-v0.23.0`: `pnpm changeset version` (all three packages at `0.23.0`, the five changesets in the changelogs), SPEC marks the five sections "done, for 0.23.0".
+- One visible change on upgrade: a `Button` or `ButtonLink` with `aria-current` (not `false`) is now filled like a chosen chip (SUB-85). Everything else is new props, variants or unset tokens.
+- Planned next: `0.24.0` with the Disclosure work, SUB-82, SUB-90, SUB-91, SUB-86 and the owner's answer on SUB-89; SUB-88 (a date range) only if the owner decides to build it. Each scope is proposed before it is built.
 
 ## Next step
 
-Run the checks (after the owner's OK), then the PR for SUB-87. Then the `0.23.0` release, when the owner asks.
+The owner merges the release PR, starts a new `release.yml` run on `main` with `0.23.0` (test run off), approves the staged packages on npm and the `tag` job, then says "Released". Then a docs PR marks the five sections "released in 0.23.0" and rewrites this file.
 
 ## Blockers and open questions
 
@@ -36,15 +34,13 @@ Run the checks (after the owner's OK), then the PR for SUB-87. Then the `0.23.0`
 
 ## Last verified
 
-SUB-87 on `aa784fe` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` (168 Vitest tests); Playwright `tag` and `inline-spaces` on all five projects (132 passed, 118 skipped by design: `inline-spaces` runs on Chromium only). R-167 passed on all five, light and dark.
+`0.23.0` on `284373b` with the version changes uncommitted, 2026-12-11: `VERSION=0.23.0 TEST_RUN=true node scripts/release/release.mjs check` ("0.23.0 can be tried"); `pnpm format:check`.
+
+SUB-87 (#154): CI passed on `e9007ba`, all checks; locally `pnpm verify` and Playwright `tag`, `inline-spaces` on five projects.
 
 SUB-92 (#153): CI passed on `99930c8`, all checks; locally `pnpm verify` and Playwright `button` on five projects.
 
-SUB-83 (#152): CI passed on `70941f1`, all checks; locally `pnpm verify` and Playwright `button`, `no-js`, `focus-rings`, `inline-spaces` on five projects.
-
-SUB-85 (#151): CI passed on `7a28990`, all checks; locally `pnpm verify` and Playwright `button` on five projects.
-
-SUB-84 (#150): CI passed on `c4801b0`, all checks; locally `pnpm verify`, Playwright on five projects and `pnpm test:next`.
+SUB-83 (#152), SUB-85 (#151), SUB-84 (#150): CI passed on `70941f1`, `7a28990` and `c4801b0`, all checks.
 
 `0.22.0` on `6ed62bc`, 2026-12-11: release run 48805064096 passed, all 15 jobs (`check`, `pack`, `install`, both `changes`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.22.0` as `latest` for all three packages with SLSA provenance, published 14:54 UTC. Tags `@subfloor/{core,react,astro}@0.22.0` point at `6ed62bc`. Five earlier runs on `dedb0b0` failed (Sigstore's log, then Astro's plugin; see the runbook).
 
