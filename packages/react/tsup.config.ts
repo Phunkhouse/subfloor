@@ -34,6 +34,9 @@ export default defineConfig({
     'src/Disclosure.tsx',
     'src/Button.tsx',
     'src/ButtonLink.tsx',
+    // Its own module too: in dist/index.js, a server component that renders it would load the
+    // index and every component's CSS with it (found by SUB-90's Next.js check).
+    'src/ButtonLook.tsx',
   ],
   format: ['esm'],
   splitting: true,

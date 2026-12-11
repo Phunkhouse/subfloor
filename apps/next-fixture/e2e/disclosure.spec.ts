@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-// Disclosure after Next.js's CSS build (R-146 to R-148, R-168); the playground covers the browsers.
+// Disclosure after Next.js's CSS build (R-146 to R-148, R-168, R-169); the playground covers the browsers.
 
 test('the summary, its marker and a heading inside survive the CSS build', async ({
   page,
@@ -47,6 +47,26 @@ test('the summary, its marker and a heading inside survive the CSS build', async
   await end.click()
   await expect(page.locator('#end')).toHaveJSProperty('open', true)
   expect(await sides()).toEqual([false, true])
+  // Your own summary: a row that wraps, the heading inside, the look in the button's style (R-169).
+  const own = page.locator('#own summary')
+  expect(
+    await own
+      .locator('.sf-disclosure__content')
+      .evaluate((el) => [
+        getComputedStyle(el).display,
+        getComputedStyle(el).flexWrap,
+      ]),
+  ).toEqual(['flex', 'wrap'])
+  await expect(
+    own.getByRole('heading', { level: 2, name: 'Interview' }),
+  ).toBeVisible()
+  expect(
+    await own
+      .locator('.sf-button')
+      .evaluate((el) => getComputedStyle(el).display),
+  ).not.toBe('inline')
+  await own.press('Enter')
+  await expect(page.locator('#own')).toHaveJSProperty('open', true)
   await summary.click()
   await expect(closed).toHaveJSProperty('open', true)
   await expect(closed.getByText('Shop, Old studio.')).toBeVisible()

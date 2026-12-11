@@ -1,7 +1,7 @@
 /*
  * Disclosure: a section that its summary shows or hides, on native `<details>` and `<summary>`
  * (D-39). CSS only. Markup: see the playground's Disclosure page. Requirements: docs/SPEC.md
- * (R-146 to R-149, R-168), D-49.
+ * (R-146 to R-149, R-168, R-169), D-49 and D-50.
  */
 @layer subfloor {
   .sf-disclosure {
@@ -80,6 +80,24 @@
     min-width: 0;
     margin: 0;
     font: inherit;
+  }
+
+  /* A project's own summary (R-169, D-50): a picture, a heading, a date, a button's look, in a row
+     that wraps on a narrow screen. Its words are plain; a heading in it with the title's class keeps
+     the title's weight. The summary around it stays the one control. */
+  .sf-disclosure__content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sf-disclosure-gap);
+    min-width: 0;
+    padding-block: var(--sf-space-1);
+    font-weight: 400;
+  }
+
+  .sf-disclosure__content .sf-disclosure__title {
+    font-weight: var(--sf-disclosure-title-weight);
   }
 
   @media (hover: hover) {

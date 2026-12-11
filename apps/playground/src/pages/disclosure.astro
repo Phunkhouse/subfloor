@@ -1,5 +1,6 @@
 ---
 import { Code } from 'astro:components'
+import ButtonLook from '@subfloor/astro/ButtonLook.astro'
 import Disclosure from '@subfloor/astro/Disclosure.astro'
 import Docs from '../layouts/Docs.astro'
 import ReactDisclosureDemo from '../components/ReactDisclosureDemo'
@@ -15,6 +16,17 @@ import Disclosure from '@subfloor/astro/Disclosure.astro'
 
 <!-- The marker at the end of the row, pointing down, and up while open. -->
 <Disclosure marker="end" title="Why do you keep the data?">…</Disclosure>
+
+<!-- Your own summary: a picture, a heading, a date, a button's look. Nothing to press in it. -->
+<Disclosure marker="end">
+  <Fragment slot="summary">
+    <PhaseBar phase="interview" />
+    <h2 class="sf-disclosure__title">Interview</h2>
+    <span>since 3 December</span>
+    <ButtonLook>Change phase</ButtonLook>
+  </Fragment>
+  <PhaseForm />
+</Disclosure>
 
 <!-- One open at a time: the same name. -->
 <Disclosure name="faq" title="When do you deliver?">…</Disclosure>
@@ -38,6 +50,21 @@ const markup = `<details class="sf-disclosure">
     <h2 class="sf-disclosure__title">
       Archived accounts <span class="sf-count sf-disclosure__count" data-tone="neutral">2</span>
     </h2>
+  </summary>
+  <div class="sf-disclosure__body">…</div>
+</details>
+
+<!-- Your own summary. -->
+<details class="sf-disclosure">
+  <summary class="sf-disclosure__summary">
+    <span class="sf-disclosure__content">
+      <svg role="img" aria-label="Phase 3 of 5">…</svg>
+      <h2 class="sf-disclosure__title">Interview</h2>
+      <span>since 3 December</span>
+      <span class="sf-button" data-look data-variant="secondary">
+        <span class="sf-button__label">Change phase</span>
+      </span>
+    </span>
   </summary>
   <div class="sf-disclosure__body">…</div>
 </details>
@@ -118,6 +145,38 @@ const custom = `/* Indented contents, a plain title, a marker in the brand colou
       </Disclosure>
     </div>
 
+    <h3>Your own summary</h3>
+    <div class="own-summary">
+      <Disclosure id="d-own" marker="end">
+        <Fragment slot="summary">
+          <svg
+            class="phase-bar"
+            role="img"
+            aria-label="Phase 3 of 5"
+            viewBox="0 0 100 8"
+            preserveAspectRatio="none"
+          >
+            <rect
+              width="100"
+              height="8"
+              rx="4"
+              fill="var(--sf-color-hover)"
+            ></rect>
+            <rect
+              width="60"
+              height="8"
+              rx="4"
+              fill="var(--sf-color-focus)"
+            ></rect>
+          </svg>
+          <h4 class="sf-disclosure__title">Interview</h4>
+          <span class="muted">since 3 December</span>
+          <ButtonLook id="d-own-look">Change phase</ButtonLook>
+        </Fragment>
+        Applied, Replied, <strong>Interview</strong>, Offer, Closed.
+      </Disclosure>
+    </div>
+
     <h3>A long title</h3>
     <div class="narrow">
       <Disclosure
@@ -160,6 +219,17 @@ const custom = `/* Indented contents, a plain title, a marker in the brand colou
     row's details, is not a disclosure: use a{' '}
     <a href={url('/button/')}>Button</a> with <code>aria-expanded</code> and{' '}
     <code>aria-controls</code>.
+  </p>
+  <p>
+    When the summary must hold more than a title, such as a picture, a heading,
+    a date and a button's look, put your own in the <code>summary</code> slot
+    (in React, the <code>summary</code> prop) instead of <code>title</code>. Its
+    text is the name of the one button that opens it, so nothing in it may be
+    pressed or focused: no buttons, links or fields. Use a{' '}
+    <code>ButtonLook</code> for a button's look; it follows the summary's hover
+    and press. Give a heading the class <code>sf-disclosure__title</code> for
+    the title's look. The kit keeps the marker, the touch target and the focus
+    ring, and the row wraps on a narrow screen.
   </p>
   <p>Astro:</p>
   <Code code={astro} lang="astro" />
@@ -231,6 +301,20 @@ const custom = `/* Indented contents, a plain title, a marker in the brand colou
   .disclosures .faq {
     display: grid;
     gap: 0.25rem;
+  }
+
+  .disclosures .own-summary {
+    max-width: 36rem;
+  }
+
+  .disclosures .phase-bar {
+    flex: 1 1 8rem;
+    min-width: 6rem;
+    height: 0.5rem;
+  }
+
+  .disclosures .muted {
+    color: var(--sf-color-muted);
   }
 
   .disclosures .narrow {

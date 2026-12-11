@@ -322,6 +322,9 @@ test('disclosure: a press opens and closes it, the same name opens one at a time
   // The marker at the end changes nothing for the press (R-168).
   await page.locator('#d-end > summary').click()
   await open('d-end', true)
+  // So does your own summary (R-169).
+  await page.locator('#d-own > summary').click()
+  await open('d-own', true)
   // React's server-rendered one works as plain HTML.
   await page.locator('#react-disclosure > summary').click()
   await open('react-disclosure', true)

@@ -13,10 +13,7 @@ import { Count } from './Count'
 import { given } from './given'
 import { useEarlyChange } from './useEarlyChange'
 
-export interface DisclosureProps extends Omit<
-  ComponentPropsWithRef<'details'>,
-  'title' | 'open' | 'children'
-> {
+interface DisclosureTitle {
   /** What the summary says: it names the section, and is read as a button that opens it. */
   title: ReactNode
   /**
@@ -26,6 +23,26 @@ export interface DisclosureProps extends Omit<
   titleAs?: 'span' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | undefined
   /** A number after the title, such as how many things the section holds; part of its name. */
   count?: ReactNode
+  summary?: undefined
+}
+
+interface DisclosureSummary {
+  /**
+   * Your own summary in place of `title` (R-169): a picture, a heading (with the class
+   * `sf-disclosure__title` for the title's look), a date, a `ButtonLook`. Its text is the name of
+   * the button that opens it, so nothing in it may be pressed or focused: no buttons, links or
+   * fields. The kit keeps the marker, the touch target and the focus ring.
+   */
+  summary: ReactNode
+  title?: undefined
+  titleAs?: undefined
+  count?: undefined
+}
+
+interface DisclosureBase extends Omit<
+  ComponentPropsWithRef<'details'>,
+  'title' | 'open' | 'children'
+> {
   /**
    * Where the marker is: before the title (`start`, the default), or at the end of the row,
    * pointing down while closed and up while open (`end`; R-168).
@@ -47,6 +64,10 @@ export interface DisclosureProps extends Omit<
   children?: ReactNode
 }
 
+/** A `title` (with `titleAs` and `count`), or your own `summary`: one of the two. */
+export type DisclosureProps = DisclosureBase &
+  (DisclosureTitle | DisclosureSummary)
+
 /**
  * A section that its summary shows or hides: native `<details>` and `<summary>` (R-146 to R-149,
  * D-39). It works without JavaScript; the script only reports changes and keeps a controlled
@@ -56,6 +77,7 @@ export function Disclosure({
   title,
   titleAs: Title = 'span',
   count,
+  summary,
   marker,
   open,
   defaultOpen = false,
@@ -128,15 +150,19 @@ export function Disclosure({
       }}
     >
       <summary className="sf-disclosure__summary">
-        <Title className="sf-disclosure__title">
-          {title}
-          {given(count) && (
-            <>
-              {' '}
-              <Count className="sf-disclosure__count">{count}</Count>
-            </>
-          )}
-        </Title>
+        {given(summary) ? (
+          <span className="sf-disclosure__content">{summary}</span>
+        ) : (
+          <Title className="sf-disclosure__title">
+            {title}
+            {given(count) && (
+              <>
+                {' '}
+                <Count className="sf-disclosure__count">{count}</Count>
+              </>
+            )}
+          </Title>
+        )}
       </summary>
       <div className="sf-disclosure__body">{children}</div>
     </details>

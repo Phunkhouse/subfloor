@@ -147,14 +147,26 @@
   }
 
   .sf-button[data-variant='text']:not(:disabled, [aria-busy='true']):hover,
-  :is(a[href], button:not(:disabled), [role='link'], [role='button']):hover
+  :is(
+      a[href],
+      button:not(:disabled),
+      summary,
+      [role='link'],
+      [role='button']
+    ):hover
     .sf-button[data-look][data-variant='text'] {
     color: var(--sf-button-text-hover-color, var(--_color));
   }
 
   .sf-button[data-variant='text']:not(:disabled, [aria-busy='true']):hover
     > .sf-button__label,
-  :is(a[href], button:not(:disabled), [role='link'], [role='button']):hover
+  :is(
+      a[href],
+      button:not(:disabled),
+      summary,
+      [role='link'],
+      [role='button']
+    ):hover
     .sf-button[data-look][data-variant='text']
     > .sf-button__label {
     text-decoration-thickness: max(2px, 0.1em);
@@ -163,7 +175,13 @@
   /* Dimmed, not a step towards another colour as the other variants: the words have no ground of
      their own to step from. */
   .sf-button[data-variant='text']:not(:disabled, [aria-busy='true']):active,
-  :is(a[href], button:not(:disabled), [role='link'], [role='button']):active
+  :is(
+      a[href],
+      button:not(:disabled),
+      summary,
+      [role='link'],
+      [role='button']
+    ):active
     .sf-button[data-look][data-variant='text'] {
     color: color-mix(
       in srgb,
@@ -299,20 +317,32 @@
     scale: var(--sf-button-pressed-scale, 1);
   }
 
-  /* Only the look (R-99): the link or button around it is the control. Its hover and pressed
-     colours follow that control, wherever the pointer is on it; its cursor is the control's. */
+  /* Only the look (R-99): the link or button around it is the control, also a disclosure's summary
+     (R-169). Its hover and pressed colours follow that control, wherever the pointer is on it; its cursor is the control's. */
   .sf-button[data-look] {
     cursor: inherit;
   }
 
-  :is(a[href], button:not(:disabled), [role='link'], [role='button']):hover
+  :is(
+      a[href],
+      button:not(:disabled),
+      summary,
+      [role='link'],
+      [role='button']
+    ):hover
     .sf-button[data-look] {
     border-color: var(--_hover-border);
     background-color: var(--_hover-bg);
   }
 
   /* Not scaled: the control is the link or button around it. */
-  :is(a[href], button:not(:disabled), [role='link'], [role='button']):active
+  :is(
+      a[href],
+      button:not(:disabled),
+      summary,
+      [role='link'],
+      [role='button']
+    ):active
     .sf-button[data-look] {
     border-color: var(--_pressed-border);
     background-color: var(--_pressed-bg);

@@ -6,17 +6,18 @@ Updated: 2026-12-11 by Claude (agent)
 
 ## Goal
 
-SUB-82: `marker="end"` puts a Disclosure's marker at the end of its summary row, pointing down and up while open (R-168, D-49), the first of the Disclosure work planned for `0.24.0`. Scope approved by the owner on 2026-12-11.
+SUB-90: a Disclosure's own summary, a `summary` slot or prop with the kit's marker, touch target and focus ring kept (R-169, D-50), the second of the Disclosure work planned for `0.24.0`. Scope approved by the owner on 2026-12-11.
 
 ## State
 
 - `0.23.0` is on npm and `latest` for all three packages (2026-12-11): SUB-84 (`triggerVariant` on Menu and Popover), SUB-85 (a Button for the current item), SUB-83 (a text Button), SUB-92 (quiet and danger state tokens), SUB-87 (tag tint guidance). All five tasks are Done.
-- SUB-82 on `feat/sub-82-disclosure-marker-end`: end marker rules in `disclosure.css`, `marker` in React and Astro, a section on the Disclosure page (Astro and React), R-168 tests, the no-JS test and a Next.js fixture check, SPEC, D-49, the consumer rule and a minor changeset.
+- SUB-82 (a Disclosure's marker at the end, `marker="end"`) is merged in `main` (#157, `3a3b886`), for `0.24.0`.
+- SUB-90 on `feat/sub-90-disclosure-summary`: `sf-disclosure__content` in `disclosure.css`, a summary's ButtonLook in `button.css`, `summary` in React and Astro, a demo on the Disclosure page, R-169 tests, the no-JS test, a Next.js fixture check, a types test, SPEC, D-50, the consumer rule and a minor changeset; `ButtonLook` is now its own module in `@subfloor/react`'s build.
 - Proposed plan: `0.24.0` with the Disclosure work, SUB-82 (marker at the end), SUB-90 (a richer summary), SUB-91 (an icon before a Disclosure's and a Modal's title, a title colour token), SUB-86 and the owner's answer on SUB-89; SUB-88 (a date range) only if the owner decides to build it. Each scope is proposed before it is built.
 
 ## Next step
 
-Run the checks (after the owner's OK), then the PR for SUB-82. Next in `0.24.0`: SUB-90, SUB-91, SUB-86 and the owner's answer on SUB-89, each scope proposed first.
+Run the checks (after the owner's OK), then the PR for SUB-90. Next in `0.24.0`: SUB-91, SUB-86 and the owner's answer on SUB-89, each scope proposed first.
 
 ## Blockers and open questions
 
@@ -32,7 +33,9 @@ Run the checks (after the owner's OK), then the PR for SUB-82. Next in `0.24.0`:
 
 ## Last verified
 
-SUB-82 on `f55a63d` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` (168 Vitest tests); Playwright `disclosure` and `no-js` on all five projects (194 passed, 6 skipped by design); `pnpm test:next` (125 passed).
+SUB-90 on `3a3b886` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` (169 Vitest tests); Playwright `disclosure`, `no-js` and `button-look` on all five projects (230 passed, 10 skipped by design); `pnpm test:next` (125 passed). The first runs found a test measuring from the wrong part, and that a `ButtonLook` in a Next.js server component loaded every component's CSS (it was in the React index, not its own module); both fixed, then all three run again.
+
+SUB-82 (#157): CI passed on `6dfe079`, all checks; locally `pnpm verify`, Playwright `disclosure`, `no-js` on five projects and `pnpm test:next`.
 
 `0.23.0` on `ba3d96a`, 2026-12-11: release run 48854318429 passed, all 15 jobs (`check`, `pack`, `install`, both `changes`, CI, the five browsers, `next`, `playwright`, `stage`, `tag`). `npm view` shows `0.23.0` as `latest` for all three packages with SLSA provenance, published 19:22 UTC. Tags `@subfloor/{core,react,astro}@0.23.0` point at `ba3d96a`.
 
