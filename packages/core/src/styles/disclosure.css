@@ -83,8 +83,9 @@
   }
 
   /* A project's own summary (R-169, D-50): a picture, a heading, a date, a button's look, in a row
-     that wraps on a narrow screen. Its words are plain; a heading in it with the title's class keeps
-     the title's weight. The summary around it stays the one control. */
+     that wraps on a narrow screen. Its words are plain (--sf-disclosure-content-weight); a heading
+     in it with the title's class keeps the title's weight. The summary around it stays the one
+     control. */
   .sf-disclosure__content {
     display: flex;
     flex: 1 1 auto;
@@ -93,7 +94,7 @@
     gap: var(--sf-disclosure-gap);
     min-width: 0;
     padding-block: var(--sf-space-1);
-    font-weight: 400;
+    font-weight: var(--sf-disclosure-content-weight);
   }
 
   .sf-disclosure__content .sf-disclosure__title {

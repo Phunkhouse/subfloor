@@ -318,7 +318,8 @@
   }
 
   /* Only the look (R-99): the link or button around it is the control, also a disclosure's summary
-     (R-169). Its hover and pressed colours follow that control, wherever the pointer is on it; its cursor is the control's. */
+     (R-169). Its hover and pressed colours follow that control, wherever the pointer is on it; its
+     cursor is the control's. */
   .sf-button[data-look] {
     cursor: inherit;
   }
