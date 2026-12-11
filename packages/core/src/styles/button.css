@@ -1,8 +1,8 @@
 /*
  * Button: a native `<button>`, or a link that looks like one (`<a>`, ButtonLink), or only the look
  * inside a bigger link or button (`<span data-look>`, ButtonLook, R-99).
- * Markup: see the playground's Button page. Requirements: docs/SPEC.md (R-42 to R-47, R-159, R-164, R-165),
- * decisions 0011, D-46 and D-47.
+ * Markup: see the playground's Button page. Requirements: docs/SPEC.md (R-42 to R-47, R-159, R-164 to R-166),
+ * decisions 0011, D-46 to D-48.
  */
 @layer subfloor {
   .sf-button {
@@ -64,15 +64,25 @@
 
   .sf-button[data-variant='danger'] {
     --_color: var(--sf-color-danger);
-    --_border: var(--sf-color-danger);
+    /* Its edge: the danger colour, or a project's own, such as its controls' grey (R-166). */
+    --_border: var(--sf-button-danger-border-color, var(--sf-color-danger));
   }
 
-  /* Quiet and danger keep the steps: the secondary button's state tokens are not theirs. */
-  .sf-button:is([data-variant='quiet'], [data-variant='danger']) {
-    --_hover-bg: var(--_hover-mix);
-    --_pressed-bg: var(--_pressed-mix);
-    --_hover-border: var(--_border);
-    --_pressed-border: var(--_border);
+  /* Quiet and danger: their own state tokens (R-166), not the secondary button's. Unset, the steps
+     of R-47; a pressed one keeps its hovered edge. Read here, as the others, with no defaults in
+     tokens.css. */
+  .sf-button[data-variant='quiet'] {
+    --_hover-bg: var(--sf-button-quiet-hover-bg, var(--_hover-mix));
+    --_pressed-bg: var(--sf-button-quiet-pressed-bg, var(--_pressed-mix));
+    --_hover-border: var(--sf-button-quiet-hover-border-color, var(--_border));
+    --_pressed-border: var(--_hover-border);
+  }
+
+  .sf-button[data-variant='danger'] {
+    --_hover-bg: var(--sf-button-danger-hover-bg, var(--_hover-mix));
+    --_pressed-bg: var(--sf-button-danger-pressed-bg, var(--_pressed-mix));
+    --_hover-border: var(--sf-button-danger-hover-border-color, var(--_border));
+    --_pressed-border: var(--_hover-border);
   }
 
   /* The item now shown, such as a row of a list that opens it beside the list, or the page's own

@@ -118,6 +118,10 @@ const custom = `:root {
   --sf-button-primary-hover-bg: var(--grey-800);
   --sf-button-primary-pressed-bg: var(--grey-800);
   --sf-button-pressed-scale: 0.97;
+  /* Quiet and danger have their own; a danger edge at rest too. */
+  --sf-button-quiet-hover-bg: var(--neutral-soft);
+  --sf-button-danger-border-color: var(--sf-field-border-color);
+  --sf-button-danger-hover-bg: var(--danger-soft);
 }
 
 /* The current item (aria-current) in your own colours. */
@@ -210,9 +214,11 @@ const custom = `:root {
     By default a hovered or pressed button mixes a little of its words' colour
     into its ground. Where your design has its own colours for them, set the
     state tokens: these buttons turn grey with a darker edge, the primary one
-    dark grey, and a press shrinks them a little. Quiet and danger buttons keep
-    their steps. Set both primary colours: its edge follows them, and with only
-    the hover one a press shows the step with the resting edge.
+    dark grey, the danger one pale red with a red edge (grey at rest), and a
+    press shrinks them a little. Quiet and danger buttons have tokens of their
+    own; without them they keep their steps. Set both primary colours: its edge
+    follows them, and with only the hover one a press shows the step with the
+    resting edge.
   </p>
   <section class="demo stack state-colours" aria-label="Own state colours">
     <div class="actions">
@@ -609,6 +615,14 @@ const custom = `:root {
     --sf-button-primary-hover-bg: light-dark(#374151, #d1d5db);
     --sf-button-primary-pressed-bg: light-dark(#374151, #d1d5db);
     --sf-button-pressed-scale: 0.97;
+    /* Quiet and danger (R-166): the same grey for quiet; danger pale red, its edge at rest grey. */
+    --sf-button-quiet-hover-bg: light-dark(#e5e7eb, #374151);
+    --sf-button-quiet-hover-border-color: light-dark(#4b5563, #d1d5db);
+    --sf-button-quiet-pressed-bg: light-dark(#e5e7eb, #374151);
+    --sf-button-danger-border-color: var(--sf-field-border-color);
+    --sf-button-danger-hover-bg: light-dark(#fee2e2, #450a0a);
+    --sf-button-danger-hover-border-color: var(--sf-color-danger);
+    --sf-button-danger-pressed-bg: light-dark(#fecaca, #2a0505);
   }
 
   /* A quiet button's own resting background, set by its token (R-132). */

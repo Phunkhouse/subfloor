@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Button and ButtonLink: requirements R-42 to R-47, R-132, R-136, R-157, R-159, R-164 and R-165 in docs/SPEC.md (no-JS in no-js.spec.ts;
+// Button and ButtonLink: requirements R-42 to R-47, R-132, R-136, R-157, R-159 and R-164 to R-166 in docs/SPEC.md (no-JS in no-js.spec.ts;
 // useLinkStatus, production and Strict Mode in apps/next-fixture).
 
 const VARIANTS = ['secondary', 'primary', 'quiet', 'danger'] as const
@@ -992,6 +992,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
     const grey = 'light-dark(#e5e7eb, #374151)'
     const edge = 'light-dark(#4b5563, #d1d5db)'
     const dark = 'light-dark(#374151, #d1d5db)'
+    const pale = 'light-dark(#fee2e2, #450a0a)'
+    const paler = 'light-dark(#fecaca, #2a0505)'
     const mix = (share: number) =>
       `color-mix(in srgb, var(--_bg), var(--_color) ${share}%)`
     for (const [id, pointAt, hovered, hoveredEdge, pressed, scale] of [
@@ -1006,17 +1008,19 @@ for (const colorScheme of ['light', 'dark'] as const) {
         dark,
         '0.97',
       ],
-      // Quiet and danger keep their steps; only the scale is theirs too.
-      // A quiet edge is clear, so it shows the ground under it.
-      ['states-quiet', 'states-quiet', mix(8), mix(8), mix(14), '0.97'],
+      // Quiet and danger take their own tokens (R-166).
+      ['states-quiet', 'states-quiet', grey, edge, grey, '0.97'],
       [
         'states-danger',
         'states-danger',
-        mix(8),
-        'var(--_border)',
-        mix(14),
+        pale,
+        'var(--sf-color-danger)',
+        paler,
         '0.97',
       ],
+      // Without them, their steps; a quiet edge is clear, so it shows the ground under it.
+      ['quiet', 'quiet', mix(8), mix(8), mix(14), '1'],
+      ['danger', 'danger', mix(8), 'var(--_border)', mix(14), '1'],
       // Only the look: the row is the control, and the look is not scaled, also pressed on itself.
       ['states-look', 'states-row', grey, edge, grey, 'none'],
       ['states-look', 'states-look', grey, edge, grey, 'none'],
@@ -1051,6 +1055,23 @@ for (const colorScheme of ['light', 'dark'] as const) {
     }
   })
 }
+
+test("R-166: a danger button's own edge at rest, and the danger colour without it", async ({
+  page,
+}) => {
+  await load(page)
+  const own = page.locator('#states-danger')
+  expect(await drawn(own, 'border-top-color')).toEqual(
+    await painted(own, 'var(--sf-field-border-color)'),
+  )
+  expect(await drawn(own, 'color')).toEqual(
+    await painted(own, 'var(--sf-color-danger)'),
+  )
+  const plain = page.locator('#danger')
+  expect(await drawn(plain, 'border-top-color')).toEqual(
+    await painted(plain, 'var(--sf-color-danger)'),
+  )
+})
 
 test('R-164: a button or link for the current item is filled like a chosen chip, whatever its variant', async ({
   page,

@@ -6,7 +6,7 @@ Updated: 2026-12-11 by Claude (agent)
 
 ## Goal
 
-SUB-83: `variant="text"` draws a Button as underlined words in running text (R-165, D-47), the third of the reports planned for `0.23.0`. Scope approved by the owner on 2026-12-11.
+SUB-92: hover and pressed tokens for quiet and danger buttons, and a danger button's resting edge (R-166, D-48), the fourth of the reports planned for `0.23.0`. Scope approved by the owner on 2026-12-11.
 
 ## State
 
@@ -14,11 +14,12 @@ SUB-83: `variant="text"` draws a Button as underlined words in running text (R-1
 - Proposed plan for the projects' reports (owner chose SUB-84 first; SUB-90 to SUB-92 from Job Assistant added on 2026-12-11): `0.23.0` with the Button work, SUB-84, SUB-85, SUB-83, SUB-92 (hover and pressed tokens for danger and quiet), and SUB-87; `0.24.0` with the Disclosure work, SUB-82 (marker at the end), SUB-90 (a richer summary), SUB-91 (an icon before a Disclosure's and a Modal's title, a title colour token), and SUB-86 and the owner's answer on SUB-89; SUB-88 (a date range) only if the owner decides to build it. Each scope is proposed before it is built.
 - SUB-84 (`triggerVariant` on Menu and Popover) is merged in `main` (#150, `f0dbbd4`), for `0.23.0`.
 - SUB-85 (a Button for the current item, `aria-current`) is merged in `main` (#151, `ec446f9`).
-- SUB-83 on `feat/sub-83-text-button`: the text variant in `button.css`, its tokens and types, a playground section (Astro and React), R-165 tests, SPEC, D-47, the consumer rule and a minor changeset.
+- SUB-83 (a text Button, `variant="text"`) is merged in `main` (#152, `3d3ed50`).
+- SUB-92 on `feat/sub-92-quiet-danger-states`: seven tokens read in `button.css`, the Button page's own-states demo setting them, R-159's test updated and an R-166 test, SPEC, D-48, the consumer rule and a minor changeset.
 
 ## Next step
 
-Run the checks (after the owner's OK), then the PR for SUB-83. Next in `0.23.0`: SUB-92, then SUB-87.
+Run the checks (after the owner's OK), then the PR for SUB-92. Next in `0.23.0`: SUB-87, then the release.
 
 ## Blockers and open questions
 
@@ -34,7 +35,9 @@ Run the checks (after the owner's OK), then the PR for SUB-83. Next in `0.23.0`:
 
 ## Last verified
 
-SUB-83 on `ec446f9` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` (167 Vitest tests); Playwright `button`, `no-js`, `focus-rings` and `inline-spaces` on all five projects (358 passed, 122 skipped by design, mostly `inline-spaces` outside Chromium). The first run found the R-47 size check counting text buttons (whose target is the box over their words) and two test mistakes; fixed, then the Playwright run again. After Claude's review (words above the touch boxes of the next line's text buttons, the hover colour on `ButtonLook`, the types refusing `text` with `iconOnly`): `pnpm verify` (168 Vitest tests, the type test included) and Playwright `button` and `inline-spaces` on all five projects (226 passed, 119 skipped by design).
+SUB-92 on `3d3ed50` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` (168 Vitest tests); Playwright `button` on all five projects (198 passed, 7 skipped by design). The first run found the demo's dark pressed danger ground too light for the red words (3.6:1); darkened, then built and run again.
+
+SUB-83 (#152): CI passed on `70941f1`, all checks; locally `pnpm verify` and Playwright `button`, `no-js`, `focus-rings`, `inline-spaces` on five projects.
 
 SUB-85 (#151): CI passed on `7a28990`, all checks; locally `pnpm verify` and Playwright `button` on five projects.
 
