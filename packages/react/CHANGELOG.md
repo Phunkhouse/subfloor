@@ -1,5 +1,24 @@
 # @subfloor/react
 
+## 0.24.0
+
+### Minor Changes
+
+- 3a3b886: `Disclosure` takes `marker="end"` (plain HTML: `data-marker="end"` on the `<details>`): the marker sits at the end of the summary row and points down while closed and up while open, the title keeping the start of the row (SUB-82). The default, `start`, keeps it before the title. Drop any CSS of your own that moved or redrew the marker, such as a chevron at the row's end.
+- 0634db9: A `Disclosure` can have your own summary (SUB-90): the `summary` slot in Astro or the `summary` prop in React replaces the title with your contents, such as a picture, a heading (class `sf-disclosure__title`), a date and a `ButtonLook`, in a row that wraps (`sf-disclosure__content` in plain HTML). The summary stays the one control, with the marker, the touch target and the focus ring; nothing inside it may be pressed or focused. A `ButtonLook` inside any `<summary>` now follows its hover and press, also in a `<details>` of your own. New token `--sf-disclosure-content-weight` (`400`) for the summary's plain words. In React, `DisclosureProps` takes either `title` (with `titleAs` and `count`) or `summary`. Replace a bare `<details>` strip of your own with it.
+  
+  Also fixed: a `ButtonLook` rendered in a Next.js server component no longer loads every component's CSS. It was built into `@subfloor/react`'s index instead of its own module, so the page loaded the index with all of them; now it brings only `button.css`.
+- 989fb97: An icon before the title (SUB-91): `Disclosure` (with a `title`) and the dialogs (`Dialog`, Modal, Sidepanel, Sheet) take an `icon` slot in Astro or an `icon` prop in React, your own drawing before the title, hidden from screen readers so the name stays the words, on the title's first line and in its colour (`sf-disclosure__icon`, `sf-dialog__icon` in plain HTML). New token `--sf-disclosure-title-color` (unset) for a Disclosure's summary words and marker, such as a muted "Delete…" line. Nothing changes until you use them.
+
+### Patch Changes
+
+- Updated dependencies [3a3b886]
+- Updated dependencies [0634db9]
+- Updated dependencies [3ebe035]
+- Updated dependencies [344a840]
+- Updated dependencies [989fb97]
+  - @subfloor/core@0.24.0
+
 ## 0.23.0
 
 ### Minor Changes

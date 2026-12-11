@@ -6,21 +6,18 @@ Updated: 2026-12-11 by Claude (agent)
 
 ## Goal
 
-SUB-89: the owner decided that link chips and a section label stay a project's own (D-52); one line in the consumer rules says so. The last task planned for `0.24.0`.
+Release `0.24.0` of `@subfloor/core`, `@subfloor/react` and `@subfloor/astro`: SUB-82, SUB-90, SUB-91, SUB-86 and SUB-89. The owner asked for the release PR on 2026-12-11.
 
 ## State
 
-- `0.23.0` is on npm and `latest` for all three packages (2026-12-11): SUB-84 (`triggerVariant` on Menu and Popover), SUB-85 (a Button for the current item), SUB-83 (a text Button), SUB-92 (quiet and danger state tokens), SUB-87 (tag tint guidance). All five tasks are Done.
-- SUB-82 (a Disclosure's marker at the end, `marker="end"`) is merged in `main` (#157, `3a3b886`), for `0.24.0`.
-- SUB-90 (a Disclosure's own summary, and `ButtonLook` as its own module) is merged in `main` (#158, `0634db9`).
-- SUB-91 (an icon before a Disclosure's and a dialog's title, a Disclosure title colour) is merged in `main` (#159, `989fb97`).
-- SUB-86 (`addTestStandIns()` for jsdom) is merged in `main` (#160, `344a840`).
-- SUB-89 on `docs/sub-89-own-chips-label`: the consumer rule line, SPEC section, research row, D-52 and a patch changeset.
-- `0.24.0` (planned, not released): SUB-82, SUB-90, SUB-91 and SUB-86 are merged; SUB-89 is the last. SUB-88 (a date range) only if the owner decides to build it.
+- `0.23.0` is on npm and `latest` for all three packages (2026-12-11).
+- In `main` for `0.24.0`, all five tasks Done: SUB-82 (#157, a Disclosure's marker at the end), SUB-90 (#158, a Disclosure's own summary; `ButtonLook` as its own module), SUB-91 (#159, an icon before a Disclosure's and a dialog's title, `--sf-disclosure-title-color`), SUB-86 (#160, `addTestStandIns()` for jsdom), SUB-89 (#161, link chips and a section label stay a project's own).
+- The release PR on `chore/release-0.24.0`: `pnpm changeset version` (all three at `0.24.0`, their changelogs, the five changesets removed), SPEC marking the five sections "done, for 0.24.0", this STATUS.
+- SUB-88 (a date range) waits for the owner's decision to build it.
 
 ## Next step
 
-Run the checks (after the owner's OK), then the PR for SUB-89. Then the `0.24.0` release when the owner asks.
+The owner merges the release PR, checks the new demos in Safari if wanted, starts a new `release.yml` run on `main` with `0.24.0` and Test run off, approves the staged packages on npm and the `tag` job, then says "Released"; the agent verifies npm and the tags and records it.
 
 ## Blockers and open questions
 
@@ -36,7 +33,9 @@ Run the checks (after the owner's OK), then the PR for SUB-89. Then the `0.24.0`
 
 ## Last verified
 
-SUB-89 on `344a840` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` passed (177 tests). Markdown only, so no browser run.
+Release PR for `0.24.0` on `3ebe035` with its changes uncommitted (the commit holds exactly these), 2026-12-11: `VERSION=0.24.0 TEST_RUN=true node scripts/release/release.mjs check` said "0.24.0 can be tried"; `pnpm format:check` passed. The release run tests everything again.
+
+SUB-89 (#161): CI passed on `a1f465f`, all checks; locally `pnpm verify` (177 tests).
 
 SUB-86 (#160): CI passed on `08c5b7b`, all checks; locally `pnpm verify` (177 tests).
 
