@@ -6,7 +6,7 @@ Updated: 2026-12-11 by Claude (agent)
 
 ## Goal
 
-SUB-92: hover and pressed tokens for quiet and danger buttons, and a danger button's resting edge (R-166, D-48), the fourth of the reports planned for `0.23.0`. Scope approved by the owner on 2026-12-11.
+SUB-87: guidance and a demo for a stronger tag tint when tones look too alike (R-167), the last of the reports planned for `0.23.0`. Owner chose guidance over a new default on 2026-12-11.
 
 ## State
 
@@ -15,11 +15,12 @@ SUB-92: hover and pressed tokens for quiet and danger buttons, and a danger butt
 - SUB-84 (`triggerVariant` on Menu and Popover) is merged in `main` (#150, `f0dbbd4`), for `0.23.0`.
 - SUB-85 (a Button for the current item, `aria-current`) is merged in `main` (#151, `ec446f9`).
 - SUB-83 (a text Button, `variant="text"`) is merged in `main` (#152, `3d3ed50`).
-- SUB-92 on `feat/sub-92-quiet-danger-states`: seven tokens read in `button.css`, the Button page's own-states demo setting them, R-159's test updated and an R-166 test, SPEC, D-48, the consumer rule and a minor changeset.
+- SUB-92 (quiet and danger state tokens) is merged in `main` (#153, `aa784fe`).
+- SUB-87 on `docs/sub-87-tag-tint`: the Tag page's row at a 22% tint, the customisation text and sample, an R-167 test, SPEC, the consumer rule and a patch changeset. The default stays 12%.
 
 ## Next step
 
-Run the checks (after the owner's OK), then the PR for SUB-92. Next in `0.23.0`: SUB-87, then the release.
+Run the checks (after the owner's OK), then the PR for SUB-87. Then the `0.23.0` release, when the owner asks.
 
 ## Blockers and open questions
 
@@ -35,7 +36,9 @@ Run the checks (after the owner's OK), then the PR for SUB-92. Next in `0.23.0`:
 
 ## Last verified
 
-SUB-92 on `3d3ed50` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` (168 Vitest tests); Playwright `button` on all five projects (198 passed, 7 skipped by design). The first run found the demo's dark pressed danger ground too light for the red words (3.6:1); darkened, then built and run again.
+SUB-87 on `aa784fe` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` (168 Vitest tests); Playwright `tag` and `inline-spaces` on all five projects (132 passed, 118 skipped by design: `inline-spaces` runs on Chromium only). R-167 passed on all five, light and dark.
+
+SUB-92 (#153): CI passed on `99930c8`, all checks; locally `pnpm verify` and Playwright `button` on five projects.
 
 SUB-83 (#152): CI passed on `70941f1`, all checks; locally `pnpm verify` and Playwright `button`, `no-js`, `focus-rings`, `inline-spaces` on five projects.
 

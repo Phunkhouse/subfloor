@@ -33,7 +33,12 @@ const markup = `<span class="sf-tag" data-tone="attention">
 <span class="sf-count" data-tone="attention">7<span class="sf-count__label"> accounts</span></span>
 <span class="sf-count" data-tone="problem" data-strong>3<span class="sf-count__label"> new</span></span>`
 
-const own = `/* Your own tone: a word for data-tone, and its colour. */
+const own = `/* Tones that look too alike on your ground: a stronger tint for all tags and counts. */
+:root {
+  --sf-tag-tint: 22%;
+}
+
+/* Your own tone: a word for data-tone, and its colour. */
 .sf-tag[data-tone='deal'] {
   --sf-tag-tone: light-dark(#6d28d9, #c4b5fd);
 }
@@ -69,6 +74,23 @@ const own = `/* Your own tone: a word for data-tone, and its colour. */
       <Tag id="t-done" tone="done">
         Paid
       </Tag>
+    </p>
+
+    <h3>A stronger tint</h3>
+    <p class="row stronger-tint">
+      <Tag id="t22-neutral">Draft</Tag>
+      <Tag id="t22-attention" tone="attention">
+        Near the limit
+      </Tag>
+      <Tag id="t22-problem" tone="problem">
+        Cancelled
+      </Tag>
+      <Tag id="t22-done" tone="done">
+        Paid
+      </Tag>
+      <Count id="c22-attention" tone="attention" label="accounts">
+        7
+      </Count>
     </p>
 
     <h3>A dot, an icon, outlined</h3>
@@ -245,6 +267,13 @@ const own = `/* Your own tone: a word for data-tone, and its colour. */
     Counts share the Tag's <code>--sf-tag-tint</code> and{' '}
     <code>--sf-tag-ink</code>, so changing them changes both.
   </p>
+  <p>
+    When your tones look too alike on your ground, raise{' '}
+    <code>--sf-tag-tint</code> once, on <code>:root</code>, not tag by tag: the
+    row "A stronger tint" above is 22%. A stronger ground comes closer to the
+    words, so check every tone's words at 4.5:1 again, in light and dark; the
+    kit's four tones still read at 22%.
+  </p>
   <Code code={own} lang="css" />
   <TokenTable only={['tag', 'count']} />
 </Docs>
@@ -253,6 +282,11 @@ const own = `/* Your own tone: a word for data-tone, and its colour. */
   .tags h3 {
     margin: 0.5rem 0 0;
     font-size: 0.875rem;
+  }
+
+  /* The tint a project may raise (R-167), here on one row. */
+  .stronger-tint {
+    --sf-tag-tint: 22%;
   }
 
   .tags h4 {

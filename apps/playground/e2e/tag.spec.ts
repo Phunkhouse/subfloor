@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Tag and Count: requirements R-118 to R-121, R-128 and R-129 in docs/SPEC.md (Next.js's CSS build in
+// Tag and Count: requirements R-118 to R-121, R-128, R-129 and R-167 in docs/SPEC.md (Next.js's CSS build in
 // apps/next-fixture).
 
 async function load(page: Page) {
@@ -85,6 +85,27 @@ for (const colorScheme of ['light', 'dark'] as const) {
         id,
       ).toBeGreaterThanOrEqual(4.5)
     }
+  })
+}
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`R-167: at a 22% tint the kit's tones are stronger and still read (${colorScheme})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme })
+    await load(page)
+    for (const tone of ['neutral', 'attention', 'problem', 'done']) {
+      const tag = page.locator(`#t22-${tone}`)
+      const ground = await colourOf(tag, 'background-color')
+      // 22%, not the default: a different ground from the same tone at 12%.
+      expect(ground, tone).not.toEqual(
+        await colourOf(page.locator(`#t-${tone}`), 'background-color'),
+      )
+      expect(await wordsOnGround(tag), tone).toBeGreaterThanOrEqual(4.5)
+    }
+    expect(
+      await wordsOnGround(page.locator('#c22-attention')),
+    ).toBeGreaterThanOrEqual(4.5)
   })
 }
 
