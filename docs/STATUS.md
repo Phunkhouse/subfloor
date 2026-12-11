@@ -34,7 +34,7 @@ Run the checks (after the owner's OK), then the PR for SUB-91. Next in `0.24.0`:
 
 ## Last verified
 
-SUB-91 on `0634db9` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` (169 Vitest tests); Playwright `title-icon`, `disclosure`, `no-js`, `dialog` and `dialog-busy` on all five projects (489 passed, 30 skipped by design, 6 failed in `title-icon` only); after fixing the test (an SVG title counted in the text, and the dialog measured while it slid in) `title-icon` three times on five projects (105 passed).
+SUB-91 on `0634db9` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` (169 Vitest tests); Playwright `title-icon`, `disclosure`, `no-js`, `dialog` and `dialog-busy` on all five projects (489 passed, 30 skipped by design, 6 failed in `title-icon` only); after fixing the test (an SVG title counted in the text, and the dialog measured while it slid in) `title-icon` three times on five projects (105 passed). After the review fixes (`given()` in React's `Dialog`, so `given.ts` joins the Dialog and MobileNav ejects, and a marker sentence in the rule), on `610ac74` with those changes: `pnpm verify` (169 passed) and `title-icon` on five projects (35 passed).
 
 SUB-90 (#158): CI passed on `13aeeb4`, all checks; locally `pnpm verify`, Playwright `disclosure`, `no-js`, `button-look` on five projects and `pnpm test:next`.
 

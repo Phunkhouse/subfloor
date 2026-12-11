@@ -62,6 +62,7 @@ describe('eject', () => {
       'dialog-core.ts',
       'dialog.css',
       'focus-clearance.ts',
+      'given.ts',
       'input-modality.ts',
       'mobile-nav.css',
       'mobile-nav.ts',

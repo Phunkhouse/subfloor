@@ -17,6 +17,7 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from 'react'
+import { given } from './given'
 
 export type DialogPlacement = 'center' | 'start' | 'end' | 'bottom'
 
@@ -219,11 +220,11 @@ export function Dialog({
     >
       <header className="sf-dialog__header">
         <h2 id={titleId} className="sf-dialog__title">
-          {icon ? (
+          {given(icon) && (
             <span className="sf-dialog__icon" aria-hidden="true">
               {icon}
             </span>
-          ) : null}
+          )}
           {title}
         </h2>
         {headerActions ? (

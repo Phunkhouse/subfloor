@@ -25,7 +25,7 @@ export const COMPONENTS = {
       'src/scroll-lock.ts',
       'src/styles/dialog.css',
     ],
-    react: ['src/Dialog.tsx'],
+    react: ['src/Dialog.tsx', 'src/given.ts'],
     astro: ['src/Dialog.astro', 'src/Modal.astro', 'src/Sidepanel.astro'],
   },
   'mobile-nav': {
@@ -44,7 +44,7 @@ export const COMPONENTS = {
       'src/styles/caret.css',
       'src/styles/page.css',
     ],
-    react: ['src/Dialog.tsx', 'src/MobileNav.tsx'],
+    react: ['src/Dialog.tsx', 'src/MobileNav.tsx', 'src/given.ts'],
     astro: ['src/Dialog.astro', 'src/MobileNav.astro'],
   },
   popover: {
