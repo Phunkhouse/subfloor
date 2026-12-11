@@ -6,18 +6,19 @@ Updated: 2026-12-11 by Claude (agent)
 
 ## Goal
 
-SUB-90: a Disclosure's own summary, a `summary` slot or prop with the kit's marker, touch target and focus ring kept (R-169, D-50), the second of the Disclosure work planned for `0.24.0`. Scope approved by the owner on 2026-12-11.
+SUB-91: an icon before a Disclosure's and a dialog's title, and `--sf-disclosure-title-color` (R-170, D-51), the third of the Disclosure work planned for `0.24.0`. Scope approved by the owner on 2026-12-11.
 
 ## State
 
 - `0.23.0` is on npm and `latest` for all three packages (2026-12-11): SUB-84 (`triggerVariant` on Menu and Popover), SUB-85 (a Button for the current item), SUB-83 (a text Button), SUB-92 (quiet and danger state tokens), SUB-87 (tag tint guidance). All five tasks are Done.
 - SUB-82 (a Disclosure's marker at the end, `marker="end"`) is merged in `main` (#157, `3a3b886`), for `0.24.0`.
-- SUB-90 on `feat/sub-90-disclosure-summary`: `sf-disclosure__content` in `disclosure.css`, a summary's ButtonLook in `button.css`, `summary` in React and Astro, a demo on the Disclosure page, R-169 tests, the no-JS test, a Next.js fixture check, a types test, SPEC, D-50, the consumer rule and a minor changeset; `ButtonLook` is now its own module in `@subfloor/react`'s build.
+- SUB-90 (a Disclosure's own summary, and `ButtonLook` as its own module) is merged in `main` (#158, `0634db9`).
+- SUB-91 on `feat/sub-91-title-icon`: icon parts in `disclosure.css` and `dialog.css`, the title colour token, `icon` in React and Astro (Disclosure, Dialog, Modal, Sidepanel), demos on the Disclosure and Modal pages, R-170 tests, a types test, SPEC, D-51, the consumer rules and a minor changeset.
 - Proposed plan: `0.24.0` with the Disclosure work, SUB-82 (marker at the end), SUB-90 (a richer summary), SUB-91 (an icon before a Disclosure's and a Modal's title, a title colour token), SUB-86 and the owner's answer on SUB-89; SUB-88 (a date range) only if the owner decides to build it. Each scope is proposed before it is built.
 
 ## Next step
 
-Run the checks (after the owner's OK), then the PR for SUB-90. Next in `0.24.0`: SUB-91, SUB-86 and the owner's answer on SUB-89, each scope proposed first.
+Run the checks (after the owner's OK), then the PR for SUB-91. Next in `0.24.0`: SUB-86 and the owner's answer on SUB-89, each scope proposed first.
 
 ## Blockers and open questions
 
@@ -33,7 +34,9 @@ Run the checks (after the owner's OK), then the PR for SUB-90. Next in `0.24.0`:
 
 ## Last verified
 
-SUB-90 on `3a3b886` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` (169 Vitest tests); Playwright `disclosure`, `no-js` and `button-look` on all five projects (230 passed, 10 skipped by design); `pnpm test:next` (125 passed). The first runs found a test measuring from the wrong part, and that a `ButtonLook` in a Next.js server component loaded every component's CSS (it was in the React index, not its own module); both fixed, then all three run again.
+SUB-91 on `0634db9` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-11: `pnpm verify` (169 Vitest tests); Playwright `title-icon`, `disclosure`, `no-js`, `dialog` and `dialog-busy` on all five projects (489 passed, 30 skipped by design, 6 failed in `title-icon` only); after fixing the test (an SVG title counted in the text, and the dialog measured while it slid in) `title-icon` three times on five projects (105 passed). After the review fixes (`given()` in React's `Dialog`, so `given.ts` joins the Dialog and MobileNav ejects, and a marker sentence in the rule), on `610ac74` with those changes: `pnpm verify` (169 passed) and `title-icon` on five projects (35 passed).
+
+SUB-90 (#158): CI passed on `13aeeb4`, all checks; locally `pnpm verify`, Playwright `disclosure`, `no-js`, `button-look` on five projects and `pnpm test:next`.
 
 SUB-82 (#157): CI passed on `6dfe079`, all checks; locally `pnpm verify`, Playwright `disclosure`, `no-js` on five projects and `pnpm test:next`.
 

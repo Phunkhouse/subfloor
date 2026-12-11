@@ -21,6 +21,7 @@ export default function ReactConfirmDemo() {
   const [busy, setBusy] = useState(false)
   const [autoOpen, setAutoOpen] = useState(false)
   const [lateOpen, setLateOpen] = useState(false)
+  const [iconOpen, setIconOpen] = useState(false)
   const [log, setLog] = useState<string[]>([])
   const record = (next: boolean, reason?: DialogCloseReason) =>
     setLog((lines) => [...lines, reason ? `${next} ${reason}` : String(next)])
@@ -52,6 +53,9 @@ export default function ReactConfirmDemo() {
         </button>
         <button id="react-open-late" onClick={() => setLateOpen(true)}>
           React autoFocus, added on open
+        </button>
+        <button id="react-open-icon" onClick={() => setIconOpen(true)}>
+          React notices
         </button>
       </div>
       <p>
@@ -116,6 +120,30 @@ export default function ReactConfirmDemo() {
             Name <input id="react-late-input" autoFocus />
           </label>
         ) : null}
+      </Modal>
+      <Modal
+        id="react-icon"
+        title="Notices"
+        icon={
+          <span className="bell-tile">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <title>Bell</title>
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+            </svg>
+          </span>
+        }
+        open={iconOpen}
+        onOpenChange={setIconOpen}
+      >
+        <p>Nothing new since Monday.</p>
       </Modal>
     </section>
   )

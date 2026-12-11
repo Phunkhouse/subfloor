@@ -17,6 +17,7 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from 'react'
+import { given } from './given'
 
 export type DialogPlacement = 'center' | 'start' | 'end' | 'bottom'
 
@@ -26,6 +27,11 @@ export interface DialogProps extends Omit<
 > {
   /** The heading; it also names the dialog for assistive technology. */
   title: ReactNode
+  /**
+   * Your own drawing before the title, such as a bell on a tile (R-170): hidden from screen readers,
+   * so the title alone names the dialog; in the title's colour, at the size you draw it.
+   */
+  icon?: ReactNode
   /** Open state when controlled. Keep the component mounted so it can play its closing transition. */
   open?: boolean
   /** Open state on first render when uncontrolled. */
@@ -81,6 +87,7 @@ export interface DialogProps extends Omit<
  */
 export function Dialog({
   title,
+  icon,
   open,
   defaultOpen = false,
   onOpenChange,
@@ -213,6 +220,11 @@ export function Dialog({
     >
       <header className="sf-dialog__header">
         <h2 id={titleId} className="sf-dialog__title">
+          {given(icon) && (
+            <span className="sf-dialog__icon" aria-hidden="true">
+              {icon}
+            </span>
+          )}
           {title}
         </h2>
         {headerActions ? (

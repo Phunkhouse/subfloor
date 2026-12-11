@@ -48,6 +48,10 @@ const titleId = `${id}-title`
 const footer = Astro.slots.has('footer')
   ? (await Astro.slots.render('footer')).trim()
   : ''
+// The same for your drawing before the title (R-170), hidden from screen readers.
+const icon = Astro.slots.has('icon')
+  ? (await Astro.slots.render('icon')).trim()
+  : ''
 // The same for the header's actions (R-94), between the title and the close button.
 const actions = Astro.slots.has('header-actions')
   ? (await Astro.slots.render('header-actions')).trim()
@@ -67,6 +71,11 @@ const actions = Astro.slots.has('header-actions')
 >
   <header class="sf-dialog__header">
     <h2 id={titleId} class="sf-dialog__title">
+      {icon && (
+        <span class="sf-dialog__icon" aria-hidden="true">
+          <Fragment set:html={icon} />
+        </span>
+      )}
       {title}
     </h2>
     {actions && <div class="sf-dialog__actions" set:html={actions} />}
