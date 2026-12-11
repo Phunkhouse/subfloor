@@ -10,7 +10,7 @@ import type { HTMLAttributes } from 'astro/types'
 
 export type Props = HTMLAttributes<'span'> & {
   /** `secondary` by default. */
-  variant?: 'primary' | 'secondary' | 'quiet' | 'danger' | undefined
+  variant?: 'primary' | 'secondary' | 'quiet' | 'danger' | 'text' | undefined
   /** Square, for an icon alone. The link around it carries the name. */
   iconOnly?: boolean | undefined
 }

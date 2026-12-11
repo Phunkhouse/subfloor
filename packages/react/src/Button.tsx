@@ -13,7 +13,7 @@ import { ButtonBadge, badgeLabelledBy, hasBadge } from './ButtonBadge'
 import { ButtonContent, type ButtonVariant } from './ButtonContent'
 
 interface ButtonBaseProps extends ComponentPropsWithRef<'button'> {
-  /** `secondary` by default. One `primary` per screen or panel. */
+  /** `secondary` by default. One `primary` per screen or panel; `text` is underlined words in running text. */
   variant?: ButtonVariant | undefined
   /** Work in progress: the button keeps focus, and presses (also its `onClick`) and submits with it are blocked. */
   busy?: boolean | undefined
@@ -32,6 +32,8 @@ export type ButtonProps = ButtonBaseProps &
         iconOnly: true
         'aria-label': string
         busyLabel?: undefined
+        /** Not `text`: underlined words need words (R-165). */
+        variant?: Exclude<ButtonVariant, 'text'> | undefined
         /**
          * A `Count` on the button's corner, such as unread notices (R-136). Read as part of its
          * name, after the `aria-label` ("Notices 3 new", R-157); give the Count a `label` that says

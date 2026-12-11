@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger'
+export type ButtonVariant =
+  'primary' | 'secondary' | 'quiet' | 'danger' | 'text'
 
 /**
  * The words of a Button or ButtonLink and, always there to keep the width, what replaces them while

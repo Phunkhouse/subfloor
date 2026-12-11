@@ -165,6 +165,10 @@
        edge, `--sf-button-current-border-color`, is unset: it follows the fill (button.css). */
     --sf-button-current-bg: var(--sf-chip-checked-bg);
     --sf-button-current-color: var(--sf-chip-checked-color);
+    /* Text (`variant="text"`, R-165): the words' colour, by default the text's around it. A hover
+       colour, `--sf-button-text-hover-color`, is unset: hover thickens the underline. */
+    --sf-button-text-color: currentcolor;
+    --sf-button-text-underline-offset: 0.15em;
     /* 1 keeps its size; 0.97 shrinks it a little while pressed (R-159). */
     --sf-button-pressed-scale: 1;
     --sf-button-weight: 600;

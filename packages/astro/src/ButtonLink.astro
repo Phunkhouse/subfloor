@@ -11,12 +11,20 @@ import ButtonContent from './ButtonContent.astro'
 type Base = HTMLAttributes<'a'> & {
   href: string
   /** `secondary` by default. */
-  variant?: 'primary' | 'secondary' | 'quiet' | 'danger' | undefined
+  variant?: 'primary' | 'secondary' | 'quiet' | 'danger' | 'text' | undefined
 }
 
 /** A square link with only an icon needs a name of its own. */
 export type Props = Base &
-  ({ iconOnly?: false | undefined } | { iconOnly: true; 'aria-label': string })
+  (
+    | { iconOnly?: false | undefined }
+    | {
+        iconOnly: true
+        'aria-label': string
+        /** Not `text`: underlined words need words (R-165). */
+        variant?: 'primary' | 'secondary' | 'quiet' | 'danger' | undefined
+      }
+  )
 
 const {
   variant = 'secondary',
