@@ -4,8 +4,8 @@ name: E2E
 # includes all three browsers (starter pack playwright-e2e recipe,
 # container variant: WebKit needs system libraries the plain runner lacks).
 #
-# One job per Playwright project, and one for Next.js, side by side. `main` requires only the last
-# job, `playwright`, which passes when all of them did: keep its name.
+# One job per Playwright project (two for WebKit and Firefox), and one for Next.js, side by side.
+# `main` requires only the last job, `playwright`, which passes when all of them did: keep its name.
 
 on:
   pull_request:
@@ -54,7 +54,7 @@ jobs:
     needs: changes
     # Also when `changes` failed: then its output is empty and everything runs.
     if: ${{ !cancelled() }}
-    name: browser (${{ matrix.project }})
+    name: browser (${{ matrix.project }}, ${{ matrix.shard }})
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -63,6 +63,18 @@ jobs:
       matrix:
         # All projects of apps/playground/playwright.config.ts (ci.spec.ts checks this).
         project: [chromium, webkit, firefox, mobile-chromium, mobile-webkit]
+        # WebKit and Firefox take about twice as long as Chromium (2026-12-13: 6–10 minutes against
+        # 4–5), so each runs in two jobs and the run waits on Chromium's time instead. Playwright
+        # splits the tests between them (`--shard`); every job builds the playground first.
+        shard: [1/2, 2/2]
+        # Chromium stays in one job. A project excluded here must come back below as `1/1`, or it
+        # never runs (ci.spec.ts checks this too).
+        exclude:
+          - project: chromium
+          - project: mobile-chromium
+        include:
+          - { project: chromium, shard: 1/1 }
+          - { project: mobile-chromium, shard: 1/1 }
     # Match this tag exactly to @playwright/test in apps/playground/package.json, also below.
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
@@ -84,12 +96,13 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
         if: needs.changes.outputs.code != 'false'
-      - run: pnpm test:e2e --project=${{ matrix.project }}
+      - run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.shard }}
         if: needs.changes.outputs.code != 'false'
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report-${{ matrix.project }}
+          # The job index, because an artifact's name cannot hold the shard's `/`.
+          name: playwright-report-${{ matrix.project }}-${{ strategy.job-index }}
           path: apps/playground/playwright-report
           retention-days: 7
 

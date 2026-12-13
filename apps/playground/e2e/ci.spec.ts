@@ -12,4 +12,14 @@ test('CI has a job for every project', () => {
   expect(jobs?.sort()).toEqual(
     info.config.projects.map((project) => project.name).sort(),
   )
+  // WebKit and Firefox run in two shards; a project kept in one job is excluded from the shards and
+  // included again as `1/1`. One excluded but not included again would run nowhere.
+  const excluded = [...workflow.matchAll(/^\s+- project: (\S+)$/gm)].map(
+    (m) => m[1],
+  )
+  const whole = [
+    ...workflow.matchAll(/^\s+- \{ project: (\S+), shard: 1\/1 \}$/gm),
+  ].map((m) => m[1])
+  expect(excluded.length).toBeGreaterThan(0)
+  expect(whole.sort()).toEqual(excluded.sort())
 })
