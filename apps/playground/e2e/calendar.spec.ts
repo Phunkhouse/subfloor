@@ -149,6 +149,29 @@ test.describe('R-173: choosing', () => {
     await expect(day(page, 'day', '2026-12-01')).toBeFocused()
   })
 
+  test('Clear keeps the focus on a day, and Today shows its month', async ({
+    page,
+  }) => {
+    await load(page)
+    const clear = root(page, 'day').getByRole('button', { name: 'Clear' })
+    await clear.focus()
+    await page.keyboard.press('Enter')
+    expect(await values(page, 'day')).toEqual([''])
+    await expect(clear).toBeHidden()
+    await expect(day(page, 'day', '2026-11-30')).toBeFocused()
+
+    // Another month, then Today: today is chosen and shown.
+    await move(page, 'day', 'next').click()
+    await expect(title(page, 'day')).toHaveText('December 2026')
+    await root(page, 'day').getByRole('button', { name: 'Today' }).click()
+    expect(await values(page, 'day')).toEqual([TODAY])
+    await expect(title(page, 'day')).toHaveText('November 2026')
+    await expect(day(page, 'day', TODAY)).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+  })
+
   test('right to left, the arrows follow the reading and the month buttons point their way', async ({
     page,
   }) => {

@@ -228,7 +228,10 @@ export function createMonth(choose: (day: string) => void): Month {
   step(previous, -1)
   step(next, 1)
   toToday.addEventListener('click', () => {
-    if (isUsable(toToday)) choose(today())
+    if (!isUsable(toToday)) return
+    // On the page, the month stays: today's is shown with it (R-173).
+    current = today()
+    choose(current)
   })
   clear.addEventListener('click', () => choose(''))
   grid.addEventListener('click', (event) => {
@@ -274,10 +277,14 @@ export function createMonth(choose: (day: string) => void): Month {
       focusDay()?.setAttribute('autofocus', '')
     },
     update(next) {
-      const focused = grid.contains(document.activeElement)
+      const active = document.activeElement
+      const inside = !!active && root.contains(active)
       view = next
       move(current)
-      if (focused) focusDay()?.focus()
+      // A day drawn again, or a button now hidden (Clear, once there is nothing to clear), would
+      // leave the focus on nothing: it goes to the day that Tab reaches.
+      if (inside && (!active!.isConnected || (active as HTMLElement).hidden))
+        focusDay()?.focus()
     },
     focus() {
       ;(focusDay() ?? previous).focus()

@@ -34,6 +34,8 @@ Run the checks (after the owner's OK), then the PR for SUB-88. Then the `0.25.0`
 
 SUB-88 on `4bb76ec` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-14: `pnpm verify` (180 tests); Playwright `calendar`, `no-js`, `date-field`, `site` and `gallery` on five projects (657 passed, 28 skipped by design, then `calendar` and `site` again after two test fixes: 230 passed, 5 skipped); `pnpm test:next` (132 passed); `pnpm test:install` (both apps build, DateField ejects with `calendar.css`). `pnpm verify` ran before the last test fixes and the React build entry; `format:check` and `lint` after them.
 
+SUB-88's review fixes (focus after Clear, Today shows its month; docs on a one-day range and `maxSpan`), on `fb6a634` with exactly these changes, 2026-12-14: `pnpm verify` (180 tests); Playwright `calendar` and `date-field` on five projects (355 passed, 25 skipped by design). CI passed on `fb6a634`, all 13 checks.
+
 SUB-93 (#166): CI passed on `2ac75ec`, all 13 checks; locally `pnpm verify`, Playwright `button` on five projects and `pnpm test:next`.
 
 SUB-75 (#164): CI passed on `3d589f4`, all checks; locally `pnpm verify`.

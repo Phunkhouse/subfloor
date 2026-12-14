@@ -242,8 +242,11 @@ const custom = `:root {
     <li>
       In a range, the first press chooses one day, a range of its own. The next
       press makes it the first or the last day, whichever it is. A press on a
-      longer range starts again. With <code>maxSpan</code>, while one day is
-      chosen, only the days that keep the range that long can be pressed.
+      longer range starts again. One day, also one given as the first value,
+      always waits for its other end. With <code>maxSpan</code>, while one day
+      is chosen, only the days that keep the range that long can be pressed; it
+      limits the presses, not what a form sends, so check the length on the
+      server too.
     </li>
     <li>
       Every day of the range is selected. Its ends are filled and named ("first
