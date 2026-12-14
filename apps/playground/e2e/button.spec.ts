@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Button and ButtonLink: requirements R-42 to R-47, R-132, R-136, R-157, R-159 and R-164 to R-166 in docs/SPEC.md (no-JS in no-js.spec.ts;
+// Button and ButtonLink: requirements R-42 to R-47, R-132, R-136, R-157, R-159, R-164 to R-166 and R-172 in docs/SPEC.md (no-JS in no-js.spec.ts;
 // useLinkStatus, production and Strict Mode in apps/next-fixture).
 
 const VARIANTS = ['secondary', 'primary', 'quiet', 'danger'] as const
@@ -1322,4 +1322,43 @@ test('R-165: in forced colours, a text button is underlined words with no edge',
   expect(await drawn(inline, 'color')).not.toEqual(
     await drawn(inline, 'background-color'),
   )
+})
+
+test("R-172: a text button's underline is the words' colour unless a project sets its own, such as one shown only on hover", async ({
+  page,
+}, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await load(page)
+  const underline = (locator: Locator) =>
+    locator.evaluate((el) => {
+      const s = getComputedStyle(el)
+      return {
+        color: s.textDecorationColor,
+        thickness: s.textDecorationThickness,
+        words: s.color,
+      }
+    })
+  // Unset: the words' colour at the font's thickness, as before.
+  const lone = await underline(page.locator('#text-lone > .sf-button__label'))
+  expect(lone.color).toBe(lone.words)
+  expect(lone.thickness).toBe('from-font')
+
+  const label = page.locator('#text-hover-only > .sf-button__label')
+  const link = page.locator('#hover-link')
+  const rest = await underline(label)
+  expect(rest.color).toBe('rgba(0, 0, 0, 0)')
+  expect(rest.color).toBe((await underline(link)).color)
+  // Still underlined words for the browser, only drawn clear.
+  expect(
+    await label.evaluate((el) => getComputedStyle(el).textDecorationLine),
+  ).toBe('underline')
+  if (info.project.name.startsWith('mobile-')) return
+  await page.locator('#text-hover-only').hover()
+  const hovered = await underline(label)
+  expect(hovered.color).toBe(hovered.words)
+  expect(hovered.thickness).toBe('1px')
+  await link.hover()
+  const linkHovered = await underline(link)
+  expect(hovered.color).toBe(linkHovered.color)
+  expect(hovered.thickness).toBe(linkHovered.thickness)
 })

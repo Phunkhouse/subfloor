@@ -2,21 +2,22 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page; history lives in Git.
 
-Updated: 2026-12-12 by Claude (agent)
+Updated: 2026-12-14 by Claude (agent)
 
 ## Goal
 
-The next release (`0.25.0`, planned): SUB-75, SUB-93 and SUB-88, in that order, one PR each (owner, 2026-12-12). Now SUB-75: the "Nothing yet" and "Upgrading Subfloor" consumer rules.
+`0.25.0` (planned): SUB-75 (merged), SUB-93 and SUB-88; no release before SUB-93 and SUB-88 are in (owner, 2026-12-14). Now SUB-93: tokens for a text button's underline, such as one shown only on hover (R-172).
 
 ## State
 
-- `0.24.0` is on npm and `latest` for all three packages (published 2026-12-11 23:03 UTC, with provenance; tags `@subfloor/{core,react,astro}@0.24.0` on `3b9cf8f`): SUB-82 (a Disclosure's marker at the end), SUB-90 (a Disclosure's own summary; `ButtonLook` as its own module), SUB-91 (an icon before a Disclosure's and a dialog's title, `--sf-disclosure-title-color`), SUB-86 (`addTestStandIns()` for jsdom), SUB-89 (link chips and a section label stay a project's own). All five tasks are Done.
-- SUB-75 on `docs/sub-75-rules-note-upgrade`: the two consumer rules, a SPEC section and research row, a patch changeset.
-- Next: SUB-93 (tokens for the text button's underline, so it can show only on hover), then SUB-88, whose shape is the owner's to choose (proposal: an exported `Calendar` with `mode="range"` for a project's own sheet); scope proposed before each is built.
+- `0.24.0` is on npm and `latest` for all three packages (published 2026-12-11 23:03 UTC, with provenance; tags on `3b9cf8f`).
+- In `main` since: SUB-75 (#164, the "Nothing yet" and "Upgrading Subfloor" consumer rules, a patch changeset; Done) and #165 (WebKit and Firefox e2e in two shards each; CI only).
+- SUB-93 on `feat/sub-93-text-underline-tokens`: the four tokens in `button.css` and `tokens.css`, a hover-only demo on the Button page, an R-172 Playwright test, a Next.js fixture case and CSS-build check, the "Text buttons" consumer rule, SPEC, R-172, a minor changeset.
+- SUB-88 next; its shape is the owner's to choose (proposal: an exported `Calendar` with `mode="range"` for a project's own sheet).
 
 ## Next step
 
-Run `pnpm verify` (after the owner's OK), then the PR for SUB-75. Installing `0.24.0` in one consuming project (runbook step 7) is still the owner's call.
+Run the checks (after the owner's OK), then the PR for SUB-93. Then SUB-88's shape from the owner, its scope, and the build.
 
 ## Blockers and open questions
 
@@ -27,10 +28,12 @@ Run `pnpm verify` (after the owner's OK), then the PR for SUB-75. Installing `0.
 - O-07: `MobileNav` with `next/link` not yet tried in a Next.js app (SUB-5).
 - Before Safari 26, popovers are a sheet along the bottom edge (decision 0004); no automated test covers that.
 - The owner wants to be asked before any local test run, as another project may be testing on the same machine.
-- GitHub also requires the five browser jobs and `next` for `main`, not only `check` and `playwright` as `AGENTS.md`, the runbook and `e2e.yml` say (seen on 2026-12-01). `playwright` covers those six. Removing them from the rule is proposed, not decided.
+- Resolved 2026-12-14: GitHub's rules for `main` require only `check` and `playwright` (`gh api …/rules/branches/main`), so the sharded browser jobs' new names block nothing.
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+SUB-93 on `2270433` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-14: `pnpm verify` (177 tests); Playwright `button` on five projects (203 passed, 7 skipped by design; R-172 on all five); `pnpm test:next` (126 passed, R-172 among them).
 
 SUB-75 on `62fef1c` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-12: `pnpm verify` passed (177 tests). Markdown only, so no browser run.
 
