@@ -35,6 +35,8 @@ Run the checks (after the owner's OK), then the PR for SUB-93. Then SUB-88's sha
 
 SUB-93 on `2270433` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-14: `pnpm verify` (177 tests); Playwright `button` on five projects (203 passed, 7 skipped by design; R-172 on all five); `pnpm test:next` (126 passed, R-172 among them).
 
+SUB-93's review fixes (a disabled text button keeps its dashed line; the fixture's imports), on `58decea` with exactly these changes, 2026-12-14: `pnpm verify` (177 tests); Playwright `button` on five projects (203 passed, 7 skipped by design). `pnpm test:next` not rerun: the fixture change only moves an import.
+
 SUB-75 on `62fef1c` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-12: `pnpm verify` passed (177 tests). Markdown only, so no browser run.
 
 `0.24.0` on `3b9cf8f`, 2026-12-11: [release run 48892588946](https://github.com/Phunkhouse/subfloor/actions/runs/48892588946) passed, all 15 jobs; on 2026-12-12 `npm view` showed `0.24.0` as `latest` with SLSA provenance for all three packages, and the three tags point at `3b9cf8f`.

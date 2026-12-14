@@ -1352,6 +1352,13 @@ test("R-172: a text button's underline is the words' colour unless a project set
   expect(
     await label.evaluate((el) => getComputedStyle(el).textDecorationLine),
   ).toBe('underline')
+  // A disabled one keeps its dashed line in its words' colour, as it can never be hovered.
+  const disabled = page.locator('#text-hover-only-disabled > .sf-button__label')
+  const unavailable = await underline(disabled)
+  expect(unavailable.color).toBe(unavailable.words)
+  expect(
+    await disabled.evaluate((el) => getComputedStyle(el).textDecorationStyle),
+  ).toBe('dashed')
   if (info.project.name.startsWith('mobile-')) return
   await page.locator('#text-hover-only').hover()
   const hovered = await underline(label)

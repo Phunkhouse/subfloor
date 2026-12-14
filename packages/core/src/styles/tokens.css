@@ -175,7 +175,8 @@
        words' colour) and `--sf-button-text-decoration-thickness` (`from-font`); on hover
        `--sf-button-text-hover-decoration-color` (the colour at rest) and
        `--sf-button-text-hover-decoration-thickness` (`max(2px, 0.1em)`). Transparent at rest and
-       `currentcolor` on hover shows it only on hover. */
+       `currentcolor` on hover shows it only on hover. A disabled one keeps its dashed line in the
+       words' colour. */
     /* 1 keeps its size; 0.97 shrinks it a little while pressed (R-159). */
     --sf-button-pressed-scale: 1;
     --sf-button-weight: 600;

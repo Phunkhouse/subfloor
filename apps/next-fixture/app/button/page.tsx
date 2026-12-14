@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { Button, Count } from '@subfloor/react'
+import { ButtonDemo } from './demo'
 
 // R-172: a text button whose underline shows only on hover, from the project's tokens.
 const hoverOnly = {
@@ -7,7 +8,6 @@ const hoverOnly = {
   '--sf-button-text-hover-decoration-color': 'currentcolor',
   '--sf-button-text-hover-decoration-thickness': '1px',
 } as CSSProperties
-import { ButtonDemo } from './demo'
 
 // Button in a server component, and the rest in a client one: only the button's and the count's
 // styles must come.

@@ -204,8 +204,11 @@
     );
   }
 
+  /* The dashed line marks it as unavailable, so it is drawn in the words' colour even under a
+     project's own underline colour, such as a clear one shown only on hover (R-172). */
   .sf-button[data-variant='text']:disabled > .sf-button__label {
     text-decoration-style: dashed;
+    text-decoration-color: currentcolor;
   }
 
   .sf-button[data-icon-only] {
