@@ -258,19 +258,19 @@ From Kultomat's move onto the kit (KUL-29 to KUL-44, KUL-53). Scope approved by 
 
 From Kultomat's move onto the kit (KUL-42, KUL-53), which keeps two pieces of its own: chips that are links or plain buttons (`kit/chip.tsx`) and `SectionLabel`, a small uppercase heading above a section (`kit/section-label.tsx`). **Decided** (owner, 2026-12-11; D-52): Subfloor does not offer them; they stay a project's own, built from the kit's tokens, and the consumer rules say so. Kit chips stay choices (`look="chips"`). If a second project needs either, it asks again.
 
-### Consumer rules: a Note before an EmptyState, and the rules compared at each upgrade (SUB-75, done, for 0.25.0)
+### Consumer rules: a Note before an EmptyState, and the rules compared at each upgrade (SUB-75, released in 0.25.0)
 
 From the Job Assistant pilot (its D-43 and `docs/subfloor-pilot.md`, 2026-12-07). Scope approved by the owner on 2026-12-12 ("Approve, build it"). The "Nothing yet" rule now starts with the choice: one muted line with no box is a `Note`, a title, a picture or an action makes an `EmptyState`. "Upgrading Subfloor" gains a step: compare `consumer-rules.md` with the version left behind (`npm diff`, or a word diff of a copy) and check the screens for every new or changed rule. Rules only; no code, no requirement.
 
-### Text button: its own underline, such as one shown only on hover (SUB-93, done, for 0.25.0)
+### Text button: its own underline, such as one shown only on hover (SUB-93, released in 0.25.0)
 
 From Kultomat (KUL-53, its design notice 22; owner, 2026-12-11). Scope approved by the owner on 2026-12-12 ("Approve, build it"). Four tokens, unset, for the text button's underline (R-165): `--sf-button-text-decoration-color` (the words' colour) and `--sf-button-text-decoration-thickness` (`from-font`) at rest, `--sf-button-text-hover-decoration-color` (the colour at rest) and `--sf-button-text-hover-decoration-thickness` (`max(2px, 0.1em)`) on hover. Unset, nothing changes. A demo on the Button page (links underlined only on hover with a text button among them), Playwright on five projects and a Next.js CSS-build check. Requirement R-172 below. Not included: an underline colour on the busy label's hover, a pressed underline.
 
-### Calendar: one day or a range of days on the page (SUB-88, done, for 0.25.0)
+### Calendar: one day or a range of days on the page (SUB-88, released in 0.25.0)
 
 From Kultomat (KUL-32, KUL-53): its programme's range of days is react-day-picker in the kit's Sheet. Shape chosen by the owner on 2026-12-14 ("Range Calendar"), scope approved the same day; decision [0023](decisions/0023-calendar-on-the-page.md). An exported `Calendar` (React, Astro, `createCalendar` in the core): the date field's month on the page, around one native date field or two for a range; `mode="range"` with `maxSpan`; every day of the range selected, its ends named and filled, the days between in a lighter fill, the range in words below; `min`, `max`, `weekStart`, `labels`, `required`, `disabled`, reset and forms as for native fields. The month's CSS moves to `calendar.css`. A playground page (also in a sheet with Apply), Playwright on five projects, no-JS, and the Next.js fixture (a range entered before React, the CSS build). Requirements R-173 to R-176 below. Not included: a `DateRangeField`, a preview while hovering, two months side by side, quick choices drawn by the kit.
 
-### Disclosure: your own marker, and a summary with no hover fill (SUB-94, done, for 0.25.0)
+### Disclosure: your own marker, and a summary with no hover fill (SUB-94, released in 0.25.0)
 
 From Kultomat (KUL-53, its design notices 21 and 23; owner, 2026-12-14): its `/data` questions had a line chevron at the row's end and no hover fill. Scope approved by the owner on 2026-12-14; while it was built the owner asked for any icon a project chooses in place of a kit chevron, with the kit's triangle staying the default. A `marker` slot (Astro) and `markerIcon` prop (React): the project's drawing, pointing down, in place of the kit's marker, which the kit turns (R-177). A token, `--sf-disclosure-summary-hover-bg` (the hover colour by default), set to `transparent` for a row with no fill (R-178). Rows on the Disclosure page, Playwright on five projects and a check after Next.js's CSS build. Not in scope: a kit chevron, a stroke token.
 

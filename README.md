@@ -25,7 +25,7 @@ Like a subfloor, it is the layer under the visible design. The components alread
 ## Components
 
 - **Overlays:** Modal, Sidepanel, Sheet, Mobile nav, Popover, Menu, Theme menu, Snackbar
-- **Form fields:** TextField, TextArea, Select, NumberField, DateField, TimeField
+- **Form fields:** TextField, TextArea, Select, NumberField, DateField, Calendar (one day or a range), TimeField
 - **Choices:** Checkbox, CheckboxGroup, RadioGroup, Switch, Segmented, SegmentedLinks
 - **Content:** ScrollRow, Skeleton, Banner, Note, Tag, Count, EmptyState, Disclosure
 - **Actions:** Button, ButtonLink, ButtonLook
@@ -85,6 +85,8 @@ export default defineConfig({
 })
 ```
 
+In a test DOM, call `addTestStyles()` from `@subfloor/core/testing` in the setup file, so a button is named as in a browser; under jsdom, also `addTestStandIns()`, which adds the browser APIs the kit calls that jsdom lacks. Opening menus and popovers, and moving through them by keyboard, belong in browser tests. The [rules for projects](packages/core/consumer-rules.md) say more.
+
 Without React or Astro, use the behaviour from `@subfloor/core` (`createDialog`, `showSnackbar`, …) with the styles of what you use (`@subfloor/core/styles/snackbar.css`), or all of them (`@subfloor/core/components.css`).
 
 The three packages share one version; update them together. Before 1.0, a new minor version can contain breaking changes, so read the changelog first.
@@ -100,7 +102,7 @@ Safari and iOS 17.4+, and the last two versions of Chromium-based browsers (Chro
 - **Customise without forking.** Every visual value is a `--sf-*` token, parts are `sf-<component>__<part>` classes and states are data attributes. All kit CSS is in `@layer subfloor`, so your CSS and Tailwind utilities win without `!important`. As a last resort, `pnpm exec subfloor eject <component>` copies a component's source into your project.
 - **Light and dark** follow the page's `color-scheme`.
 
-The requirements (R-01 to R-125) came mostly from pitfalls found in real projects. They and their tests are in the [specification](docs/SPEC.md), and the reasons behind the main choices are in the [decision records](docs/decisions/README.md).
+The requirements (R-01 to R-178) came mostly from pitfalls found in real projects. They and their tests are in the [specification](docs/SPEC.md), and the reasons behind the main choices are in the [decision records](docs/decisions/README.md).
 
 ## Limitations
 

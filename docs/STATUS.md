@@ -6,21 +6,19 @@ Updated: 2026-12-14 by Claude (agent)
 
 ## Goal
 
-Release `0.25.0`: SUB-75, SUB-93, SUB-88 and SUB-94, all merged. The release PR is on `chore/release-0.25.0`.
+`0.25.0` is released. Next: the owner chooses the next tasks; try `0.25.0` in one consuming project (runbook step 7).
 
 
 ## State
 
-- `0.24.0` is on npm and `latest` for all three packages (published 2026-12-11 23:03 UTC, with provenance; tags on `3b9cf8f`).
-- In `main` for `0.25.0`: SUB-75 (#164, consumer rules; Done), SUB-93 (#166, a text button's underline tokens, R-172), SUB-88 (#167, #168, a `Calendar` for one day or a range, R-173 to R-176, decision 0023; Done) and SUB-94 (#169, a Disclosure's own marker turned by the kit and a summary hover token, R-177, R-178, D-54). Also #165 (WebKit and Firefox e2e in two shards each; no package change).
-- SUB-93 and SUB-94 stay in Review until `0.25.0` is released and Kultomat uses them, which their "Done when" asks for.
-- The release PR: all three packages at `0.25.0` by `pnpm changeset version` (four changesets: three minor, one patch), changelogs, SPEC sections marked "done, for 0.25.0".
-- Upgrade note for projects: a project that imports `date.css` by hand also imports `calendar.css` now (SUB-88's changeset says so); the React and Astro DateField load it themselves.
+- `0.25.0` is on npm and `latest` for all three packages (published 2026-12-14 13:57 UTC, with provenance; tags on `b194a79`). It holds SUB-75, SUB-93, SUB-88 and SUB-94.
+- SUB-93 and SUB-94 stay in Review until Kultomat uses them (its footer's underline tokens; its chevron marker and the hover token, and notices 21 and 23), which their "Done when" asks for. SUB-75 and SUB-88 are Done.
+- Upgrade note for projects: a project that imports `date.css` by hand also imports `calendar.css` now.
 
 
 ## Next step
 
-The owner's steps: merge the release PR; start a new `release.yml` run on `main` with version `0.25.0` and Test run off; approve the staged packages on npm (`@subfloor/core` first, then `@subfloor/react` and `@subfloor/astro`); approve the `tag` job. Then check npm and the tags, record the release here, and close SUB-93 and SUB-94 once Kultomat has used them.
+Try `0.25.0` in one consuming project (runbook step 7); which one and when is the owner's call. Then close SUB-93 and SUB-94 once Kultomat uses them. The next tasks are the owner's choice.
 
 
 ## Blockers and open questions
@@ -37,16 +35,8 @@ The owner's steps: merge the release PR; start a new `release.yml` run on `main`
 
 ## Last verified
 
-Release PR for `0.25.0` on `24c3047` with its changes uncommitted (the commit holds exactly these), 2026-12-14: `VERSION=0.25.0 TEST_RUN=true node scripts/release/release.mjs check` said "0.25.0 can be tried" (exit 0); `pnpm format:check` passed.
+`0.25.0` on `b194a79`, 2026-12-14: [release run 49300594623](https://github.com/Phunkhouse/subfloor/actions/runs/49300594623) passed, all 18 jobs; `npm view` shows `0.25.0` as `latest` with SLSA provenance for all three packages, and the three tags point at `b194a79`.
 
-SUB-94 (#169): CI passed on `473640b`, all 13 checks; locally on `0e91fe0` with its changes, 2026-12-14: `pnpm verify` (180 tests), Playwright `disclosure-marker`, `disclosure`, `title-icon`, `no-js` on five projects (308 passed, 12 skipped by design), `pnpm test:next` (133 passed).
-
-SUB-88 (#167, #168): CI passed on `6318c12` and on #168's head, all 13 checks each; locally `pnpm verify`, Playwright `calendar`, `date-field`, `no-js`, `site`, `gallery` on five projects, `pnpm test:next` and `pnpm test:install`.
-
-SUB-93 (#166): CI passed on `2ac75ec`, all 13 checks; locally `pnpm verify`, Playwright `button` on five projects and `pnpm test:next`.
-
-SUB-75 (#164): CI passed on `3d589f4`, all checks; locally `pnpm verify`.
-
-`0.24.0` on `3b9cf8f`, 2026-12-11: [release run 48892588946](https://github.com/Phunkhouse/subfloor/actions/runs/48892588946) passed, all 15 jobs; on 2026-12-12 `npm view` showed `0.24.0` as `latest` with SLSA provenance for all three packages, and the three tags point at `3b9cf8f`.
+SUB-94 (#169): CI passed on `473640b`, all 13 checks. SUB-88 (#167, #168), SUB-93 (#166) and SUB-75 (#164): CI passed on each PR's last commit.
 
 Earlier runs, releases and PRs: see Git and the PRs.
