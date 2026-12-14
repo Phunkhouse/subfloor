@@ -80,6 +80,12 @@ const built = [
     page: '/date-field/',
   },
   {
+    id: 'calendar',
+    name: 'Calendar',
+    text: 'A month of days on the page, for one day or a range of days.',
+    page: '/calendar/',
+  },
+  {
     id: 'time-field',
     name: 'Time field',
     text: 'A time, typed or chosen from the kit’s own lists; a sheet on phones.',
@@ -354,6 +360,7 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
           </a>
         ) : [
             'date-field',
+            'calendar',
             'time-field',
             'number-field',
             'checkbox',

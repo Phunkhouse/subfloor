@@ -5,6 +5,7 @@ import {
   clampDay,
   daysInMonth,
   daysIntoWeek,
+  formatDays,
   isDay,
   orderOf,
   parseDay,
@@ -86,6 +87,20 @@ describe('days as text', () => {
 })
 
 describe('days in a language', () => {
+  it('writes a range of days as one stretch, and one day as itself (R-174)', () => {
+    const long = { day: 'numeric', month: 'long', year: 'numeric' } as const
+    // ICU's spaces around the dash differ between versions (thin or none).
+    const days = (start: string, end: string) =>
+      formatDays(start, end, 'en-GB', long).replace(/\s/g, ' ')
+    expect(days('2026-12-12', '2026-12-18')).toMatch(
+      /^12 ?– ?18 December 2026$/,
+    )
+    expect(days('2026-12-28', '2027-01-02')).toBe(
+      '28 December 2026 – 2 January 2027',
+    )
+    expect(days('2026-12-20', '2026-12-20')).toBe('20 December 2026')
+  })
+
   it('writes them in its order, with digits that everyone can type', () => {
     expect(writeDay('2026-11-30', 'cs')).toBe('30. 11. 2026')
     expect(writeDay('2026-11-30', 'en-GB')).toBe('30/11/2026')

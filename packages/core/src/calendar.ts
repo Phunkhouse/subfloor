@@ -10,38 +10,53 @@ import {
 } from './dates'
 
 /**
- * A month of days to choose from, for the date field; not exported from the package. The keyboard
- * and roles follow the WAI-ARIA date grid (R-68): one day can be reached with Tab, the arrows move
- * from there.
+ * A month of days to choose from, for the date field and the Calendar (calendar-field.ts); not
+ * exported from the package. The keyboard and roles follow the WAI-ARIA date grid (R-68): one day
+ * can be reached with Tab, the arrows move from there.
  *
  * It only shows days and tells which was chosen. What that means, and what is selected, is up to
- * its owner, so a range of days could use it too.
+ * its owner: one day, or a range of days (R-173).
  */
 
-export interface CalendarLabels {
+export interface MonthLabels {
   previous: string
   next: string
   today: string
   clear: string
 }
 
-export interface CalendarView {
+/** A range of selected days, with the words added to the names of its ends. */
+export interface MonthRange {
+  /** The first day, or '' for none. */
+  start: string
+  /** The last day, not before `start`. */
+  end: string
+  names: { start: string; end: string }
+}
+
+export interface MonthView {
   language: string
   /** 1 for Monday to 7 for Sunday. */
   weekStart: number
-  labels: CalendarLabels
-  /** The selected day, or ''. */
+  labels: MonthLabels
+  /** The selected day, or ''. Not used with `range`. */
   selected: string
+  /** All the days from `start` to `end` are selected instead (R-173). */
+  range?: MonthRange | undefined
+  /** Whether there is a button that chooses today; by default there is. */
+  today?: boolean | undefined
   min: string
   max: string
   /** Whether there is a button that clears it. */
   clearable: boolean
 }
 
-export interface Calendar {
+export interface Month {
   readonly element: HTMLElement
   /** Shows the month of the selected day, or of today, and makes that day the one to focus. */
-  show(view: CalendarView): void
+  show(view: MonthView): void
+  /** Shows a changed view where it is, and keeps the focus on its day (a press in a range). */
+  update(view: MonthView): void
   /** Focuses the day that Tab reaches, or the first button when there is none. */
   focus(): void
 }
@@ -64,7 +79,7 @@ const arrow = (path: string) =>
 let count = 0
 
 /** `choose` gets the day, or '' for none. */
-export function createCalendar(choose: (day: string) => void): Calendar {
+export function createMonth(choose: (day: string) => void): Month {
   const id = `sf-calendar-${++count}`
   const root = element('div', 'sf-calendar')
   const header = element('div', 'sf-calendar__header')
@@ -90,7 +105,7 @@ export function createCalendar(choose: (day: string) => void): Calendar {
   footer.append(toToday, clear)
   root.append(header, grid, footer)
 
-  let view: CalendarView
+  let view: MonthView
   /** The day that Tab reaches; its month is shown. */
   let current = today()
 
@@ -104,7 +119,7 @@ export function createCalendar(choose: (day: string) => void): Calendar {
     target.getAttribute('aria-disabled') !== 'true'
 
   const render = () => {
-    const { language, weekStart, selected, labels } = view
+    const { language, weekStart, selected, labels, range } = view
     const now = today()
     const first = `${current.slice(0, 8)}01`
     const last = `${current.slice(0, 8)}${daysInMonth(current)}`
@@ -123,7 +138,10 @@ export function createCalendar(choose: (day: string) => void): Calendar {
       last < '9999-12-31' && !(isDay(view.max) && view.max <= last),
     )
     toToday.textContent = labels.today
+    toToday.hidden = view.today === false
     setUsable(toToday, allowed(now))
+    if (range) grid.setAttribute('aria-multiselectable', 'true')
+    else grid.removeAttribute('aria-multiselectable')
     clear.textContent = labels.clear
     clear.hidden = !view.clearable
 
@@ -161,16 +179,29 @@ export function createCalendar(choose: (day: string) => void): Calendar {
         /[^\p{Nd}]/gu,
         '',
       )
-      cell.setAttribute(
-        'aria-label',
-        formatDay(day, language, {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        }),
-      )
-      cell.setAttribute('aria-selected', String(day === selected))
+      const name = formatDay(day, language, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })
+      if (range) {
+        // Its ends are told by name, and drawn apart from the days between (R-173).
+        const ends = (['start', 'end'] as const).filter(
+          (end) => day === range[end],
+        )
+        const inside =
+          isDay(range.start) && day >= range.start && day <= range.end
+        cell.setAttribute(
+          'aria-label',
+          [name, ...ends.map((end) => range.names[end])].join(', '),
+        )
+        cell.setAttribute('aria-selected', String(inside))
+        if (inside) cell.dataset.range = ends.join(' ') || 'between'
+      } else {
+        cell.setAttribute('aria-label', name)
+        cell.setAttribute('aria-selected', String(day === selected))
+      }
       if (day === now) cell.setAttribute('aria-current', 'date')
       cell.disabled = !allowed(day)
       cell.tabIndex = day === current ? 0 : -1
@@ -205,7 +236,10 @@ export function createCalendar(choose: (day: string) => void): Calendar {
       event.target instanceof Element
         ? event.target.closest<HTMLElement>('[data-day]')?.dataset.day
         : undefined
-    if (day && allowed(day)) choose(day)
+    if (!day || !allowed(day)) return
+    // The day that stays reachable when the month is drawn again.
+    current = day
+    choose(day)
   })
 
   grid.addEventListener('keydown', (event) => {
@@ -233,10 +267,17 @@ export function createCalendar(choose: (day: string) => void): Calendar {
     element: root,
     show(next) {
       view = next
-      move(isDay(view.selected) ? view.selected : today())
+      const first = view.range ? view.range.start : view.selected
+      move(isDay(first) ? first : today())
       // The browser focuses it as it opens what the calendar is in, before any other key. Only
       // now: a day drawn later must not take the focus from a button.
       focusDay()?.setAttribute('autofocus', '')
+    },
+    update(next) {
+      const focused = grid.contains(document.activeElement)
+      view = next
+      move(current)
+      if (focused) focusDay()?.focus()
     },
     focus() {
       ;(focusDay() ?? previous).focus()

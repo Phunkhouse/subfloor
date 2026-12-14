@@ -197,6 +197,29 @@ for (const [id, entered, shown] of [
   })
 }
 
+for (const [id, shown] of [
+  ['stay', ['2026-12-08', '2026-12-10']],
+  ['held-stay', ['2026-11-20', '2026-11-22']],
+] as const) {
+  test(`R-176: ${id}: a range entered before React is reported once, and shows what the parent wants`, async ({
+    page,
+  }) => {
+    const hydrate = await holdScripts(page)
+    const fields = page.locator(`#${id} input`)
+    for (const [i, value] of ['2026-12-08', '2026-12-10'].entries())
+      await fields.nth(i).evaluate((el, entered) => {
+        ;(el as HTMLInputElement).value = entered
+        for (const type of ['input', 'change'])
+          el.dispatchEvent(new Event(type, { bubbles: true }))
+      }, value)
+    await hydrate()
+    await expect(page.locator('#log')).toHaveText(`${id} 2026-12-08/2026-12-10`)
+    await expect(fields.nth(0)).toHaveValue(shown[0])
+    await expect(fields.nth(1)).toHaveValue(shown[1])
+    await expect(page.locator(`#${id}`)).toHaveAttribute('data-enhanced', '')
+  })
+}
+
 for (const [id, line, shown] of [
   ['qty', 'qty 2.5', '2,5'],
   ['held-qty', 'held-qty 2.5', '1'],
