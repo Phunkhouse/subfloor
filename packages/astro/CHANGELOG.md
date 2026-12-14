@@ -1,5 +1,21 @@
 # @subfloor/astro
 
+## 0.25.0
+
+### Minor Changes
+
+- 24c3047: A Disclosure's own marker and its hover fill (SUB-94). Your drawing, such as a line chevron drawn pointing down, goes in the `marker` slot (Astro) or `markerIcon` prop (React) in place of the kit's triangle: the kit hides it from screen readers, colours it with `--sf-disclosure-marker-color` and turns it (to the end of the line while closed before the title, down while open; with `marker="end"`, down while closed and up while open), with no turn under reduced motion. A new token, `--sf-disclosure-summary-hover-bg` (the hover colour by default), set to `transparent` leaves the summary unfilled under a mouse. Nothing changes until you use them.
+- 7928abb: `Calendar` (SUB-88): a month of days on the page, for one day or, with `mode="range"`, a first and a last day, over native date fields that keep the values and are sent by forms. `maxSpan` limits a range's length, its ends are named and filled and the days between get a lighter fill (`--sf-calendar-range-bg`, `--sf-calendar-range-color`), and the range is read out in words. In the core: `createCalendar`, `initCalendars`, `destroyCalendars`, `CALENDAR_LABELS`. The month's styles moved from `date.css` to `calendar.css`, which `DateField` now loads too; a project that imports `date.css` by hand imports `calendar.css` as well.
+- 4bb76ec: A text button's own underline (SUB-93): new tokens `--sf-button-text-decoration-color` and `--sf-button-text-decoration-thickness` (at rest) and `--sf-button-text-hover-decoration-color` and `--sf-button-text-hover-decoration-thickness` (on hover), all unset, so nothing changes until you set them. `transparent` at rest and `currentcolor` on hover shows the underline only on hover, to match a list of links drawn that way, such as a footer's; never in running text.
+
+### Patch Changes
+
+- Updated dependencies [24c3047]
+- Updated dependencies [7928abb]
+- Updated dependencies [ab64fde]
+- Updated dependencies [4bb76ec]
+  - @subfloor/core@0.25.0
+
 ## 0.24.0
 
 ### Minor Changes
