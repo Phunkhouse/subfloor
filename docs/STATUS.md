@@ -6,17 +6,22 @@ Updated: 2026-12-14 by Claude (agent)
 
 ## Goal
 
-`0.25.0` (planned): SUB-75, SUB-93, SUB-88 (all merged) and SUB-94, added by the owner on 2026-12-14. Now SUB-94: a Disclosure's own marker, turned by the kit, and a summary with no hover fill (R-177, R-178, D-54).
+Release `0.25.0`: SUB-75, SUB-93, SUB-88 and SUB-94, all merged. The release PR is on `chore/release-0.25.0`.
+
 
 ## State
 
 - `0.24.0` is on npm and `latest` for all three packages (published 2026-12-11 23:03 UTC, with provenance; tags on `3b9cf8f`).
-- In `main` since: SUB-75 (#164, consumer rules; Done), #165 (WebKit and Firefox e2e in two shards each), SUB-93 (#166, a text button's underline tokens, R-172; in Review until `0.25.0` is released, which its "Done when" asks for) and SUB-88 (#167 and #168, a `Calendar` for one day or a range, R-173 to R-176, decision 0023; Done).
-- SUB-94 on `feat/sub-94-chevron-hover`: a `marker` slot (Astro) and `markerIcon` prop (React), the project's drawing pointing down in `sf-disclosure__marker`, which the kit turns (also right to left without relying on `:dir()` alone); `--sf-disclosure-summary-hover-bg`; Disclosure page rows; Playwright `disclosure-marker.spec.ts` and a Next.js fixture check; SPEC (R-177, R-178, D-54), the consumer rule, a minor changeset. The owner chose a project's own icon over a kit chevron while it was built; the triangle stays the default.
+- In `main` for `0.25.0`: SUB-75 (#164, consumer rules; Done), SUB-93 (#166, a text button's underline tokens, R-172), SUB-88 (#167, #168, a `Calendar` for one day or a range, R-173 to R-176, decision 0023; Done) and SUB-94 (#169, a Disclosure's own marker turned by the kit and a summary hover token, R-177, R-178, D-54). Also #165 (WebKit and Firefox e2e in two shards each; no package change).
+- SUB-93 and SUB-94 stay in Review until `0.25.0` is released and Kultomat uses them, which their "Done when" asks for.
+- The release PR: all three packages at `0.25.0` by `pnpm changeset version` (four changesets: three minor, one patch), changelogs, SPEC sections marked "done, for 0.25.0".
+- Upgrade note for projects: a project that imports `date.css` by hand also imports `calendar.css` now (SUB-88's changeset says so); the React and Astro DateField load it themselves.
+
 
 ## Next step
 
-Run the checks (after the owner's OK), then the PR for SUB-94. Then the `0.25.0` release PR when the owner asks.
+The owner's steps: merge the release PR; start a new `release.yml` run on `main` with version `0.25.0` and Test run off; approve the staged packages on npm (`@subfloor/core` first, then `@subfloor/react` and `@subfloor/astro`); approve the `tag` job. Then check npm and the tags, record the release here, and close SUB-93 and SUB-94 once Kultomat has used them.
+
 
 ## Blockers and open questions
 
@@ -32,7 +37,9 @@ Run the checks (after the owner's OK), then the PR for SUB-94. Then the `0.25.0`
 
 ## Last verified
 
-SUB-94 on `0e91fe0` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-14: `pnpm verify` (180 tests); Playwright `disclosure-marker`, `disclosure`, `title-icon` and `no-js` on five projects (308 passed, 12 skipped by design); `pnpm test:next` (133 passed).
+Release PR for `0.25.0` on `24c3047` with its changes uncommitted (the commit holds exactly these), 2026-12-14: `VERSION=0.25.0 TEST_RUN=true node scripts/release/release.mjs check` said "0.25.0 can be tried" (exit 0); `pnpm format:check` passed.
+
+SUB-94 (#169): CI passed on `473640b`, all 13 checks; locally on `0e91fe0` with its changes, 2026-12-14: `pnpm verify` (180 tests), Playwright `disclosure-marker`, `disclosure`, `title-icon`, `no-js` on five projects (308 passed, 12 skipped by design), `pnpm test:next` (133 passed).
 
 SUB-88 (#167, #168): CI passed on `6318c12` and on #168's head, all 13 checks each; locally `pnpm verify`, Playwright `calendar`, `date-field`, `no-js`, `site`, `gallery` on five projects, `pnpm test:next` and `pnpm test:install`.
 
