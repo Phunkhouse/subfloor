@@ -17,6 +17,12 @@ import Disclosure from '@subfloor/astro/Disclosure.astro'
 <!-- The marker at the end of the row, pointing down, and up while open. -->
 <Disclosure marker="end" title="Why do you keep the data?">…</Disclosure>
 
+<!-- Your own marker, drawn pointing down: the kit turns it. No fill under a mouse, by a token. -->
+<Disclosure class="quiet-hover" marker="end" title="Why do you keep the data?">
+  <svg slot="marker" width="16" height="16" viewBox="0 0 16 16">…</svg>
+  …
+</Disclosure>
+
 <!-- Your drawing before the title, hidden from screen readers; a muted title by a token. -->
 <Disclosure class="quiet" title="Delete position…">
   <svg slot="icon" width="18" height="18" viewBox="0 0 24 24">…</svg>
@@ -49,6 +55,11 @@ const react = `import { Disclosure } from '@subfloor/react'
   onOpenChange={(now) => found || setOpen(now)}
 >
   <HiddenProducts />
+</Disclosure>
+
+// Your own marker, drawn pointing down: the kit turns it.
+<Disclosure marker="end" title="Why do you keep the data?" markerIcon={<ChevronDown />}>
+  …
 </Disclosure>`
 
 const markup = `<details class="sf-disclosure">
@@ -76,7 +87,16 @@ const markup = `<details class="sf-disclosure">
 </details>
 
 <!-- The marker at the end of the row. -->
-<details class="sf-disclosure" data-marker="end">…</details>`
+<details class="sf-disclosure" data-marker="end">…</details>
+
+<!-- Your own marker in place of the kit's, drawn pointing down. -->
+<details class="sf-disclosure" data-marker="end">
+  <summary class="sf-disclosure__summary">
+    <span class="sf-disclosure__marker" aria-hidden="true"><svg>…</svg></span>
+    <span class="sf-disclosure__title">Why do you keep the data?</span>
+  </summary>
+  <div class="sf-disclosure__body">…</div>
+</details>`
 
 const custom = `/* Indented contents, a plain title, a marker in the brand colour. */
 .your-disclosure {
@@ -88,6 +108,11 @@ const custom = `/* Indented contents, a plain title, a marker in the brand colou
 /* A quiet section, such as "Delete…": muted words and marker. */
 .quiet {
   --sf-disclosure-title-color: var(--sf-color-muted);
+}
+
+/* A row with no fill under a mouse; the focus ring after a key stays. */
+.quiet-hover {
+  --sf-disclosure-summary-hover-bg: transparent;
 }`
 ---
 
@@ -153,6 +178,125 @@ const custom = `/* Indented contents, a plain title, a marker in the brand colou
     <div dir="rtl" lang="ar">
       <Disclosure id="d-end-rtl" marker="end" title="الحسابات المؤرشفة">
         متجر، استوديو قديم.
+      </Disclosure>
+    </div>
+
+    <h3>Your own marker, and no hover fill</h3>
+    <div class="faq quiet-hover">
+      <Disclosure
+        id="d-chevron-end"
+        marker="end"
+        title="Why do you keep the data?"
+      >
+        <svg
+          slot="marker"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <title>Chevron</title>
+          <path d="M4 6l4 4 4-4"></path>
+        </svg>
+        Only as long as the account is open.
+      </Disclosure>
+      <Disclosure
+        id="d-chevron-end-open"
+        marker="end"
+        title="Who can see it?"
+        open
+      >
+        <svg
+          slot="marker"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <title>Chevron</title>
+          <path d="M4 6l4 4 4-4"></path>
+        </svg>
+        Only you.
+      </Disclosure>
+      <Disclosure id="d-chevron" title="Archived accounts" count={2}>
+        <svg
+          slot="marker"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <title>Chevron</title>
+          <path d="M4 6l4 4 4-4"></path>
+        </svg>
+        Shop, old studio.
+      </Disclosure>
+      <Disclosure id="d-chevron-open" title="Hidden accounts" open>
+        <svg
+          slot="marker"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <title>Chevron</title>
+          <path d="M4 6l4 4 4-4"></path>
+        </svg>
+        None yet.
+      </Disclosure>
+    </div>
+    <div dir="rtl" lang="ar">
+      <Disclosure id="d-chevron-rtl" title="الحسابات المؤرشفة">
+        <svg
+          slot="marker"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <title>Chevron</title>
+          <path d="M4 6l4 4 4-4"></path>
+        </svg>
+        متجر، استوديو قديم.
+      </Disclosure>
+    </div>
+    <div dir="rtl">
+      <Disclosure id="d-chevron-rtl-en" title="Archived accounts">
+        <svg
+          slot="marker"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <title>Chevron</title>
+          <path d="M4 6l4 4 4-4"></path>
+        </svg>
+        Shop, old studio.
       </Disclosure>
     </div>
 
@@ -303,6 +447,22 @@ const custom = `/* Indented contents, a plain title, a marker in the brand colou
     section, such as "Delete…", mutes its words and marker with{' '}
     <code>--sf-disclosure-title-color</code>; check them at 4.5:1.
   </p>
+  <p>
+    Your own marker, such as a line chevron, goes in the <code>marker</code>{' '}
+    slot (in React, the <code>markerIcon</code> prop) in place of the kit's
+    triangle. Draw it pointing down: the kit turns it. Before the title it
+    points to the end of the line while closed and down while open; with{' '}
+    <code>marker="end"</code> it points down while closed and up while open. It
+    turns over <code>--sf-duration-enter</code>, and not at all with reduced
+    motion. Screen readers skip it, it takes{' '}
+    <code>--sf-disclosure-marker-color</code>, and it is the size you draw it.
+    Do not redraw or move the kit's own marker in your CSS.
+  </p>
+  <p>
+    The summary fills under a mouse. For a row with no fill, set{' '}
+    <code>--sf-disclosure-summary-hover-bg</code> to <code>transparent</code> on
+    that disclosure or a part of your page; the focus ring after a key stays.
+  </p>
   <p>Astro:</p>
   <Code code={astro} lang="astro" />
   <p>React:</p>
@@ -400,6 +560,10 @@ const custom = `/* Indented contents, a plain title, a marker in the brand colou
     color: var(--sf-color-muted);
     font-size: 0.875rem;
     white-space: pre-line;
+  }
+
+  .quiet-hover {
+    --sf-disclosure-summary-hover-bg: transparent;
   }
 
   .quiet-disclosure {

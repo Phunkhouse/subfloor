@@ -1,7 +1,7 @@
 /*
  * Disclosure: a section that its summary shows or hides, on native `<details>` and `<summary>`
  * (D-39). CSS only. Markup: see the playground's Disclosure page. Requirements: docs/SPEC.md
- * (R-146 to R-149, R-168 to R-170), D-49 to D-51.
+ * (R-146 to R-149, R-168 to R-170, R-177, R-178), D-49 to D-51, D-54.
  */
 @layer subfloor {
   .sf-disclosure {
@@ -73,6 +73,70 @@
       var(--sf-disclosure-marker-color);
   }
 
+  /* A project's own marker, such as a line chevron (R-177, D-54): drawn pointing down, it takes the
+     place of the kit's and is turned by it. Before the title it points to the end of the line while
+     closed (a quarter turn: left, right to left) and down while open; at the end of the row, down
+     while closed and up while open. Hidden from the name, in the marker's colour; the drawing sets
+     its size. */
+  .sf-disclosure__summary:has(> .sf-disclosure__marker)::before {
+    content: none;
+  }
+
+  .sf-disclosure__marker {
+    --_sf-disclosure-closed: -90deg;
+
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--sf-disclosure-marker-color);
+    rotate: var(--_sf-disclosure-closed);
+    transition: rotate var(--sf-duration-enter) ease;
+  }
+
+  /* Right to left, the quarter turn goes the other way. By `:dir(rtl)`, and by a `dir` attribute
+     around it: Next.js's CSS build turns `:dir()` into a list of languages, so `dir="rtl"` on a page
+     in another language would not count (SUB-38). One level of `dir="ltr"` inside it turns back. */
+  .sf-disclosure:dir(rtl) > .sf-disclosure__summary > .sf-disclosure__marker,
+  :is([dir='rtl'] .sf-disclosure, .sf-disclosure[dir='rtl'])
+    > .sf-disclosure__summary
+    > .sf-disclosure__marker {
+    --_sf-disclosure-closed: 90deg;
+  }
+
+  :is(
+      [dir='rtl'] [dir='ltr'] .sf-disclosure,
+      [dir='rtl'] .sf-disclosure[dir='ltr']
+    )
+    > .sf-disclosure__summary
+    > .sf-disclosure__marker {
+    --_sf-disclosure-closed: -90deg;
+  }
+
+  .sf-disclosure[open] > .sf-disclosure__summary > .sf-disclosure__marker {
+    rotate: 0deg;
+  }
+
+  .sf-disclosure[data-marker='end']
+    > .sf-disclosure__summary
+    > .sf-disclosure__marker {
+    order: 1;
+    margin-inline-start: auto;
+    rotate: 0deg;
+  }
+
+  .sf-disclosure[data-marker='end'][open]
+    > .sf-disclosure__summary
+    > .sf-disclosure__marker {
+    rotate: 180deg;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sf-disclosure__marker {
+      transition: none;
+    }
+  }
+
   /* A heading inside keeps the summary's look (R-148): its level is for the outline, not its size. */
   .sf-disclosure__title {
     display: inline-flex;
@@ -114,8 +178,9 @@
   }
 
   @media (hover: hover) {
+    /* A project's own, such as `transparent` for a row with no fill (R-178); the focus ring stays. */
     .sf-disclosure__summary:hover {
-      background-color: var(--sf-color-hover);
+      background-color: var(--sf-disclosure-summary-hover-bg);
     }
   }
 

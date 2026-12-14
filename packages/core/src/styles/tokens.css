@@ -152,6 +152,8 @@
     --sf-disclosure-content-weight: 400;
     --sf-disclosure-marker-size: 0.625em;
     --sf-disclosure-marker-color: currentColor;
+    /* The summary under a mouse (R-178); `transparent` for a row with no fill. */
+    --sf-disclosure-summary-hover-bg: var(--sf-color-hover);
     --sf-disclosure-body-gap: var(--sf-space-2);
     --sf-disclosure-body-indent: 0px;
     --sf-radius-disclosure: var(--sf-radius-control);

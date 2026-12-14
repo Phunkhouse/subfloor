@@ -6,17 +6,17 @@ Updated: 2026-12-14 by Claude (agent)
 
 ## Goal
 
-`0.25.0` (planned): SUB-75, SUB-93 (both merged) and SUB-88; no release before SUB-88 is in (owner, 2026-12-14). Now SUB-88: a `Calendar` on the page, for one day or a range of days (R-173 to R-176, decision 0023).
+`0.25.0` (planned): SUB-75, SUB-93, SUB-88 (all merged) and SUB-94, added by the owner on 2026-12-14. Now SUB-94: a Disclosure's own marker, turned by the kit, and a summary with no hover fill (R-177, R-178, D-54).
 
 ## State
 
 - `0.24.0` is on npm and `latest` for all three packages (published 2026-12-11 23:03 UTC, with provenance; tags on `3b9cf8f`).
-- In `main` since: SUB-75 (#164, consumer rules; Done), #165 (WebKit and Firefox e2e in two shards each) and SUB-93 (#166, a text button's underline tokens, R-172; in Review until `0.25.0` is released, which its "Done when" asks for).
-- SUB-88 on `feat/sub-88-range-calendar`: `createCalendar` and its month (`calendar-field.ts`, `calendar.ts` with ranges, `formatDays`), `calendar.css` (the month's rules moved out of `date.css`, which `DateField` now loads too), React and Astro `Calendar`, eject, a `/calendar/` playground page and gallery card, Playwright `calendar.spec.ts` and a no-JS case, the Next.js fixture (a `/calendar` page, its CSS build, a range entered before React), decision 0023, SPEC (R-173 to R-176, D-53), the consumer rule, a minor changeset.
+- In `main` since: SUB-75 (#164, consumer rules; Done), #165 (WebKit and Firefox e2e in two shards each), SUB-93 (#166, a text button's underline tokens, R-172; in Review until `0.25.0` is released, which its "Done when" asks for) and SUB-88 (#167 and #168, a `Calendar` for one day or a range, R-173 to R-176, decision 0023; Done).
+- SUB-94 on `feat/sub-94-chevron-hover`: a `marker` slot (Astro) and `markerIcon` prop (React), the project's drawing pointing down in `sf-disclosure__marker`, which the kit turns (also right to left without relying on `:dir()` alone); `--sf-disclosure-summary-hover-bg`; Disclosure page rows; Playwright `disclosure-marker.spec.ts` and a Next.js fixture check; SPEC (R-177, R-178, D-54), the consumer rule, a minor changeset. The owner chose a project's own icon over a kit chevron while it was built; the triangle stays the default.
 
 ## Next step
 
-Run the checks (after the owner's OK), then the PR for SUB-88. Then the `0.25.0` release PR when the owner asks.
+Run the checks (after the owner's OK), then the PR for SUB-94. Then the `0.25.0` release PR when the owner asks.
 
 ## Blockers and open questions
 
@@ -32,9 +32,9 @@ Run the checks (after the owner's OK), then the PR for SUB-88. Then the `0.25.0`
 
 ## Last verified
 
-SUB-88 on `4bb76ec` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-14: `pnpm verify` (180 tests); Playwright `calendar`, `no-js`, `date-field`, `site` and `gallery` on five projects (657 passed, 28 skipped by design, then `calendar` and `site` again after two test fixes: 230 passed, 5 skipped); `pnpm test:next` (132 passed); `pnpm test:install` (both apps build, DateField ejects with `calendar.css`). `pnpm verify` ran before the last test fixes and the React build entry; `format:check` and `lint` after them.
+SUB-94 on `0e91fe0` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-14: `pnpm verify` (180 tests); Playwright `disclosure-marker`, `disclosure`, `title-icon` and `no-js` on five projects (308 passed, 12 skipped by design); `pnpm test:next` (133 passed).
 
-SUB-88's review fixes (focus after Clear, Today shows its month; docs on a one-day range and `maxSpan`), on `fb6a634` with exactly these changes, 2026-12-14: `pnpm verify` (180 tests); Playwright `calendar` and `date-field` on five projects (355 passed, 25 skipped by design). CI passed on `fb6a634`, all 13 checks.
+SUB-88 (#167, #168): CI passed on `6318c12` and on #168's head, all 13 checks each; locally `pnpm verify`, Playwright `calendar`, `date-field`, `no-js`, `site`, `gallery` on five projects, `pnpm test:next` and `pnpm test:install`.
 
 SUB-93 (#166): CI passed on `2ac75ec`, all 13 checks; locally `pnpm verify`, Playwright `button` on five projects and `pnpm test:next`.
 
