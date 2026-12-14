@@ -302,8 +302,9 @@ const custom = `:root {
     touch target reaches above and below the words without pushing the lines
     apart. Hover thickens the underline, a press dims the words. Set the colours
     with <code>--sf-button-text-color</code> and{' '}
-    <code>--sf-button-text-hover-color</code>. In running text, a link to
-    another page stays a plain link.
+    <code>--sf-button-text-hover-color</code>, and the underline with the{' '}
+    <code>--sf-button-text-*decoration-*</code> tokens. In running text, a link
+    to another page stays a plain link.
   </p>
   <section class="demo stack text-demo" aria-label="Text buttons">
     <p id="text-sentence" class="text-sentence">
@@ -349,6 +350,38 @@ const custom = `:root {
         Change
       </Button>
     </p>
+  </section>
+  <p>
+    Among links that are underlined only on hover, such as a footer's, a text
+    button can match them: set <code>--sf-button-text-decoration-color</code> to{' '}
+    <code>transparent</code> and{' '}
+    <code>--sf-button-text-hover-decoration-color</code> to{' '}
+    <code>currentcolor</code> (with{' '}
+    <code>--sf-button-text-hover-decoration-thickness</code> for its weight).
+    Never in running text: there, nothing else would show it can be pressed, and
+    on a phone, which has no hover, it would never be underlined.
+  </p>
+  <section class="demo" aria-label="Hover-only underline">
+    <ul id="hover-links" class="hover-links">
+      <li>
+        <a id="hover-link" href={url('/button/?profile')}>
+          Profile
+        </a>
+      </li>
+      <li>
+        <a href={url('/button/?settings')}>Settings</a>
+      </li>
+      <li>
+        <Button id="text-hover-only" variant="text">
+          Sign out
+        </Button>
+      </li>
+      <li>
+        <Button id="text-hover-only-disabled" variant="text" disabled>
+          Delete the account
+        </Button>
+      </li>
+    </ul>
   </section>
 
   <h2 id="badge">A count on its corner</h2>
@@ -650,6 +683,30 @@ const custom = `:root {
   .text-colours {
     --sf-button-text-color: light-dark(#1d4ed8, #93c5fd);
     --sf-button-text-hover-color: light-dark(#1e3a8a, #dbeafe);
+  }
+
+  /* Links underlined only on hover, and a text button that matches them (R-172). */
+  .hover-links {
+    --sf-button-text-decoration-color: transparent;
+    --sf-button-text-hover-decoration-color: currentcolor;
+    --sf-button-text-hover-decoration-thickness: 1px;
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sf-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hover-links a {
+    color: inherit;
+    text-decoration: underline 1px transparent;
+    text-underline-offset: 0.15em;
+  }
+
+  .hover-links a:hover {
+    text-decoration-color: currentcolor;
   }
 
   .current-list {

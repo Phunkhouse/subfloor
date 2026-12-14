@@ -224,3 +224,21 @@ test("R-163: a menu's button drawn as a Button keeps the Button's look and its c
   await expect(trigger).toHaveAttribute('aria-expanded', 'true')
   expect(await turn()).toBe('180deg')
 })
+
+test("R-172: a text button's own underline tokens survive the CSS build, and unset it keeps the words' colour", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/button')
+  const underline = (selector: string) =>
+    page.locator(`${selector} > .sf-button__label`).evaluate((el) => {
+      const s = getComputedStyle(el)
+      return [s.textDecorationColor, s.textDecorationThickness, s.color]
+    })
+  const [color, thickness, words] = await underline('#text-plain')
+  expect([color, thickness]).toEqual([words, 'from-font'])
+  expect((await underline('#text-hover-only'))[0]).toBe('rgba(0, 0, 0, 0)')
+  await page.locator('#text-hover-only').hover()
+  const hovered = await underline('#text-hover-only')
+  expect([hovered[0], hovered[1]]).toEqual([hovered[2], '1px'])
+})
