@@ -55,6 +55,13 @@ interface DisclosureBase extends Omit<
    */
   marker?: 'start' | 'end' | undefined
   /**
+   * Your own marker in place of the kit's, such as a line chevron, drawn pointing down (R-177): the
+   * kit turns it (to the end of the line while closed before the title, up while open at the end),
+   * hides it from screen readers and colours it with `--sf-disclosure-marker-color`. Give the
+   * drawing a width and height: the kit does not size it.
+   */
+  markerIcon?: ReactNode
+  /**
    * Open or closed when controlled, such as held open while a search finds something in it. With a
    * shared `name`, the browser closes the others when one opens: take their `onOpenChange(false)`,
    * or each is opened again and closes the new one.
@@ -86,6 +93,7 @@ export function Disclosure({
   icon,
   summary,
   marker,
+  markerIcon,
   open,
   defaultOpen = false,
   onOpenChange,
@@ -157,6 +165,11 @@ export function Disclosure({
       }}
     >
       <summary className="sf-disclosure__summary">
+        {given(markerIcon) && (
+          <span className="sf-disclosure__marker" aria-hidden="true">
+            {markerIcon}
+          </span>
+        )}
         {given(summary) ? (
           <span className="sf-disclosure__content">{summary}</span>
         ) : (

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-// Disclosure after Next.js's CSS build (R-146 to R-148, R-168, R-169); the playground covers the browsers.
+// Disclosure after Next.js's CSS build (R-146 to R-148, R-168, R-169, R-177, R-178); the playground covers the browsers.
 
 test('the summary, its marker and a heading inside survive the CSS build', async ({
   page,
@@ -70,4 +70,41 @@ test('the summary, its marker and a heading inside survive the CSS build', async
   await summary.click()
   await expect(closed).toHaveJSProperty('open', true)
   await expect(closed.getByText('Shop, Old studio.')).toBeVisible()
+})
+
+test('R-177, R-178: your own marker is turned after the CSS build, also right to left on an English page; the hover token survives', async ({
+  page,
+}, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/disclosure')
+  // Where the chevron `M4 6l4 4 4-4` points: its tip, the middle of the path, from its two ends.
+  const pointing = (id: string) =>
+    page.locator(`#${id} .sf-disclosure__marker`).evaluate((el) => {
+      const path = el.querySelector('path')!
+      const length = path.getTotalLength()
+      const matrix = path.getScreenCTM()!
+      const at = (d: number) => path.getPointAtLength(d).matrixTransform(matrix)
+      const [a, tip, b] = [at(0), at(length / 2), at(length)]
+      const dx = tip.x - (a.x + b.x) / 2
+      const dy = tip.y - (a.y + b.y) / 2
+      if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'right' : 'left'
+      return dy > 0 ? 'down' : 'up'
+    })
+  expect(await pointing('chevron')).toBe('right')
+  expect(await pointing('chevron-rtl')).toBe('left')
+  expect(await pointing('chevron-end')).toBe('down')
+  await page.locator('#chevron-end summary').click()
+  expect(await pointing('chevron-end')).toBe('up')
+  expect(
+    await page
+      .locator('#chevron summary')
+      .evaluate((el) => getComputedStyle(el, '::before').content),
+  ).toBe('none')
+  if (info.project.name.startsWith('mobile-')) return
+  await page.locator('#chevron-end summary').hover()
+  expect(
+    await page
+      .locator('#chevron-end summary')
+      .evaluate((el) => getComputedStyle(el).backgroundColor),
+  ).toBe('rgba(0, 0, 0, 0)')
 })
