@@ -57,8 +57,8 @@ interface DisclosureBase extends Omit<
   /**
    * Your own marker in place of the kit's, such as a line chevron, drawn pointing down (R-177): the
    * kit turns it (to the end of the line while closed before the title, up while open at the end),
-   * hides it from screen readers and colours it with `--sf-disclosure-marker-color`. The drawing
-   * sets its size.
+   * hides it from screen readers and colours it with `--sf-disclosure-marker-color`. Give the
+   * drawing a width and height: the kit does not size it.
    */
   markerIcon?: ReactNode
   /**
