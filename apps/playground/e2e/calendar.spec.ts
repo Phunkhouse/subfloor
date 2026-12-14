@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Calendar: requirements R-173 to R-176 in docs/SPEC.md (no-JS in no-js.spec.ts; the month's
+// Calendar: requirements R-173 to R-176, R-179 and R-180 in docs/SPEC.md (no-JS in no-js.spec.ts; the month's
 // keyboard and look, which it shares with the date field, in date-field.spec.ts).
 
 const TODAY = '2026-11-16'
@@ -417,5 +417,148 @@ test.describe('R-176: React', () => {
       .poll(() => values(page, 'react-stay'))
       .toEqual(['2027-01-04', '2027-01-08'])
     await expect(status(page, 'react-stay')).toContainText('January')
+  })
+})
+
+test.describe('R-179: closed days and words on a day', () => {
+  test('a closed day stays in view and is reached by the arrows, read out with its words, but not chosen', async ({
+    page,
+  }) => {
+    await load(page)
+    const closed = day(page, 'delivery', '2026-12-19')
+    await expect(closed).toBeVisible()
+    await expect(closed).toHaveAttribute('aria-disabled', 'true')
+    await expect(closed).toHaveAccessibleName(/19.*2026, no delivery$/)
+    // A press does nothing.
+    await closed.click({ force: true })
+    expect(await values(page, 'delivery')).toEqual(['2026-12-16'])
+    // The arrows reach it, and Enter does nothing either.
+    await day(page, 'delivery', '2026-12-16').focus()
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight')
+    await expect(closed).toBeFocused()
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Space')
+    expect(await values(page, 'delivery')).toEqual(['2026-12-16'])
+    // An open day still is chosen.
+    await page.keyboard.press('ArrowLeft')
+    await page.keyboard.press('Enter')
+    expect(await values(page, 'delivery')).toEqual(['2026-12-18'])
+    // Days before min stay out of reach, as before.
+    await expect(day(page, 'delivery', '2026-12-13')).toBeDisabled()
+  })
+
+  test('words above and under the number are shown and are part of the name', async ({
+    page,
+  }) => {
+    await load(page)
+    const first = day(page, 'delivery', '2026-12-14')
+    await expect(first.locator('.sf-calendar__over')).toHaveText('first')
+    await expect(first.locator('.sf-calendar__number')).toHaveText('14')
+    await expect(first.locator('.sf-calendar__note')).toHaveText('by 14:00')
+    await expect(first).toHaveAccessibleName(/14.*2026, first, by 14:00$/)
+    // Above, then the number, then under it.
+    const top = async (part: string) =>
+      (await first.locator(part).boundingBox())!.y
+    expect(await top('.sf-calendar__over')).toBeLessThan(
+      await top('.sf-calendar__number'),
+    )
+    expect(await top('.sf-calendar__number')).toBeLessThan(
+      await top('.sf-calendar__note'),
+    )
+    // The words stay inside the day.
+    const box = (await first.boundingBox())!
+    const note = (await first.locator('.sf-calendar__note').boundingBox())!
+    expect(note.x).toBeGreaterThanOrEqual(box.x - 0.5)
+    expect(note.x + note.width).toBeLessThanOrEqual(box.x + box.width + 0.5)
+    expect(note.y + note.height).toBeLessThanOrEqual(box.y + box.height + 0.5)
+  })
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`a closed day is muted and struck through, its words readable (${colorScheme})`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme })
+      await load(page)
+      const closed = day(page, 'delivery', '2026-12-19')
+      const open = day(page, 'delivery', '2026-12-17')
+      expect(await style(closed, 'color')).not.toBe(await style(open, 'color'))
+      expect(await style(closed, 'opacity')).toBe('1')
+      expect(await style(closed, 'background-color')).toBe('rgba(0, 0, 0, 0)')
+      expect(
+        await style(
+          closed.locator('.sf-calendar__number'),
+          'text-decoration-line',
+        ),
+      ).toContain('line-through')
+      // The page's surface, as the screen has it (a token may be `light-dark()`).
+      const surface = await page.locator('#delivery').evaluate((el) => {
+        const probe = el.appendChild(document.createElement('i'))
+        probe.style.background = 'var(--sf-color-surface)'
+        const context = document.createElement('canvas').getContext('2d')!
+        context.fillStyle = getComputedStyle(probe).backgroundColor
+        probe.remove()
+        context.fillRect(0, 0, 1, 1)
+        return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)]
+      })
+      expect(
+        contrast(await painted(closed, 'color'), surface),
+      ).toBeGreaterThanOrEqual(4.5)
+    })
+  }
+
+  test('in forced colours, a closed day is grey text and a gone one boxed', async ({
+    page,
+  }, info) => {
+    test.skip(
+      info.project.name.includes('webkit'),
+      "Playwright's WebKit does not apply forced colours",
+    )
+    await page.emulateMedia({ forcedColors: 'active' })
+    await load(page)
+    const system = (name: string) =>
+      page.evaluate((color) => {
+        const probe = document.body.appendChild(document.createElement('i'))
+        probe.style.cssText = `forced-color-adjust: none; color: ${color}`
+        const found = getComputedStyle(probe).color
+        probe.remove()
+        return found
+      }, name)
+    expect(await style(day(page, 'delivery', '2026-12-19'), 'color')).toBe(
+      await system('GrayText'),
+    )
+    const gone = day(page, 'gone', '2026-12-19')
+    expect(await style(gone, 'border-top-style')).toBe('dashed')
+    expect(await style(gone, 'border-top-color')).toBe(
+      await system('CanvasText'),
+    )
+  })
+})
+
+test.describe('R-180: a chosen day that is closed now', () => {
+  test('is marked gone and named so, and the form does not send it until another day is chosen', async ({
+    page,
+  }) => {
+    await load(page)
+    const gone = day(page, 'gone', '2026-12-19')
+    await expect(gone).toHaveAttribute('data-gone', '')
+    await expect(gone).toHaveAccessibleName(
+      /19.*2026, no delivery, No longer available$/,
+    )
+    expect(await style(gone, 'border-top-style')).toBe('dashed')
+    expect(await style(gone, 'background-color')).toBe('rgba(0, 0, 0, 0)')
+    // A day that is open is not gone.
+    await expect(day(page, 'delivery', '2026-12-16')).not.toHaveAttribute(
+      'data-gone',
+    )
+    const error = root(page, 'gone').locator('.sf-calendar-field__error')
+    await page.locator('#gone-submit').click()
+    await expect(error).toHaveText('No longer available')
+    await expect(page).toHaveURL(/\/calendar\/$/)
+    await expect(root(page, 'gone').locator('[data-day]:focus')).toHaveCount(1)
+    await day(page, 'gone', '2026-12-17').click()
+    await expect(error).toBeHidden()
+    await expect(gone).not.toHaveAttribute('data-gone')
+    await page.locator('#gone-submit').click()
+    await expect(page).toHaveURL(/\?gone=2026-12-17$/)
   })
 })

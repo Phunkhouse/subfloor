@@ -271,3 +271,45 @@ test("R-175: a calendar's range, its ends and the days between survive the CSS b
   expect(square).toBe('0px')
   await expect(root.locator('.sf-calendar-field__status')).not.toBeEmpty()
 })
+
+test("R-179, R-180: a calendar's closed days, words on a day and a gone day survive the CSS build", async ({
+  page,
+}) => {
+  await page.goto('/calendar')
+  const root = page.locator('#delivery')
+  await expect(root).toHaveAttribute('data-enhanced', '')
+  const day = (date: string) => root.locator(`[data-day="${date}"]`)
+  const first = day('2026-12-14')
+  await expect(first).toHaveAccessibleName(/2026, first, by 14:00$/)
+  await expect(first.locator('.sf-calendar__note')).toHaveText('by 14:00')
+  expect(
+    await first.evaluate((el) => {
+      const number = el.querySelector('.sf-calendar__number')!
+      const note = el.querySelector('.sf-calendar__note')!
+      return [
+        getComputedStyle(el).flexDirection,
+        parseFloat(getComputedStyle(note).fontSize) <
+          parseFloat(getComputedStyle(number).fontSize),
+      ]
+    }),
+  ).toEqual(['column', true])
+  const open = await day('2026-12-17').evaluate(
+    (el) => getComputedStyle(el).color,
+  )
+  // The chosen day is closed: gone, dashed, not sent.
+  const gone = day('2026-12-19')
+  await expect(gone).toHaveAttribute('aria-disabled', 'true')
+  await expect(gone).toHaveAccessibleName(/no delivery, No longer available$/)
+  expect(
+    await gone.evaluate((el) => {
+      const s = getComputedStyle(el)
+      return [s.borderTopStyle, s.color !== '', s.backgroundColor]
+    }),
+  ).toEqual(['dashed', true, 'rgba(0, 0, 0, 0)'])
+  expect(await gone.evaluate((el) => getComputedStyle(el).color)).not.toBe(open)
+  expect(
+    await root
+      .locator('input')
+      .evaluate((el) => (el as HTMLInputElement).validationMessage),
+  ).toBe('No longer available')
+})

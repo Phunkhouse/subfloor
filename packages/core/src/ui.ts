@@ -55,6 +55,7 @@ export {
   destroyCalendars,
   CALENDAR_LABELS,
   type CalendarController,
+  type CalendarDay,
   type CalendarLabels,
   type DayRange,
 } from './calendar-field'

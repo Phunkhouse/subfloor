@@ -6,19 +6,19 @@ Updated: 2026-12-14 by Claude (agent)
 
 ## Goal
 
-`0.25.0` is released. Next: the owner chooses the next tasks; try `0.25.0` in one consuming project (runbook step 7).
+SUB-95 for Santana's delivery-day picker, in two PRs (owner, 2026-12-14): first closed days, words on a day and a gone day (R-179, R-180, D-55); then a few weeks instead of a month, and fewer columns.
 
 
 ## State
 
-- `0.25.0` is on npm and `latest` for all three packages (published 2026-12-14 13:57 UTC, with provenance; tags on `b194a79`). It holds SUB-75, SUB-93, SUB-88 and SUB-94.
-- SUB-93 and SUB-94 stay in Review until Kultomat uses them (its footer's underline tokens; its chevron marker and the hover token, and notices 21 and 23), which their "Done when" asks for. SUB-75 and SUB-88 are Done.
-- Upgrade note for projects: a project that imports `date.css` by hand also imports `calendar.css` now.
+- `0.25.0` is on npm and `latest` for all three packages (published 2026-12-14 13:57 UTC, with provenance; tags on `b194a79`).
+- SUB-93 and SUB-94 stay in Review until Kultomat uses them, which their "Done when" asks for.
+- SUB-95's first PR on `feat/sub-95-closed-days`: `days` (`data-days`) on the Calendar with `closed`, `note` and `over`; closed days `aria-disabled` and read out; a gone day marked and invalid with `labels.gone`; three tokens; a "Closed days and words on a day" section on the Calendar page; Playwright R-179 and R-180 tests and a no-JS case; the Next.js fixture (a delivery Calendar, its CSS build); SPEC, the consumer rule, a minor changeset (`since 0.26.0`).
 
 
 ## Next step
 
-Try `0.25.0` in one consuming project (runbook step 7); which one and when is the owner's call. Then close SUB-93 and SUB-94 once Kultomat uses them. The next tasks are the owner's choice.
+Run the checks (after the owner's OK), then the PR. Then SUB-95's second PR: `weeks` and `weekdays`.
 
 
 ## Blockers and open questions
@@ -34,6 +34,8 @@ Try `0.25.0` in one consuming project (runbook step 7); which one and when is th
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+SUB-95 (first PR) on `5eeddad` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-14: `pnpm verify` (180 tests); Playwright `calendar`, `date-field` and `no-js` on five projects (493 passed, 27 skipped by design); `pnpm test:next` (134 passed).
 
 `0.25.0` on `b194a79`, 2026-12-14: [release run 49300594623](https://github.com/Phunkhouse/subfloor/actions/runs/49300594623) passed, all 18 jobs; `npm view` shows `0.25.0` as `latest` with SLSA provenance for all three packages, and the three tags point at `b194a79`.
 

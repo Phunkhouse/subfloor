@@ -1,7 +1,13 @@
 import { Calendar } from '@subfloor/react'
 
 // A Calendar in a server component (R-173 to R-176): its own styles, with those of the native
-// fields it shows without the script.
+// fields it shows without the script. Also closed days and words on a day (R-179), and a chosen
+// day that is closed now (R-180).
+const days = {
+  '2026-12-14': { over: 'first', note: 'by 14:00' },
+  '2026-12-19': { closed: true, note: 'no delivery' },
+}
+
 export default function CalendarPage() {
   return (
     <main>
@@ -12,6 +18,15 @@ export default function CalendarPage() {
         startName="from"
         endName="to"
         defaultValue={{ start: '2026-12-12', end: '2026-12-18' }}
+      />
+      <Calendar
+        id="delivery"
+        aria-label="Delivery day"
+        name="delivery"
+        min="2026-12-14"
+        max="2026-12-31"
+        days={days}
+        defaultValue="2026-12-19"
       />
     </main>
   )

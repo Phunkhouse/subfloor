@@ -1,4 +1,4 @@
-import { createMonth, type MonthLabels } from './calendar'
+import { createMonth, type MonthDay, type MonthLabels } from './calendar'
 import { addDays, formatDays, isDay, weekStartOf } from './dates'
 
 /**
@@ -13,6 +13,12 @@ import { addDays, formatDays, isDay, weekStartOf } from './dates'
  * A range: the first press chooses one day, which the next press makes the first or the last; a
  * press on a complete range starts again. While only one day is chosen, `data-max-span` (in days)
  * leaves only the days that keep the range that long.
+ *
+ * `data-days` (JSON, by day) tells of single days (R-179): closed ones stay in the grid, reachable
+ * by the arrows and read out, but a press does not choose them; words above and under a day's
+ * number are part of its name. A chosen day that is closed now is "gone" (R-180): marked, and the
+ * native field is invalid with `labels.gone`, so the form does not send it. Without the script a
+ * native date field cannot refuse one day: the server checks it.
  */
 
 export interface CalendarLabels extends MonthLabels {
@@ -22,7 +28,12 @@ export interface CalendarLabels extends MonthLabels {
   firstDay: string
   /** The last day of a range, likewise. */
   lastDay: string
+  /** Added to a chosen day that is closed now, and the browser's message for it (R-180). */
+  gone: string
 }
+
+/** What a project tells of one day: closed, and words above and under its number (R-179). */
+export type CalendarDay = MonthDay
 
 export const CALENDAR_LABELS: CalendarLabels = {
   previous: 'Previous month',
@@ -32,6 +43,7 @@ export const CALENDAR_LABELS: CalendarLabels = {
   day: 'Day',
   firstDay: 'First day',
   lastDay: 'Last day',
+  gone: 'No longer available',
 }
 
 /** A range of days as text, such as `{ start: '2026-12-12', end: '2026-12-18' }`; '' for none. */
@@ -135,6 +147,16 @@ function enhance(
       return CALENDAR_LABELS
     }
   }
+  const days = (): Record<string, MonthDay> => {
+    try {
+      const parsed: unknown = JSON.parse(root.dataset.days ?? '{}')
+      return parsed && typeof parsed === 'object'
+        ? (parsed as Record<string, MonthDay>)
+        : {}
+    } catch {
+      return {}
+    }
+  }
   /** The chosen days, first before last, or '' for none. */
   const chosen = (): DayRange => {
     const start = isDay(first.value) ? first.value : ''
@@ -155,6 +177,7 @@ function enhance(
     const { start, end } = chosen()
     let min = first.min || last?.min || ''
     let max = first.max || last?.max || ''
+    const ownDays = days()
     const span = Number(root.dataset.maxSpan)
     const from = anchor()
     if (from && span >= 1) {
@@ -175,6 +198,10 @@ function enhance(
         : undefined,
       min,
       max,
+      days: ownDays,
+      gone: [...new Set([start, end])].filter(
+        (day) => day && ownDays[day]?.closed === true,
+      ),
       clearable: !first.required && start !== '',
       today: !last,
     }
@@ -198,9 +225,21 @@ function enhance(
     ui.inert = disabled
     if (disabled) root.dataset.disabled = ''
     else delete root.dataset.disabled
+    // A chosen day that is closed now is not sent (R-180). Only our own message is taken back.
+    const closedDays = days()
+    for (const native of natives) {
+      const gone =
+        isDay(native.value) && closedDays[native.value]?.closed === true
+      if (gone) {
+        native.setCustomValidity(labels().gone)
+        goneSet.add(native)
+      } else if (goneSet.delete(native)) native.setCustomValidity('')
+    }
     if (natives.every((native) => native.validity.valid)) error.hidden = true
   }
 
+  /** The native fields whose custom validity is ours, for a gone day. */
+  const goneSet = new Set<HTMLInputElement>()
   /** While the native fields' events are our own. */
   let setting = false
   /** Changes the values, as if the user had changed the native fields, then tells of each. */
@@ -277,7 +316,12 @@ function enhance(
   for (const native of natives) observer.observe(native, { attributes: true })
   observer.observe(root, {
     attributes: true,
-    attributeFilter: ['data-labels', 'data-week-start', 'data-max-span'],
+    attributeFilter: [
+      'data-labels',
+      'data-week-start',
+      'data-max-span',
+      'data-days',
+    ],
   })
 
   month.element.dir = getComputedStyle(root).direction
@@ -289,6 +333,7 @@ function enhance(
     remove() {
       abort.abort()
       observer.disconnect()
+      for (const native of goneSet) native.setCustomValidity('')
       ui.remove()
       delete root.dataset.enhanced
       delete root.dataset.disabled

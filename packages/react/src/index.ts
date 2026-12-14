@@ -83,6 +83,7 @@ export {
   type SkeletonBoxProps,
 } from './Skeleton'
 export type {
+  CalendarDay,
   CalendarLabels,
   DayRange,
   DateFieldLabels,
