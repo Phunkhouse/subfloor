@@ -1,0 +1,116 @@
+---
+/**
+ * A month of days on the page, for one day or a range (R-173 to R-176, decision 0023): one native
+ * `<input type="date">`, or two for a range, to which the core's `createCalendar` adds the days.
+ * Without the script, the native fields stay, with `labels.day` or `labels.firstDay` and
+ * `labels.lastDay` as their labels. Other attributes go to the root.
+ */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/field.css'
+import '@subfloor/core/styles/calendar.css'
+import {
+  CALENDAR_LABELS,
+  type CalendarLabels,
+  type DayRange,
+} from '@subfloor/core'
+import type { HTMLAttributes } from 'astro/types'
+
+export type Props = Omit<HTMLAttributes<'div'>, 'id'> & {
+  /** The id of the root; the native fields' ids start with it. */
+  id: string
+  /** 'range' for a first and a last day; one day by default. */
+  mode?: 'single' | 'range' | undefined
+  /** The day at first, such as `2026-11-30`, or the range, `{ start, end }`. */
+  value?: string | DayRange | undefined
+  /** The name a form sends the day by. */
+  name?: string | undefined
+  /** The name a form sends a range's first day by. */
+  startName?: string | undefined
+  /** The name a form sends a range's last day by. */
+  endName?: string | undefined
+  /** The first day that can be chosen, such as `2026-11-01`. */
+  min?: string | undefined
+  /** The last day that can be chosen. */
+  max?: string | undefined
+  /** The most days a range may have, both ends counted. */
+  maxSpan?: number | undefined
+  /** The first day of the week: 1 for Monday to 7 for Sunday. By default the page's language. */
+  weekStart?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | undefined
+  /** The kit's own words, in another language than English. */
+  labels?: Partial<CalendarLabels> | undefined
+  required?: boolean | undefined
+  disabled?: boolean | undefined
+  /** The id of a form elsewhere on the page that sends the days. */
+  form?: string | undefined
+}
+
+const {
+  id,
+  mode,
+  value,
+  name,
+  startName,
+  endName,
+  min,
+  max,
+  maxSpan,
+  weekStart,
+  labels,
+  required,
+  disabled,
+  form,
+  class: className,
+  ...rest
+} = Astro.props
+const range = mode === 'range'
+const words = { ...CALENDAR_LABELS, ...labels }
+const values =
+  typeof value === 'object' ? [value.start, value.end] : [value ?? '']
+const fields = range
+  ? [
+      { label: words.firstDay, name: startName, value: values[0] },
+      { label: words.lastDay, name: endName, value: values[1] },
+    ]
+  : [{ label: words.day, name, value: values[0] }]
+---
+
+<div
+  {...rest}
+  id={id}
+  class:list={['sf-calendar-field', className]}
+  data-sf-calendar=""
+  data-mode={range ? 'range' : undefined}
+  data-max-span={range ? maxSpan : undefined}
+  data-week-start={weekStart}
+  data-labels={labels ? JSON.stringify(labels) : undefined}
+>
+  <div class="sf-calendar-field__fields">
+    {fields.map((field, i) => (
+      <div class="sf-field">
+        <label class="sf-field__label" for={`${id}-${i}`}>
+          {field.label}
+        </label>
+        <input
+          class="sf-field__control"
+          type="date"
+          id={`${id}-${i}`}
+          name={field.name}
+          value={field.value || undefined}
+          min={min}
+          max={max}
+          required={required}
+          disabled={disabled}
+          form={form}
+        />
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { destroyCalendars, initCalendars } from '@subfloor/core'
+
+  initCalendars()
+  document.addEventListener('astro:before-swap', () => destroyCalendars())
+  document.addEventListener('astro:page-load', () => initCalendars())
+</script>

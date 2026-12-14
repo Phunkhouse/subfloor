@@ -15,6 +15,7 @@ export default defineConfig({
     'src/Select.tsx',
     'src/TextField.tsx',
     'src/NumberField.tsx',
+    'src/Calendar.tsx',
     'src/DateField.tsx',
     'src/TimeField.tsx',
     'src/TextArea.tsx',

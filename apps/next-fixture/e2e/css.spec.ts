@@ -74,6 +74,7 @@ const all = [
   'sf-disclosure',
   'sf-button',
   'sf-choice',
+  'sf-calendar',
   'sf-date',
   'sf-time',
 ]
@@ -138,7 +139,12 @@ const pages = [
   {
     path: '/date',
     what: 'a server component',
-    styles: ['sf-dialog', 'sf-popover', 'sf-field', 'sf-date'],
+    styles: ['sf-dialog', 'sf-popover', 'sf-field', 'sf-calendar', 'sf-date'],
+  },
+  {
+    path: '/calendar',
+    what: 'a server component',
+    styles: ['sf-field', 'sf-calendar'],
   },
   {
     path: '/time',
@@ -241,4 +247,27 @@ test("R-172: a text button's own underline tokens survive the CSS build, and uns
   await page.locator('#text-hover-only').hover()
   const hovered = await underline('#text-hover-only')
   expect([hovered[0], hovered[1]]).toEqual([hovered[2], '1px'])
+})
+
+test("R-175: a calendar's range, its ends and the days between survive the CSS build", async ({
+  page,
+}) => {
+  await page.goto('/calendar')
+  const root = page.locator('#stay')
+  await expect(root).toHaveAttribute('data-enhanced', '')
+  await expect(root.locator('input').first()).toBeHidden()
+  const look = (date: string) =>
+    root.locator(`[data-day="${date}"]`).evaluate((el) => {
+      const s = getComputedStyle(el)
+      return [s.backgroundColor, s.borderTopLeftRadius]
+    })
+  const [fill, round] = await look('2026-12-12')
+  const [tint, square] = await look('2026-12-15')
+  const [none] = await look('2026-12-22')
+  expect(none).toBe('rgba(0, 0, 0, 0)')
+  expect(tint).not.toBe(none)
+  expect(tint).not.toBe(fill)
+  expect(round).not.toBe('0px')
+  expect(square).toBe('0px')
+  await expect(root.locator('.sf-calendar-field__status')).not.toBeEmpty()
 })

@@ -1,0 +1,421 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+
+// Calendar: requirements R-173 to R-176 in docs/SPEC.md (no-JS in no-js.spec.ts; the month's
+// keyboard and look, which it shares with the date field, in date-field.spec.ts).
+
+const TODAY = '2026-11-16'
+
+async function load(page: Page) {
+  // A fixed day, so that "today" is known; the timers still run.
+  await page.clock.setFixedTime(new Date(`${TODAY}T10:00:00`))
+  await page.goto('/calendar/')
+  await expect(
+    page.getByRole('region', { name: 'React demo' }),
+  ).toHaveAttribute('data-hydrated', '')
+  await expect(
+    page.locator('.sf-calendar-field:not([data-enhanced])'),
+  ).toHaveCount(0)
+}
+
+const root = (page: Page, id: string) => page.locator(`#${id}`)
+const day = (page: Page, id: string, date: string) =>
+  root(page, id).locator(`[data-day="${date}"]`)
+const values = (page: Page, id: string) =>
+  root(page, id)
+    .locator('input')
+    .evaluateAll((all) => all.map((el) => (el as HTMLInputElement).value))
+const selected = (page: Page, id: string) =>
+  root(page, id)
+    .locator('[data-day][aria-selected="true"]')
+    .evaluateAll((all) => all.map((el) => (el as HTMLElement).dataset.day))
+const title = (page: Page, id: string) =>
+  root(page, id).locator('.sf-calendar__title')
+const status = (page: Page, id: string) =>
+  root(page, id).locator('.sf-calendar-field__status')
+const move = (page: Page, id: string, which: 'previous' | 'next') =>
+  root(page, id)
+    .locator('.sf-calendar__move')
+    .nth(which === 'previous' ? 0 : 1)
+
+const style = (locator: Locator, property: string) =>
+  locator.evaluate(
+    (el, name) => getComputedStyle(el).getPropertyValue(name),
+    property,
+  )
+/** A colour as the screen has it, `[r, g, b]`, whatever its notation (`color-mix` included). */
+const painted = (locator: Locator, property: string) =>
+  locator.evaluate((el, name) => {
+    const context = document.createElement('canvas').getContext('2d')!
+    context.fillStyle = getComputedStyle(el).getPropertyValue(name)
+    context.fillRect(0, 0, 1, 1)
+    return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)]
+  }, property)
+
+/** The WCAG contrast of two opaque colours. */
+function contrast(a: number[], b: number[]): number {
+  const luminance = (colour: number[]) => {
+    const [r, g, bl] = colour.map((part) => {
+      const c = part / 255
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * bl!
+  }
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (light! + 0.05) / (dark! + 0.05)
+}
+
+test.describe('R-173: choosing', () => {
+  test('a first press chooses one day, the next makes it the first or the last, and a press on a range starts again', async ({
+    page,
+  }) => {
+    await load(page)
+    // The native fields keep the values, out of sight.
+    await expect(page.locator('#stay-0')).toBeHidden()
+    await expect(title(page, 'stay')).toHaveText('December 2026')
+    expect(await selected(page, 'stay')).toHaveLength(7)
+
+    await day(page, 'stay', '2026-12-20').click()
+    expect(await values(page, 'stay')).toEqual(['2026-12-20', '2026-12-20'])
+    expect(await selected(page, 'stay')).toEqual(['2026-12-20'])
+    // Backwards: the pressed day becomes the first.
+    await day(page, 'stay', '2026-12-15').click()
+    expect(await values(page, 'stay')).toEqual(['2026-12-15', '2026-12-20'])
+    expect(await selected(page, 'stay')).toEqual([
+      '2026-12-15',
+      '2026-12-16',
+      '2026-12-17',
+      '2026-12-18',
+      '2026-12-19',
+      '2026-12-20',
+    ])
+    // A press on a complete range starts again.
+    await day(page, 'stay', '2026-12-24').click()
+    expect(await values(page, 'stay')).toEqual(['2026-12-24', '2026-12-24'])
+    await day(page, 'stay', '2026-12-26').click()
+    expect(await values(page, 'stay')).toEqual(['2026-12-24', '2026-12-26'])
+
+    // A form sends them by their names.
+    await page.locator('#submit').click()
+    await expect(page).toHaveURL(
+      /\?from=2026-12-24&to=2026-12-26&day=2026-11-30$/,
+    )
+  })
+
+  test('with maxSpan, one chosen day leaves only the days that keep the range that long', async ({
+    page,
+  }) => {
+    await load(page)
+    await day(page, 'stay', '2026-12-20').click()
+    // 14 days, both ends counted: 7 December to 2 January.
+    await expect(day(page, 'stay', '2026-12-07')).toBeEnabled()
+    await expect(day(page, 'stay', '2026-12-06')).toBeDisabled()
+    await move(page, 'stay', 'next').click()
+    await expect(title(page, 'stay')).toHaveText('January 2027')
+    await expect(day(page, 'stay', '2027-01-02')).toBeEnabled()
+    await expect(day(page, 'stay', '2027-01-03')).toBeDisabled()
+    await day(page, 'stay', '2027-01-02').click()
+    expect(await values(page, 'stay')).toEqual(['2026-12-20', '2027-01-02'])
+    // A complete range: only `min` and `max` limit the next press.
+    await expect(day(page, 'stay', '2027-01-20')).toBeEnabled()
+  })
+
+  test('the keyboard moves through the days and Enter chooses, keeping the focus on the day', async ({
+    page,
+  }) => {
+    await load(page)
+    // Tab reaches the first day of the range.
+    await day(page, 'stay', '2026-12-12').focus()
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('ArrowRight')
+    await expect(day(page, 'stay', '2026-12-14')).toBeFocused()
+    await page.keyboard.press('Enter')
+    expect(await values(page, 'stay')).toEqual(['2026-12-14', '2026-12-14'])
+    await expect(day(page, 'stay', '2026-12-14')).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Space')
+    expect(await values(page, 'stay')).toEqual(['2026-12-14', '2026-12-21'])
+    await expect(day(page, 'stay', '2026-12-21')).toBeFocused()
+    await expect(day(page, 'stay', '2026-12-21')).toHaveAttribute(
+      'tabindex',
+      '0',
+    )
+
+    // One day: Enter chooses it, and the next month is shown for it.
+    await day(page, 'day', '2026-11-30').focus()
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('Enter')
+    expect(await values(page, 'day')).toEqual(['2026-12-01'])
+    await expect(title(page, 'day')).toHaveText('December 2026')
+    await expect(day(page, 'day', '2026-12-01')).toBeFocused()
+  })
+
+  test('Clear keeps the focus on a day, and Today shows its month', async ({
+    page,
+  }) => {
+    await load(page)
+    const clear = root(page, 'day').getByRole('button', { name: 'Clear' })
+    await clear.focus()
+    await page.keyboard.press('Enter')
+    expect(await values(page, 'day')).toEqual([''])
+    await expect(clear).toBeHidden()
+    await expect(day(page, 'day', '2026-11-30')).toBeFocused()
+
+    // Another month, then Today: today is chosen and shown.
+    await move(page, 'day', 'next').click()
+    await expect(title(page, 'day')).toHaveText('December 2026')
+    await root(page, 'day').getByRole('button', { name: 'Today' }).click()
+    expect(await values(page, 'day')).toEqual([TODAY])
+    await expect(title(page, 'day')).toHaveText('November 2026')
+    await expect(day(page, 'day', TODAY)).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+  })
+
+  test('right to left, the arrows follow the reading and the month buttons point their way', async ({
+    page,
+  }) => {
+    await load(page)
+    const start = day(page, 'arabic', '2026-12-12')
+    await start.focus()
+    await page.keyboard.press('ArrowLeft')
+    await expect(day(page, 'arabic', '2026-12-13')).toBeFocused()
+    expect(
+      await move(page, 'arabic', 'previous')
+        .locator('svg')
+        .evaluate((el) => getComputedStyle(el).transform),
+    ).toBe('matrix(-1, 0, 0, 1, 0, 0)')
+  })
+})
+
+test.describe('R-174: names', () => {
+  test('a range is selected as many days, its ends are named, and it is read out in words', async ({
+    page,
+  }) => {
+    await load(page)
+    await expect(root(page, 'stay').getByRole('grid')).toHaveAttribute(
+      'aria-multiselectable',
+      'true',
+    )
+    await expect(root(page, 'day').getByRole('grid')).not.toHaveAttribute(
+      'aria-multiselectable',
+    )
+    await expect(day(page, 'stay', '2026-12-12')).toHaveAttribute(
+      'aria-label',
+      'Saturday, December 12, 2026, First day',
+    )
+    await expect(day(page, 'stay', '2026-12-15')).toHaveAttribute(
+      'aria-label',
+      'Tuesday, December 15, 2026',
+    )
+    await expect(day(page, 'stay', '2026-12-18')).toHaveAttribute(
+      'aria-label',
+      'Friday, December 18, 2026, Last day',
+    )
+    const said = status(page, 'stay')
+    await expect(said).toHaveAttribute('aria-live', 'polite')
+    // As the browser's own `Intl` writes them in that language.
+    const words = (start: string, end: string, language = 'en') =>
+      page.evaluate(
+        ([a, b, lang]) =>
+          new Intl.DateTimeFormat(lang, {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+            timeZone: 'UTC',
+          }).formatRange(new Date(`${a}T00:00Z`), new Date(`${b}T00:00Z`)),
+        [start, end, language],
+      )
+    await expect(said).toHaveText(await words('2026-12-12', '2026-12-18'))
+
+    await day(page, 'stay', '2026-12-20').click()
+    await expect(day(page, 'stay', '2026-12-20')).toHaveAttribute(
+      'aria-label',
+      'Sunday, December 20, 2026, First day, Last day',
+    )
+    await expect(said).toHaveText('December 20, 2026')
+    await day(page, 'stay', '2026-12-22').click()
+    await expect(said).toHaveText(await words('2026-12-20', '2026-12-22'))
+
+    // In another language, with our words translated.
+    await expect(day(page, 'czech', '2026-12-12')).toHaveAttribute(
+      'aria-label',
+      /, První den$/,
+    )
+    await expect(status(page, 'czech')).toHaveText(
+      await words('2026-12-12', '2026-12-18', 'cs'),
+    )
+  })
+})
+
+test.describe('R-175: look', () => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`the ends are filled, the days between have a lighter fill, and both keep their text readable (${colorScheme})`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme })
+      await load(page)
+      const end = day(page, 'stay', '2026-12-12')
+      const between = day(page, 'stay', '2026-12-15')
+      const other = day(page, 'stay', '2026-12-22')
+      const fill = await painted(end, 'background-color')
+      const tint = await painted(between, 'background-color')
+      expect(tint).not.toEqual(fill)
+      expect(await style(other, 'background-color')).toBe('rgba(0, 0, 0, 0)')
+      expect(await style(between, 'border-top-left-radius')).toBe('0px')
+      expect(await style(end, 'border-top-left-radius')).not.toBe('0px')
+      expect(
+        contrast(await painted(end, 'color'), fill),
+      ).toBeGreaterThanOrEqual(4.5)
+      expect(
+        contrast(await painted(between, 'color'), tint),
+      ).toBeGreaterThanOrEqual(4.5)
+    })
+  }
+
+  test('in forced colours, the ends are filled and the days between boxed', async ({
+    page,
+  }, info) => {
+    test.skip(
+      info.project.name.includes('webkit'),
+      "Playwright's WebKit does not apply forced colours",
+    )
+    await page.emulateMedia({ forcedColors: 'active' })
+    await load(page)
+    const system = (name: string) =>
+      page.evaluate((color) => {
+        const probe = document.body.appendChild(document.createElement('i'))
+        probe.style.cssText = `forced-color-adjust: none; color: ${color}`
+        const found = getComputedStyle(probe).color
+        probe.remove()
+        return found
+      }, name)
+    const end = day(page, 'stay', '2026-12-18')
+    const between = day(page, 'stay', '2026-12-15')
+    expect(await style(end, 'background-color')).toBe(await system('Highlight'))
+    expect(await style(between, 'background-color')).toBe(
+      await system('Canvas'),
+    )
+    expect(await style(between, 'border-top-color')).toBe(
+      await system('Highlight'),
+    )
+  })
+})
+
+test.describe('R-176: forms and states', () => {
+  test('a required range that is empty stops the form, says so under the days and focuses them', async ({
+    page,
+  }) => {
+    await load(page)
+    const error = root(page, 'required').locator('.sf-calendar-field__error')
+    await expect(error).toBeHidden()
+    await page.locator('#required-submit').click()
+    await expect(error).toBeVisible()
+    await expect(error).not.toBeEmpty()
+    await expect(page).toHaveURL(/\/calendar\/$/)
+    await expect(
+      root(page, 'required').locator('[data-day]:focus'),
+    ).toHaveCount(1)
+    await day(page, 'required', TODAY).click()
+    await expect(error).toBeHidden()
+    await page.locator('#required-submit').click()
+    await expect(page).toHaveURL(/\?first=2026-11-16&last=2026-11-16$/)
+  })
+
+  test('reset gives the first days back; a disabled one takes no focus', async ({
+    page,
+  }) => {
+    await load(page)
+    await day(page, 'stay', '2026-12-24').click()
+    await page.locator('#reset').click()
+    await expect
+      .poll(() => values(page, 'stay'))
+      .toEqual(['2026-12-12', '2026-12-18'])
+    await expect(day(page, 'stay', '2026-12-15')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    await expect(day(page, 'stay', '2026-12-24')).toHaveAttribute(
+      'aria-selected',
+      'false',
+    )
+
+    const disabled = root(page, 'disabled')
+    await expect(disabled).toHaveAttribute('data-disabled', '')
+    expect(
+      await disabled
+        .locator('.sf-calendar-field__ui')
+        .evaluate((el) => (el as HTMLElement).inert),
+    ).toBe(true)
+  })
+
+  test('in plain HTML, sync() shows values a script set, and the behaviour can be removed and added again', async ({
+    page,
+  }) => {
+    await load(page)
+    await page.locator('#plain-set').click()
+    await expect(status(page, 'plain-root')).toContainText('January')
+    await page.locator('#plain-destroy').click()
+    await expect(page.locator('#plain-from')).toBeVisible()
+    await expect(root(page, 'plain-root').locator('.sf-calendar')).toHaveCount(
+      0,
+    )
+    await page.locator('#plain-create').click()
+    await expect(page.locator('#plain-from')).toBeHidden()
+    await expect(root(page, 'plain-root').locator('.sf-calendar')).toHaveCount(
+      1,
+    )
+  })
+
+  test('in a sheet, Apply takes the chosen days', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await load(page)
+    await page.locator('#open-sheet').click()
+    const sheet = page.locator('#dates-sheet')
+    await expect(sheet).toHaveAttribute('data-state', 'open')
+    await day(page, 'in-sheet', '2026-11-20').click()
+    await day(page, 'in-sheet', '2026-11-24').click()
+    await page.locator('#apply').click()
+    await expect(sheet).toHaveAttribute('data-state', 'closed')
+    await expect(page.locator('#sheet-result')).toHaveText(
+      '2026-11-20 – 2026-11-24',
+    )
+  })
+})
+
+test.describe('R-176: React', () => {
+  test('onValueChange reports each change once, as a day or a range; a parent that keeps its value gets it back', async ({
+    page,
+  }) => {
+    await load(page)
+    const log = page.locator('#react-log')
+    await day(page, 'react-stay', '2026-12-20').click()
+    await day(page, 'react-stay', '2026-12-22').click()
+    await expect(log).toHaveText(
+      'stay 2026-12-20/2026-12-20, stay 2026-12-20/2026-12-22',
+    )
+    expect(await values(page, 'react-stay')).toEqual([
+      '2026-12-20',
+      '2026-12-22',
+    ])
+
+    await day(page, 'react-day', '2026-11-25').click()
+    await expect(log).toContainText(', day 2026-11-25')
+
+    await day(page, 'react-held', '2026-11-25').click()
+    await expect(log).toContainText(', held 2026-11-25/2026-11-25')
+    await expect
+      .poll(() => values(page, 'react-held'))
+      .toEqual(['2026-11-20', '2026-11-22'])
+    await expect(day(page, 'react-held', '2026-11-21')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+
+    await page.locator('#react-set').click()
+    await expect
+      .poll(() => values(page, 'react-stay'))
+      .toEqual(['2027-01-04', '2027-01-08'])
+    await expect(status(page, 'react-stay')).toContainText('January')
+  })
+})

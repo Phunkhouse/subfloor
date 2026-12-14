@@ -50,6 +50,15 @@ export {
   type DateFieldLabels,
 } from './date-field'
 export {
+  createCalendar,
+  initCalendars,
+  destroyCalendars,
+  CALENDAR_LABELS,
+  type CalendarController,
+  type CalendarLabels,
+  type DayRange,
+} from './calendar-field'
+export {
   createTimeField,
   initTimeFields,
   destroyTimeFields,

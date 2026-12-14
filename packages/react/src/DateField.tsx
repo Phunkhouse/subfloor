@@ -3,6 +3,7 @@
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/popover.css'
 import '@subfloor/core/styles/dialog.css'
+import '@subfloor/core/styles/calendar.css'
 import '@subfloor/core/styles/date.css'
 import { createDateField, type DateFieldLabels } from '@subfloor/core'
 import type { ComponentPropsWithRef } from 'react'

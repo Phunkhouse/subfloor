@@ -290,6 +290,7 @@ export const COMPONENTS = {
       'src/styles/field.css',
       'src/styles/popover.css',
       'src/styles/dialog.css',
+      'src/styles/calendar.css',
       'src/styles/date.css',
     ],
     react: [
@@ -300,6 +301,22 @@ export const COMPONENTS = {
       'src/DateField.tsx',
     ],
     astro: ['src/Field.astro', 'src/DateField.astro'],
+  },
+  calendar: {
+    entry: './calendar-field',
+    core: [
+      'src/calendar-field.ts',
+      'src/calendar.ts',
+      'src/dates.ts',
+      'src/styles/field.css',
+      'src/styles/calendar.css',
+    ],
+    react: [
+      'src/useEarlyChange.ts',
+      'src/usePickerField.ts',
+      'src/Calendar.tsx',
+    ],
+    astro: ['src/Calendar.astro'],
   },
   'time-field': {
     entry: './time-field',

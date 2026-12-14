@@ -1,4 +1,4 @@
-import { createCalendar, type CalendarLabels } from './calendar'
+import { createMonth, type MonthLabels } from './calendar'
 import { parseDay, weekStartOf, writeDay } from './dates'
 import {
   pickerFields,
@@ -14,7 +14,7 @@ import {
  * button, and the popover or sheet; here are the days and the calendar.
  */
 
-export interface DateFieldLabels extends CalendarLabels, PickerFieldLabels {}
+export interface DateFieldLabels extends MonthLabels, PickerFieldLabels {}
 
 export const DATE_FIELD_LABELS: DateFieldLabels = {
   open: 'Choose a date',
@@ -37,7 +37,7 @@ const fields = /* @__PURE__ */ pickerFields<DateFieldLabels>({
   write: writeDay,
   example: () => `${new Date().getFullYear()}-12-31`,
   createPicker(root, choose) {
-    const calendar = createCalendar((day) => choose(day))
+    const calendar = createMonth((day) => choose(day))
     return {
       element: calendar.element,
       show({ optional, ...view }) {

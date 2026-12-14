@@ -56,6 +56,12 @@ export const pages: {
     group: 'controls',
   },
   {
+    href: '/calendar/',
+    label: 'Calendar',
+    kind: 'in flow',
+    group: 'controls',
+  },
+  {
     href: '/time-field/',
     label: 'Time field',
     kind: 'in flow',

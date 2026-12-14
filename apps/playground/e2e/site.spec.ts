@@ -92,6 +92,7 @@ test('the Components panel lists the components by group, with the current one m
   await expect(list('controls')).toHaveText([
     'Form fields',
     'Date field',
+    'Calendar',
     'Time field',
     'Number field',
     'Checkbox, radio and switch',

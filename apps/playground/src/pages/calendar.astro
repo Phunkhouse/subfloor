@@ -1,0 +1,328 @@
+---
+import { Code } from 'astro:components'
+import Calendar from '@subfloor/astro/Calendar.astro'
+import Sidepanel from '@subfloor/astro/Sidepanel.astro'
+import Docs from '../layouts/Docs.astro'
+import ReactCalendarDemo from '../components/ReactCalendarDemo'
+import TokenTable from '../components/TokenTable.astro'
+import { url } from '../lib/url'
+
+const czech = {
+  previous: 'Předchozí měsíc',
+  next: 'Další měsíc',
+  today: 'Dnes',
+  clear: 'Vymazat',
+  day: 'Den',
+  firstDay: 'První den',
+  lastDay: 'Poslední den',
+}
+
+const astro = `---
+import Calendar from '@subfloor/astro/Calendar.astro'
+---
+<!-- A range: the form sends "from" and "to". At most 14 days, both ends counted. -->
+<form action="/programme">
+  <Calendar id="dates" aria-label="Dates" mode="range" startName="from"
+    endName="to" min="2026-11-10" maxSpan={14} />
+  <button>Show the programme</button>
+</form>
+
+<!-- One day -->
+<Calendar id="day" aria-label="Delivery" name="day" value="2026-11-30" />`
+
+const react = `import { Calendar, type DayRange } from '@subfloor/react'
+
+// Always text such as '2026-12-12', or '' for none. Never a Date.
+const [stay, setStay] = useState<DayRange>({ start: '', end: '' })
+<Calendar aria-label="Your stay" mode="range" maxSpan={14}
+  value={stay} onValueChange={setStay} labels={labels} />
+
+<Calendar aria-label="Delivery" value={day} onValueChange={setDay} />`
+
+const markup = `<!-- data-mode="range" with two fields; data-max-span, data-week-start,
+     data-labels (our words as JSON) as you need -->
+<div class="sf-calendar-field" data-sf-calendar data-mode="range"
+  aria-label="Dates">
+  <div class="sf-calendar-field__fields">
+    <div class="sf-field">
+      <label class="sf-field__label" for="from">First day</label>
+      <input class="sf-field__control" type="date" id="from" name="from">
+    </div>
+    <div class="sf-field">
+      <label class="sf-field__label" for="to">Last day</label>
+      <input class="sf-field__control" type="date" id="to" name="to">
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { createCalendar, initCalendars } from '@subfloor/core'
+  initCalendars()
+  // After a script set a value: createCalendar(element).sync()
+</script>`
+
+const custom = `:root {
+  --sf-calendar-selected-bg: var(--brand); /* the ends; keep 3:1 */
+  --sf-calendar-selected-color: white;
+  --sf-calendar-range-bg: var(--brand-tint); /* the days between */
+  --sf-calendar-range-color: var(--brand-ink); /* keep 4.5:1 on it */
+}`
+---
+
+<Docs
+  title="Calendar"
+  description="A month of days on the page, for one day or a range, over native date fields that keep the values."
+>
+  <form
+    class="demo calendars"
+    id="demo-form"
+    aria-label="Demo"
+    action={url('/calendar/')}
+  >
+    <Calendar
+      id="stay"
+      aria-label="Your stay"
+      mode="range"
+      startName="from"
+      endName="to"
+      min="2026-11-10"
+      max="2027-02-28"
+      maxSpan={14}
+      value={{ start: '2026-12-12', end: '2026-12-18' }}
+    />
+    <Calendar id="day" aria-label="Delivery" name="day" value="2026-11-30" />
+    <div class="actions">
+      <button id="submit" class="primary">
+        Send
+      </button>
+      <button id="reset" type="reset">
+        Reset
+      </button>
+    </div>
+  </form>
+
+  <h2>States</h2>
+  <section class="demo calendars" aria-label="States">
+    <form id="required-form" action={url('/calendar/')}>
+      <Calendar
+        id="required"
+        aria-label="Required"
+        mode="range"
+        startName="first"
+        endName="last"
+        required
+      />
+      <button id="required-submit">Send</button>
+    </form>
+    <Calendar id="disabled" aria-label="Disabled" value="2026-11-30" disabled />
+  </section>
+
+  <h2>Languages</h2>
+  <section class="demo calendars" aria-label="Languages">
+    <div lang="cs">
+      <Calendar
+        id="czech"
+        aria-label="Termín"
+        mode="range"
+        value={{ start: '2026-12-12', end: '2026-12-18' }}
+        labels={czech}
+      />
+    </div>
+    <div lang="ar-EG" dir="rtl">
+      <Calendar
+        id="arabic"
+        aria-label="التواريخ"
+        mode="range"
+        value={{ start: '2026-12-12', end: '2026-12-18' }}
+      />
+    </div>
+  </section>
+
+  <h2>In a sheet</h2>
+  <p>
+    Kultomat's way: a sheet with the days and an Apply button that takes them,
+    from a chip or a button.
+  </p>
+  <section class="demo" aria-label="In a sheet">
+    <button id="open-sheet" command="show-modal" commandfor="dates-sheet">
+      Choose dates
+    </button>
+    <p>
+      Chosen: <output id="sheet-result">none</output>
+    </p>
+  </section>
+  <Sidepanel id="dates-sheet" title="Dates" placement="bottom">
+    <Calendar
+      id="in-sheet"
+      aria-label="Dates"
+      mode="range"
+      min="2026-11-16"
+      maxSpan={14}
+    />
+    <button id="apply" class="primary" command="close" commandfor="dates-sheet">
+      Apply
+    </button>
+  </Sidepanel>
+
+  <h2>Plain HTML</h2>
+  <section class="demo calendars" aria-label="Plain HTML">
+    <div
+      class="sf-calendar-field"
+      id="plain-root"
+      data-sf-calendar
+      data-mode="range"
+      aria-label="Plain"
+    >
+      <div class="sf-calendar-field__fields">
+        <div class="sf-field">
+          <label class="sf-field__label" for="plain-from">
+            First day
+          </label>
+          <input
+            class="sf-field__control"
+            type="date"
+            id="plain-from"
+            value="2026-11-20"
+          />
+        </div>
+        <div class="sf-field">
+          <label class="sf-field__label" for="plain-to">
+            Last day
+          </label>
+          <input
+            class="sf-field__control"
+            type="date"
+            id="plain-to"
+            value="2026-11-22"
+          />
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="plain-set" type="button">
+        Set from a script
+      </button>
+      <button id="plain-destroy" type="button">
+        Remove the behaviour
+      </button>
+      <button id="plain-create" type="button">
+        Add it again
+      </button>
+    </div>
+  </section>
+
+  <h2>React</h2>
+  <ReactCalendarDemo client:load />
+
+  <h2>Usage</h2>
+  <p>Astro:</p>
+  <Code code={astro} lang="astro" />
+  <p>React:</p>
+  <Code code={react} lang="tsx" />
+
+  <h2>Markup</h2>
+  <Code code={markup} lang="html" />
+
+  <h2>Behaviour</h2>
+  <ul>
+    <li>
+      A Calendar is a month of days on the page, in a form or in a sheet of your
+      own, for one day or, with <code>mode="range"</code>, a first and a last
+      day. For a day typed or chosen in a field, use a{' '}
+      <a href={url('/date-field/')}>date field</a>.
+    </li>
+    <li>
+      The values are always text such as <code>2026-12-12</code>, never a{' '}
+      <code>Date</code>. Native date fields, hidden behind the days, keep them:
+      forms send them by their names (<code>name</code>, or{' '}
+      <code>startName</code> and <code>endName</code>), and reset,{' '}
+      <code>required</code>, <code>min</code> and <code>max</code> work as
+      usual.
+    </li>
+    <li>
+      In a range, the first press chooses one day, a range of its own. The next
+      press makes it the first or the last day, whichever it is. A press on a
+      longer range starts again. One day, also one given as the first value,
+      always waits for its other end. With <code>maxSpan</code>, while one day
+      is chosen, only the days that keep the range that long can be pressed; it
+      limits the presses, not what a form sends, so check the length on the
+      server too.
+    </li>
+    <li>
+      Every day of the range is selected. Its ends are filled and named ("first
+      day", "last day"), the days between have a lighter fill. Under the days,
+      the range is in words, which a screen reader reads out after each press.
+    </li>
+    <li>
+      The arrow keys move by a day or a week, Home and End go to the ends of the
+      week, Page Up and Page Down change the month, and with Shift the year.
+      Enter or Space chooses. Clear is there when a day is chosen and the
+      Calendar is not <code>required</code>; Today only for one day.
+    </li>
+    <li>
+      Give it a name with <code>aria-label</code> or{' '}
+      <code>aria-labelledby</code>. When a form is sent without a required day,
+      the browser's message is shown under the days and the days get the focus.
+    </li>
+    <li>
+      In React, use <code>onValueChange</code>: once for each change, with the
+      day, or <code>{'{ start, end }'}</code> for a range. It also gets a change
+      made before React hydrated. <code>ref</code> is the root.
+    </li>
+    <li>
+      In plain HTML, call <code>sync()</code> after a script set a value. It
+      follows attributes, the form's reset, and <code>input</code> and{' '}
+      <code>change</code> events of the native fields by itself.
+    </li>
+  </ul>
+
+  <h2>Without JavaScript</h2>
+  <p>
+    The native date fields, with the labels <code>labels.day</code>, or{' '}
+    <code>labels.firstDay</code> and <code>labels.lastDay</code>. A form sends
+    them as it does with the script, so a range that only goes to a page (such
+    as <code>?from=…&amp;to=…</code>) works without it.
+  </p>
+
+  <h2>Customisation</h2>
+  <Code code={custom} lang="css" />
+  <TokenTable only={['calendar', 'touch-target']} />
+</Docs>
+
+<script>
+  import { createCalendar } from '@subfloor/core'
+
+  const root = document.querySelector<HTMLElement>('#plain-root')!
+  const on = (id: string, listener: () => void) =>
+    document.getElementById(id)!.addEventListener('click', listener)
+  on('plain-set', () => {
+    const [from, to] = root.querySelectorAll('input')
+    from!.value = '2027-01-04'
+    to!.value = '2027-01-08'
+    createCalendar(root)?.sync()
+  })
+  on('plain-destroy', () => createCalendar(root)?.destroy())
+  on('plain-create', () => createCalendar(root))
+
+  // Apply takes the days of the sheet; it also closes it (`command="close"`).
+  on('apply', () => {
+    const [from, to] =
+      document.querySelectorAll<HTMLInputElement>('#in-sheet input')
+    document.getElementById('sheet-result')!.textContent = from!.value
+      ? `${from!.value} – ${to!.value}`
+      : 'none'
+  })
+</script>
+
+<style>
+  .calendars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sf-space-6);
+    align-items: start;
+  }
+
+  #dates-sheet .sf-calendar-field {
+    margin-block-end: var(--sf-space-4);
+  }
+</style>

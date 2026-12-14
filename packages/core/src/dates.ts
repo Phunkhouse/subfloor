@@ -131,6 +131,19 @@ export function formatDay(
   return formatter(language, options).format(toDate(day))
 }
 
+/** Two days as one stretch, such as "12–18 December 2026"; one day when they are the same. */
+export function formatDays(
+  start: string,
+  end: string,
+  language: string,
+  options: Intl.DateTimeFormatOptions,
+): string {
+  const format = formatter(language, options)
+  return start === end
+    ? format.format(toDate(start))
+    : format.formatRange(toDate(start), toDate(end))
+}
+
 const numeric = {
   day: 'numeric',
   month: 'numeric',

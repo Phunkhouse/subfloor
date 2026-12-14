@@ -32,6 +32,7 @@ const components = [
   'button.css',
   'trigger.css',
   'choice.css',
+  'calendar.css',
   'date.css',
   'time.css',
   'number.css',

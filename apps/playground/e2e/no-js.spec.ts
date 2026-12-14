@@ -354,6 +354,23 @@ test('date field: the browser’s own field is there, with its limits, and is se
   await expect(page).toHaveURL(/\?start=2026-12-24&until=2026-11-30$/)
 })
 
+test('R-176: a calendar is the browser’s own date fields, labelled and sent', async ({
+  page,
+}) => {
+  await page.goto('/calendar/')
+  await expect(page.locator('.sf-calendar')).toHaveCount(0)
+  const from = page.getByLabel('First day').first()
+  await expect(from).toBeVisible()
+  await expect(from).toHaveAttribute('id', 'stay-0')
+  await expect(page.locator('#stay-1')).toBeVisible()
+  await from.fill('2026-12-20')
+  await page.locator('#stay-1').fill('2026-12-24')
+  await page.locator('#submit').click()
+  await expect(page).toHaveURL(
+    /\?from=2026-12-20&to=2026-12-24&day=2026-11-30$/,
+  )
+})
+
 test('time field: the browser’s own field is there, with its limits, and is sent', async ({
   page,
 }) => {

@@ -1,0 +1,240 @@
+/*
+ * Calendar: the month of days that the date field opens (date.css) and that the Calendar shows on
+ * the page, for one day or a range (`.sf-calendar-field`). Markup: see the playground's Calendar
+ * page; the script adds the days. It also needs field.css for the native fields shown without the
+ * script. Requirements: docs/SPEC.md (R-68, R-69, R-173 to R-176), decisions 0015 and 0023.
+ */
+@layer subfloor {
+  /* The Calendar on the page: the native fields until the script shows the days instead. */
+  .sf-calendar-field {
+    display: grid;
+    gap: var(--sf-space-2);
+    min-width: 0;
+  }
+
+  .sf-calendar-field__fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sf-space-3);
+  }
+
+  .sf-calendar-field[data-enhanced] > .sf-calendar-field__fields {
+    display: none;
+  }
+
+  .sf-calendar-field__ui {
+    display: grid;
+    gap: var(--sf-space-2);
+    width: calc(7 * var(--sf-calendar-day-size));
+    max-width: 100%;
+  }
+
+  .sf-calendar-field__ui > .sf-calendar {
+    margin-inline: 0;
+  }
+
+  /* What is chosen, in words; one line high also while empty, so that nothing moves. */
+  .sf-calendar-field__status {
+    min-height: 1lh;
+    margin: 0;
+    color: var(--sf-color-muted);
+    text-align: center;
+  }
+
+  .sf-calendar-field .sf-calendar-field__error {
+    margin: 0;
+  }
+
+  .sf-calendar-field[data-disabled] > .sf-calendar-field__ui {
+    opacity: 0.4;
+  }
+
+  .sf-calendar__move {
+    display: grid;
+    place-items: center;
+    width: var(--sf-touch-target);
+    height: var(--sf-touch-target);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--sf-radius-control);
+    background: transparent;
+    color: var(--sf-color-muted);
+    cursor: pointer;
+    font: inherit;
+  }
+
+  .sf-calendar__move:not([aria-disabled='true']):hover {
+    color: var(--sf-color-text);
+  }
+
+  :is(.sf-calendar__move, .sf-calendar__action)[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+
+  .sf-calendar {
+    display: grid;
+    gap: var(--sf-space-1);
+    width: calc(7 * var(--sf-calendar-day-size));
+    max-width: 100%;
+    margin-inline: auto;
+    color: var(--sf-color-text);
+  }
+
+  .sf-calendar__header,
+  .sf-calendar__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sf-calendar__title {
+    font-weight: var(--sf-title-weight);
+    text-align: center;
+  }
+
+  /* Six weeks and the names of the days, so the buttons stay where they are. */
+  .sf-calendar__grid {
+    min-height: calc(6 * var(--sf-calendar-day-size) + 2rem);
+  }
+
+  .sf-calendar__row {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .sf-calendar__weekday {
+    height: 2rem;
+    overflow: hidden;
+    color: var(--sf-color-muted);
+    font-size: 0.875rem;
+    line-height: 2rem;
+    text-align: center;
+  }
+
+  .sf-calendar__day,
+  .sf-calendar__action {
+    box-sizing: border-box;
+    margin: 0;
+    border: var(--sf-border-width) solid transparent;
+    border-radius: var(--sf-radius-control);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+  }
+
+  .sf-calendar__day {
+    position: relative;
+    height: var(--sf-calendar-day-size);
+    padding: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sf-calendar__action {
+    min-width: var(--sf-touch-target);
+    min-height: var(--sf-touch-target);
+    padding: 0 var(--sf-space-3);
+  }
+
+  .sf-calendar__day:enabled:hover,
+  .sf-calendar__action:not([aria-disabled='true']):hover {
+    background: var(--sf-color-hover);
+  }
+
+  .sf-calendar__day:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+    text-decoration: line-through;
+  }
+
+  /* Today: a line under its number, not only a colour. */
+  .sf-calendar__day[aria-current='date']::after {
+    position: absolute;
+    inset-block-end: 20%;
+    inset-inline-start: calc(50% - 0.5rem);
+    width: 1rem;
+    border-block-end: 2px solid currentcolor;
+    content: '';
+  }
+
+  /* Selected: a filled shape, which no other day has. */
+  .sf-calendar__day[aria-selected='true'],
+  .sf-calendar__day[aria-selected='true']:enabled:hover {
+    background: var(--sf-calendar-selected-bg);
+    color: var(--sf-calendar-selected-color);
+    font-weight: var(--sf-title-weight);
+  }
+
+  :is(
+    .sf-calendar__day,
+    .sf-calendar__move,
+    .sf-calendar__action
+  ):focus-visible {
+    outline: 2px solid var(--sf-color-focus);
+    outline-offset: -2px;
+  }
+
+  /* The days between a range's ends (R-175): a lighter fill, square so that they run together. Its
+     ends keep the filled shape. */
+  .sf-calendar__day[data-range='between'],
+  .sf-calendar__day[data-range='between']:enabled:hover {
+    border-radius: 0;
+    background: var(--sf-calendar-range-bg);
+    color: var(--sf-calendar-range-color);
+    font-weight: inherit;
+  }
+
+  /* Inside the filled shape, the ring needs its own edge to be seen. After a key only (R-98). */
+  :where(:root:not([data-sf-input='pointer']))
+    .sf-calendar__day[aria-selected='true']:focus-visible {
+    box-shadow: inset 0 0 0 4px var(--sf-color-surface);
+  }
+
+  /* By the `dir` the script sets on the calendar from its field's direction. Not `:dir(rtl)`:
+     Next.js's CSS build turns it into a list of languages, so `dir="rtl"` on a page in another
+     language did not count (SUB-38). The calendar needs the script anyway. */
+  .sf-calendar[dir='rtl'] .sf-calendar__move > svg {
+    transform: scaleX(-1);
+  }
+
+  /* Transparent borders are drawn here, and a box around each day would hide the selected one. */
+  @media (forced-colors: active) {
+    .sf-calendar__day {
+      border-color: Canvas;
+    }
+
+    .sf-calendar__day[aria-selected='true'],
+    .sf-calendar__day[aria-selected='true']:enabled:hover {
+      background: Highlight;
+      border-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    .sf-calendar__day:enabled:hover {
+      border-color: Highlight;
+    }
+
+    /* The days between a range's ends: a box, where its ends are filled. */
+    .sf-calendar__day[data-range='between'],
+    .sf-calendar__day[data-range='between']:enabled:hover {
+      background: Canvas;
+      border-color: Highlight;
+      color: CanvasText;
+    }
+
+    .sf-calendar__day:disabled,
+    :is(.sf-calendar__move, .sf-calendar__action)[aria-disabled='true'] {
+      color: GrayText;
+      opacity: 1;
+    }
+  }
+
+  /* R-134: `hidden` hides it, although its display beats the browser's own [hidden] rule. */
+  .sf-calendar[hidden]:not([hidden='until-found']),
+  .sf-calendar-field[hidden]:not([hidden='until-found']) {
+    display: none;
+  }
+}

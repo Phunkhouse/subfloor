@@ -1,0 +1,297 @@
+import { createMonth, type MonthLabels } from './calendar'
+import { addDays, formatDays, isDay, weekStartOf } from './dates'
+
+/**
+ * A calendar on the page (`[data-sf-calendar]`), for one day or a range of days (R-173 to R-176,
+ * decision 0023). Around one native `<input type="date">`, or two for a range (the first day and
+ * the last), in `.sf-calendar-field__fields`.
+ *
+ * The native fields keep the values and are what a form sends and resets, so without the script
+ * they are simply there. This hides them and shows a month of days instead: the date grid of the
+ * date field (calendar.ts), which no browser offers for a range.
+ *
+ * A range: the first press chooses one day, which the next press makes the first or the last; a
+ * press on a complete range starts again. While only one day is chosen, `data-max-span` (in days)
+ * leaves only the days that keep the range that long.
+ */
+
+export interface CalendarLabels extends MonthLabels {
+  /** The native field's label for one day, shown without the script. */
+  day: string
+  /** The first day of a range: its native field's label, and added to its name in the grid. */
+  firstDay: string
+  /** The last day of a range, likewise. */
+  lastDay: string
+}
+
+export const CALENDAR_LABELS: CalendarLabels = {
+  previous: 'Previous month',
+  next: 'Next month',
+  today: 'Today',
+  clear: 'Clear',
+  day: 'Day',
+  firstDay: 'First day',
+  lastDay: 'Last day',
+}
+
+/** A range of days as text, such as `{ start: '2026-12-12', end: '2026-12-18' }`; '' for none. */
+export interface DayRange {
+  start: string
+  end: string
+}
+
+export interface CalendarController {
+  readonly element: HTMLElement
+  /**
+   * Shows the native fields' values, limits and state again. Call it after a script set a `value`
+   * or the page's language changed. It follows attributes, the form's reset, and `input` and
+   * `change` events of the native fields themselves.
+   */
+  sync(): void
+  /** Removes what the script added; the native fields are shown again. */
+  destroy(): void
+}
+
+const controllers = new WeakMap<HTMLElement, CalendarController>()
+const live = new Set<CalendarController>()
+
+/** Adds the behaviour to a calendar, or returns the controller it already has. */
+export function createCalendar(
+  root: HTMLElement,
+): CalendarController | undefined {
+  const existing = controllers.get(root)
+  if (existing) return existing
+  const natives = [
+    ...root.querySelectorAll<HTMLInputElement>('input[type="date"]'),
+  ]
+  if (!natives[0]) return undefined
+  const { sync, remove } = enhance(root, natives)
+  const controller: CalendarController = {
+    element: root,
+    sync,
+    destroy() {
+      remove()
+      controllers.delete(root)
+      live.delete(controller)
+    },
+  }
+  controllers.set(root, controller)
+  live.add(controller)
+  return controller
+}
+
+/** Adds the behaviour to every `[data-sf-calendar]` under `root`. Safe to call again. */
+export function initCalendars(
+  root: ParentNode = document,
+): CalendarController[] {
+  return [...root.querySelectorAll<HTMLElement>('[data-sf-calendar]')].flatMap(
+    (element) => createCalendar(element) ?? [],
+  )
+}
+
+/** Removes the behaviour from every calendar (before a client-side page swap, for example). */
+export function destroyCalendars(): void {
+  for (const controller of [...live]) controller.destroy()
+}
+
+const earlier = (a: string, b: string) => (!isDay(a) ? b : a < b ? a : b)
+const later = (a: string, b: string) => (!isDay(a) ? b : a > b ? a : b)
+
+function enhance(
+  root: HTMLElement,
+  natives: HTMLInputElement[],
+): { sync: () => void; remove: () => void } {
+  const abort = new AbortController()
+  const on = { signal: abort.signal }
+  const first = natives[0]!
+  const last = root.dataset.mode === 'range' ? natives[1] : undefined
+
+  const make = (tag: 'div' | 'p', className: string) => {
+    const created = document.createElement(tag)
+    created.className = className
+    return created
+  }
+  const ui = make('div', 'sf-calendar-field__ui')
+  const month = createMonth((day) => choose(day))
+  // What was chosen, read out after a press (R-174).
+  const status = make('p', 'sf-calendar-field__status')
+  status.setAttribute('aria-live', 'polite')
+  const error = make('p', 'sf-field__error sf-calendar-field__error')
+  error.setAttribute('role', 'alert')
+  error.hidden = true
+  ui.append(month.element, status, error)
+  root.append(ui)
+  root.dataset.enhanced = ''
+
+  const language = () =>
+    root.closest<HTMLElement>('[lang]')?.lang || navigator.language
+  const labels = (): CalendarLabels => {
+    try {
+      return {
+        ...CALENDAR_LABELS,
+        ...(JSON.parse(root.dataset.labels ?? '{}') as Partial<CalendarLabels>),
+      }
+    } catch {
+      return CALENDAR_LABELS
+    }
+  }
+  /** The chosen days, first before last, or '' for none. */
+  const chosen = (): DayRange => {
+    const start = isDay(first.value) ? first.value : ''
+    const end = last && isDay(last.value) ? last.value : start
+    const from = start || end
+    return from <= end ? { start: from, end } : { start: end, end: from }
+  }
+  /** One day of a range is chosen, and the next press makes it longer. */
+  const anchor = () => {
+    const { start, end } = chosen()
+    return last && start && start === end ? start : ''
+  }
+
+  const view = () => {
+    const words = labels()
+    const lang = language()
+    const own = Number(root.dataset.weekStart)
+    const { start, end } = chosen()
+    let min = first.min || last?.min || ''
+    let max = first.max || last?.max || ''
+    const span = Number(root.dataset.maxSpan)
+    const from = anchor()
+    if (from && span >= 1) {
+      min = later(min, addDays(from, 1 - span))
+      max = earlier(max, addDays(from, span - 1))
+    }
+    return {
+      language: lang,
+      weekStart: own >= 1 && own <= 7 ? own : weekStartOf(lang),
+      labels: words,
+      selected: start,
+      range: last
+        ? {
+            start,
+            end,
+            names: { start: words.firstDay, end: words.lastDay },
+          }
+        : undefined,
+      min,
+      max,
+      clearable: !first.required && start !== '',
+      today: !last,
+    }
+  }
+
+  const sync = () => {
+    month.element.dir = getComputedStyle(root).direction
+    month.update(view())
+    const { start, end } = chosen()
+    const said = start
+      ? formatDays(start, end, language(), {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        })
+      : ''
+    // Only when it changes: setting the same words again could read them out again.
+    if (status.textContent !== said) status.textContent = said
+    // Not `disabled` on each button: `inert` also keeps the focus out.
+    const disabled = natives.some((native) => native.disabled)
+    ui.inert = disabled
+    if (disabled) root.dataset.disabled = ''
+    else delete root.dataset.disabled
+    if (natives.every((native) => native.validity.valid)) error.hidden = true
+  }
+
+  /** While the native fields' events are our own. */
+  let setting = false
+  /** Changes the values, as if the user had changed the native fields, then tells of each. */
+  const set = (values: string[]) => {
+    const changed = natives.filter(
+      (native, i) => i < values.length && native.value !== values[i],
+    )
+    // All first, so that each event finds the others' values too.
+    natives.forEach((native, i) => {
+      if (i < values.length && native.value !== values[i])
+        // The browser's own setter, so React sees a change (see clear-button.ts).
+        Object.getOwnPropertyDescriptor(
+          HTMLInputElement.prototype,
+          'value',
+        )?.set?.call(native, values[i])
+    })
+    setting = true
+    for (const native of changed) {
+      native.dispatchEvent(new Event('input', { bubbles: true }))
+      native.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+    setting = false
+    sync()
+  }
+
+  const choose = (day: string) => {
+    if (!last || !day) return set(last ? [day, day] : [day])
+    const from = anchor()
+    // A first press, or a press on a complete range, chooses one day; the next one completes it.
+    if (!from) return set([day, day])
+    set(day < from ? [day, from] : [from, day])
+  }
+
+  for (const native of natives) {
+    // Something else filled it in, such as a script or the user before the script ran.
+    for (const type of ['input', 'change'])
+      native.addEventListener(
+        type,
+        () => {
+          if (setting) return
+          // A handler further out may give the old value back, as React does for its parent.
+          setTimeout(() => {
+            if (!abort.signal.aborted) sync()
+          })
+        },
+        on,
+      )
+    // The browser cannot point at a hidden field: the message is shown here, and the days focused.
+    native.addEventListener(
+      'invalid',
+      (event) => {
+        event.preventDefault()
+        error.textContent = native.validationMessage
+        error.hidden = false
+        month.focus()
+      },
+      on,
+    )
+  }
+  document.addEventListener(
+    'reset',
+    (event) => {
+      if (event.target !== first.form) return
+      // The form's values are back only after the event.
+      setTimeout(() => {
+        if (event.defaultPrevented || abort.signal.aborted) return
+        error.hidden = true
+        sync()
+      })
+    },
+    on,
+  )
+  const observer = new MutationObserver(sync)
+  for (const native of natives) observer.observe(native, { attributes: true })
+  observer.observe(root, {
+    attributes: true,
+    attributeFilter: ['data-labels', 'data-week-start', 'data-max-span'],
+  })
+
+  month.element.dir = getComputedStyle(root).direction
+  month.show(view())
+  sync()
+
+  return {
+    sync,
+    remove() {
+      abort.abort()
+      observer.disconnect()
+      ui.remove()
+      delete root.dataset.enhanced
+      delete root.dataset.disabled
+    },
+  }
+}

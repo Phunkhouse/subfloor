@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  Calendar,
   Checkbox,
   DateField,
   Disclosure,
@@ -16,6 +17,7 @@ import {
   TextArea,
   TextField,
   TimeField,
+  type DayRange,
 } from '@subfloor/react'
 import { useState } from 'react'
 
@@ -35,6 +37,7 @@ export function EarlyDemo({ startOpen }: { startOpen: boolean }) {
   const [unit, setUnit] = useState('kg')
   const [day, setDay] = useState('')
   const [time, setTime] = useState('')
+  const [stay, setStay] = useState<DayRange>({ start: '', end: '' })
   const [qty, setQty] = useState<number | null>(null)
   const add = (line: string) => setLog((all) => [...all, line])
 
@@ -233,6 +236,23 @@ export function EarlyDemo({ startOpen }: { startOpen: boolean }) {
           add(`day ${next}`)
           setDay(next)
         }}
+      />
+      <Calendar
+        id="stay"
+        aria-label="Stay"
+        mode="range"
+        value={stay}
+        onValueChange={(next) => {
+          add(`stay ${next.start}/${next.end}`)
+          setStay(next)
+        }}
+      />
+      <Calendar
+        id="held-stay"
+        aria-label="Stay held by its parent"
+        mode="range"
+        value={{ start: '2026-11-20', end: '2026-11-22' }}
+        onValueChange={(next) => add(`held-stay ${next.start}/${next.end}`)}
       />
       <DateField
         id="fixed"
