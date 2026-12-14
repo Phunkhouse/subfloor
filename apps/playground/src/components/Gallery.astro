@@ -167,6 +167,14 @@ const built = [
   ...c,
   kind: pages.find((p) => p.href === c.page.split('#')[0])?.kind,
 }))
+// The Calendar's card: a drawing of December 2026 from Monday, with the 12th to the 18th chosen.
+const miniMonth = [0, ...Array.from({ length: 31 }, (_, i) => i + 1), 0, 0, 0]
+const rangeOf = (day: number) =>
+  day === 12 || day === 18
+    ? 'end'
+    : day > 12 && day < 18
+      ? 'between'
+      : undefined
 const count = (kind: string) => built.filter((c) => c.kind === kind).length
 ---
 
@@ -200,6 +208,15 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
               label="Valid until"
               value="2026-11-30"
             />
+          </div>
+        ) : c.id === 'calendar' ? (
+          <div class="preview mini-month" aria-hidden="true">
+            <span class="mini-title">December 2026</span>
+            <span class="mini-days">
+              {miniMonth.map((day) => (
+                <span data-range={rangeOf(day)}>{day || ''}</span>
+              ))}
+            </span>
           </div>
         ) : c.id === 'time-field' ? (
           <div class="preview live">
@@ -668,6 +685,44 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
 
   .preview .button {
     display: none;
+  }
+
+  /* The Calendar's drawing: a month with a range, its ends filled and the days between tinted. */
+  .mini-month {
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mini-title {
+    font-weight: 600;
+  }
+
+  .mini-days {
+    display: grid;
+    grid-template-columns: repeat(7, 32px);
+    grid-auto-rows: 24px;
+    row-gap: 2px;
+  }
+
+  .mini-days > span {
+    display: grid;
+    place-items: center;
+    color: var(--sf-color-muted);
+  }
+
+  .mini-days > [data-range='between'] {
+    border-radius: 0;
+    background: var(--sf-calendar-range-bg);
+    color: var(--sf-calendar-range-color);
+  }
+
+  .mini-days > [data-range='end'] {
+    background: var(--sf-calendar-selected-bg);
+    color: var(--sf-calendar-selected-color);
+    font-weight: 600;
   }
 
   /* The backdrop, for the modal ones. */
