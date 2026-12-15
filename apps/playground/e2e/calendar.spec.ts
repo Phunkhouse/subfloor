@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Calendar: requirements R-173 to R-176, R-179 to R-183 and R-186 in docs/SPEC.md (no-JS in no-js.spec.ts; the month's
+// Calendar: requirements R-173 to R-176, R-179 to R-183, R-186 and R-188 in docs/SPEC.md (no-JS in no-js.spec.ts; the month's
 // keyboard and look, which it shares with the date field, in date-field.spec.ts).
 
 const TODAY = '2026-11-16'
@@ -1024,9 +1024,17 @@ test.describe('R-186: with words on its days, one shape for every day', () => {
   }) => {
     await roomy(page)
     await load(page)
+    // Days wide enough for the tag beside its number with any font; where it does not fit, the
+    // tags go above (R-188).
+    await root(page, 'weeks').evaluate((el) =>
+      el.style.setProperty('--sf-calendar-words-day-size', '6rem'),
+    )
     const first = day(page, 'weeks', '2026-12-14')
     await move(page, 'weeks', 'next').click()
     await expect(first).toBeVisible()
+    await expect(
+      root(page, 'weeks').locator('.sf-calendar'),
+    ).not.toHaveAttribute('data-tags', /.*/)
     const box = async (part: string) =>
       (await first.locator(`.sf-calendar__${part}`).boundingBox())!
     const [cell, number, over, note] = await Promise.all([
@@ -1223,5 +1231,159 @@ test.describe('R-186: with words on its days, one shape for every day', () => {
         root(page, 'stay').locator('.sf-calendar'),
       ).not.toHaveAttribute('data-narrow', /.*/)
     })
+  })
+})
+
+test.describe('R-188: a delivery-day picker that reads clearly', () => {
+  const usable = (page: Page) => day(page, 'delivery-cs', '2026-12-15')
+  const closed = (page: Page) => day(page, 'delivery-cs', '2026-12-17')
+  const transparent = 'rgba(0, 0, 0, 0)'
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`a day that can be chosen takes the project's edge and fill (${colorScheme})`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme })
+      await roomy(page)
+      await load(page)
+      // The tokens as the section sets them, resolved by an element of its own.
+      const [edge, fill] = await page
+        .locator('.delivery-cs')
+        .evaluate((section) => {
+          const probe = section.appendChild(document.createElement('i'))
+          probe.style.cssText =
+            'border: 1px solid var(--sf-calendar-day-border-color); background: var(--sf-calendar-day-bg)'
+          const found = getComputedStyle(probe)
+          const both = [found.borderTopColor, found.backgroundColor]
+          probe.remove()
+          return both
+        })
+      expect(edge).not.toBe(transparent)
+      expect(await style(usable(page), 'border-top-color')).toBe(edge)
+      expect(await style(usable(page), 'background-color')).toBe(fill)
+      // A closed day keeps none, and a calendar without the tokens neither.
+      expect(await style(closed(page), 'border-top-color')).toBe(transparent)
+      expect(await style(closed(page), 'background-color')).toBe(transparent)
+      expect(
+        await style(day(page, 'weeks', '2026-11-17'), 'border-top-color'),
+      ).toBe(transparent)
+      // A chosen day is filled as chosen, not with the project's fill.
+      await usable(page).click()
+      await expect(usable(page)).toHaveAttribute('aria-selected', 'true')
+      expect(await style(usable(page), 'background-color')).not.toBe(fill)
+    })
+  }
+
+  test('in forced colours, the days keep no edge of their own', async ({
+    page,
+  }, info) => {
+    test.skip(
+      info.project.name.includes('webkit'),
+      "Playwright's WebKit does not apply forced colours",
+    )
+    await page.emulateMedia({ forcedColors: 'active' })
+    await load(page)
+    expect(await style(usable(page), 'border-top-color')).toBe(
+      await style(closed(page), 'border-top-color'),
+    )
+  })
+
+  test('a tag that does not fit beside its number goes above it, whole, and the numbers line up', async ({
+    page,
+  }) => {
+    await roomy(page)
+    await load(page)
+    const calendar = root(page, 'delivery-cs').locator('.sf-calendar')
+    await expect(calendar).toHaveAttribute('data-tags', 'above')
+    const first = day(page, 'delivery-cs', '2026-12-14')
+    const tag = first.locator('.sf-calendar__over')
+    const [cell, over, number] = await Promise.all([
+      first.boundingBox(),
+      tag.boundingBox(),
+      first.locator('.sf-calendar__number').boundingBox(),
+    ])
+    // Above the number, at the day's start, and not cut.
+    expect(over!.y + over!.height).toBeLessThanOrEqual(number!.y + 1)
+    expect(Math.abs(over!.x - number!.x)).toBeLessThan(2)
+    expect(over!.x + over!.width).toBeLessThanOrEqual(
+      cell!.x + cell!.width + 0.5,
+    )
+    expect(
+      await tag.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    ).toBe(true)
+    // Every number of the week on one line, tag or not.
+    const tops = await root(page, 'delivery-cs')
+      .locator('.sf-calendar__row:has([data-day]) >> nth=0')
+      .locator('.sf-calendar__number')
+      .evaluateAll((all) =>
+        all.map((n) => Math.round(n.getBoundingClientRect().top)),
+      )
+    expect(new Set(tops).size).toBe(1)
+    // A tag that fits stays beside its number.
+    await expect(
+      root(page, 'weeks').locator('.sf-calendar'),
+    ).not.toHaveAttribute('data-tags', /.*/)
+  })
+
+  test('the words under a number wrap between words only; a word wider than the day is listed whole', async ({
+    page,
+  }) => {
+    await roomy(page)
+    await load(page)
+    const calendar = root(page, 'delivery-cs').locator('.sf-calendar')
+    const note = closed(page).locator('.sf-calendar__note')
+    expect(await style(note, 'overflow-wrap')).toBe('normal')
+    expect(await style(note, 'word-break')).toBe('normal')
+    expect(
+      await note.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    ).toBe(true)
+    await expect(calendar).not.toHaveAttribute('data-narrow', /.*/)
+    // A word too wide for the day: the dot and the list, where it is whole.
+    const set = (text: string) =>
+      root(page, 'delivery-cs').evaluate((el, note) => {
+        el.dataset.days = JSON.stringify({
+          '2026-12-17': { closed: true, note },
+        })
+      }, text)
+    await set('nedoručujeme')
+    await expect(calendar).toHaveAttribute('data-narrow', '')
+    await expect(calendar.locator('.sf-calendar__words dd')).toHaveText(
+      'nedoručujeme',
+    )
+    await expect(closed(page)).toHaveAccessibleName(/nedoručujeme/)
+    // With words that fit again, the words are back in the days.
+    await set('nevozíme')
+    await expect(calendar).not.toHaveAttribute('data-narrow', /.*/)
+    await expect(note).toBeVisible()
+  })
+
+  test('today={false} leaves out the Today button', async ({ page }) => {
+    await load(page)
+    const today = (id: string) =>
+      root(page, id).locator('.sf-calendar__action').first()
+    await expect(today('delivery-cs')).toBeHidden()
+    await expect(today('weeks')).toBeVisible()
+    // Also when switched after the Calendar starts, and back.
+    await root(page, 'weeks').evaluate((el) => {
+      el.dataset.today = 'off'
+    })
+    await expect(today('weeks')).toBeHidden()
+    await root(page, 'weeks').evaluate((el) => {
+      delete el.dataset.today
+    })
+    await expect(today('weeks')).toBeVisible()
+  })
+
+  test('a weeks title names the months where the language writes a short month as a number', async ({
+    page,
+  }) => {
+    await load(page)
+    await expect(title(page, 'delivery-cs')).toHaveText('prosinec 2026')
+    await move(page, 'delivery-cs', 'next').click()
+    await expect(title(page, 'delivery-cs')).toHaveText(
+      /^prosinec 2026\s?–\s?leden 2027$/,
+    )
+    // English keeps the first and last day, the month short.
+    await expect(title(page, 'weeks')).toHaveText(/Nov/)
   })
 })

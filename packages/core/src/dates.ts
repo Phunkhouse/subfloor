@@ -144,6 +144,25 @@ export function formatDays(
     : format.formatRange(toDate(start), toDate(end))
 }
 
+const monthNumbers = new Map<string, boolean>()
+
+/** Whether the language writes a day's short month as a number, as Czech does (`14.12.2026`). */
+export function monthIsNumber(language: string): boolean {
+  let numeric = monthNumbers.get(language)
+  if (numeric === undefined) {
+    const month = formatter(language, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    })
+      .formatToParts(new Date(2026, 11, 14))
+      .find((part) => part.type === 'month')?.value
+    numeric = month !== undefined && /^\p{Nd}+\.?$/u.test(month)
+    monthNumbers.set(language, numeric)
+  }
+  return numeric
+}
+
 const numeric = {
   day: 'numeric',
   month: 'numeric',

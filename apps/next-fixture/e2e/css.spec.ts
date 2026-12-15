@@ -426,3 +426,43 @@ test("R-185: a calendar's two months side by side survive the CSS build", async 
     .evaluate((el) => el.getBoundingClientRect().width)
   expect(boxes[0]!.width).toBeCloseTo(one, 0)
 })
+
+test("R-188: a delivery-day picker's day tokens, tags above and title survive the CSS build", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 900 })
+  await page.goto('/calendar')
+  const czech = page.locator('#delivery-cs')
+  await expect(czech).toHaveAttribute('data-enhanced', '')
+  const calendar = czech.locator('.sf-calendar')
+  // A day that can be chosen takes the page's edge and fill; a closed one does not.
+  const usable = czech.locator('[data-day="2027-03-16"]')
+  const look = (cell: typeof usable) =>
+    cell.evaluate((el) => {
+      const style = getComputedStyle(el)
+      return [style.borderTopColor, style.backgroundColor]
+    })
+  expect(await look(usable)).toEqual(['rgb(1, 2, 3)', 'rgb(4, 5, 6)'])
+  expect(await look(czech.locator('[data-day="2027-03-17"]'))).toEqual([
+    'rgba(0, 0, 0, 0)',
+    'rgba(0, 0, 0, 0)',
+  ])
+  // A tag too long beside its number goes above it, on a line of its own.
+  await expect(calendar).toHaveAttribute('data-tags', 'above')
+  const first = czech.locator('[data-day="2027-03-15"]')
+  expect(
+    await first.evaluate((el) => [
+      getComputedStyle(el).display,
+      getComputedStyle(el.querySelector('.sf-calendar__over')!).gridRowStart,
+    ]),
+  ).toEqual(['grid', '1'])
+  // Words wrap between words only.
+  expect(
+    await czech
+      .locator('[data-day="2027-03-17"] .sf-calendar__note')
+      .evaluate((el) => getComputedStyle(el).overflowWrap),
+  ).toBe('normal')
+  // No Today button, and the month by name.
+  await expect(czech.locator('.sf-calendar__action').first()).toBeHidden()
+  await expect(czech.locator('.sf-calendar__title')).toHaveText('březen 2027')
+})

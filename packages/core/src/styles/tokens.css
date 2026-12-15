@@ -251,6 +251,9 @@
       var(--sf-color-surface)
     );
     --sf-calendar-range-color: var(--sf-color-text);
+    /* A day that can be chosen, among closed ones (SUB-101): its edge and fill. Unset: none. */
+    --sf-calendar-day-border-color: transparent;
+    --sf-calendar-day-bg: transparent;
     /* A project's words on a day, a closed day and a chosen day that is closed now (R-179, R-180). */
     --sf-calendar-word-size: 0.75rem;
     --sf-calendar-closed-color: var(--sf-color-muted);

@@ -28,6 +28,16 @@ const delivery = {
   '2026-12-26': { closed: true, note: 'holiday' },
 }
 
+// A delivery day in Czech, as Santana's picker has it (SUB-101): a tag too long to sit beside its
+// number, and a word that must not break.
+const deliveryCs = {
+  '2026-12-14': { over: 'nejdřív', note: 'do 14:00' },
+  '2026-12-15': { note: 'do 14:00' },
+  '2026-12-17': { closed: true, note: 'nevozíme' },
+  '2026-12-24': { closed: true, note: 'svátek' },
+  '2026-12-25': { closed: true, note: 'svátek' },
+}
+
 // A stay with words on its days (SUB-99): the range's fill with the larger days.
 const stayWords = {
   '2026-12-12': { over: 'first', note: 'check-in 15:00' },
@@ -97,6 +107,9 @@ const custom = `:root {
   --sf-calendar-range-color: var(--brand-ink); /* keep 4.5:1 on it */
   --sf-calendar-word-size: 0.875rem; /* the words on a day, 12px by default */
   --sf-calendar-words-day-height: 6rem; /* a day with words, for longer ones */
+  /* A day that can be chosen, among closed ones: an edge and a fill (none by default). */
+  --sf-calendar-day-border-color: var(--sf-color-border);
+  --sf-calendar-day-bg: var(--sf-color-surface);
 }`
 ---
 
@@ -214,6 +227,37 @@ const custom = `:root {
       />
       <button id="weekend-submit">Send</button>
     </form>
+  </section>
+
+  <h2>A delivery day</h2>
+  <p>
+    A delivery-day picker in Czech, as Santana has it: the next two weeks,
+    Monday to Friday, without the Today button (<code>today={'{false}'}</code>),
+    as today is never a delivery day. The days that can be chosen have an edge
+    and a fill (<code>--sf-calendar-day-border-color</code>,{' '}
+    <code>--sf-calendar-day-bg</code>). The title names the month, as Czech
+    writes a short month as a number.
+  </p>
+  <section class="demo calendars delivery-cs" aria-label="A delivery day">
+    <div lang="cs">
+      <Calendar
+        id="delivery-cs"
+        aria-label="Den doručení"
+        name="delivery-cs"
+        min="2026-12-14"
+        max="2027-01-31"
+        weeks={2}
+        weekdays={[1, 2, 3, 4, 5]}
+        weekStart={1}
+        days={deliveryCs}
+        today={false}
+        labels={{
+          ...czech,
+          previousWeeks: 'Předchozí týdny',
+          nextWeeks: 'Další týdny',
+        }}
+      />
+    </div>
   </section>
 
   <h2>Two months</h2>
@@ -418,24 +462,37 @@ const custom = `:root {
       the day's name. With words on any day shown, every day takes one shape:
       the number at the top, the word above as a small tag beside it, the words
       under it in two lines at most, cut with "…" past that (the name keeps them
-      whole). So the numbers of a week are on one line and the weeks are one
-      height. The days are larger then (
-      <code>--sf-calendar-words-day-size</code>,{' '}
+      whole). Where a tag does not fit beside its number, every tag goes on a
+      line of its own above the number, whole, and the words under it keep to
+      one line. The words wrap between words only, never inside one. So the
+      numbers of a week are on one line and the weeks are one height. The days
+      are larger then (<code>--sf-calendar-words-day-size</code>,{' '}
       <code>--sf-calendar-words-day-height</code>) and the words 12px (
       <code>--sf-calendar-word-size</code>). Keep them to a word or two. Where a
       day is too narrow for its words, such as on a phone, it keeps its number
       and a dot, and the words of the days shown are listed in full under the
-      days (<code>--sf-calendar-words-narrow-height</code>).
+      days (<code>--sf-calendar-words-narrow-height</code>); so it does when a
+      word under a number is wider than its day.
+    </li>
+    <li>
+      Among closed days, the days that can be chosen may need to look like
+      buttons: <code>--sf-calendar-day-border-color</code> and{' '}
+      <code>--sf-calendar-day-bg</code> give them an edge and a fill (none by
+      default; not in forced colours). Where today is never a day to choose, as
+      for a delivery day, <code>today={'{false}'}</code> leaves out the Today
+      button.
     </li>
     <li>
       <code>weeks</code> shows that many weeks instead of a month, such as the
       next three for a delivery day: from the week of <code>min</code> or of
       today, whichever is later, and the buttons move by as many weeks while
-      there are days to show. <code>weekdays</code> (1 for Monday to 7 for
-      Sunday) shows only those columns; a day of another weekday cannot be
-      chosen, left and right skip it, and up and down keep the weekday. A day
-      chosen before on such a weekday is not sent, as a gone day is: the words
-      under the days name it.
+      there are days to show. The title gives the first and last day, with the
+      month short; where a language writes a short month as a number, as Czech
+      does, it names the months shown instead ("prosinec 2026").{' '}
+      <code>weekdays</code> (1 for Monday to 7 for Sunday) shows only those
+      columns; a day of another weekday cannot be chosen, left and right skip
+      it, and up and down keep the weekday. A day chosen before on such a
+      weekday is not sent, as a gone day is: the words under the days name it.
     </li>
     <li>
       <code>months={'{2}'}</code> (or 3) shows that many months at once: side by
@@ -561,6 +618,11 @@ const custom = `:root {
     flex-wrap: wrap;
     gap: var(--sf-space-6);
     align-items: start;
+  }
+
+  .delivery-cs {
+    --sf-calendar-day-border-color: var(--sf-color-border);
+    --sf-calendar-day-bg: var(--sf-color-surface);
   }
 
   .own-footer {

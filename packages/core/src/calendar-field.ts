@@ -24,6 +24,7 @@ import { addDays, formatDays, isDay, weekStartOf, weekday } from './dates'
  * (R-182); `data-weekdays` (such as `1,2,3,4,5,6`, 1 for Monday) shows only those weekdays, and a
  * day of another one cannot be chosen (R-183). `data-months` (2 or 3) shows that many months at
  * once, side by side where there is room, with one range across them (R-185); not with weeks.
+ * `data-today="off"` leaves out the Today button, when today is never a day to choose (SUB-101).
  */
 
 export interface CalendarLabels extends MonthLabels {
@@ -240,7 +241,8 @@ function enhance(
       // `data-clear="off"`: the page offers its own way to clear (R-184).
       clearable:
         root.dataset.clear !== 'off' && !first.required && start !== '',
-      today: !last,
+      // `data-today="off"`: today is never a day to choose here, such as a delivery day (SUB-101).
+      today: !last && root.dataset.today !== 'off',
       weeks: weeks >= 1 ? weeks : undefined,
       months,
       weeksFrom,
@@ -375,6 +377,7 @@ function enhance(
       'data-weekdays',
       'data-status',
       'data-clear',
+      'data-today',
     ],
   })
 
