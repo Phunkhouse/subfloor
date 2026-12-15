@@ -127,6 +127,8 @@ export function Segmented<V extends string = string>({
               label={<span>{option.label}</span>}
               count={option.count}
               countLabel={option.countLabel}
+              countTone={option.countTone}
+              countStrong={option.countStrong}
               mark={option.mark}
             />
             {current !== undefined &&
