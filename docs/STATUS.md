@@ -6,19 +6,19 @@ Updated: 2026-12-15 by Claude (agent)
 
 ## Goal
 
-Release `0.27.0`: SUB-98 (a Calendar without its chosen-days line and Clear) and SUB-97 (a Calendar of two months, and range ends that join the days between).
+SUB-99: a Calendar's days with words lined up (variant B, the owner's decision on 2026-12-15), for the next release.
 
 
 ## State
 
-- `0.26.0` is on npm and `latest` for all three packages.
-- Release PR for `0.27.0` on `chore/release-0.27.0`: `pnpm changeset version` put all three packages at `0.27.0`, wrote their changelogs and removed the two changesets. No breaking changes and no upgrade step. One visible change for every project: a range's first and last day are square on the side where the range goes on (R-175). SPEC marks both sections "done, for 0.27.0".
-- SUB-97 and SUB-98 are Done. SUB-93 and SUB-94 stay in Review until Kultomat uses them.
+- `0.27.0` is on npm and `latest` for all three packages, with provenance (published 2026-12-15 14:35 UTC). Release run 49562328355 passed all 18 jobs on `af803d3`, the merge of #179; the three `@subfloor/<package>@0.27.0` tags point there. SPEC marks SUB-97 and SUB-98 "released in 0.27.0".
+- SUB-99 on `feat/sub-99-calendar-words-layout`: with words on any day, the Calendar is marked `data-words` and every day is one box, the number at the top start, `over` a tag beside it, `note` under it (two lines, then "…"); weeks one height; today an underline; a weeks title with short months. New tokens `--sf-calendar-words-day-size`, `-words-day-height`, `-words-number-size`, `--sf-calendar-tag-bg`; `--sf-calendar-word-size` 10px → 12px. A "Your stay, with words" demo on the Calendar page; R-186 tests (Playwright, Next.js fixture); SPEC, consumer rule, changeset. On a phone (a day under 4rem, `data-narrow`), each day keeps its number and a dot, and the words are listed under the grid (the owner's choice, 2026-12-15).
+- SUB-93 and SUB-94 stay in Review until Kultomat uses them.
 
 
 ## Next step
 
-The owner: merge the release PR, start a new `release.yml` run on `main` with version `0.27.0` and Test run off, approve the staged packages on npm (`@subfloor/core` first), then approve the `tag` job. Then the docs PR recording the release.
+The owner reviews the SUB-99 PR.
 
 
 ## Blockers and open questions
@@ -34,6 +34,8 @@ The owner: merge the release PR, start a new `release.yml` run on `main` with ve
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+SUB-99 on `af803d3` with the branch's changes uncommitted (2026-12-15): `pnpm verify` passed (180 tests); Playwright `calendar`, `date-field`, `no-js` and `inline-spaces` on five projects: 642 passed, 143 skipped, 15 failed (three tests on every project: two tests' own assumptions, and a tag that wrapped under the number); after the fixes, `calendar` 226 passed, 4 skipped, and `pnpm verify` again 180 passed; `pnpm test:next` 137 passed.
 
 Release PR for `0.27.0` on `add33b0` with its changes uncommitted (the commit holds exactly these), 2026-12-15: `VERSION=0.27.0 TEST_RUN=true node scripts/release/release.mjs check` said "0.27.0 can be tried"; `pnpm format:check` passed.
 

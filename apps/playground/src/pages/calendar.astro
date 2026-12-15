@@ -28,6 +28,14 @@ const delivery = {
   '2026-12-26': { closed: true, note: 'holiday' },
 }
 
+// A stay with words on its days (SUB-99): the range's fill with the larger days.
+const stayWords = {
+  '2026-12-12': { over: 'first', note: 'check-in 15:00' },
+  '2026-12-15': { note: 'quiet' },
+  '2026-12-16': { closed: true, note: 'full' },
+  '2026-12-18': { note: 'check-out 10:00' },
+}
+
 const astro = `---
 import Calendar from '@subfloor/astro/Calendar.astro'
 ---
@@ -87,7 +95,8 @@ const custom = `:root {
   --sf-calendar-selected-color: white;
   --sf-calendar-range-bg: var(--brand-tint); /* the days between */
   --sf-calendar-range-color: var(--brand-ink); /* keep 4.5:1 on it */
-  --sf-calendar-word-size: 0.75rem; /* larger words on a day; the day grows */
+  --sf-calendar-word-size: 0.875rem; /* the words on a day, 12px by default */
+  --sf-calendar-words-day-height: 6rem; /* a day with words, for longer ones */
 }`
 ---
 
@@ -162,6 +171,15 @@ const custom = `:root {
       />
       <button id="gone-submit">Send</button>
     </form>
+    <Calendar
+      id="stay-words"
+      aria-label="Your stay, with words"
+      mode="range"
+      startName="stay-from"
+      endName="stay-to"
+      value={{ start: '2026-12-12', end: '2026-12-18' }}
+      days={stayWords}
+    />
   </section>
 
   <h2>A few weeks, and fewer days</h2>
@@ -397,10 +415,17 @@ const custom = `:root {
       <code>min</code> and <code>max</code> for the days before and after.{' '}
       <code>note</code> puts a short word under the number ("by 14:00", "no
       delivery") and <code>over</code> one above it ("today"); both are part of
-      the day's name. Keep them to a word or two: they wrap in the day's width (
-      <code>--sf-calendar-day-size</code>). They are small (
-      <code>--sf-calendar-word-size</code>, 10px); raise it if your words
-      matter, and the day grows to hold them.
+      the day's name. With words on any day shown, every day takes one shape:
+      the number at the top, the word above as a small tag beside it, the words
+      under it in two lines at most, cut with "…" past that (the name keeps them
+      whole). So the numbers of a week are on one line and the weeks are one
+      height. The days are larger then (
+      <code>--sf-calendar-words-day-size</code>,{' '}
+      <code>--sf-calendar-words-day-height</code>) and the words 12px (
+      <code>--sf-calendar-word-size</code>). Keep them to a word or two. Where a
+      day is too narrow for its words, such as on a phone, it keeps its number
+      and a dot, and the words of the days shown are listed in full under the
+      days (<code>--sf-calendar-words-narrow-height</code>).
     </li>
     <li>
       <code>weeks</code> shows that many weeks instead of a month, such as the

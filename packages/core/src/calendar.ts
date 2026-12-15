@@ -98,6 +98,24 @@ export interface Month {
   focus(): void
 }
 
+/**
+ * Narrow calendars (SUB-99). A container query cannot tell how wide one day is, as that depends on
+ * the number of columns and months (R-183, R-185), so the script measures a day and marks the
+ * calendar `data-narrow` when it is under 4rem: with words on its days, they then show a dot and the
+ * words are listed under the grid. One observer for every calendar, so none is kept after it goes.
+ */
+const NARROW_DAY = 64
+let sizes: ResizeObserver | undefined
+const measures = new WeakMap<Element, () => void>()
+function watchSize(root: HTMLElement, measure: () => void) {
+  if (typeof ResizeObserver === 'undefined') return
+  measures.set(root, measure)
+  sizes ??= new ResizeObserver((entries) => {
+    for (const entry of entries) measures.get(entry.target)?.()
+  })
+  sizes.observe(root)
+}
+
 const element = <K extends keyof HTMLElementTagNameMap>(
   tag: K,
   className: string,
@@ -140,7 +158,11 @@ export function createMonth(choose: (day: string) => void): Month {
   const toToday = button('sf-calendar__action')
   const clear = button('sf-calendar__action')
   footer.append(toToday, clear)
-  root.append(header, grid, footer)
+  /* On a narrow calendar the days are too small for words: they show a dot, and the words of the
+     days shown are listed here in full (SUB-99). The CSS shows it only then. Hidden from screen
+     readers, as each day's name already says its words. */
+  const words = element('dl', 'sf-calendar__words', { 'aria-hidden': 'true' })
+  root.append(header, grid, words, footer)
 
   /** One month's title and days; the first is the one above, more come with `months` (R-185). */
   interface Panel {
@@ -158,7 +180,7 @@ export function createMonth(choose: (day: string) => void): Month {
     laidOut = count
     if (count === 1) {
       header.replaceChildren(previous, title, next)
-      root.replaceChildren(header, grid, footer)
+      root.replaceChildren(header, grid, words, footer)
       delete root.dataset.months
       return
     }
@@ -188,7 +210,7 @@ export function createMonth(choose: (day: string) => void): Month {
       panel.element.replaceChildren(panel.header, panel.grid)
     })
     box.replaceChildren(...shownPanels.map((panel) => panel.element!))
-    root.replaceChildren(box, footer)
+    root.replaceChildren(box, words, footer)
     root.dataset.months = String(count)
   }
 
@@ -298,13 +320,23 @@ export function createMonth(choose: (day: string) => void): Month {
     root.style.setProperty('--_sf-calendar-columns', String(columns.length))
     root.style.setProperty('--_sf-calendar-rows', String(inWeeks ? weeks() : 6))
     root.style.setProperty('--_sf-calendar-months', String(shownSpans.length))
+    // With words on any of its days, every day takes one shape: the number at the top, its words
+    // under it (SUB-99). Any day, not only those shown, so the calendar keeps its size as it
+    // moves. Without words, days stay as they were.
+    const worded = Object.values(view.days ?? {}).some((own) =>
+      Boolean(own?.over?.trim() || own?.note?.trim()),
+    )
+    if (worded) root.dataset.words = ''
+    else delete root.dataset.words
+    const listed: HTMLElement[] = []
     shownSpans.forEach(({ first, last }, index) => {
       const { title, grid } = panels[index]!
       const name = inWeeks
         ? // The first and last days that have a column.
           formatDays(nearestShown(first, 1), nearestShown(last, -1), language, {
             day: 'numeric',
-            month: 'long',
+            // Short, so that the span keeps to one line over the days (SUB-99).
+            month: 'short',
             year: 'numeric',
           })
         : formatDay(first, language, { month: 'long', year: 'numeric' })
@@ -350,7 +382,7 @@ export function createMonth(choose: (day: string) => void): Month {
         const own = view.days?.[day]
         const over = own?.over?.trim() ?? ''
         const note = own?.note?.trim() ?? ''
-        if (over || note) {
+        if (over || note || worded) {
           // The project's words around the number (R-179); the name below says them too.
           const part = (className: string, text: string) => {
             const span = element('span', className)
@@ -400,13 +432,46 @@ export function createMonth(choose: (day: string) => void): Month {
           cell.dataset.closed = ''
         }
         if (gone) cell.dataset.gone = ''
+        if (over || note) {
+          cell.dataset.words = ''
+          // For the list under the days on a narrow calendar.
+          const when = element('dt', 'sf-calendar__word-day')
+          when.textContent = formatDay(day, language, {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+          })
+          if (closed(day)) when.dataset.closed = ''
+          const what = element('dd', 'sf-calendar__word-text')
+          if (over) {
+            const tag = element('span', 'sf-calendar__over')
+            tag.textContent = over
+            what.append(tag, ' ')
+          }
+          what.append(note)
+          listed.push(when, what)
+        }
         cell.tabIndex = day === current ? 0 : -1
         week.append(cell)
       }
       rows.push(week)
       grid.replaceChildren(...rows)
     })
+    words.replaceChildren(...listed)
+    measure()
   }
+
+  /** Marks the calendar narrow when a day is under 4rem wide (SUB-99). */
+  const measure = () => {
+    // Only words need it; a calendar without them keeps one look at every width.
+    if (!('words' in root.dataset)) return void delete root.dataset.narrow
+    const day = root.querySelector('.sf-calendar__day')
+    if (!day) return
+    const width = day.getBoundingClientRect().width
+    if (width > 0 && width < NARROW_DAY) root.dataset.narrow = ''
+    else if (width > 0) delete root.dataset.narrow
+  }
+  watchSize(root, measure)
 
   const focusDay = () =>
     root.querySelector<HTMLElement>('.sf-calendar__day[tabindex="0"]:enabled')

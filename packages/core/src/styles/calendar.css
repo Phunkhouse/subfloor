@@ -39,6 +39,11 @@
     max-width: 100%;
   }
 
+  /* With words on its days, the field is as wide as their larger days (SUB-99). */
+  .sf-calendar-field__ui:has(> .sf-calendar[data-words]) {
+    --sf-calendar-day-size: var(--sf-calendar-words-day-size);
+  }
+
   .sf-calendar-field__ui > .sf-calendar {
     margin-inline: 0;
   }
@@ -218,6 +223,162 @@
     overflow-wrap: anywhere;
   }
 
+  /* With words on any day shown (SUB-99): every day is one box, the number at the top start, a
+     word above it as a tag on the same line, the words under it, two lines at most. So every number
+     in a week is on one line and every week is one height, whatever the words. The words are cut
+     with an ellipsis here; the day's name keeps them whole. */
+  .sf-calendar[data-words] {
+    --sf-calendar-day-size: var(--sf-calendar-words-day-size);
+  }
+
+  .sf-calendar[data-words] .sf-calendar__grid {
+    min-height: calc(
+      var(--_sf-calendar-rows, 6) * var(--sf-calendar-words-day-height) + 2rem
+    );
+  }
+
+  .sf-calendar[data-words] .sf-calendar__weekday {
+    padding-inline-start: var(--sf-space-2);
+    text-align: start;
+  }
+
+  /* A wrapping row rather than a grid, so that on a narrow day (a phone) the tag goes under the
+     number instead of being squeezed beside it; the number stays at the top either way. */
+  .sf-calendar[data-words] .sf-calendar__day {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: flex-start;
+    align-content: flex-start;
+    align-items: baseline;
+    gap: 2px var(--sf-space-1);
+    height: var(--sf-calendar-words-day-height);
+    min-height: 0;
+    overflow: hidden;
+    /* Less at the sides on a narrow day, so a short word still fits on one line. */
+    padding: var(--sf-space-2) min(var(--sf-space-2), 10%);
+    text-align: start;
+  }
+
+  .sf-calendar[data-words] .sf-calendar__number {
+    order: 1;
+    font-size: var(--sf-calendar-words-number-size);
+    line-height: 1.25;
+  }
+
+  /* The tag takes only what is left on the number's line, never a line of its own: from nothing, it
+     grows to its words and ends in "…" where the day is short of room. Then the auto margin puts
+     it at the end. */
+  .sf-calendar[data-words] .sf-calendar__over {
+    flex: 1 1 0;
+    order: 2;
+    min-width: 0;
+    max-width: max-content;
+    margin-inline-start: auto;
+    overflow: hidden;
+    padding: 1px 0.4em;
+    border-radius: var(--sf-radius-control);
+    background: var(--sf-calendar-tag-bg);
+    font-weight: var(--sf-title-weight);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sf-calendar[data-words] .sf-calendar__note {
+    display: -webkit-box;
+    flex-basis: 100%;
+    order: 3;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    line-height: 1.3;
+    /* Between words where they fit; inside a word only when it is longer than the day. */
+    overflow-wrap: break-word;
+  }
+
+  /* Muted on a plain day; on a chosen day or a range, the day's own colour, kept at 4.5:1. */
+  .sf-calendar[data-words]
+    .sf-calendar__day:not([aria-selected='true'])
+    > .sf-calendar__note {
+    color: var(--sf-color-muted);
+  }
+
+  /* The list of a narrow calendar's words, shown only on a narrow calendar (below). */
+  .sf-calendar__words {
+    display: none;
+  }
+
+  /* A narrow calendar with words (SUB-99): the days are too small for them, so each keeps its
+     number and a dot for "has words", and the words of the days shown are listed under the grid
+     in full. The script marks it `data-narrow` when a day is under 4rem wide. */
+  .sf-calendar[data-words][data-narrow] .sf-calendar__grid {
+    min-height: calc(
+      var(--_sf-calendar-rows, 6) * var(--sf-calendar-words-narrow-height) +
+        2rem
+    );
+  }
+
+  .sf-calendar[data-words][data-narrow] .sf-calendar__day {
+    height: var(--sf-calendar-words-narrow-height);
+    padding-block: var(--sf-space-2) 0;
+  }
+
+  .sf-calendar[data-words][data-narrow]
+    .sf-calendar__day
+    > :is(.sf-calendar__over, .sf-calendar__note) {
+    display: none;
+  }
+
+  .sf-calendar[data-words][data-narrow] .sf-calendar__day[data-words]::before {
+    order: 3;
+    flex-basis: 100%;
+    height: 6px;
+    margin-block-start: var(--sf-space-1);
+    background: radial-gradient(
+        circle at 3px 3px,
+        currentcolor 3px,
+        transparent 3.5px
+      )
+      no-repeat;
+    content: '';
+  }
+
+  .sf-calendar[data-words][data-narrow] .sf-calendar__words {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--sf-space-1) var(--sf-space-3);
+    margin: var(--sf-space-2) 0 0;
+    padding: var(--sf-space-3) var(--sf-space-2) 0;
+    border-block-start: var(--sf-border-width) solid var(--sf-color-border);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .sf-calendar[data-words][data-narrow] .sf-calendar__words:empty {
+    display: none;
+  }
+
+  .sf-calendar__word-day {
+    font-weight: var(--sf-title-weight);
+  }
+
+  .sf-calendar__word-day[data-closed] {
+    color: var(--sf-calendar-closed-color);
+    text-decoration: line-through;
+  }
+
+  .sf-calendar__word-text {
+    margin: 0;
+  }
+
+  .sf-calendar__word-text > .sf-calendar__over {
+    padding: 1px 0.4em;
+    border-radius: var(--sf-radius-control);
+    background: var(--sf-calendar-tag-bg);
+    font-size: var(--sf-calendar-word-size);
+    font-weight: var(--sf-title-weight);
+  }
+
   /* Closed (R-179): reachable and read out, not chosen. Muted, its number struck through, at 4.5:1
      rather than see-through, as its words matter. */
   .sf-calendar__day[data-closed] {
@@ -246,6 +407,10 @@
   /* The wider edge comes out of the padding, so a gone day with words keeps its height. */
   .sf-calendar .sf-calendar__day[data-gone]:has(> .sf-calendar__number) {
     padding-block: calc(2px - (2px - var(--sf-border-width)));
+  }
+
+  .sf-calendar[data-words] .sf-calendar__day[data-gone] {
+    padding: calc(var(--sf-space-2) - (2px - var(--sf-border-width)));
   }
 
   /* Today: a line under its number, not only a colour. */
