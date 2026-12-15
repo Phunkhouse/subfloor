@@ -35,7 +35,7 @@ The owner reviews the SUB-99 PR.
 
 ## Last verified
 
-SUB-99 on `af803d3` with the branch's changes uncommitted (2026-12-15): `pnpm verify` passed (180 tests); Playwright `calendar`, `date-field`, `no-js` and `inline-spaces` on five projects: 642 passed, 143 skipped, 15 failed (three tests on every project: two tests' own assumptions, and a tag that wrapped under the number); after the fixes, `calendar` 226 passed, 4 skipped, and `pnpm verify` again 180 passed; `pnpm test:next` 137 passed.
+SUB-99 on `af803d3` with the branch's changes uncommitted (2026-12-15): `pnpm verify` passed (180 tests); Playwright `calendar`, `date-field`, `no-js` and `inline-spaces` on five projects: 642 passed, 143 skipped, 15 failed (three tests on every project: two tests' own assumptions, and a tag that wrapped under the number); after the fixes, `calendar` 226 passed, 4 skipped, and `pnpm verify` again 180 passed; `pnpm test:next` 137 passed. After Claude's review (a 4rem threshold from the page's font size, a removed calendar let go, `measure` declared up front, the weeks title's wording): on `d2a695a` with those changes, `pnpm verify` 180 passed and Playwright `calendar` on five projects 226 passed, 4 skipped.
 
 Release PR for `0.27.0` on `add33b0` with its changes uncommitted (the commit holds exactly these), 2026-12-15: `VERSION=0.27.0 TEST_RUN=true node scripts/release/release.mjs check` said "0.27.0 can be tried"; `pnpm format:check` passed.
 

@@ -102,16 +102,23 @@ export interface Month {
  * Narrow calendars (SUB-99). A container query cannot tell how wide one day is, as that depends on
  * the number of columns and months (R-183, R-185), so the script measures a day and marks the
  * calendar `data-narrow` when it is under 4rem: with words on its days, they then show a dot and the
- * words are listed under the grid. One observer for every calendar, so none is kept after it goes.
+ * words are listed under the grid. One observer for every calendar; a calendar taken off the page
+ * is let go the next time the observer is called for it (its size then drops to nothing).
  */
-const NARROW_DAY = 64
+const NARROW_DAY_REM = 4
 let sizes: ResizeObserver | undefined
 const measures = new WeakMap<Element, () => void>()
 function watchSize(root: HTMLElement, measure: () => void) {
   if (typeof ResizeObserver === 'undefined') return
   measures.set(root, measure)
   sizes ??= new ResizeObserver((entries) => {
-    for (const entry of entries) measures.get(entry.target)?.()
+    for (const { target } of entries) {
+      if (target.isConnected) measures.get(target)?.()
+      else {
+        sizes!.unobserve(target)
+        measures.delete(target)
+      }
+    }
   })
   sizes.observe(root)
 }
@@ -277,6 +284,22 @@ export function createMonth(choose: (day: string) => void): Month {
   }
   const isUsable = (target: HTMLElement) =>
     target.getAttribute('aria-disabled') !== 'true'
+
+  /** Marks the calendar narrow when a day is under 4rem wide (SUB-99). */
+  function measure() {
+    // Only words need it; a calendar without them keeps one look at every width.
+    if (!('words' in root.dataset)) return void delete root.dataset.narrow
+    const day = root.querySelector('.sf-calendar__day')
+    if (!day) return
+    const width = day.getBoundingClientRect().width
+    // A hidden calendar measures nothing and keeps its mark until it is shown.
+    if (width === 0) return
+    // 4rem as the page has it, so a larger font or zoomed text needs a wider day.
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    if (width < NARROW_DAY_REM * (rem || 16)) root.dataset.narrow = ''
+    else delete root.dataset.narrow
+  }
+  watchSize(root, measure)
 
   const render = () => {
     const { language, weekStart, selected, labels, range } = view
@@ -460,18 +483,6 @@ export function createMonth(choose: (day: string) => void): Month {
     words.replaceChildren(...listed)
     measure()
   }
-
-  /** Marks the calendar narrow when a day is under 4rem wide (SUB-99). */
-  const measure = () => {
-    // Only words need it; a calendar without them keeps one look at every width.
-    if (!('words' in root.dataset)) return void delete root.dataset.narrow
-    const day = root.querySelector('.sf-calendar__day')
-    if (!day) return
-    const width = day.getBoundingClientRect().width
-    if (width > 0 && width < NARROW_DAY) root.dataset.narrow = ''
-    else if (width > 0) delete root.dataset.narrow
-  }
-  watchSize(root, measure)
 
   const focusDay = () =>
     root.querySelector<HTMLElement>('.sf-calendar__day[tabindex="0"]:enabled')
