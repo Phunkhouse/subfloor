@@ -42,6 +42,16 @@ interface CalendarBaseProps extends Omit<
    * others have no column and cannot be chosen; left and right skip them.
    */
   weekdays?: readonly (1 | 2 | 3 | 4 | 5 | 6 | 7)[] | undefined
+  /**
+   * Leave out the line under the days that says what is chosen (R-184). Only when the page says
+   * it itself, beside its own buttons, in a live region (`aria-live="polite"`).
+   */
+  status?: boolean | undefined
+  /**
+   * Leave out the Clear button (R-184). Only when the page offers its own way to clear, or the
+   * Calendar is `required`.
+   */
+  clear?: boolean | undefined
   /** The kit's own words, in another language than English. */
   labels?: Partial<CalendarLabels> | undefined
   /**
@@ -112,6 +122,8 @@ export function Calendar(props: CalendarProps) {
     weekStart,
     weeks,
     weekdays,
+    status,
+    clear,
     labels,
     days,
     required,
@@ -250,6 +262,8 @@ export function Calendar(props: CalendarProps) {
       data-week-start={weekStart}
       data-weeks={weeks}
       data-weekdays={weekdays?.join(',')}
+      data-status={status === false ? 'off' : undefined}
+      data-clear={clear === false ? 'off' : undefined}
       data-labels={labels ? JSON.stringify(labels) : undefined}
       data-days={days ? JSON.stringify(days) : undefined}
     >

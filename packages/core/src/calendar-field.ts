@@ -230,7 +230,9 @@ function enhance(
       max,
       days: ownDays,
       gone: [...new Set([start, end])].filter((day) => isGone(day, ownDays)),
-      clearable: !first.required && start !== '',
+      // `data-clear="off"`: the page offers its own way to clear (R-184).
+      clearable:
+        root.dataset.clear !== 'off' && !first.required && start !== '',
       today: !last,
       weeks: weeks >= 1 ? weeks : undefined,
       weeksFrom,
@@ -249,8 +251,13 @@ function enhance(
           year: 'numeric',
         })
       : ''
+    // `data-status="off"`: the page says what is chosen itself, in its own live region (R-184).
+    // Then the line stays out of sight and silent; the error under the days still shows.
+    const own = root.dataset.status === 'off'
+    status.hidden = own
+    const words = own ? '' : said
     // Only when it changes: setting the same words again could read them out again.
-    if (status.textContent !== said) status.textContent = said
+    if (status.textContent !== words) status.textContent = words
     // Not `disabled` on each button: `inert` also keeps the focus out.
     const disabled = natives.some((native) => native.disabled)
     ui.inert = disabled
@@ -357,6 +364,8 @@ function enhance(
       'data-days',
       'data-weeks',
       'data-weekdays',
+      'data-status',
+      'data-clear',
     ],
   })
 

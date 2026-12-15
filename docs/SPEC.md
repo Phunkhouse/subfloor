@@ -282,6 +282,10 @@ From Santana (its delivery-day picker, `DayPicker`, and the phone order's "Jiný
 
 From Santana ("Objednávky" marks its "Nové" count as solid attention while orders wait, so its Segmented still draws its own `Count`; SAN-91, owner, 2026-12-15). Scope approved by the owner on 2026-12-15: `countTone` and `countStrong` on a Segmented option and a SegmentedLinks link, passed to the kit's `Count` (R-181).
 
+### Calendar: leave out the chosen-days line and Clear (SUB-98, in progress)
+
+From Kultomat (its date picker on `Calendar`, KUL-55, Phunkhouse/kultomat#439, 2026-12-15): the picker says the range in its own words beside Apply and has its own "Zrušit výběr", so the Calendar's line and Clear said it twice. Scope approved by the owner on 2026-12-15: `status={false}` (`data-status="off"`) and `clear={false}` (`data-clear="off"`) (R-184); the consumer rule says what the page does instead. Then SUB-97 (two months).
+
 ### Names
 
 Sidepanel and Snackbar were called Drawer and Toast until 2026-11-29; earlier decision records and Git history use the old names. **Decided** (owner, 2026-11-29; [0009](decisions/0009-sidepanel-and-snackbar-names.md)).
@@ -565,6 +569,7 @@ Each is tested in `apps/playground/e2e/` (test names start with the id) on Chrom
 - **R-181 Segmented: a choice's count takes a tone (SUB-96).** A Segmented option and a SegmentedLinks link take `countTone` (`neutral` by default, `attention`, `problem` or a project's own) and `countStrong`, which draw the choice's count as a `Count` with that `tone` and `strong` (React and Astro). A strong count keeps its number readable on its fill, on the current choice too; unset, the count is neutral as before. In forced colours every count on a choice stays the system's text on its background (R-150), toned or not. This survives Next.js's CSS build.
 - **R-182 Calendar: a few weeks instead of a month (SUB-95).** With `weeks` (`data-weeks`), a Calendar shows that many whole weeks, from the week of `min` or of today, whichever is later, in stretches of that many weeks; its title is the stretch from the first day shown to the last, the month buttons are "Earlier weeks" and "Later weeks" (`labels.previousWeeks`, `labels.nextWeeks`) and move by the stretch while `min` and `max` leave days to show, and Page Up and Page Down move by it too, with Shift as without it. The grid has as many rows as weeks. This survives Next.js's CSS build.
 - **R-183 Calendar: fewer weekdays.** With `weekdays` (`data-weekdays`, 1 for Monday to 7 for Sunday), only those weekdays have a column and a cell; a day of another weekday cannot be chosen (Today included), and one given as the value is not sent: its native field is invalid with `labels.gone`, as for a gone day (R-180), and the words under the days still name it. Left and right skip such days, up and down keep the weekday, Home and End go to the first and last shown weekday. The Calendar is as wide as its columns (`--sf-calendar-day-size` each). This survives Next.js's CSS build.
+- **R-184 Calendar: the page's own words and Clear (SUB-98).** With `data-status="off"` (`status={false}`) the line under the days that says what is chosen is hidden and empty, so it is neither shown nor read out; with `data-clear="off"` (`clear={false}`) there is no Clear button. Everything else works as before, the error under the days included. Both can change after the Calendar starts. The page then says the choice in its own live region and offers its own way to clear (consumer rules). This survives Next.js's CSS build.
 
 ## Data and trust boundaries
 

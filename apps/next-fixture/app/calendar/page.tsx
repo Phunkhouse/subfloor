@@ -37,6 +37,17 @@ export default function CalendarPage() {
         weekdays={[1, 2, 3, 4, 5]}
         weekStart={1}
       />
+      {/* The page says the days and clears them itself (R-184). */}
+      <Calendar
+        id="own"
+        aria-label="Your dates"
+        mode="range"
+        startName="own-from"
+        endName="own-to"
+        defaultValue={{ start: '2026-12-17', end: '2026-12-20' }}
+        status={false}
+        clear={false}
+      />
     </main>
   )
 }
