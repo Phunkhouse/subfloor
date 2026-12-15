@@ -1,5 +1,12 @@
 # @subfloor/core
 
+## 0.30.1
+
+### Patch Changes
+
+- 03a501c: Calendar: a day with words is now named by what it shows first, then its date ("14, first, by 14:00, Monday, December 14, 2026"), so axe's Label in Name check (WCAG 2.5.3) passes; its number now comes first in the day's markup (SUB-103, R-189). And Tab reaches the chosen day when the value arrives after the Calendar has drawn, and the arrows go on from a day focused with `focus()` (SUB-104, R-190).
+- 0dffade: Calendar: a tag cut by less than a pixel beside its number now goes above it too, instead of showing "…" (SUB-102, R-188). The check measures the words' own width against the room in the tag to the fraction of a pixel; before, whole-pixel widths and a pixel of slack let "dnes" pass as fitting and show "dn…". The same check decides when a word under a number is too wide for its day.
+
 ## 0.30.0
 
 ### Minor Changes
