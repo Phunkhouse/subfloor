@@ -101,6 +101,59 @@ test.describe('R-173: choosing', () => {
     )
   })
 
+  test('a range runs across months: the first day stays chosen while the next month is shown', async ({
+    page,
+  }) => {
+    await load(page)
+    await day(page, 'stay', '2026-12-28').click()
+    expect(await values(page, 'stay')).toEqual(['2026-12-28', '2026-12-28'])
+    await move(page, 'stay', 'next').click()
+    await expect(title(page, 'stay')).toHaveText('January 2027')
+    await day(page, 'stay', '2027-01-04').click()
+    expect(await values(page, 'stay')).toEqual(['2026-12-28', '2027-01-04'])
+    expect(await selected(page, 'stay')).toEqual([
+      '2027-01-01',
+      '2027-01-02',
+      '2027-01-03',
+      '2027-01-04',
+    ])
+    await expect(day(page, 'stay', '2027-01-04')).toHaveAccessibleName(
+      /Last day$/,
+    )
+    // Back in December, its part of the range is selected, from the first day on.
+    await move(page, 'stay', 'previous').click()
+    expect(await selected(page, 'stay')).toEqual([
+      '2026-12-28',
+      '2026-12-29',
+      '2026-12-30',
+      '2026-12-31',
+    ])
+    await expect(day(page, 'stay', '2026-12-28')).toHaveAccessibleName(
+      /First day$/,
+    )
+    // Backwards across months too: from 2 January, a day in December becomes the first
+    // (within its 14 days, `maxSpan`).
+    await move(page, 'stay', 'next').click()
+    await day(page, 'stay', '2027-01-02').click()
+    expect(await values(page, 'stay')).toEqual(['2027-01-02', '2027-01-02'])
+    await move(page, 'stay', 'previous').click()
+    await day(page, 'stay', '2026-12-26').click()
+    expect(await values(page, 'stay')).toEqual(['2026-12-26', '2027-01-02'])
+    // The words under the days name both ends.
+    const words = await page.evaluate(() =>
+      new Intl.DateTimeFormat('en', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).formatRange(
+        new Date('2026-12-26T00:00Z'),
+        new Date('2027-01-02T00:00Z'),
+      ),
+    )
+    await expect(status(page, 'stay')).toHaveText(words)
+  })
+
   test('with maxSpan, one chosen day leaves only the days that keep the range that long', async ({
     page,
   }) => {
