@@ -195,6 +195,11 @@
     color: var(--sf-calendar-closed-color);
   }
 
+  /* The wider edge comes out of the padding, so a gone day with words keeps its height. */
+  .sf-calendar .sf-calendar__day[data-gone]:has(> .sf-calendar__number) {
+    padding-block: calc(2px - (2px - var(--sf-border-width)));
+  }
+
   /* Today: a line under its number, not only a colour. */
   .sf-calendar__day[aria-current='date']::after {
     position: absolute;

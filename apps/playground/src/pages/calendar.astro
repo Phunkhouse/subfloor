@@ -84,6 +84,7 @@ const custom = `:root {
   --sf-calendar-selected-color: white;
   --sf-calendar-range-bg: var(--brand-tint); /* the days between */
   --sf-calendar-range-color: var(--brand-ink); /* keep 4.5:1 on it */
+  --sf-calendar-word-size: 0.75rem; /* larger words on a day; the day grows */
 }`
 ---
 
@@ -305,7 +306,9 @@ const custom = `:root {
       <code>note</code> puts a short word under the number ("by 14:00", "no
       delivery") and <code>over</code> one above it ("today"); both are part of
       the day's name. Keep them to a word or two: they wrap in the day's width (
-      <code>--sf-calendar-day-size</code>).
+      <code>--sf-calendar-day-size</code>). They are small (
+      <code>--sf-calendar-word-size</code>, 10px); raise it if your words
+      matter, and the day grows to hold them.
     </li>
     <li>
       A chosen day that is closed now, such as one picked before the cut-off, is
@@ -313,6 +316,13 @@ const custom = `:root {
       The form does not send it, and shows that word as its message, until
       another day is chosen. Without JavaScript a native date field cannot
       refuse one day, so the server checks the day all the same.
+    </li>
+    <li>
+      In a range, only its first and last day can be gone: closed days between
+      them are allowed, as a stay or a hire runs over them. If a range must not
+      span a closed day, check that on the server. While a day is gone, its
+      message replaces one you set on the native field yourself, so put your own
+      check elsewhere.
     </li>
     <li>
       The arrow keys move by a day or a week, Home and End go to the ends of the

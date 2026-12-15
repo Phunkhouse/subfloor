@@ -150,7 +150,7 @@ function enhance(
   const days = (): Record<string, MonthDay> => {
     try {
       const parsed: unknown = JSON.parse(root.dataset.days ?? '{}')
-      return parsed && typeof parsed === 'object'
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
         ? (parsed as Record<string, MonthDay>)
         : {}
     } catch {
@@ -226,6 +226,9 @@ function enhance(
     if (disabled) root.dataset.disabled = ''
     else delete root.dataset.disabled
     // A chosen day that is closed now is not sent (R-180). Only our own message is taken back.
+    // While a day is gone, this message replaces one the project set on the field itself; a
+    // project's own check goes on another field or in its own error. Only a range's ends can be
+    // gone: closed days between them are allowed, so the server checks a whole range if it must.
     const closedDays = days()
     for (const native of natives) {
       const gone =

@@ -546,6 +546,13 @@ test.describe('R-180: a chosen day that is closed now', () => {
     )
     expect(await style(gone, 'border-top-style')).toBe('dashed')
     expect(await style(gone, 'background-color')).toBe('rgba(0, 0, 0, 0)')
+    // Its wider edge does not change its size: as tall as the same day not chosen.
+    const height = async (locator: Locator) =>
+      (await locator.boundingBox())!.height
+    expect(await height(gone)).toBeCloseTo(
+      await height(day(page, 'delivery', '2026-12-19')),
+      0,
+    )
     // A day that is open is not gone.
     await expect(day(page, 'delivery', '2026-12-16')).not.toHaveAttribute(
       'data-gone',
