@@ -35,7 +35,7 @@ The owner reviews the SUB-101 PR.
 
 ## Last verified
 
-SUB-101 on `76bea1e` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-15: `pnpm verify` 181 passed; Playwright `calendar`, `date-field`, `no-js` and `inline-spaces` on five projects 680 passed, 145 skipped, 15 failed, all in the new tests (a two-week demo in a test that wants more rows, token colours read through `light-dark()`, a day not shown); after fixing the tests, `calendar` on five projects 259 passed, 6 skipped. `pnpm test:next`: 138 passed, 1 failed (the fixture's tag fitted beside the single-digit 1; days moved to mid-March), then 139 passed. Looked at in the playground at desktop, 430px and 375px.
+SUB-101 on `76bea1e` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-15: `pnpm verify` 181 passed; Playwright `calendar`, `date-field`, `no-js` and `inline-spaces` on five projects 680 passed, 145 skipped, 15 failed, all in the new tests (a two-week demo in a test that wants more rows, token colours read through `light-dark()`, a day not shown); after fixing the tests, `calendar` on five projects 259 passed, 6 skipped. `pnpm test:next`: 138 passed, 1 failed (the fixture's tag fitted beside the single-digit 1; days moved to mid-March), then 139 passed. Looked at in the playground at desktop, 430px and 375px. CI then failed one R-186 test in Chromium and phone Chromium: on Linux fonts the English demo's tag "first" does not fit beside 14, so the tags went above (R-188); the test now sets wider days to check the beside layout. R-186 and R-188 again on five projects: 98 passed, 2 skipped.
 
 `0.29.0` on `76bea1e`, 2026-12-15: release run 49588774763 passed all 18 jobs; npm `latest` with provenance; tags on `76bea1e`.
 

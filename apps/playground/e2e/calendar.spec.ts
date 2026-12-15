@@ -1024,9 +1024,17 @@ test.describe('R-186: with words on its days, one shape for every day', () => {
   }) => {
     await roomy(page)
     await load(page)
+    // Days wide enough for the tag beside its number with any font; where it does not fit, the
+    // tags go above (R-188).
+    await root(page, 'weeks').evaluate((el) =>
+      el.style.setProperty('--sf-calendar-words-day-size', '6rem'),
+    )
     const first = day(page, 'weeks', '2026-12-14')
     await move(page, 'weeks', 'next').click()
     await expect(first).toBeVisible()
+    await expect(
+      root(page, 'weeks').locator('.sf-calendar'),
+    ).not.toHaveAttribute('data-tags', /.*/)
     const box = async (part: string) =>
       (await first.locator(`.sf-calendar__${part}`).boundingBox())!
     const [cell, number, over, note] = await Promise.all([
