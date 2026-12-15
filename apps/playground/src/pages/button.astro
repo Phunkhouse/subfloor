@@ -124,6 +124,13 @@ const custom = `:root {
   --sf-button-danger-hover-bg: var(--danger-soft);
 }
 
+/* A hover or pressed ground of another hue needs its own words (4.5:1). */
+.brand {
+  --sf-button-primary-hover-bg: var(--red-700);
+  --sf-button-primary-pressed-bg: var(--red-900);
+  --sf-button-primary-hover-color: white; /* pressed takes it too */
+}
+
 /* The current item (aria-current) in your own colours. */
 .queue {
   --sf-button-current-bg: var(--brand-soft);
@@ -236,6 +243,40 @@ const custom = `:root {
     <a id="states-row" class="look-row" href={url('/button/?row=states')}>
       <span>A row</span>
       <ButtonLook id="states-look">Open</ButtonLook>
+    </a>
+  </section>
+
+  <h2 id="state-words">Words that change with the ground</h2>
+  <p>
+    When a hovered or pressed ground is another hue, not a step of the resting
+    one, the resting words may no longer read on it: ink words on red are about
+    3:1. Set the words too, with <code>--sf-button-hover-color</code> and{' '}
+    <code>--sf-button-pressed-color</code>, or the <code>-primary-</code>,{' '}
+    <code>-quiet-</code> and <code>-danger-</code> ones. Unset, the words stay
+    as they are; a pressed button takes the hovered words unless you set its
+    own. Here the primary button is ink and turns red, the others turn ink, blue
+    and red, all with white words, and the row's look follows the row. In forced
+    colours the system's colours stay.
+  </p>
+  <section
+    class="demo stack state-words"
+    aria-label="Own words on hover and press"
+  >
+    <div class="actions">
+      <Button id="words-secondary">Secondary</Button>
+      <Button id="words-primary" variant="primary">
+        Primary
+      </Button>
+      <Button id="words-quiet" variant="quiet">
+        Quiet
+      </Button>
+      <Button id="words-danger" variant="danger">
+        Danger
+      </Button>
+    </div>
+    <a id="words-row" class="look-row" href={url('/button/?row=words')}>
+      <span>A row</span>
+      <ButtonLook id="words-look">Open</ButtonLook>
     </a>
   </section>
 
@@ -656,6 +697,26 @@ const custom = `:root {
     --sf-button-danger-hover-bg: light-dark(#fee2e2, #450a0a);
     --sf-button-danger-hover-border-color: var(--sf-color-danger);
     --sf-button-danger-pressed-bg: light-dark(#fecaca, #2a0505);
+  }
+
+  /* Grounds of another hue on hover and press, with their own words (R-187): ink turning red,
+     white words. Only the hover words are set where the pressed ones are the same. */
+  .state-words {
+    --sf-button-primary-bg: light-dark(#1c1917, #faf7f2);
+    --sf-button-primary-color: light-dark(#faf7f2, #1c1917);
+    --sf-button-primary-hover-bg: #b91c1c;
+    --sf-button-primary-pressed-bg: #7f1d1d;
+    --sf-button-primary-hover-color: #ffffff;
+    --sf-button-hover-bg: light-dark(#1c1917, #faf7f2);
+    --sf-button-hover-color: light-dark(#ffffff, #1c1917);
+    --sf-button-pressed-bg: light-dark(#44403c, #d6d3d1);
+    --sf-button-pressed-color: light-dark(#ffffff, #1c1917);
+    --sf-button-quiet-hover-bg: #1d4ed8;
+    --sf-button-quiet-pressed-bg: #1e3a8a;
+    --sf-button-quiet-hover-color: #ffffff;
+    --sf-button-danger-hover-bg: #b91c1c;
+    --sf-button-danger-pressed-bg: #7f1d1d;
+    --sf-button-danger-hover-color: #ffffff;
   }
 
   /* A quiet button's own resting background, set by its token (R-132). */

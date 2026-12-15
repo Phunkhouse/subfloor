@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Button and ButtonLink: requirements R-42 to R-47, R-132, R-136, R-157, R-159, R-164 to R-166 and R-172 in docs/SPEC.md (no-JS in no-js.spec.ts;
+// Button and ButtonLink: requirements R-42 to R-47, R-132, R-136, R-157, R-159, R-164 to R-166, R-172 and R-187 in docs/SPEC.md (no-JS in no-js.spec.ts;
 // useLinkStatus, production and Strict Mode in apps/next-fixture).
 
 const VARIANTS = ['secondary', 'primary', 'quiet', 'danger'] as const
@@ -1055,6 +1055,101 @@ for (const colorScheme of ['light', 'dark'] as const) {
     }
   })
 }
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`R-187: a project's own words on hover and while pressed (${colorScheme})`, async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name.startsWith('mobile-'), 'hover needs a mouse')
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+    await load(page)
+    await page.evaluate(() =>
+      document.addEventListener('click', (event) => event.preventDefault(), {
+        capture: true,
+      }),
+    )
+    const white = '#ffffff'
+    const inverse = 'light-dark(#ffffff, #1c1917)'
+    // Pressed words: their own, or the hovered ones when only those are set.
+    for (const [id, pointAt, hovered, pressed] of [
+      ['words-primary', 'words-primary', white, white],
+      ['words-secondary', 'words-secondary', inverse, inverse],
+      ['words-quiet', 'words-quiet', white, white],
+      ['words-danger', 'words-danger', white, white],
+      // Only the look: it follows the row, wherever the pointer is on it.
+      ['words-look', 'words-row', inverse, inverse],
+    ] as const) {
+      const button = page.locator(`#${id}`)
+      const resting = await drawn(button, 'color')
+      await page.locator(`#${pointAt}`).hover()
+      const words = await drawn(button, 'color')
+      expect(words, `${id}: hovered`).toEqual(await painted(button, hovered))
+      expect(words, `${id}: not the resting words`).not.toEqual(resting)
+      expect(
+        contrast(words, await drawn(button, 'background-color')),
+        `${id}: hovered words`,
+      ).toBeGreaterThanOrEqual(4.5)
+      await page.mouse.down()
+      expect(await drawn(button, 'color'), `${id}: pressed`).toEqual(
+        await painted(button, pressed),
+      )
+      expect(
+        contrast(
+          await drawn(button, 'color'),
+          await drawn(button, 'background-color'),
+        ),
+        `${id}: pressed words`,
+      ).toBeGreaterThanOrEqual(4.5)
+      await page.mouse.up()
+      await page.mouse.move(0, 0)
+      // Back at rest, the resting words.
+      await expect
+        .poll(() => drawn(button, 'color'), { message: `${id}: at rest` })
+        .toEqual(resting)
+    }
+    // Unset, the words stay as they are on hover and while pressed.
+    for (const id of ['primary', 'secondary', 'quiet', 'danger']) {
+      const button = page.locator(`#${id}`)
+      const resting = await drawn(button, 'color')
+      await button.hover()
+      expect(await drawn(button, 'color'), `${id}: hovered`).toEqual(resting)
+      await page.mouse.down()
+      expect(await drawn(button, 'color'), `${id}: pressed`).toEqual(resting)
+      await page.mouse.up()
+      await page.mouse.move(0, 0)
+    }
+  })
+}
+
+test("R-187: in forced colours, a hovered or pressed button's words are the system's", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name.startsWith('mobile-'), 'hover needs a mouse')
+  test.skip(
+    info.project.name.includes('webkit'),
+    "Playwright's WebKit does not apply forced colours",
+  )
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })
+  await load(page)
+  test.skip(
+    !(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)),
+    'this engine has no forced colours',
+  )
+  for (const [id, system] of [
+    ['words-primary', 'ButtonFace'],
+    ['words-secondary', 'ButtonText'],
+    ['words-danger', 'ButtonText'],
+  ] as const) {
+    const button = page.locator(`#${id}`)
+    await button.hover()
+    await page.mouse.down()
+    expect(await drawn(button, 'color'), id).toEqual(
+      await painted(button, system),
+    )
+    await page.mouse.up()
+    await page.mouse.move(0, 0)
+  }
+})
 
 test("R-166: a danger button's own edge at rest, and the danger colour without it", async ({
   page,
