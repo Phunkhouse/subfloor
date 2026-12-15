@@ -1325,6 +1325,52 @@ test.describe('R-188: a delivery-day picker that reads clearly', () => {
     ).not.toHaveAttribute('data-tags', /.*/)
   })
 
+  test('a tag cut by less than a pixel goes above its number too (SUB-102)', async ({
+    page,
+  }) => {
+    await roomy(page)
+    await load(page)
+    const host = root(page, 'delivery')
+    await expect(day(page, 'delivery', '2026-12-14')).toBeVisible()
+    // Narrower days in quarter pixels: a tag is whole beside its number, or above it; never cut
+    // beside it, where it would show "…".
+    const steps = await host.evaluate(async (el) => {
+      const calendar = el.querySelector<HTMLElement>('.sf-calendar')!
+      const frame = () =>
+        new Promise((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(done)),
+        )
+      const found: { size: number; above: boolean; over: number }[] = []
+      for (let size = 80; size >= 70; size -= 0.25) {
+        el.style.setProperty('--sf-calendar-words-day-size', `${size}px`)
+        await frame()
+        const tag = el.querySelector<HTMLElement>(
+          '[data-day="2026-12-14"] .sf-calendar__over',
+        )!
+        const words = document.createRange()
+        words.selectNodeContents(tag)
+        const style = getComputedStyle(tag)
+        const room =
+          tag.getBoundingClientRect().width -
+          parseFloat(style.paddingLeft) -
+          parseFloat(style.paddingRight)
+        found.push({
+          size,
+          above: calendar.dataset.tags === 'above',
+          over: words.getBoundingClientRect().width - room,
+        })
+      }
+      el.style.removeProperty('--sf-calendar-words-day-size')
+      return found
+    })
+    expect(steps.filter((step) => !step.above && step.over > 1 / 64)).toEqual(
+      [],
+    )
+    // Both layouts were met on the way: beside with room, above without.
+    expect(steps.some((step) => !step.above)).toBe(true)
+    expect(steps.some((step) => step.above)).toBe(true)
+  })
+
   test('the words under a number wrap between words only; a word wider than the day is listed whole', async ({
     page,
   }) => {
