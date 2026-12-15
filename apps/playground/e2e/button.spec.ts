@@ -1138,6 +1138,7 @@ test("R-187: in forced colours, a hovered or pressed button's words are the syst
   for (const [id, system] of [
     ['words-primary', 'ButtonFace'],
     ['words-secondary', 'ButtonText'],
+    ['words-quiet', 'ButtonText'],
     ['words-danger', 'ButtonText'],
   ] as const) {
     const button = page.locator(`#${id}`)

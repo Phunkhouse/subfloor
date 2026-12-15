@@ -37,7 +37,7 @@ The owner reviews the SUB-100 PR.
 
 ## Last verified
 
-SUB-100 on `d14c5c2` with the branch's changes uncommitted (2026-12-15): `pnpm verify` passed (180 tests); Playwright `button`, `no-js` and `inline-spaces` on five projects: 355 passed, 129 skipped, 1 failed (the new forced-colours test in WebKit, which reports forced colours without applying them; now skipped there, as the other forced-colours tests are); R-187 again: 8 passed, 7 skipped; `pnpm test:next` 138 passed.
+SUB-100 on `d14c5c2` with the branch's changes uncommitted (2026-12-15): `pnpm verify` passed (180 tests); Playwright `button`, `no-js` and `inline-spaces` on five projects: 355 passed, 129 skipped, 1 failed (the new forced-colours test in WebKit, which reports forced colours without applying them; now skipped there, as the other forced-colours tests are); R-187 again: 8 passed, 7 skipped; `pnpm test:next` 138 passed. After Claude's review, a quiet button in the forced-colours test: on `b899fff` with that change, the test passed in Chromium and Firefox (WebKit and phones skip it).
 
 `0.28.0` on `d14c5c2`, 2026-12-15: release run 49579309828 passed all 18 jobs; npm `latest` with provenance; tags on `d14c5c2`.
 
