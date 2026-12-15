@@ -28,6 +28,15 @@ export default function CalendarPage() {
         days={days}
         defaultValue="2026-12-19"
       />
+      {/* Two weeks, working days only (R-182, R-183). */}
+      <Calendar
+        id="weeks"
+        aria-label="Appointment"
+        name="appointment"
+        weeks={2}
+        weekdays={[1, 2, 3, 4, 5]}
+        weekStart={1}
+      />
     </main>
   )
 }

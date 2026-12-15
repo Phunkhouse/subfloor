@@ -32,6 +32,16 @@ interface CalendarBaseProps extends Omit<
   max?: string | undefined
   /** The first day of the week: 1 for Monday to 7 for Sunday. By default the page's language. */
   weekStart?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | undefined
+  /**
+   * Show this many weeks instead of a month, such as the next three for a delivery day (R-182):
+   * from the week of `min` or of today, whichever is later; the buttons move by as many weeks.
+   */
+  weeks?: number | undefined
+  /**
+   * Only these weekdays, 1 for Monday to 7 for Sunday, such as `[1, 2, 3, 4, 5, 6]` (R-183). The
+   * others have no column and cannot be chosen; left and right skip them.
+   */
+  weekdays?: readonly (1 | 2 | 3 | 4 | 5 | 6 | 7)[] | undefined
   /** The kit's own words, in another language than English. */
   labels?: Partial<CalendarLabels> | undefined
   /**
@@ -100,6 +110,8 @@ export function Calendar(props: CalendarProps) {
     min,
     max,
     weekStart,
+    weeks,
+    weekdays,
     labels,
     days,
     required,
@@ -236,6 +248,8 @@ export function Calendar(props: CalendarProps) {
       data-mode={range ? 'range' : undefined}
       data-max-span={range ? maxSpan : undefined}
       data-week-start={weekStart}
+      data-weeks={weeks}
+      data-weekdays={weekdays?.join(',')}
       data-labels={labels ? JSON.stringify(labels) : undefined}
       data-days={days ? JSON.stringify(days) : undefined}
     >

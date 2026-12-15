@@ -25,7 +25,8 @@
   .sf-calendar-field__ui {
     display: grid;
     gap: var(--sf-space-2);
-    width: calc(7 * var(--sf-calendar-day-size));
+    /* As many columns as the script shows (R-183); seven by default. */
+    width: calc(var(--_sf-calendar-columns, 7) * var(--sf-calendar-day-size));
     max-width: 100%;
   }
 
@@ -76,7 +77,7 @@
   .sf-calendar {
     display: grid;
     gap: var(--sf-space-1);
-    width: calc(7 * var(--sf-calendar-day-size));
+    width: calc(var(--_sf-calendar-columns, 7) * var(--sf-calendar-day-size));
     max-width: 100%;
     margin-inline: auto;
     color: var(--sf-color-text);
@@ -94,14 +95,20 @@
     text-align: center;
   }
 
-  /* Six weeks and the names of the days, so the buttons stay where they are. */
+  /* Six weeks and the names of the days, so the buttons stay where they are; with `weeks`, as
+     many rows as weeks (R-182). */
   .sf-calendar__grid {
-    min-height: calc(6 * var(--sf-calendar-day-size) + 2rem);
+    min-height: calc(
+      var(--_sf-calendar-rows, 6) * var(--sf-calendar-day-size) + 2rem
+    );
   }
 
   .sf-calendar__row {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(
+      var(--_sf-calendar-columns, 7),
+      minmax(0, 1fr)
+    );
   }
 
   .sf-calendar__weekday {

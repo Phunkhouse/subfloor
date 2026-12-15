@@ -19,6 +19,10 @@ import { addDays, formatDays, isDay, weekStartOf } from './dates'
  * number are part of its name. A chosen day that is closed now is "gone" (R-180): marked, and the
  * native field is invalid with `labels.gone`, so the form does not send it. Without the script a
  * native date field cannot refuse one day: the server checks it.
+ *
+ * `data-weeks` shows that many weeks instead of a month, from the week of `min` or of today
+ * (R-182); `data-weekdays` (such as `1,2,3,4,5,6`, 1 for Monday) shows only those weekdays, and a
+ * day of another one cannot be chosen (R-183).
  */
 
 export interface CalendarLabels extends MonthLabels {
@@ -30,6 +34,9 @@ export interface CalendarLabels extends MonthLabels {
   lastDay: string
   /** Added to a chosen day that is closed now, and the browser's message for it (R-180). */
   gone: string
+  /** The buttons' names when weeks are shown instead of a month (R-182). */
+  previousWeeks: string
+  nextWeeks: string
 }
 
 /** What a project tells of one day: closed, and words above and under its number (R-179). */
@@ -44,6 +51,8 @@ export const CALENDAR_LABELS: CalendarLabels = {
   firstDay: 'First day',
   lastDay: 'Last day',
   gone: 'No longer available',
+  previousWeeks: 'Earlier weeks',
+  nextWeeks: 'Later weeks',
 }
 
 /** A range of days as text, such as `{ start: '2026-12-12', end: '2026-12-18' }`; '' for none. */
@@ -178,6 +187,17 @@ function enhance(
     let min = first.min || last?.min || ''
     let max = first.max || last?.max || ''
     const ownDays = days()
+    const weeksFrom = min
+    const weeks = Number(root.dataset.weeks)
+    const weekdays = (root.dataset.weekdays ?? '')
+      .split(/[\s,]+/)
+      .map(Number)
+      .filter((day) => Number.isInteger(day) && day >= 1 && day <= 7)
+    // The field around the days is as wide as its columns (R-183).
+    root.style.setProperty(
+      '--_sf-calendar-columns',
+      String(weekdays.length ? new Set(weekdays).size : 7),
+    )
     const span = Number(root.dataset.maxSpan)
     const from = anchor()
     if (from && span >= 1) {
@@ -204,6 +224,9 @@ function enhance(
       ),
       clearable: !first.required && start !== '',
       today: !last,
+      weeks: weeks >= 1 ? weeks : undefined,
+      weeksFrom,
+      weekdays,
     }
   }
 
@@ -324,6 +347,8 @@ function enhance(
       'data-week-start',
       'data-max-span',
       'data-days',
+      'data-weeks',
+      'data-weekdays',
     ],
   })
 

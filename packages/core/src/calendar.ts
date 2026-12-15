@@ -5,8 +5,10 @@ import {
   daysInMonth,
   daysIntoWeek,
   formatDay,
+  formatDays,
   isDay,
   today,
+  weekday,
 } from './dates'
 
 /**
@@ -25,6 +27,9 @@ export interface MonthLabels {
   clear: string
   /** Added to the name of a chosen day that is closed now (R-180). */
   gone?: string | undefined
+  /** The buttons' names when weeks are shown instead of a month (R-182). */
+  previousWeeks?: string | undefined
+  nextWeeks?: string | undefined
 }
 
 /**
@@ -67,6 +72,15 @@ export interface MonthView {
   gone?: readonly string[] | undefined
   /** Whether there is a button that clears it. */
   clearable: boolean
+  /**
+   * Show this many weeks instead of a month (R-182), from the week of `min` or of today,
+   * whichever is later; the buttons move by as many weeks.
+   */
+  weeks?: number | undefined
+  /** The day the stretches of weeks count from, if not `min` (a range's limit moves `min`). */
+  weeksFrom?: string | undefined
+  /** The weekdays shown, 1 for Monday to 7 for Sunday; all by default (R-183). */
+  weekdays?: readonly number[] | undefined
 }
 
 export interface Month {
@@ -129,8 +143,40 @@ export function createMonth(choose: (day: string) => void): Month {
 
   const allowed = (day: string) => clampDay(day, view.min, view.max) === day
   const closed = (day: string) => view.days?.[day]?.closed === true
-  /** Allowed and not closed: a press chooses it. */
-  const open = (day: string) => allowed(day) && !closed(day)
+  /** Its weekday has a column (R-183). A day without one is not shown and not chosen. */
+  const shown = (day: string) => {
+    const only = view.weekdays?.filter((w) => w >= 1 && w <= 7)
+    return !only?.length || only.includes(weekday(day))
+  }
+  /** Allowed, not closed and shown: a press chooses it. */
+  const open = (day: string) => allowed(day) && !closed(day) && shown(day)
+  /** How many weeks are shown instead of a month, or 0 for a month (R-182). */
+  const weeks = () =>
+    view.weeks && view.weeks >= 1 ? Math.min(Math.floor(view.weeks), 26) : 0
+  const startOfWeek = (day: string) =>
+    addDays(day, -daysIntoWeek(day, view.weekStart))
+  const between = (from: string, to: string) =>
+    Math.round(
+      (Date.parse(`${to}T00:00Z`) - Date.parse(`${from}T00:00Z`)) / 864e5,
+    )
+  /** The first and the last day shown around `current`: its month, or its stretch of weeks. */
+  const span = () => {
+    const count = weeks()
+    if (!count) {
+      const first = `${current.slice(0, 8)}01`
+      return { first, last: `${current.slice(0, 8)}${daysInMonth(current)}` }
+    }
+    // Stretches of `count` weeks, counted from the week of the first day that can be chosen.
+    const now = today()
+    const from = view.weeksFrom ?? view.min
+    const anchor = startOfWeek(isDay(from) && from > now ? from : now)
+    const length = 7 * count
+    const first = addDays(
+      anchor,
+      Math.floor(between(anchor, current) / length) * length,
+    )
+    return { first, last: addDays(first, length - 1) }
+  }
   /** Not `disabled`: that would drop the focus of a button that has just been pressed. */
   const setUsable = (target: HTMLElement, usable: boolean) => {
     if (usable) target.removeAttribute('aria-disabled')
@@ -142,14 +188,27 @@ export function createMonth(choose: (day: string) => void): Month {
   const render = () => {
     const { language, weekStart, selected, labels, range } = view
     const now = today()
-    const first = `${current.slice(0, 8)}01`
-    const last = `${current.slice(0, 8)}${daysInMonth(current)}`
-    const name = formatDay(first, language, { month: 'long', year: 'numeric' })
+    const { first, last } = span()
+    const inWeeks = weeks() > 0
+    const name = inWeeks
+      ? // The first and last days that have a column.
+        formatDays(nearestShown(first, 1), nearestShown(last, -1), language, {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        })
+      : formatDay(first, language, { month: 'long', year: 'numeric' })
     // Only when it changes: setting the same words again could read them out again.
     if (title.textContent !== name) title.textContent = name
 
-    previous.setAttribute('aria-label', labels.previous)
-    next.setAttribute('aria-label', labels.next)
+    previous.setAttribute(
+      'aria-label',
+      (inWeeks && labels.previousWeeks) || labels.previous,
+    )
+    next.setAttribute(
+      'aria-label',
+      (inWeeks && labels.nextWeeks) || labels.next,
+    )
     setUsable(
       previous,
       first > '0001-01-01' && !(isDay(view.min) && view.min >= first),
@@ -170,8 +229,13 @@ export function createMonth(choose: (day: string) => void): Month {
     const head = row()
     // Any week will do for the names of its days.
     const monday = addDays('2026-11-30', weekStart - 1)
-    for (let i = 0; i < 7; i++) {
-      const day = addDays(monday, i)
+    const columns = [0, 1, 2, 3, 4, 5, 6]
+      .map((i) => addDays(monday, i))
+      .filter(shown)
+    // The CSS draws as many columns, and as many rows, as are shown (R-182, R-183).
+    root.style.setProperty('--_sf-calendar-columns', String(columns.length))
+    root.style.setProperty('--_sf-calendar-rows', String(inWeeks ? weeks() : 6))
+    for (const day of columns) {
       const cell = element('span', 'sf-calendar__weekday', {
         role: 'columnheader',
         'aria-label': formatDay(day, language, { weekday: 'long' }),
@@ -184,13 +248,18 @@ export function createMonth(choose: (day: string) => void): Month {
     const empty = () =>
       element('span', 'sf-calendar__empty', { role: 'gridcell' })
     let week = row()
-    for (let i = daysIntoWeek(first, weekStart); i > 0; i--)
-      week.append(empty())
-    for (let i = 0; i < daysInMonth(current); i++) {
-      const day = addDays(first, i)
-      if (week.childElementCount === 7) {
+    // Whole weeks, from the start of the first one shown to the end of the last; a month's days
+    // of other months are empty cells, days without a column are left out.
+    const end = addDays(startOfWeek(last), 6)
+    for (let day = startOfWeek(first); day <= end; day = addDays(day, 1)) {
+      if (day !== startOfWeek(first) && daysIntoWeek(day, weekStart) === 0) {
         rows.push(week)
         week = row()
+      }
+      if (!shown(day)) continue
+      if (day < first || day > last) {
+        week.append(empty())
+        continue
       }
       const cell = button('sf-calendar__day')
       cell.setAttribute('role', 'gridcell')
@@ -256,7 +325,6 @@ export function createMonth(choose: (day: string) => void): Month {
       cell.tabIndex = day === current ? 0 : -1
       week.append(cell)
     }
-    while (week.childElementCount < 7) week.append(empty())
     rows.push(week)
     grid.replaceChildren(...rows)
   }
@@ -264,15 +332,29 @@ export function createMonth(choose: (day: string) => void): Month {
   const focusDay = () =>
     grid.querySelector<HTMLElement>('[tabindex="0"]:enabled')
 
-  /** Goes to a day, or the nearest allowed one. */
-  const move = (day: string) => {
-    current = clampDay(day, view.min, view.max)
+  /** The nearest shown day in that direction, this one if it is shown (R-183). */
+  const nearestShown = (day: string, direction: 1 | -1) => {
+    for (let i = 0; i < 7; i++) {
+      const found = addDays(day, i * direction)
+      if (shown(found)) return found
+    }
+    return day
+  }
+  /** Goes to a day, or the nearest allowed and shown one. */
+  const move = (day: string, direction: 1 | -1 = 1) => {
+    let to = clampDay(nearestShown(day, direction), view.min, view.max)
+    if (!shown(to))
+      to = clampDay(nearestShown(to, -direction as 1 | -1), view.min, view.max)
+    current = to
     render()
   }
+  /** A month, or as many weeks as are shown (R-182). */
+  const page = (day: string, by: number) =>
+    weeks() ? addDays(day, 7 * weeks() * by) : addMonths(day, by)
 
-  const step = (target: HTMLElement, months: number) =>
+  const step = (target: HTMLElement, by: 1 | -1) =>
     target.addEventListener('click', () => {
-      if (isUsable(target)) move(addMonths(current, months))
+      if (isUsable(target)) move(page(current, by), by)
     })
   step(previous, -1)
   step(next, 1)
@@ -299,19 +381,22 @@ export function createMonth(choose: (day: string) => void): Month {
     const rtl = getComputedStyle(grid).direction === 'rtl'
     const into = daysIntoWeek(current, view.weekStart)
     const months = event.shiftKey ? 12 : 1
-    const to = {
-      ArrowLeft: () => addDays(current, rtl ? 1 : -1),
-      ArrowRight: () => addDays(current, rtl ? -1 : 1),
-      ArrowUp: () => addDays(current, -7),
-      ArrowDown: () => addDays(current, 7),
-      Home: () => addDays(current, -into),
-      End: () => addDays(current, 6 - into),
-      PageUp: () => addMonths(current, -months),
-      PageDown: () => addMonths(current, months),
-    }[event.key]
-    if (!to) return
+    // Left and right skip the days without a column; up and down keep the weekday (R-183).
+    const back = rtl ? 1 : -1
+    const to: Record<string, () => [string, 1 | -1]> = {
+      ArrowLeft: () => [addDays(current, back), back],
+      ArrowRight: () => [addDays(current, -back), -back as 1 | -1],
+      ArrowUp: () => [addDays(current, -7), -1],
+      ArrowDown: () => [addDays(current, 7), 1],
+      Home: () => [addDays(current, -into), 1],
+      End: () => [addDays(current, 6 - into), -1],
+      PageUp: () => [page(current, -months), -1],
+      PageDown: () => [page(current, months), 1],
+    }
+    const target = to[event.key]
+    if (!target) return
     event.preventDefault()
-    move(to())
+    move(...target())
     focusDay()?.focus()
   })
 
