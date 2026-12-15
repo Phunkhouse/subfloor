@@ -1,5 +1,20 @@
 # @subfloor/astro
 
+## 0.26.0
+
+### Minor Changes
+
+- 44d039d: Calendar: closed days and words on a day (SUB-95). A new `days` prop (`data-days` in plain HTML) tells of single days by date: `closed` days stay in view, muted and struck through, reachable by the arrows and read out, but cannot be chosen; `note` and `over` put a word or two under and above a day's number, as part of its name. A chosen day that is closed now is marked gone (a dashed edge, `labels.gone` in its name, a new label) and the form does not send it. New tokens `--sf-calendar-word-size`, `--sf-calendar-closed-color` and `--sf-calendar-gone-color`; new type `CalendarDay`. Without JavaScript a native date field cannot refuse one day, so check the day on the server.
+- bf3be28: Calendar: a few weeks instead of a month, and fewer weekdays (SUB-95). `weeks` (`data-weeks`) shows that many weeks from the week of `min` or of today, with "Earlier weeks" and "Later weeks" buttons (new labels `previousWeeks` and `nextWeeks`) that move by as many weeks. `weekdays` (`data-weekdays`, 1 for Monday) shows only those columns; a day of another weekday cannot be chosen, and the arrow keys skip it.
+- 83f26c4: Segmented and SegmentedLinks: a choice's count takes a tone and a solid look (SUB-96). New `countTone` (`attention`, `problem` or your own) and `countStrong` on an option or a link draw its count as a `Count` with that `tone` and `strong`, for example new orders waiting. Unset, the count stays neutral; in forced colours it stays the system's text on its background.
+
+### Patch Changes
+
+- Updated dependencies [44d039d]
+- Updated dependencies [bf3be28]
+- Updated dependencies [83f26c4]
+  - @subfloor/core@0.26.0
+
 ## 0.25.0
 
 ### Minor Changes

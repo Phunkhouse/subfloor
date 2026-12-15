@@ -6,20 +6,19 @@ Updated: 2026-12-14 by Claude (agent)
 
 ## Goal
 
-Before the next release (owner, 2026-12-15): SUB-95's second PR, a few weeks instead of a month and fewer columns (R-182, R-183, D-56).
+Release `0.26.0`: SUB-95 (a Calendar's closed days, words on a day, a gone day, weeks and fewer weekdays) and SUB-96 (a Segmented choice's count with a tone).
 
 
 ## State
 
 - `0.25.0` is on npm and `latest` for all three packages.
-- SUB-93 and SUB-94 stay in Review until Kultomat uses them.
-- Merged since 0.25.0: SUB-95's first PR (#172: closed days, words on a day, a gone day) and SUB-96 (#173: a Segmented choice's count with a tone).
-- SUB-95's second PR on `feat/sub-95-weeks-weekdays`: `weeks` and `weekdays` on the Calendar (core, React, Astro), new labels `previousWeeks` and `nextWeeks`, columns and rows from the script, a "A few weeks, and fewer days" section on the Calendar page, Playwright R-182 and R-183 tests, the Next.js fixture, SPEC, the consumer rule, a minor changeset.
+- Release PR for `0.26.0` on `chore/release-0.26.0`: `pnpm changeset version` put all three packages at `0.26.0`, wrote their changelogs and removed the three changesets (two for SUB-95, one for SUB-96). No breaking changes and no upgrade step. SPEC marks both sections "done, for 0.26.0".
+- SUB-95 and SUB-96 are Done. SUB-93 and SUB-94 stay in Review until Kultomat uses them.
 
 
 ## Next step
 
-Run the checks (after the owner's OK), then the PR. Then the release PR when the owner asks.
+The owner: merge the release PR, start a new `release.yml` run on `main` with version `0.26.0` and Test run off, approve the staged packages on npm (`@subfloor/core` first), then approve the `tag` job. Then the docs PR recording the release.
 
 
 ## Blockers and open questions
@@ -35,6 +34,8 @@ Run the checks (after the owner's OK), then the PR. Then the release PR when the
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+Release PR for `0.26.0` on `bf3be28` with its changes uncommitted (the commit holds exactly these), 2026-12-15: `VERSION=0.26.0 TEST_RUN=true node scripts/release/release.mjs check` said "0.26.0 can be tried"; `pnpm format:check` passed.
 
 SUB-95 review fixes on `b6b5734` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-15: `pnpm verify` (180 tests); Playwright `calendar` on five projects (111 passed, 4 skipped by design).
 

@@ -274,11 +274,11 @@ From Kultomat (KUL-32, KUL-53): its programme's range of days is react-day-picke
 
 From Kultomat (KUL-53, its design notices 21 and 23; owner, 2026-12-14): its `/data` questions had a line chevron at the row's end and no hover fill. Scope approved by the owner on 2026-12-14; while it was built the owner asked for any icon a project chooses in place of a kit chevron, with the kit's triangle staying the default. A `marker` slot (Astro) and `markerIcon` prop (React): the project's drawing, pointing down, in place of the kit's marker, which the kit turns (R-177). A token, `--sf-disclosure-summary-hover-bg` (the hover colour by default), set to `transparent` for a row with no fill (R-178). Rows on the Disclosure page, Playwright on five projects and a check after Next.js's CSS build. Not in scope: a kit chevron, a stroke token.
 
-### Calendar: closed days, words on a day, weeks and fewer columns (SUB-95, in progress)
+### Calendar: closed days, words on a day, weeks and fewer columns (SUB-95, done, for 0.26.0)
 
-From Santana (its delivery-day picker, `DayPicker`, and the phone order's "Jiný den"; owner, 2026-12-14). Scope approved by the owner on 2026-12-14, in two PRs. This one: `days` by date (`data-days`), with `closed`, `note` (under the number) and `over` (above it) (R-179); a chosen day that is closed now is "gone" and not sent (R-180). This one is merged (#172). The next one: a few weeks instead of a month (`weeks`, R-182) and fewer columns (`weekdays`, R-183). Not in scope: Santana's day outside the calendar ("extra"), which stays its own control.
+From Santana (its delivery-day picker, `DayPicker`, and the phone order's "Jiný den"; owner, 2026-12-14). Scope approved by the owner on 2026-12-14, in two PRs. This one: `days` by date (`data-days`), with `closed`, `note` (under the number) and `over` (above it) (R-179); a chosen day that is closed now is "gone" and not sent (R-180). Merged in #172. Then, in #174: a few weeks instead of a month (`weeks`, R-182) and fewer columns (`weekdays`, R-183). Not in scope: Santana's day outside the calendar ("extra"), which stays its own control.
 
-### Segmented: a tone and a strong look for a choice's count (SUB-96, in progress)
+### Segmented: a tone and a strong look for a choice's count (SUB-96, done, for 0.26.0)
 
 From Santana ("Objednávky" marks its "Nové" count as solid attention while orders wait, so its Segmented still draws its own `Count`; SAN-91, owner, 2026-12-15). Scope approved by the owner on 2026-12-15: `countTone` and `countStrong` on a Segmented option and a SegmentedLinks link, passed to the kit's `Count` (R-181).
 
