@@ -302,7 +302,7 @@ From Kultomat (KUL-51, 2026-12-15): its primary button is ink at rest and red on
 
 From Santana (SAN-101, 2026-12-15): its delivery-day picker moved onto `Calendar` with `days`, `weeks={2}`, `weekdays` and words, and in Chromium it read less clearly than its own: the days that can be chosen looked like text, the tag "dnes" was cut to "dn…", a note broke inside a word on a phone ("nevozím / e"), the Today button always showed (unusable, as a delivery day is never today), and the weeks title in Czech was all numbers. Scope approved by the owner on 2026-12-15: tokens for a usable day's edge and fill; a tag that does not fit beside its number goes above it, whole; words wrap between words only, and a word wider than its day shows the narrow layout; `today={false}`; a weeks title that names the months where the language writes a short month as a number (R-188). Santana's "extra" day outside the calendar stays Santana's own.
 
-### Calendar: a day's name and the Tab stop (SUB-103, SUB-104, in progress)
+### Calendar: a day's name and the Tab stop (SUB-103, SUB-104, done, for 0.30.1)
 
 From Santana's checks on 0.30.0 (SAN-101, 2026-12-15): a day with words was named date first ("Friday, December 25, 2026, no delivery") while it showed "25" and "no delivery", so axe's `label-content-name-mismatch` (WCAG 2.5.3 Label in Name) failed on every such day at a wide size (SUB-103). And a controlled Calendar whose `value` arrived after the first draw kept its Tab stop on today; the arrows also went on from that day, not from a day the page focused with `focus()` (SUB-104). See R-189 and R-190.
 

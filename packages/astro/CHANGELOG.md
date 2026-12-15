@@ -1,5 +1,13 @@
 # @subfloor/astro
 
+## 0.30.1
+
+### Patch Changes
+
+- Updated dependencies [03a501c]
+- Updated dependencies [0dffade]
+  - @subfloor/core@0.30.1
+
 ## 0.30.0
 
 ### Minor Changes
