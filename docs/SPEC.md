@@ -282,11 +282,11 @@ From Santana (its delivery-day picker, `DayPicker`, and the phone order's "Jiný
 
 From Santana ("Objednávky" marks its "Nové" count as solid attention while orders wait, so its Segmented still draws its own `Count`; SAN-91, owner, 2026-12-15). Scope approved by the owner on 2026-12-15: `countTone` and `countStrong` on a Segmented option and a SegmentedLinks link, passed to the kit's `Count` (R-181).
 
-### Calendar: leave out the chosen-days line and Clear (SUB-98, done)
+### Calendar: leave out the chosen-days line and Clear (SUB-98, done, for 0.27.0)
 
 From Kultomat (its date picker on `Calendar`, KUL-55, Phunkhouse/kultomat#439, 2026-12-15): the picker says the range in its own words beside Apply and has its own "Zrušit výběr", so the Calendar's line and Clear said it twice. Scope approved by the owner on 2026-12-15: `status={false}` (`data-status="off"`) and `clear={false}` (`data-clear="off"`) (R-184); the consumer rule says what the page does instead. Then SUB-97 (two months).
 
-### Calendar: two months at once (SUB-97, in progress)
+### Calendar: two months at once (SUB-97, done, for 0.27.0)
 
 From Kultomat (its date picker on `Calendar`, KUL-55, Phunkhouse/kultomat#439, 2026-12-15): with react-day-picker it showed two months side by side on desktop, and the owner wants that back; two Calendars cannot share one range. Scope approved by the owner on 2026-12-15: `months={2}` (`data-months`, up to 3) in the core month, one range, one `maxSpan` and one keyboard across the months, side by side where there is room and under each other where not (R-185). One month on a phone is the page's choice: it passes `months` by the screen's width. Not with `weeks`; the date field keeps one month.
 

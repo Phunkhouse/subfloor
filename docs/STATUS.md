@@ -6,20 +6,19 @@ Updated: 2026-12-15 by Claude (agent)
 
 ## Goal
 
-Before the next release (owner, 2026-12-15): SUB-98 (done, #177) and SUB-97 (a Calendar of two months).
+Release `0.27.0`: SUB-98 (a Calendar without its chosen-days line and Clear) and SUB-97 (a Calendar of two months, and range ends that join the days between).
 
 
 ## State
 
 - `0.26.0` is on npm and `latest` for all three packages.
-- SUB-98 merged in #177 (`d09962c`) and is Done.
-- SUB-97 on `feat/sub-97-calendar-months`: `months` (`data-months`, up to 3) in the core month (panels, one range and keyboard across them, the months shown move only when the day leaves them), the field, React and Astro (R-185); `--sf-calendar-month-gap`; the Calendar's columns shrink with their container so the months wrap; a "Two months" section on the Calendar page; Playwright R-185 tests and a Next.js case; SPEC, consumer rule, minor changeset. Also (owner, 2026-12-15): a range's first and last day are square on the side where the range goes on, so they join the days between (R-175).
-- SUB-93 and SUB-94 stay in Review until Kultomat uses them.
+- Release PR for `0.27.0` on `chore/release-0.27.0`: `pnpm changeset version` put all three packages at `0.27.0`, wrote their changelogs and removed the two changesets. No breaking changes and no upgrade step. One visible change for every project: a range's first and last day are square on the side where the range goes on (R-175). SPEC marks both sections "done, for 0.27.0".
+- SUB-97 and SUB-98 are Done. SUB-93 and SUB-94 stay in Review until Kultomat uses them.
 
 
 ## Next step
 
-Run SUB-97's checks, open its PR. After it lands, everything planned for the next release (0.27.0) is in `main`.
+The owner: merge the release PR, start a new `release.yml` run on `main` with version `0.27.0` and Test run off, approve the staged packages on npm (`@subfloor/core` first), then approve the `tag` job. Then the docs PR recording the release.
 
 
 ## Blockers and open questions
@@ -35,6 +34,8 @@ Run SUB-97's checks, open its PR. After it lands, everything planned for the nex
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+Release PR for `0.27.0` on `add33b0` with its changes uncommitted (the commit holds exactly these), 2026-12-15: `VERSION=0.27.0 TEST_RUN=true node scripts/release/release.mjs check` said "0.27.0 can be tried"; `pnpm format:check` passed.
 
 SUB-97 review fixes on `4cc3e94` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-15: `pnpm verify` (180 tests); Playwright `calendar` on five projects (161 passed, 4 skipped by design).
 
