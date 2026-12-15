@@ -22,7 +22,8 @@ import { addDays, formatDays, isDay, weekStartOf, weekday } from './dates'
  *
  * `data-weeks` shows that many weeks instead of a month, from the week of `min` or of today
  * (R-182); `data-weekdays` (such as `1,2,3,4,5,6`, 1 for Monday) shows only those weekdays, and a
- * day of another one cannot be chosen (R-183).
+ * day of another one cannot be chosen (R-183). `data-months` (2 or 3) shows that many months at
+ * once, side by side where there is room, with one range across them (R-185); not with weeks.
  */
 
 export interface CalendarLabels extends MonthLabels {
@@ -208,6 +209,12 @@ function enhance(
       '--_sf-calendar-columns',
       String(weekdays.length ? new Set(weekdays).size : 7),
     )
+    // And as wide as its months, which wrap under each other without the room (R-185).
+    const months =
+      weeks >= 1
+        ? 1
+        : Math.min(Math.max(Math.floor(Number(root.dataset.months)) || 1, 1), 3)
+    root.style.setProperty('--_sf-calendar-months', String(months))
     const span = Number(root.dataset.maxSpan)
     const from = anchor()
     if (from && span >= 1) {
@@ -235,6 +242,7 @@ function enhance(
         root.dataset.clear !== 'off' && !first.required && start !== '',
       today: !last,
       weeks: weeks >= 1 ? weeks : undefined,
+      months,
       weeksFrom,
       weekdays,
     }
@@ -363,6 +371,7 @@ function enhance(
       'data-max-span',
       'data-days',
       'data-weeks',
+      'data-months',
       'data-weekdays',
       'data-status',
       'data-clear',

@@ -6,8 +6,11 @@
  */
 @layer subfloor {
   /* The Calendar on the page: the native fields until the script shows the days instead. */
+  /* `minmax(0, 1fr)` here and below: an auto column would grow to the months' full width, and
+     they would never wrap on a narrow screen (R-185). */
   .sf-calendar-field {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--sf-space-2);
     min-width: 0;
   }
@@ -24,9 +27,15 @@
 
   .sf-calendar-field__ui {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--sf-space-2);
     /* As many columns as the script shows (R-183); seven by default. */
-    width: calc(var(--_sf-calendar-columns, 7) * var(--sf-calendar-day-size));
+    /* As wide as its months side by side (R-185); they wrap where there is no room. */
+    width: calc(
+      var(--_sf-calendar-months, 1) * var(--_sf-calendar-columns, 7) *
+        var(--sf-calendar-day-size) + (var(--_sf-calendar-months, 1) - 1) *
+        var(--sf-calendar-month-gap)
+    );
     max-width: 100%;
   }
 
@@ -76,8 +85,14 @@
 
   .sf-calendar {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--sf-space-1);
-    width: calc(var(--_sf-calendar-columns, 7) * var(--sf-calendar-day-size));
+    /* As wide as its months side by side (R-185); they wrap where there is no room. */
+    width: calc(
+      var(--_sf-calendar-months, 1) * var(--_sf-calendar-columns, 7) *
+        var(--sf-calendar-day-size) + (var(--_sf-calendar-months, 1) - 1) *
+        var(--sf-calendar-month-gap)
+    );
     max-width: 100%;
     margin-inline: auto;
     color: var(--sf-color-text);
@@ -88,6 +103,32 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+  }
+
+  /* More than one month (R-185): side by side where there is room, under each other where not,
+     each as wide as its columns. */
+  .sf-calendar__months {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sf-calendar-month-gap);
+    justify-content: center;
+  }
+
+  .sf-calendar__month {
+    display: grid;
+    flex: 1 1 calc(var(--_sf-calendar-columns, 7) * var(--sf-calendar-day-size));
+    align-content: start;
+    gap: var(--sf-space-1);
+    min-width: 0;
+    max-width: calc(
+      var(--_sf-calendar-columns, 7) * var(--sf-calendar-day-size)
+    );
+  }
+
+  /* Where a month has no Previous or Next, so that its title stays in the middle. */
+  .sf-calendar__spacer {
+    width: var(--sf-touch-target);
+    flex: none;
   }
 
   .sf-calendar__title {
@@ -249,8 +290,20 @@
     outline-offset: -2px;
   }
 
-  /* The days between a range's ends (R-175): a lighter fill, square so that they run together. Its
-     ends keep the filled shape. */
+  /* A range's ends keep the filled shape, round only where the range starts and where it ends, so
+     that they join the days between (R-175). Logical corners: right to left, the other side. A
+     range of one day stays round. */
+  .sf-calendar__day[data-range='start'] {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .sf-calendar__day[data-range='end'] {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  /* The days between a range's ends (R-175): a lighter fill, square so that they run together. */
   .sf-calendar__day[data-range='between'],
   .sf-calendar__day[data-range='between']:enabled:hover {
     border-radius: 0;

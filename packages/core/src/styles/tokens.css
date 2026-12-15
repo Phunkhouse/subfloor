@@ -255,6 +255,8 @@
     --sf-calendar-word-size: 0.625rem;
     --sf-calendar-closed-color: var(--sf-color-muted);
     --sf-calendar-gone-color: var(--sf-color-danger);
+    /* Between months shown side by side, and between rows of them (R-185). */
+    --sf-calendar-month-gap: var(--sf-space-6);
 
     /* Time field. The lists show this many rows before they scroll. */
     --sf-time-lists-option-size: var(--sf-touch-target);

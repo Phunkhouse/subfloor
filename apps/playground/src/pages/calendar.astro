@@ -198,6 +198,26 @@ const custom = `:root {
     </form>
   </section>
 
+  <h2>Two months</h2>
+  <p>
+    <code>months={'{2}'}</code> shows two months side by side where there is
+    room, and one under the other where not. A range runs across both, the arrow
+    keys go from one into the other, and the buttons move both by a month.
+  </p>
+  <section class="demo" aria-label="Two months">
+    <Calendar
+      id="two"
+      aria-label="Your stay, two months"
+      mode="range"
+      startName="two-from"
+      endName="two-to"
+      min="2026-11-16"
+      maxSpan={21}
+      months={2}
+      value={{ start: '2026-12-28', end: '2027-01-03' }}
+    />
+  </section>
+
   <h2>Your own words and Clear</h2>
   <p>
     A page that says what is chosen beside its own buttons, as Kultomat's picker
@@ -391,6 +411,15 @@ const custom = `:root {
       chosen, left and right skip it, and up and down keep the weekday. A day
       chosen before on such a weekday is not sent, as a gone day is: the words
       under the days name it.
+    </li>
+    <li>
+      <code>months={'{2}'}</code> (or 3) shows that many months at once: side by
+      side where there is room, under each other where not. One range and one{' '}
+      <code>maxSpan</code> run across them; left, right, up and down go from one
+      month into the next, and Previous (by the first month), Next (by the
+      last), Page Up and Page Down move them all by a month. Use it for a range
+      picker with room for it; on a phone, pass <code>months</code> by the
+      screen's width if one month is better there. Not with <code>weeks</code>.
     </li>
     <li>
       <code>status={'{false}'}</code> leaves out the line under the days that

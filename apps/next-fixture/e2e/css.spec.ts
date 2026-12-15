@@ -269,6 +269,12 @@ test("R-175: a calendar's range, its ends and the days between survive the CSS b
   expect(tint).not.toBe(fill)
   expect(round).not.toBe('0px')
   expect(square).toBe('0px')
+  // The first day is square where the range goes on.
+  expect(
+    await root
+      .locator('[data-day="2026-12-12"]')
+      .evaluate((el) => getComputedStyle(el).borderTopRightRadius),
+  ).toBe('0px')
   await expect(root.locator('.sf-calendar-field__status')).not.toBeEmpty()
 })
 
@@ -354,4 +360,30 @@ test("R-184: a calendar's line and Clear can be left out from React", async ({
   await expect(own.locator('[aria-selected="true"]')).toHaveCount(4)
   // A Calendar as it comes still says its days.
   await expect(page.locator('#stay .sf-calendar-field__status')).not.toBeEmpty()
+})
+
+test("R-185: a calendar's two months side by side survive the CSS build", async ({
+  page,
+}) => {
+  await page.goto('/calendar')
+  const two = page.locator('#two')
+  await expect(two).toHaveAttribute('data-enhanced', '')
+  await expect(two.locator('.sf-calendar__title')).toHaveText([
+    'December 2026',
+    'January 2027',
+  ])
+  await expect(two.locator('[aria-selected="true"]')).toHaveCount(7)
+  const boxes = await two.locator('.sf-calendar__month').evaluateAll((all) =>
+    all.map((el) => {
+      const box = el.getBoundingClientRect()
+      return { x: box.x, y: box.y, width: box.width }
+    }),
+  )
+  // Side by side on this wide page, each as wide as its seven columns.
+  expect(boxes[1]!.y).toBeCloseTo(boxes[0]!.y, 0)
+  expect(boxes[1]!.x).toBeGreaterThan(boxes[0]!.x + boxes[0]!.width)
+  const one = await page
+    .locator('#stay .sf-calendar')
+    .evaluate((el) => el.getBoundingClientRect().width)
+  expect(boxes[0]!.width).toBeCloseTo(one, 0)
 })

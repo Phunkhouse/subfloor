@@ -81,6 +81,11 @@ export interface MonthView {
   weeksFrom?: string | undefined
   /** The weekdays shown, 1 for Monday to 7 for Sunday; all by default (R-183). */
   weekdays?: readonly number[] | undefined
+  /**
+   * Show this many months at once, 1 to 3 (others are clamped), side by side where there is room (R-185); one range
+   * and one keyboard across them, the buttons move them all by a month. Not with `weeks`.
+   */
+  months?: number | undefined
 }
 
 export interface Month {
@@ -137,9 +142,61 @@ export function createMonth(choose: (day: string) => void): Month {
   footer.append(toToday, clear)
   root.append(header, grid, footer)
 
+  /** One month's title and days; the first is the one above, more come with `months` (R-185). */
+  interface Panel {
+    header: HTMLElement
+    title: HTMLElement
+    grid: HTMLElement
+    element?: HTMLElement
+  }
+  const panels: Panel[] = [{ header, title, grid }]
+  const box = element('div', 'sf-calendar__months')
+  let laidOut = 1
+  /** One month as it was, or that many months, each its own title and grid. */
+  const layout = (count: number) => {
+    if (count === laidOut) return
+    laidOut = count
+    if (count === 1) {
+      header.replaceChildren(previous, title, next)
+      root.replaceChildren(header, grid, footer)
+      delete root.dataset.months
+      return
+    }
+    while (panels.length < count) {
+      const own = `${id}-${panels.length}`
+      panels.push({
+        header: element('div', 'sf-calendar__header'),
+        // Not read out as it changes: the first month's title is, so that a press on Next says
+        // one month, not two at once. A day's name has its month anyway.
+        title: element('div', 'sf-calendar__title', { id: own }),
+        grid: element('div', 'sf-calendar__grid', {
+          role: 'grid',
+          'aria-labelledby': own,
+        }),
+      })
+    }
+    // Previous by the first month, Next by the last; a space keeps each title in the middle.
+    const spacer = () => element('span', 'sf-calendar__spacer')
+    const shownPanels = panels.slice(0, count)
+    shownPanels.forEach((panel, i) => {
+      panel.element ??= element('div', 'sf-calendar__month')
+      panel.header.replaceChildren(
+        i === 0 ? previous : spacer(),
+        panel.title,
+        i === count - 1 ? next : spacer(),
+      )
+      panel.element.replaceChildren(panel.header, panel.grid)
+    })
+    box.replaceChildren(...shownPanels.map((panel) => panel.element!))
+    root.replaceChildren(box, footer)
+    root.dataset.months = String(count)
+  }
+
   let view: MonthView
   /** The day that Tab reaches; its month is shown. */
   let current = today()
+  /** The first day of the first month shown (R-185). */
+  let start = ''
 
   const allowed = (day: string) => clampDay(day, view.min, view.max) === day
   const closed = (day: string) => view.days?.[day]?.closed === true
@@ -159,11 +216,25 @@ export function createMonth(choose: (day: string) => void): Month {
     Math.round(
       (Date.parse(`${to}T00:00Z`) - Date.parse(`${from}T00:00Z`)) / 864e5,
     )
+  /** How many months are shown at once: 1 to 3, and 1 with weeks (R-185). */
+  const months = () =>
+    weeks() || !view.months || view.months < 1
+      ? 1
+      : Math.min(Math.floor(view.months), 3)
+  const monthOf = (day: string) => `${day.slice(0, 8)}01`
+  /** Each month shown, its first and last day, from `start`; or the stretch of weeks. */
+  const spans = () => {
+    if (weeks()) return [span()]
+    return Array.from({ length: months() }, (_, i) => {
+      const first = addMonths(start, i)
+      return { first, last: `${first.slice(0, 8)}${daysInMonth(first)}` }
+    })
+  }
   /** The first and the last day shown around `current`: its month, or its stretch of weeks. */
   const span = () => {
     const count = weeks()
     if (!count) {
-      const first = `${current.slice(0, 8)}01`
+      const first = monthOf(current)
       return { first, last: `${current.slice(0, 8)}${daysInMonth(current)}` }
     }
     // Stretches of `count` weeks, counted from the week of the first day that can be chosen.
@@ -188,18 +259,11 @@ export function createMonth(choose: (day: string) => void): Month {
   const render = () => {
     const { language, weekStart, selected, labels, range } = view
     const now = today()
-    const { first, last } = span()
     const inWeeks = weeks() > 0
-    const name = inWeeks
-      ? // The first and last days that have a column.
-        formatDays(nearestShown(first, 1), nearestShown(last, -1), language, {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        })
-      : formatDay(first, language, { month: 'long', year: 'numeric' })
-    // Only when it changes: setting the same words again could read them out again.
-    if (title.textContent !== name) title.textContent = name
+    layout(months())
+    const shownSpans = spans()
+    const first = shownSpans[0]!.first
+    const last = shownSpans[shownSpans.length - 1]!.last
 
     previous.setAttribute(
       'aria-label',
@@ -220,117 +284,132 @@ export function createMonth(choose: (day: string) => void): Month {
     toToday.textContent = labels.today
     toToday.hidden = view.today === false
     setUsable(toToday, open(now))
-    if (range) grid.setAttribute('aria-multiselectable', 'true')
-    else grid.removeAttribute('aria-multiselectable')
     clear.textContent = labels.clear
     clear.hidden = !view.clearable
 
     const row = () => element('div', 'sf-calendar__row', { role: 'row' })
-    const head = row()
-    // Any week will do for the names of its days.
+    // Any week will do for the names of its days; the same for every month shown.
     const monday = addDays('2026-11-30', weekStart - 1)
     const columns = [0, 1, 2, 3, 4, 5, 6]
       .map((i) => addDays(monday, i))
       .filter(shown)
-    // The CSS draws as many columns, and as many rows, as are shown (R-182, R-183).
+    // The CSS draws as many columns, and as many rows, as are shown (R-182, R-183), and as many
+    // months (R-185).
     root.style.setProperty('--_sf-calendar-columns', String(columns.length))
     root.style.setProperty('--_sf-calendar-rows', String(inWeeks ? weeks() : 6))
-    for (const day of columns) {
-      const cell = element('span', 'sf-calendar__weekday', {
-        role: 'columnheader',
-        'aria-label': formatDay(day, language, { weekday: 'long' }),
-      })
-      cell.textContent = formatDay(day, language, { weekday: 'short' })
-      head.append(cell)
-    }
+    root.style.setProperty('--_sf-calendar-months', String(shownSpans.length))
+    shownSpans.forEach(({ first, last }, index) => {
+      const { title, grid } = panels[index]!
+      const name = inWeeks
+        ? // The first and last days that have a column.
+          formatDays(nearestShown(first, 1), nearestShown(last, -1), language, {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          })
+        : formatDay(first, language, { month: 'long', year: 'numeric' })
+      // Only when it changes: setting the same words again could read them out again.
+      if (title.textContent !== name) title.textContent = name
+      if (range) grid.setAttribute('aria-multiselectable', 'true')
+      else grid.removeAttribute('aria-multiselectable')
+      const head = row()
+      for (const day of columns) {
+        const cell = element('span', 'sf-calendar__weekday', {
+          role: 'columnheader',
+          'aria-label': formatDay(day, language, { weekday: 'long' }),
+        })
+        cell.textContent = formatDay(day, language, { weekday: 'short' })
+        head.append(cell)
+      }
 
-    const rows = [head]
-    const empty = () =>
-      element('span', 'sf-calendar__empty', { role: 'gridcell' })
-    let week = row()
-    // Whole weeks, from the start of the first one shown to the end of the last; a month's days
-    // of other months are empty cells, days without a column are left out.
-    const end = addDays(startOfWeek(last), 6)
-    for (let day = startOfWeek(first); day <= end; day = addDays(day, 1)) {
-      if (day !== startOfWeek(first) && daysIntoWeek(day, weekStart) === 0) {
-        rows.push(week)
-        week = row()
-      }
-      if (!shown(day)) continue
-      if (day < first || day > last) {
-        week.append(empty())
-        continue
-      }
-      const cell = button('sf-calendar__day')
-      cell.setAttribute('role', 'gridcell')
-      cell.dataset.day = day
-      const number = formatDay(day, language, { day: 'numeric' }).replace(
-        // Some languages add a word or a full stop to the number.
-        /[^\p{Nd}]/gu,
-        '',
-      )
-      const own = view.days?.[day]
-      const over = own?.over?.trim() ?? ''
-      const note = own?.note?.trim() ?? ''
-      if (over || note) {
-        // The project's words around the number (R-179); the name below says them too.
-        const part = (className: string, text: string) => {
-          const span = element('span', className)
-          span.textContent = text
-          return span
+      const rows = [head]
+      const empty = () =>
+        element('span', 'sf-calendar__empty', { role: 'gridcell' })
+      let week = row()
+      // Whole weeks, from the start of the first one shown to the end of the last; a month's days
+      // of other months are empty cells, days without a column are left out.
+      const end = addDays(startOfWeek(last), 6)
+      for (let day = startOfWeek(first); day <= end; day = addDays(day, 1)) {
+        if (day !== startOfWeek(first) && daysIntoWeek(day, weekStart) === 0) {
+          rows.push(week)
+          week = row()
         }
-        cell.append(
-          ...(over ? [part('sf-calendar__over', over)] : []),
-          part('sf-calendar__number', number),
-          ...(note ? [part('sf-calendar__note', note)] : []),
+        if (!shown(day)) continue
+        if (day < first || day > last) {
+          week.append(empty())
+          continue
+        }
+        const cell = button('sf-calendar__day')
+        cell.setAttribute('role', 'gridcell')
+        cell.dataset.day = day
+        const number = formatDay(day, language, { day: 'numeric' }).replace(
+          // Some languages add a word or a full stop to the number.
+          /[^\p{Nd}]/gu,
+          '',
         )
-      } else cell.textContent = number
-      const gone = view.gone?.includes(day) === true
-      const name = [
-        formatDay(day, language, {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        }),
-        ...(over ? [over] : []),
-        ...(note ? [note] : []),
-      ].join(', ')
-      const after = gone && labels.gone ? [labels.gone] : []
-      if (range) {
-        // Its ends are told by name, and drawn apart from the days between (R-173).
-        const ends = (['start', 'end'] as const).filter(
-          (end) => day === range[end],
-        )
-        const inside =
-          isDay(range.start) && day >= range.start && day <= range.end
-        cell.setAttribute(
-          'aria-label',
-          [name, ...ends.map((end) => range.names[end]), ...after].join(', '),
-        )
-        cell.setAttribute('aria-selected', String(inside))
-        if (inside) cell.dataset.range = ends.join(' ') || 'between'
-      } else {
-        cell.setAttribute('aria-label', [name, ...after].join(', '))
-        cell.setAttribute('aria-selected', String(day === selected))
+        const own = view.days?.[day]
+        const over = own?.over?.trim() ?? ''
+        const note = own?.note?.trim() ?? ''
+        if (over || note) {
+          // The project's words around the number (R-179); the name below says them too.
+          const part = (className: string, text: string) => {
+            const span = element('span', className)
+            span.textContent = text
+            return span
+          }
+          cell.append(
+            ...(over ? [part('sf-calendar__over', over)] : []),
+            part('sf-calendar__number', number),
+            ...(note ? [part('sf-calendar__note', note)] : []),
+          )
+        } else cell.textContent = number
+        const gone = view.gone?.includes(day) === true
+        const name = [
+          formatDay(day, language, {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          }),
+          ...(over ? [over] : []),
+          ...(note ? [note] : []),
+        ].join(', ')
+        const after = gone && labels.gone ? [labels.gone] : []
+        if (range) {
+          // Its ends are told by name, and drawn apart from the days between (R-173).
+          const ends = (['start', 'end'] as const).filter(
+            (end) => day === range[end],
+          )
+          const inside =
+            isDay(range.start) && day >= range.start && day <= range.end
+          cell.setAttribute(
+            'aria-label',
+            [name, ...ends.map((end) => range.names[end]), ...after].join(', '),
+          )
+          cell.setAttribute('aria-selected', String(inside))
+          if (inside) cell.dataset.range = ends.join(' ') || 'between'
+        } else {
+          cell.setAttribute('aria-label', [name, ...after].join(', '))
+          cell.setAttribute('aria-selected', String(day === selected))
+        }
+        if (day === now) cell.setAttribute('aria-current', 'date')
+        cell.disabled = !allowed(day)
+        // Closed, it stays reachable by the arrows, so its name and words are heard (R-179).
+        if (closed(day) && allowed(day)) {
+          cell.setAttribute('aria-disabled', 'true')
+          cell.dataset.closed = ''
+        }
+        if (gone) cell.dataset.gone = ''
+        cell.tabIndex = day === current ? 0 : -1
+        week.append(cell)
       }
-      if (day === now) cell.setAttribute('aria-current', 'date')
-      cell.disabled = !allowed(day)
-      // Closed, it stays reachable by the arrows, so its name and words are heard (R-179).
-      if (closed(day) && allowed(day)) {
-        cell.setAttribute('aria-disabled', 'true')
-        cell.dataset.closed = ''
-      }
-      if (gone) cell.dataset.gone = ''
-      cell.tabIndex = day === current ? 0 : -1
-      week.append(cell)
-    }
-    rows.push(week)
-    grid.replaceChildren(...rows)
+      rows.push(week)
+      grid.replaceChildren(...rows)
+    })
   }
 
   const focusDay = () =>
-    grid.querySelector<HTMLElement>('[tabindex="0"]:enabled')
+    root.querySelector<HTMLElement>('.sf-calendar__day[tabindex="0"]:enabled')
 
   /** The nearest shown day in that direction, this one if it is shown (R-183). */
   const nearestShown = (day: string, direction: 1 | -1) => {
@@ -346,15 +425,29 @@ export function createMonth(choose: (day: string) => void): Month {
     if (!shown(to))
       to = clampDay(nearestShown(to, -direction as 1 | -1), view.min, view.max)
     current = to
+    // The months shown follow the day only when it leaves them (R-185).
+    if (!weeks()) {
+      const count = months()
+      const month = monthOf(current)
+      if (!isDay(start) || month < start) start = month
+      else if (month > addMonths(start, count - 1))
+        start = addMonths(month, 1 - count)
+    }
     render()
   }
   /** A month, or as many weeks as are shown (R-182). */
   const page = (day: string, by: number) =>
     weeks() ? addDays(day, 7 * weeks() * by) : addMonths(day, by)
 
+  /** All the months shown move by as many months as the day (R-185). */
+  const turn = (by: number) => {
+    if (!weeks() && isDay(start)) start = addMonths(start, by)
+  }
   const step = (target: HTMLElement, by: 1 | -1) =>
     target.addEventListener('click', () => {
-      if (isUsable(target)) move(page(current, by), by)
+      if (!isUsable(target)) return
+      turn(by)
+      move(page(current, by), by)
     })
   step(previous, -1)
   step(next, 1)
@@ -365,10 +458,11 @@ export function createMonth(choose: (day: string) => void): Month {
     choose(current)
   })
   clear.addEventListener('click', () => choose(''))
-  grid.addEventListener('click', (event) => {
+  // On the root: with `months`, the days are in more than one grid (R-185).
+  root.addEventListener('click', (event) => {
     const day =
       event.target instanceof Element
-        ? event.target.closest<HTMLElement>('[data-day]')?.dataset.day
+        ? event.target.closest<HTMLElement>('.sf-calendar__day')?.dataset.day
         : undefined
     if (!day || !open(day)) return
     // The day that stays reachable when the month is drawn again.
@@ -376,12 +470,18 @@ export function createMonth(choose: (day: string) => void): Month {
     choose(day)
   })
 
-  grid.addEventListener('keydown', (event) => {
+  root.addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.altKey || event.metaKey) return
-    const rtl = getComputedStyle(grid).direction === 'rtl'
+    // Only on a day: the buttons keep their own keys.
+    if (
+      !(event.target instanceof Element) ||
+      !event.target.closest('.sf-calendar__grid')
+    )
+      return
+    const rtl = getComputedStyle(root).direction === 'rtl'
     const into = daysIntoWeek(current, view.weekStart)
     // With Shift a year, in a month; in weeks, one stretch all the same (R-182).
-    const months = event.shiftKey && !weeks() ? 12 : 1
+    const by = event.shiftKey && !weeks() ? 12 : 1
     // Left and right skip the days without a column; up and down keep the weekday (R-183).
     const back = rtl ? 1 : -1
     const to: Record<string, () => [string, 1 | -1]> = {
@@ -391,12 +491,15 @@ export function createMonth(choose: (day: string) => void): Month {
       ArrowDown: () => [addDays(current, 7), 1],
       Home: () => [addDays(current, -into), 1],
       End: () => [addDays(current, 6 - into), -1],
-      PageUp: () => [page(current, -months), -1],
-      PageDown: () => [page(current, months), 1],
+      PageUp: () => [page(current, -by), -1],
+      PageDown: () => [page(current, by), 1],
     }
     const target = to[event.key]
     if (!target) return
     event.preventDefault()
+    // Page Up and Page Down move all the months shown, as the buttons do (R-185).
+    if (event.key === 'PageUp') turn(-by)
+    if (event.key === 'PageDown') turn(by)
     move(...target())
     focusDay()?.focus()
   })
@@ -406,6 +509,8 @@ export function createMonth(choose: (day: string) => void): Month {
     show(next) {
       view = next
       const first = view.range ? view.range.start : view.selected
+      // Shown afresh: the months start at the chosen day's, or today's (R-185).
+      start = ''
       move(isDay(first) ? first : today())
       // The browser focuses it as it opens what the calendar is in, before any other key. Only
       // now: a day drawn later must not take the focus from a button.

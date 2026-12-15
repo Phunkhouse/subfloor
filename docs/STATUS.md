@@ -6,20 +6,20 @@ Updated: 2026-12-15 by Claude (agent)
 
 ## Goal
 
-Before the next release (owner, 2026-12-15): SUB-98 (a Calendar without its chosen-days line and Clear), then SUB-97 (a Calendar of two months).
+Before the next release (owner, 2026-12-15): SUB-98 (done, #177) and SUB-97 (a Calendar of two months).
 
 
 ## State
 
-- `0.26.0` is on npm and `latest` for all three packages (release run 49536971289, tags on `e7a2f6f`).
-- SUB-98 on `feat/sub-98-calendar-own-status`: `status={false}` (`data-status="off"`) and `clear={false}` (`data-clear="off"`) in the core, React and Astro (R-184); a "Your own words and Clear" section on the Calendar page; Playwright R-184 tests and a Next.js fixture case; SPEC section, consumer rule, minor changeset.
-- SUB-97 waits for SUB-98's merge (one PR at a time).
+- `0.26.0` is on npm and `latest` for all three packages.
+- SUB-98 merged in #177 (`d09962c`) and is Done.
+- SUB-97 on `feat/sub-97-calendar-months`: `months` (`data-months`, up to 3) in the core month (panels, one range and keyboard across them, the months shown move only when the day leaves them), the field, React and Astro (R-185); `--sf-calendar-month-gap`; the Calendar's columns shrink with their container so the months wrap; a "Two months" section on the Calendar page; Playwright R-185 tests and a Next.js case; SPEC, consumer rule, minor changeset. Also (owner, 2026-12-15): a range's first and last day are square on the side where the range goes on, so they join the days between (R-175).
 - SUB-93 and SUB-94 stay in Review until Kultomat uses them.
 
 
 ## Next step
 
-Run SUB-98's checks, open its PR; after it lands, SUB-97 (`months={2}`) as approved.
+Run SUB-97's checks, open its PR. After it lands, everything planned for the next release (0.27.0) is in `main`.
 
 
 ## Blockers and open questions
@@ -35,6 +35,10 @@ Run SUB-98's checks, open its PR; after it lands, SUB-97 (`months={2}`) as appro
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+SUB-97 review fixes on `4cc3e94` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-15: `pnpm verify` (180 tests); Playwright `calendar` on five projects (161 passed, 4 skipped by design).
+
+SUB-97 on `d09962c` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-15: `pnpm verify` (180 tests); Playwright `calendar`, `date-field`, `no-js` and `inline-spaces` on five projects (587 passed, 143 skipped by design; the 25 new R-185 and range-corner tests among them); `pnpm test:next` (137 passed).
 
 SUB-98 on `deeba90` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-15: `pnpm verify` (180 tests); Playwright `calendar`, `date-field` and `no-js` on five projects (523 passed, 27 skipped by design; the 5 failures were the R-184 test expecting Clear on a required Calendar, fixed in the test), then `calendar` again (131 passed, 4 skipped); `pnpm test:next` (136 passed). After CI's `inline-spaces` check found a missing space in the new playground paragraph: fixed, and `inline-spaces` passed (34 passed; it runs on Chromium only).
 
