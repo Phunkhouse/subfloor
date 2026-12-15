@@ -31,6 +31,21 @@ const phases = [
   current: key === 'offer',
 }))
 
+// SUB-96: an order list's tabs, where new orders waiting draw a solid count in the attention tone.
+const waiting = 3
+const orders = [
+  { value: 'new', label: 'New', count: waiting, countLabel: 'orders' },
+  { value: 'open', label: 'In progress', count: 5, countLabel: 'orders' },
+  { value: 'late', label: 'Late', count: 1, countLabel: 'orders' },
+  { value: 'done', label: 'Done', count: 42, countLabel: 'orders' },
+].map((order) =>
+  order.value === 'new' && waiting > 0
+    ? { ...order, countTone: 'attention', countStrong: true }
+    : order.value === 'late'
+      ? { ...order, countTone: 'problem' }
+      : order,
+)
+
 // SUB-70: six phases that wrap, with the saved one marked.
 const stages = [
   { value: 'applied', label: 'Applied' },
@@ -289,6 +304,31 @@ form:has(.sf-segmented__item[data-current]:not(:has(:checked))) .confirm {
     />
   </section>
 
+  <section class="demo stack" aria-label="Toned counts">
+    <p>
+      A count can take a tone and a solid look, as a <code>Count</code> does:
+      here new orders waiting, in solid attention only while there are any, and
+      late ones in the problem tone.
+    </p>
+    <Segmented
+      id="orders"
+      label="Orders"
+      name="orders"
+      value="new"
+      options={orders}
+    />
+    <SegmentedLinks
+      id="orders-links"
+      label="Order lists"
+      kind="view"
+      links={orders.map(({ value, ...order }) => ({
+        ...order,
+        href: `?orders=${value}`,
+        current: value === 'done',
+      }))}
+    />
+  </section>
+
   <section class="demo stack" aria-label="Choices that wrap">
     <p>
       Saved stage: Interview. The underline marks the saved value, the one the
@@ -442,6 +482,16 @@ form:has(.sf-segmented__item[data-current]:not(:has(:checked))) .confirm {
       words that only screen readers hear after its name, such as "(saved)".
       Give it your own pair of colours with <code>--sf-segmented-saved-bg</code>{' '}
       and <code>--sf-segmented-saved-color</code>, and check them at 4.5:1.
+    </li>
+    <li>
+      A choice's count takes <code>countTone</code> (<code>attention</code>,{' '}
+      <code>problem</code> or your own, as on a <code>Count</code>) and{' '}
+      <code>countStrong</code> for a solid count. Set them only while the number
+      needs attention, such as new orders above 0; a count that is always loud
+      is ignored. In forced colours every count is the system's text on its
+      background, so the tone is lost there: the number and the words still say
+      it. If you change the selected or the attention colour, check that a
+      strong count still stands out on the current choice.
     </li>
   </ul>
 

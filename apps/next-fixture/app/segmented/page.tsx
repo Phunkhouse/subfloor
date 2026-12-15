@@ -31,6 +31,14 @@ export default async function SegmentedPage({
         options={[
           { value: 'all', label: 'All', count: 7, countLabel: 'positions' },
           {
+            value: 'new',
+            label: 'New',
+            count: 3,
+            countLabel: 'positions',
+            countTone: 'attention',
+            countStrong: true,
+          },
+          {
             value: 'offer',
             label: 'Offer',
             count: 1,

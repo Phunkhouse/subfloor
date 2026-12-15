@@ -220,8 +220,9 @@
 
     /* A count is the system's own pair, named for the same reason, so its number and edge are
        seen on the highlight of the current choice too (R-150). Inside its item, so it wins over
-       `.sf-count`, whichever loads last. */
-    .sf-segmented__item .sf-segmented__count {
+       `.sf-count`, whichever loads last; the `:is()` lifts it over a strong count's own colours
+       too, so a toned, strong count is no exception (R-181). */
+    .sf-segmented__item .sf-segmented__count:is(*, [data-strong]) {
       forced-color-adjust: none;
       outline-color: CanvasText;
       background: Canvas;
@@ -229,7 +230,8 @@
     }
 
     /* A disabled choice's count is grey like its words and its dot (R-150). */
-    .sf-segmented__item:has(:disabled) .sf-segmented__count {
+    .sf-segmented__item:has(:disabled)
+      .sf-segmented__count:is(*, [data-strong]) {
       outline-color: GrayText;
       color: GrayText;
     }

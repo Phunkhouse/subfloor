@@ -113,6 +113,8 @@ export function SegmentedLinks({
                   label={link.label}
                   count={link.count}
                   countLabel={link.countLabel}
+                  countTone={link.countTone}
+                  countStrong={link.countStrong}
                   mark={link.mark}
                 />
               ),

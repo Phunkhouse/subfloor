@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Segmented and SegmentedLinks: requirements R-35 to R-40, R-48, R-109, R-131, R-150 to R-156 and R-160 in docs/SPEC.md (no-JS in no-js.spec.ts,
+// Segmented and SegmentedLinks: requirements R-35 to R-40, R-48, R-109, R-131, R-150 to R-156, R-160 and R-181 in docs/SPEC.md (no-JS in no-js.spec.ts,
 // next/link in apps/next-fixture).
 
 async function load(page: Page) {
@@ -1134,3 +1134,94 @@ for (const colorScheme of ['light', 'dark'] as const) {
     )
   })
 }
+
+test.describe("R-181: a choice's count takes a tone and a solid look", () => {
+  /** A colour token as the screen has it here, in `rgb()`. */
+  const token = (page: Page, name: string) =>
+    page.locator('#orders').evaluate((root, value) => {
+      const probe = root.appendChild(document.createElement('i'))
+      probe.style.color = `var(${value})`
+      const colour = getComputedStyle(probe).color
+      probe.remove()
+      return colour
+    }, name)
+  const count = (page: Page, id: string, name: string) =>
+    page
+      .locator(`#${id} .sf-segmented__item`)
+      .filter({ hasText: name })
+      .locator('.sf-segmented__count')
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`strong attention is solid, problem is tinted, and an unset count stays neutral (${colorScheme})`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme })
+      await load(page)
+      const attention = await token(page, '--sf-color-attention')
+      for (const id of ['orders', 'orders-links']) {
+        const strong = count(page, id, 'New')
+        await expect(strong).toHaveAttribute('data-tone', 'attention')
+        await expect(strong).toHaveAttribute('data-strong', '')
+        expect(await style(strong, 'background-color')).toBe(attention)
+        // Its number is readable on its own fill, on the current choice or not.
+        const fill = parse(await style(strong, 'background-color'))
+        expect(
+          contrast(parse(await style(strong, 'color')), fill),
+        ).toBeGreaterThanOrEqual(3)
+        const problem = count(page, id, 'Late')
+        await expect(problem).toHaveAttribute('data-tone', 'problem')
+        await expect(problem).not.toHaveAttribute('data-strong')
+        await expect(count(page, id, 'Done')).toHaveAttribute(
+          'data-tone',
+          'neutral',
+        )
+        expect(await style(problem, 'background-color')).not.toBe(
+          await style(count(page, id, 'Done'), 'background-color'),
+        )
+      }
+      // The words are part of the name, as before.
+      await expect(page.locator('#orders label:has(:checked)')).toContainText(
+        'New',
+      )
+      await expect(
+        page.getByRole('radio', { name: 'New 3 orders' }),
+      ).toBeChecked()
+    })
+  }
+
+  test('in forced colours a toned and strong count is the system text on its background, also on the current choice', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: 'active' })
+    await load(page)
+    test.skip(
+      !(await page.evaluate(
+        () => matchMedia('(forced-colors: active)').matches,
+      )),
+      'this engine has no forced colours',
+    )
+    const system = (name: string) =>
+      page.evaluate((value) => {
+        const probe = document.createElement('span')
+        probe.style.cssText = `forced-color-adjust: none; color: ${value}`
+        document.body.append(probe)
+        const colour = getComputedStyle(probe).color
+        probe.remove()
+        return colour
+      }, name)
+    for (const [id, name] of [
+      ['orders', 'New'],
+      ['orders', 'Late'],
+      ['orders-links', 'New'],
+      ['orders-links', 'Done'],
+    ] as const) {
+      const it = count(page, id, name)
+      expect(await style(it, 'color'), `${id} ${name}`).toBe(
+        await system('CanvasText'),
+      )
+      expect(await style(it, 'background-color'), `${id} ${name}`).toBe(
+        await system('Canvas'),
+      )
+    }
+  })
+})

@@ -278,6 +278,10 @@ From Kultomat (KUL-53, its design notices 21 and 23; owner, 2026-12-14): its `/d
 
 From Santana (its delivery-day picker, `DayPicker`, and the phone order's "Jiný den"; owner, 2026-12-14). Scope approved by the owner on 2026-12-14, in two PRs. This one: `days` by date (`data-days`), with `closed`, `note` (under the number) and `over` (above it) (R-179); a chosen day that is closed now is "gone" and not sent (R-180). The next one: a few weeks instead of a month, and fewer columns. Not in scope: Santana's day outside the calendar ("extra"), which stays its own control.
 
+### Segmented: a tone and a strong look for a choice's count (SUB-96, in progress)
+
+From Santana ("Objednávky" marks its "Nové" count as solid attention while orders wait, so its Segmented still draws its own `Count`; SAN-91, owner, 2026-12-15). Scope approved by the owner on 2026-12-15: `countTone` and `countStrong` on a Segmented option and a SegmentedLinks link, passed to the kit's `Count` (R-181).
+
 ### Names
 
 Sidepanel and Snackbar were called Drawer and Toast until 2026-11-29; earlier decision records and Git history use the old names. **Decided** (owner, 2026-11-29; [0009](decisions/0009-sidepanel-and-snackbar-names.md)).
@@ -558,6 +562,7 @@ Each is tested in `apps/playground/e2e/` (test names start with the id) on Chrom
 - **R-178 Disclosure: the summary's hover fill.** Under a mouse the summary fills with `--sf-disclosure-summary-hover-bg`, `--sf-color-hover` by default; `transparent` leaves the row unfilled, and the focus ring after a key stays. This survives Next.js's CSS build.
 - **R-179 Calendar: closed days and words on a day (SUB-95).** `days` (`data-days`, JSON by day) tells of single days. A `closed` day inside `min` and `max` stays in view, muted (`--sf-calendar-closed-color`, 4.5:1) with its number struck through; it is `aria-disabled`, so the arrows reach it and a screen reader reads its name, its words and that it cannot be chosen, but a press, Enter or Space does not choose it, nor does Today on a closed today. In a range, closed days may lie between the ends; only the ends are checked (R-180). `note` and `over` are short words under and above the number (`--sf-calendar-word-size`), inside the day, and part of its name after the date. In forced colours a closed day is GrayText. This survives Next.js's CSS build.
 - **R-180 Calendar: a chosen day that is closed now.** A chosen day (one, or an end of a range) that is closed is "gone": no fill, a dashed edge (`--sf-calendar-gone-color`; CanvasText in forced colours) that keeps the day's size, `labels.gone` added to its name. Its native field is invalid with `labels.gone`, so the form does not send it: the message shows under the days and the days are focused, until another day is chosen. Without the script the native field cannot refuse one day; the server checks it. This survives Next.js's CSS build.
+- **R-181 Segmented: a choice's count takes a tone (SUB-96).** A Segmented option and a SegmentedLinks link take `countTone` (`neutral` by default, `attention`, `problem` or a project's own) and `countStrong`, which draw the choice's count as a `Count` with that `tone` and `strong` (React and Astro). A strong count keeps its number readable on its fill, on the current choice too; unset, the count is neutral as before. In forced colours every count on a choice stays the system's text on its background (R-150), toned or not. This survives Next.js's CSS build.
 
 ## Data and trust boundaries
 

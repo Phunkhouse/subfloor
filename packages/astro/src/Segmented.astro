@@ -17,6 +17,10 @@ export interface SegmentedOption {
   count?: string | number | undefined
   /** What the count counts, read after it by screen readers only ("positions"). */
   countLabel?: string | undefined
+  /** The count's tone, as on `Count`: `neutral` by default, `attention`, `problem` or your own (R-181). */
+  countTone?: string | undefined
+  /** A solid count, to be seen at a glance, such as new orders waiting (R-181). */
+  countStrong?: boolean | undefined
   /** A CSS colour for a dot before the label, such as a phase's colour. Screen readers skip it. */
   mark?: string | undefined
 }
@@ -91,6 +95,8 @@ const {
         <SegmentedContent
           count={option.count}
           countLabel={option.countLabel}
+          countTone={option.countTone}
+          countStrong={option.countStrong}
           mark={option.mark}
         >
           <span>{option.label}</span>

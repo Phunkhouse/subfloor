@@ -65,7 +65,7 @@ test("a choice's dot and count survive Next.js's CSS build", async ({
     .locator('#counted')
     .getByRole('radio', { name: 'Offer 1 positions' })
   await expect(offer).toBeChecked()
-  const item = page.locator('#counted .sf-segmented__item').nth(1)
+  const item = page.locator('#counted .sf-segmented__item').nth(2)
   const mark = item.locator('.sf-segmented__mark')
   expect(
     await mark.evaluate((el) => {
@@ -81,6 +81,21 @@ test("a choice's dot and count survive Next.js's CSS build", async ({
   expect(await item.evaluate((el) => getComputedStyle(el).columnGap)).toBe(
     '8px',
   )
+  // R-181: a toned, strong count is solid in the attention colour after the build.
+  const strong = page
+    .locator('#counted .sf-segmented__item')
+    .nth(1)
+    .locator('.sf-segmented__count')
+  await expect(strong).toHaveAttribute('data-tone', 'attention')
+  expect(
+    await strong.evaluate((el) => {
+      const probe = el.appendChild(document.createElement('i'))
+      probe.style.color = 'var(--sf-color-attention)'
+      const attention = getComputedStyle(probe).color
+      probe.remove()
+      return getComputedStyle(el).backgroundColor === attention
+    }),
+  ).toBe(true)
 })
 
 test("wrapped columns and the saved bar survive Next.js's CSS build", async ({
