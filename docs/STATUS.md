@@ -2,24 +2,24 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page; history lives in Git.
 
-Updated: 2026-12-14 by Claude (agent)
+Updated: 2026-12-15 by Claude (agent)
 
 ## Goal
 
-`0.26.0` is released. Next: try it in a consuming project (runbook step 7); which one, and when, is the owner's call.
+Before the next release (owner, 2026-12-15): SUB-98 (a Calendar without its chosen-days line and Clear), then SUB-97 (a Calendar of two months).
 
 
 ## State
 
-- `0.26.0` is on npm and `latest` for `@subfloor/core`, `@subfloor/react` and `@subfloor/astro`, published 2026-12-15 12:21 UTC with SLSA provenance. Release run 49536971289 passed all 18 jobs on `e7a2f6f` (the merge of #175); the three `@subfloor/<package>@0.26.0` tags point at it.
-- In it: SUB-95 (a Calendar's closed days, words on a day, a gone day, `weeks`, `weekdays`) and SUB-96 (a Segmented choice's count with `countTone` and `countStrong`). Both tasks are Done.
+- `0.26.0` is on npm and `latest` for all three packages (release run 49536971289, tags on `e7a2f6f`).
+- SUB-98 on `feat/sub-98-calendar-own-status`: `status={false}` (`data-status="off"`) and `clear={false}` (`data-clear="off"`) in the core, React and Astro (R-184); a "Your own words and Clear" section on the Calendar page; Playwright R-184 tests and a Next.js fixture case; SPEC section, consumer rule, minor changeset.
+- SUB-97 waits for SUB-98's merge (one PR at a time).
 - SUB-93 and SUB-94 stay in Review until Kultomat uses them.
-- On `test/calendar-range-across-months`: a Playwright test that a Calendar's range runs across months (the owner asked for it, 2026-12-15), and this record of the release.
 
 
 ## Next step
 
-The owner: merge the test PR. Then try `0.26.0` in a consuming project when the owner decides; Santana decides whether its `DayPicker` and its Segmented count move to the kit.
+Run SUB-98's checks, open its PR; after it lands, SUB-97 (`months={2}`) as approved.
 
 
 ## Blockers and open questions
@@ -35,6 +35,8 @@ The owner: merge the test PR. Then try `0.26.0` in a consuming project when the 
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+SUB-98 on `deeba90` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-15: `pnpm verify` (180 tests); Playwright `calendar`, `date-field` and `no-js` on five projects (523 passed, 27 skipped by design; the 5 failures were the R-184 test expecting Clear on a required Calendar, fixed in the test), then `calendar` again (131 passed, 4 skipped); `pnpm test:next` (136 passed). After CI's `inline-spaces` check found a missing space in the new playground paragraph: fixed, and `inline-spaces` passed (34 passed; it runs on Chromium only).
 
 Cross-month range test on `e7a2f6f` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-15: Playwright `calendar` on five projects (116 passed, 4 skipped by design; the new test on all five). `pnpm format:check` and `pnpm lint` passed.
 

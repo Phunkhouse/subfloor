@@ -737,3 +737,89 @@ test.describe('R-183: fewer weekdays', () => {
     await expect(page).toHaveURL(/\?weekend=2026-11-23$/)
   })
 })
+
+test.describe("R-184: the page's own words and Clear", () => {
+  test('status and clear off leave out the line and Clear; the page says the days itself', async ({
+    page,
+  }) => {
+    await load(page)
+    // A Calendar as it comes has both, for comparison.
+    await expect(status(page, 'stay')).toBeVisible()
+    await expect(
+      root(page, 'stay').getByRole('button', { name: 'Clear' }),
+    ).toBeVisible()
+
+    await expect(root(page, 'own')).toHaveAttribute('data-enhanced', '')
+    await expect(status(page, 'own')).toBeHidden()
+    await expect(status(page, 'own')).toBeEmpty()
+    await expect(
+      root(page, 'own').getByRole('button', { name: 'Clear' }),
+    ).toHaveCount(0)
+    expect(await selected(page, 'own')).toHaveLength(4)
+
+    // The page's own words, in its own live region, follow each press.
+    const said = page.locator('#own-said')
+    await expect(said).toHaveAttribute('aria-live', 'polite')
+    const words = (start: string, end: string) =>
+      page.evaluate(
+        ([a, b]) =>
+          new Intl.DateTimeFormat('en', {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'numeric',
+            timeZone: 'UTC',
+          }).formatRange(new Date(`${a}T00:00Z`), new Date(`${b}T00:00Z`)),
+        [start, end],
+      )
+    await expect(said).toHaveText(await words('2026-12-17', '2026-12-20'))
+    await day(page, 'own', '2026-12-01').click()
+    await day(page, 'own', '2026-12-03').click()
+    expect(await values(page, 'own')).toEqual(['2026-12-01', '2026-12-03'])
+    await expect(said).toHaveText(await words('2026-12-01', '2026-12-03'))
+    await expect(status(page, 'own')).toBeEmpty()
+  })
+
+  test("the page's Clear empties it, and the error under the days still shows", async ({
+    page,
+  }) => {
+    await load(page)
+    await page.locator('#own-clear').click()
+    expect(await values(page, 'own')).toEqual(['', ''])
+    expect(await selected(page, 'own')).toEqual([])
+    await expect(page.locator('#own-said')).toHaveText('No dates yet')
+
+    // It is required: the form is not sent, and the error shows under the days.
+    const error = root(page, 'own').locator('.sf-calendar-field__error')
+    await page.locator('#own-submit').click()
+    await expect(error).toBeVisible()
+    await expect(error).not.toBeEmpty()
+    await expect(page).toHaveURL(/\/calendar\/$/)
+
+    await day(page, 'own', '2026-12-01').click()
+    await day(page, 'own', '2026-12-03').click()
+    await expect(error).toBeHidden()
+    await page.locator('#own-submit').click()
+    await expect(page).toHaveURL(/\?own-from=2026-12-01&own-to=2026-12-03$/)
+  })
+
+  test('the options can change after the Calendar starts', async ({ page }) => {
+    await load(page)
+    const own = root(page, 'own')
+    // Not required here, or there would be no Clear to bring back.
+    await own.evaluate((el) => {
+      for (const input of el.querySelectorAll('input')) input.required = false
+      delete el.dataset.status
+      delete el.dataset.clear
+    })
+    await expect(status(page, 'own')).toBeVisible()
+    await expect(status(page, 'own')).not.toBeEmpty()
+    await expect(own.getByRole('button', { name: 'Clear' })).toBeVisible()
+    await own.evaluate((el) => {
+      el.dataset.status = 'off'
+      el.dataset.clear = 'off'
+    })
+    await expect(status(page, 'own')).toBeHidden()
+    await expect(status(page, 'own')).toBeEmpty()
+    await expect(own.getByRole('button', { name: 'Clear' })).toHaveCount(0)
+  })
+})

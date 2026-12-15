@@ -198,6 +198,41 @@ const custom = `:root {
     </form>
   </section>
 
+  <h2>Your own words and Clear</h2>
+  <p>
+    A page that says what is chosen beside its own buttons, as Kultomat's picker
+    does beside Apply, leaves out the Calendar's line and its Clear:{' '}
+    <code>status={'{false}'}</code> and <code>clear={'{false}'}</code>. The
+    page's words are then in its own live region, and its Clear empties the
+    Calendar. The error under the days stays.
+  </p>
+  <section class="demo" aria-label="Your own words and Clear">
+    <form id="own-form" action={url('/calendar/')}>
+      <Calendar
+        id="own"
+        aria-label="Your dates"
+        mode="range"
+        startName="own-from"
+        endName="own-to"
+        min="2026-11-16"
+        maxSpan={14}
+        value={{ start: '2026-12-17', end: '2026-12-20' }}
+        status={false}
+        clear={false}
+        required
+      />
+      <div class="own-footer">
+        <p id="own-said" aria-live="polite"></p>
+        <button type="button" id="own-clear">
+          Clear the dates
+        </button>
+        <button id="own-submit" class="primary">
+          Apply
+        </button>
+      </div>
+    </form>
+  </section>
+
   <h2>Languages</h2>
   <section class="demo calendars" aria-label="Languages">
     <div lang="cs">
@@ -358,6 +393,13 @@ const custom = `:root {
       under the days name it.
     </li>
     <li>
+      <code>status={'{false}'}</code> leaves out the line under the days that
+      says what is chosen, and <code>clear={'{false}'}</code> the Clear button.
+      Use them only when the page says the choice itself, in its own live region
+      (<code>aria-live="polite"</code>), and offers its own way to clear, unless
+      the Calendar is <code>required</code>. The error under the days stays.
+    </li>
+    <li>
       A chosen day that is closed now, such as one picked before the cut-off, is
       "gone": no fill, a dashed edge, and <code>labels.gone</code> in its name.
       The form does not send it, and shows that word as its message, until
@@ -422,6 +464,33 @@ const custom = `:root {
   on('plain-destroy', () => createCalendar(root)?.destroy())
   on('plain-create', () => createCalendar(root))
 
+  // A page's own words for the chosen days, in its own live region, and its own Clear (R-184).
+  const own = document.getElementById('own')!
+  const ownSaid = document.getElementById('own-said')!
+  const say = () => {
+    const [from, to] = own.querySelectorAll<HTMLInputElement>('input')
+    const words = from!.value
+      ? new Intl.DateTimeFormat('en', {
+          weekday: 'short',
+          day: 'numeric',
+          month: 'numeric',
+          timeZone: 'UTC',
+        }).formatRange(
+          new Date(`${from!.value}T00:00Z`),
+          new Date(`${to!.value}T00:00Z`),
+        )
+      : 'No dates yet'
+    if (ownSaid.textContent !== words) ownSaid.textContent = words
+  }
+  own.addEventListener('change', say)
+  say()
+  on('own-clear', () => {
+    for (const input of own.querySelectorAll<HTMLInputElement>('input'))
+      input.value = ''
+    createCalendar(own)?.sync()
+    say()
+  })
+
   // Apply takes the days of the sheet; it also closes it (`command="close"`).
   on('apply', () => {
     const [from, to] =
@@ -438,6 +507,19 @@ const custom = `:root {
     flex-wrap: wrap;
     gap: var(--sf-space-6);
     align-items: start;
+  }
+
+  .own-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sf-space-3);
+    align-items: center;
+    margin-block-start: var(--sf-space-3);
+  }
+
+  .own-footer p {
+    margin: 0;
+    margin-inline-end: auto;
   }
 
   #dates-sheet .sf-calendar-field {

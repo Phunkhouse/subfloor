@@ -339,3 +339,19 @@ test("R-182, R-183: a calendar's weeks and fewer columns survive the CSS build",
   )
   expect(narrow! / wide!).toBeCloseTo(5 / 7, 1)
 })
+
+test("R-184: a calendar's line and Clear can be left out from React", async ({
+  page,
+}) => {
+  await page.goto('/calendar')
+  const own = page.locator('#own')
+  await expect(own).toHaveAttribute('data-enhanced', '')
+  await expect(own).toHaveAttribute('data-status', 'off')
+  await expect(own).toHaveAttribute('data-clear', 'off')
+  await expect(own.locator('.sf-calendar-field__status')).toBeHidden()
+  await expect(own.locator('.sf-calendar-field__status')).toBeEmpty()
+  await expect(own.getByRole('button', { name: 'Clear' })).toHaveCount(0)
+  await expect(own.locator('[aria-selected="true"]')).toHaveCount(4)
+  // A Calendar as it comes still says its days.
+  await expect(page.locator('#stay .sf-calendar-field__status')).not.toBeEmpty()
+})
