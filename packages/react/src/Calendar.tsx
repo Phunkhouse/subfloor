@@ -6,6 +6,7 @@ import '@subfloor/core/styles/calendar.css'
 import {
   CALENDAR_LABELS,
   createCalendar,
+  type CalendarDay,
   type CalendarLabels,
   type DayRange,
 } from '@subfloor/core'
@@ -33,6 +34,13 @@ interface CalendarBaseProps extends Omit<
   weekStart?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | undefined
   /** The kit's own words, in another language than English. */
   labels?: Partial<CalendarLabels> | undefined
+  /**
+   * Single days by date (`YYYY-MM-DD`), as a delivery-day picker needs them (R-179): `closed` ones
+   * stay in view and are read out but cannot be chosen; `note` (under the number) and `over`
+   * (above it) are short words that are part of the day's name. A chosen day that is closed is
+   * marked "gone" and the form will not send it (R-180); the server checks the day all the same.
+   */
+  days?: Record<string, CalendarDay> | undefined
   required?: boolean | undefined
   disabled?: boolean | undefined
   /** The id of a form elsewhere on the page that sends the days. */
@@ -93,6 +101,7 @@ export function Calendar(props: CalendarProps) {
     max,
     weekStart,
     labels,
+    days,
     required,
     disabled,
     form,
@@ -228,6 +237,7 @@ export function Calendar(props: CalendarProps) {
       data-max-span={range ? maxSpan : undefined}
       data-week-start={weekStart}
       data-labels={labels ? JSON.stringify(labels) : undefined}
+      data-days={days ? JSON.stringify(days) : undefined}
     >
       <div className="sf-calendar-field__fields" ref={fields}>
         {range ? (

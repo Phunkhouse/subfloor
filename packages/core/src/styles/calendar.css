@@ -149,6 +149,57 @@
     text-decoration: line-through;
   }
 
+  /* A project's words above and under the number (R-179): the day grows to hold them, and the
+     words wrap rather than leave it. */
+  .sf-calendar__day:has(> .sf-calendar__number) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    height: auto;
+    min-height: var(--sf-calendar-day-size);
+    padding-block: 2px;
+  }
+
+  :is(.sf-calendar__over, .sf-calendar__note) {
+    max-width: 100%;
+    font-size: var(--sf-calendar-word-size);
+    font-weight: 400;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+
+  /* Closed (R-179): reachable and read out, not chosen. Muted, its number struck through, at 4.5:1
+     rather than see-through, as its words matter. */
+  .sf-calendar__day[data-closed] {
+    color: var(--sf-calendar-closed-color);
+    cursor: not-allowed;
+  }
+
+  .sf-calendar__day[data-closed]:hover {
+    background: transparent;
+  }
+
+  .sf-calendar__day[data-closed]:not(:has(> .sf-calendar__number)),
+  .sf-calendar__day[data-closed] > .sf-calendar__number {
+    text-decoration: line-through;
+  }
+
+  /* Gone (R-180): the chosen day, closed now. No fill, as nothing is chosen that can be sent; a
+     dashed edge in the danger colour, which no other day has. */
+  .sf-calendar .sf-calendar__day[data-gone],
+  .sf-calendar .sf-calendar__day[data-gone][aria-selected]:hover {
+    border: 2px dashed var(--sf-calendar-gone-color);
+    background: transparent;
+    color: var(--sf-calendar-closed-color);
+  }
+
+  /* The wider edge comes out of the padding, so a gone day with words keeps its height. */
+  .sf-calendar .sf-calendar__day[data-gone]:has(> .sf-calendar__number) {
+    padding-block: calc(2px - (2px - var(--sf-border-width)));
+  }
+
   /* Today: a line under its number, not only a colour. */
   .sf-calendar__day[aria-current='date']::after {
     position: absolute;
@@ -157,6 +208,21 @@
     width: 1rem;
     border-block-end: 2px solid currentcolor;
     content: '';
+  }
+
+  /* With words, the line goes under the number itself, so it does not cross them. */
+  .sf-calendar__day[aria-current='date']:has(> .sf-calendar__number)::after {
+    content: none;
+  }
+
+  .sf-calendar__day[aria-current='date'] > .sf-calendar__number {
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  .sf-calendar__day[aria-current='date'][data-closed] > .sf-calendar__number {
+    text-decoration-line: underline line-through;
   }
 
   /* Selected: a filled shape, which no other day has. */
@@ -226,9 +292,18 @@
     }
 
     .sf-calendar__day:disabled,
+    .sf-calendar__day[data-closed],
     :is(.sf-calendar__move, .sf-calendar__action)[aria-disabled='true'] {
       color: GrayText;
       opacity: 1;
+    }
+
+    .sf-calendar .sf-calendar__day[data-gone],
+    .sf-calendar .sf-calendar__day[data-gone][aria-selected]:hover {
+      background: Canvas;
+      border-color: CanvasText;
+      color: GrayText;
+      forced-color-adjust: none;
     }
   }
 

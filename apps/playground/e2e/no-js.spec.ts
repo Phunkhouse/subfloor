@@ -371,6 +371,16 @@ test('R-176: a calendar is the browser’s own date fields, labelled and sent', 
   )
 })
 
+test('R-180: without the script a closed day is not refused, so the server checks it', async ({
+  page,
+}) => {
+  await page.goto('/calendar/')
+  await expect(page.locator('.sf-calendar')).toHaveCount(0)
+  await expect(page.locator('#gone-0')).toHaveValue('2026-12-19')
+  await page.locator('#gone-submit').click()
+  await expect(page).toHaveURL(/\?gone=2026-12-19$/)
+})
+
 test('time field: the browser’s own field is there, with its limits, and is sent', async ({
   page,
 }) => {

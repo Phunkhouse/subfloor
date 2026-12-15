@@ -17,6 +17,17 @@ const czech = {
   lastDay: 'Poslední den',
 }
 
+// A delivery-day picker's days (R-179, R-180): closed days, and words above and under the numbers.
+const delivery = {
+  '2026-12-14': { over: 'first', note: 'by 14:00' },
+  '2026-12-16': { note: 'by 14:00' },
+  '2026-12-19': { closed: true, note: 'no delivery' },
+  '2026-12-20': { closed: true, note: 'no delivery' },
+  '2026-12-24': { closed: true, note: 'holiday' },
+  '2026-12-25': { closed: true, note: 'holiday' },
+  '2026-12-26': { closed: true, note: 'holiday' },
+}
+
 const astro = `---
 import Calendar from '@subfloor/astro/Calendar.astro'
 ---
@@ -28,7 +39,14 @@ import Calendar from '@subfloor/astro/Calendar.astro'
 </form>
 
 <!-- One day -->
-<Calendar id="day" aria-label="Delivery" name="day" value="2026-11-30" />`
+<Calendar id="day" aria-label="Delivery" name="day" value="2026-11-30" />
+
+<!-- Closed days, and short words above and under the numbers. -->
+<Calendar aria-label="Delivery day" name="delivery" min="2026-12-14" max="2026-12-31"
+  days={{
+    '2026-12-14': { over: 'first', note: 'by 14:00' },
+    '2026-12-19': { closed: true, note: 'no delivery' },
+  }} />`
 
 const react = `import { Calendar, type DayRange } from '@subfloor/react'
 
@@ -66,6 +84,7 @@ const custom = `:root {
   --sf-calendar-selected-color: white;
   --sf-calendar-range-bg: var(--brand-tint); /* the days between */
   --sf-calendar-range-color: var(--brand-ink); /* keep 4.5:1 on it */
+  --sf-calendar-word-size: 0.75rem; /* larger words on a day; the day grows */
 }`
 ---
 
@@ -115,6 +134,31 @@ const custom = `:root {
       <button id="required-submit">Send</button>
     </form>
     <Calendar id="disabled" aria-label="Disabled" value="2026-11-30" disabled />
+  </section>
+
+  <h2>Closed days and words on a day</h2>
+  <section class="demo calendars" aria-label="Delivery days">
+    <Calendar
+      id="delivery"
+      aria-label="Delivery day"
+      name="delivery"
+      value="2026-12-16"
+      min="2026-12-14"
+      max="2026-12-31"
+      days={delivery}
+    />
+    <form id="gone-form" action={url('/calendar/')}>
+      <Calendar
+        id="gone"
+        aria-label="Delivery day, chosen before"
+        name="gone"
+        value="2026-12-19"
+        min="2026-12-14"
+        max="2026-12-31"
+        days={delivery}
+      />
+      <button id="gone-submit">Send</button>
+    </form>
   </section>
 
   <h2>Languages</h2>
@@ -252,6 +296,33 @@ const custom = `:root {
       Every day of the range is selected. Its ends are filled and named ("first
       day", "last day"), the days between have a lighter fill. Under the days,
       the range is in words, which a screen reader reads out after each press.
+    </li>
+    <li>
+      For a delivery day or an appointment, <code>days</code> tells of single
+      days by date. A <code>closed</code> one stays in view, muted and struck
+      through: the arrow keys reach it and a screen reader reads it with its
+      words and that it cannot be chosen, but a press does nothing. Use{' '}
+      <code>min</code> and <code>max</code> for the days before and after.{' '}
+      <code>note</code> puts a short word under the number ("by 14:00", "no
+      delivery") and <code>over</code> one above it ("today"); both are part of
+      the day's name. Keep them to a word or two: they wrap in the day's width (
+      <code>--sf-calendar-day-size</code>). They are small (
+      <code>--sf-calendar-word-size</code>, 10px); raise it if your words
+      matter, and the day grows to hold them.
+    </li>
+    <li>
+      A chosen day that is closed now, such as one picked before the cut-off, is
+      "gone": no fill, a dashed edge, and <code>labels.gone</code> in its name.
+      The form does not send it, and shows that word as its message, until
+      another day is chosen. Without JavaScript a native date field cannot
+      refuse one day, so the server checks the day all the same.
+    </li>
+    <li>
+      In a range, only its first and last day can be gone: closed days between
+      them are allowed, as a stay or a hire runs over them. If a range must not
+      span a closed day, check that on the server. While a day is gone, its
+      message replaces one you set on the native field yourself, so put your own
+      check elsewhere.
     </li>
     <li>
       The arrow keys move by a day or a week, Home and End go to the ends of the
