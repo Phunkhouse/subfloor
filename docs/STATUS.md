@@ -6,20 +6,21 @@ Updated: 2026-12-15 by Claude (agent)
 
 ## Goal
 
-SUB-102: a Calendar tag cut by less than a pixel goes above its number too (R-188), for the next patch.
+A 0.30.1 patch for Santana's Calendar (SAN-101): SUB-102 (a tag cut by under a pixel goes above, R-188, merged in #186 as `0dffade`), SUB-103 (a day with words named by what it shows first, R-189) and SUB-104 (Tab reaches a chosen day that arrived late, R-190).
 
 
 ## State
 
 - `0.30.0` is on npm and `latest` for all three packages, with provenance (published 2026-12-15 17:46 UTC). Release run 49603703299 passed all 18 jobs on `f18ee2e`, the merge of #185; the three `@subfloor/<package>@0.30.0` tags point there. SPEC marks SUB-101 "released in 0.30.0".
 - SUB-101 (#184) stays in Review until SUB-102 ships: its tag fix still let a tag cut by under a pixel show "dn…" in Santana.
-- SUB-102 on `fix/sub-102-calendar-tag-subpixel`: `cut()` in `calendar.ts` measures the drawn words inside the days with a `Range` against the room inside the part (minus padding and border), with no slack; a Playwright test shrinks the delivery demo's days by quarter pixels and finds no tag cut beside its number; SPEC R-188, a patch changeset.
+- SUB-102 merged in #186 (`0dffade`): `cut()` in `calendar.ts` measures the drawn words inside the days with a `Range` against the room inside the part (minus padding and border), with no slack; a Playwright test shrinks the delivery demo's days by quarter pixels and finds no tag cut beside its number; SPEC R-188, a patch changeset.
+- SUB-103 and SUB-104 on `fix/sub-103-104-calendar-name-tabstop` (uncommitted): a day's number comes first in its markup and a day with words is named number, `over`, `note`, then its date; `update()` moves the Tab stop to a chosen value that came from elsewhere, and `focusin` makes any focused day the Tab stop; axe and Tab-stop tests; SPEC R-189 and R-190, a patch changeset.
 - SUB-93 and SUB-94 stay in Review until Kultomat uses them.
 
 
 ## Next step
 
-The owner reviews the SUB-102 PR; then a patch release, after which SUB-101 and SUB-102 go to Done.
+The owner reviews the SUB-103/104 PR; then the 0.30.1 release, after which SUB-101 to SUB-104 go to Done.
 
 
 ## Blockers and open questions
@@ -35,6 +36,8 @@ The owner reviews the SUB-102 PR; then a patch release, after which SUB-101 and 
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+SUB-103 and SUB-104 on `0dffade` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-15: first run, on #186's head, `pnpm verify` 181 passed, `pnpm test:next` 139 passed, Playwright `calendar` and `date-field` failed only the new axe test on all five projects: axe reads a day's parts with no space between them ("14firstby 14:00"), so spaces now sit between the parts. Then, rebased onto `0dffade`: `pnpm verify` 181 passed; Playwright `calendar` and `date-field` on five projects 571 passed, 29 skipped; `pnpm test:next` 139 passed.
 
 SUB-102 on `f18ee2e` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-15: first run, `pnpm verify` 181 passed, but Playwright `calendar` failed 10 (two tests on every project) and `pnpm test:next` 1: the check also measured the tags in the hidden word list under the days, which have negative room, so every Calendar put its tags above. Fixed (only drawn words inside the days); then `pnpm verify` 181 passed, Playwright `calendar` on five projects 264 passed, 6 skipped, `pnpm test:next` 139 passed. In the playground the tag stays beside at 76.5px days and goes above from 76px (text 0.006px over its room when whole, under 1/64px). Reproduced before the fix in the playground (Chromium): the English "first" tag at 76px and 75.5px days was cut (text 23.95px, room 23.61px; `scrollWidth` 34, `clientWidth` 33) and stayed beside its number.
 

@@ -306,7 +306,9 @@ test("R-179, R-180, R-186: a calendar's closed days, words on a day and a gone d
   await expect(root).toHaveAttribute('data-enhanced', '')
   const day = (date: string) => root.locator(`[data-day="${date}"]`)
   const first = day('2026-12-14')
-  await expect(first).toHaveAccessibleName(/2026, first, by 14:00$/)
+  await expect(first).toHaveAccessibleName(
+    /^14, first, by 14:00, \w+, December 14, 2026$/,
+  )
   await expect(first.locator('.sf-calendar__note')).toHaveText('by 14:00')
   expect(
     await first.evaluate((el) => {
@@ -344,7 +346,9 @@ test("R-179, R-180, R-186: a calendar's closed days, words on a day and a gone d
   // The chosen day is closed: gone, dashed, not sent.
   const gone = day('2026-12-19')
   await expect(gone).toHaveAttribute('aria-disabled', 'true')
-  await expect(gone).toHaveAccessibleName(/no delivery, No longer available$/)
+  await expect(gone).toHaveAccessibleName(
+    /^19, no delivery, \w+, December 19, 2026, No longer available$/,
+  )
   expect(
     await gone.evaluate((el) => {
       const s = getComputedStyle(el)
