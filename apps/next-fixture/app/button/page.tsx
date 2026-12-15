@@ -9,6 +9,15 @@ const hoverOnly = {
   '--sf-button-text-hover-decoration-thickness': '1px',
 } as CSSProperties
 
+// R-187: a primary button that turns red on hover and press, with white words.
+const ownWords = {
+  '--sf-button-primary-bg': '#1c1917',
+  '--sf-button-primary-color': '#faf7f2',
+  '--sf-button-primary-hover-bg': '#b91c1c',
+  '--sf-button-primary-pressed-bg': '#7f1d1d',
+  '--sf-button-primary-hover-color': '#ffffff',
+} as CSSProperties
+
 // Button in a server component, and the rest in a client one: only the button's and the count's
 // styles must come.
 export default function ButtonPage() {
@@ -41,6 +50,11 @@ export default function ButtonPage() {
             Sign out
           </Button>
         </span>
+      </p>
+      <p style={ownWords}>
+        <Button id="own-words" variant="primary">
+          Book
+        </Button>
       </p>
       <ButtonDemo />
     </main>

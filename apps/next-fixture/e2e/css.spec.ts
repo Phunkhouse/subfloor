@@ -249,6 +249,26 @@ test("R-172: a text button's own underline tokens survive the CSS build, and uns
   expect([hovered[0], hovered[1]]).toEqual([hovered[2], '1px'])
 })
 
+test("R-187: a button's own words on hover and while pressed survive the CSS build", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/button')
+  const button = page.locator('#own-words')
+  const look = () =>
+    button.evaluate((el) => {
+      const s = getComputedStyle(el)
+      return [s.backgroundColor, s.color]
+    })
+  expect(await look()).toEqual(['rgb(28, 25, 23)', 'rgb(250, 247, 242)'])
+  await button.hover()
+  expect(await look()).toEqual(['rgb(185, 28, 28)', 'rgb(255, 255, 255)'])
+  // Pressed: its own ground, and the hovered words, as none of its own are set.
+  await page.mouse.down()
+  expect(await look()).toEqual(['rgb(127, 29, 29)', 'rgb(255, 255, 255)'])
+  await page.mouse.up()
+})
+
 test("R-175: a calendar's range, its ends and the days between survive the CSS build", async ({
   page,
 }) => {
