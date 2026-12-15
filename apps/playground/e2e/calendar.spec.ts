@@ -951,7 +951,29 @@ test.describe('R-185: more than one month', () => {
     await root(page, 'two').evaluate((el) => (el.dataset.months = '1'))
     await expect(titles(page)).toHaveText(['December 2026'])
     await expect(root(page, 'two').getByRole('grid')).toHaveCount(1)
+    await root(page, 'two').evaluate((el) => (el.dataset.months = '3'))
+    await expect(titles(page)).toHaveText([
+      'December 2026',
+      'January 2027',
+      'February 2027',
+    ])
     await root(page, 'two').evaluate((el) => (el.dataset.months = '2'))
     await expect(titles(page)).toHaveText(['December 2026', 'January 2027'])
+    // Only the first title is read out as it changes: one month at a press, not two.
+    await expect(titles(page).first()).toHaveAttribute('aria-live', 'polite')
+    await expect(titles(page).nth(1)).not.toHaveAttribute('aria-live', /.*/)
+  })
+
+  test('with weeks, months is left aside: one stretch of weeks', async ({
+    page,
+  }) => {
+    await load(page)
+    await root(page, 'two').evaluate((el) => (el.dataset.weeks = '2'))
+    await expect(titles(page)).toHaveCount(1)
+    await expect(root(page, 'two').getByRole('grid')).toHaveCount(1)
+    await expect(root(page, 'two').locator('.sf-calendar')).not.toHaveAttribute(
+      'data-months',
+      /.*/,
+    )
   })
 })

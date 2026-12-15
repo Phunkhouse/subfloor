@@ -82,7 +82,7 @@ export interface MonthView {
   /** The weekdays shown, 1 for Monday to 7 for Sunday; all by default (R-183). */
   weekdays?: readonly number[] | undefined
   /**
-   * Show this many months at once, 1 to 3, side by side where there is room (R-185); one range
+   * Show this many months at once, 1 to 3 (others are clamped), side by side where there is room (R-185); one range
    * and one keyboard across them, the buttons move them all by a month. Not with `weeks`.
    */
   months?: number | undefined
@@ -166,10 +166,9 @@ export function createMonth(choose: (day: string) => void): Month {
       const own = `${id}-${panels.length}`
       panels.push({
         header: element('div', 'sf-calendar__header'),
-        title: element('div', 'sf-calendar__title', {
-          id: own,
-          'aria-live': 'polite',
-        }),
+        // Not read out as it changes: the first month's title is, so that a press on Next says
+        // one month, not two at once. A day's name has its month anyway.
+        title: element('div', 'sf-calendar__title', { id: own }),
         grid: element('div', 'sf-calendar__grid', {
           role: 'grid',
           'aria-labelledby': own,
@@ -289,12 +288,14 @@ export function createMonth(choose: (day: string) => void): Month {
     clear.hidden = !view.clearable
 
     const row = () => element('div', 'sf-calendar__row', { role: 'row' })
-    const columnsShown = [0, 1, 2, 3, 4, 5, 6]
-      .map((i) => addDays(addDays('2026-11-30', weekStart - 1), i))
-      .filter(shown).length
+    // Any week will do for the names of its days; the same for every month shown.
+    const monday = addDays('2026-11-30', weekStart - 1)
+    const columns = [0, 1, 2, 3, 4, 5, 6]
+      .map((i) => addDays(monday, i))
+      .filter(shown)
     // The CSS draws as many columns, and as many rows, as are shown (R-182, R-183), and as many
     // months (R-185).
-    root.style.setProperty('--_sf-calendar-columns', String(columnsShown))
+    root.style.setProperty('--_sf-calendar-columns', String(columns.length))
     root.style.setProperty('--_sf-calendar-rows', String(inWeeks ? weeks() : 6))
     root.style.setProperty('--_sf-calendar-months', String(shownSpans.length))
     shownSpans.forEach(({ first, last }, index) => {
@@ -312,11 +313,6 @@ export function createMonth(choose: (day: string) => void): Month {
       if (range) grid.setAttribute('aria-multiselectable', 'true')
       else grid.removeAttribute('aria-multiselectable')
       const head = row()
-      // Any week will do for the names of its days.
-      const monday = addDays('2026-11-30', weekStart - 1)
-      const columns = [0, 1, 2, 3, 4, 5, 6]
-        .map((i) => addDays(monday, i))
-        .filter(shown)
       for (const day of columns) {
         const cell = element('span', 'sf-calendar__weekday', {
           role: 'columnheader',

@@ -47,7 +47,7 @@ interface CalendarBaseProps extends Omit<
    * where not (R-185): one range and one `maxSpan` across them, and the buttons move them all by a
    * month. Not with `weeks`. For one month on a phone, pass it by the screen's width.
    */
-  months?: number | undefined
+  months?: 1 | 2 | 3 | undefined
   /**
    * Leave out the line under the days that says what is chosen (R-184). Only when the page says
    * it itself, beside its own buttons, in a live region (`aria-live="polite"`).
