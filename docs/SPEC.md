@@ -642,7 +642,7 @@ No data is stored and nothing runs on a server. The packages run in the consumin
 - D-53 SUB-88 (owner, 2026-12-14): a range of days is an exported `Calendar` with `mode="range"` on the page, not a `DateRangeField` and not a project's own; see [0023](decisions/0023-calendar-on-the-page.md).
 - D-54 SUB-94 (owner, 2026-12-14): a disclosure's other marker is the project's own drawing, which the kit places, turns and hides from the name, not a set of kit shapes; the kit's triangle stays the default. A project draws it pointing down, so one drawing serves both places.
 - D-55 SUB-95 (owner, 2026-12-14): closed days are data the project gives by date (`days`), not a rule the kit works out (weekdays, holidays, a cut-off); they are `aria-disabled`, not `disabled`, so their words are heard, unlike days outside `min` and `max`. A chosen day that is closed blocks the form through the native field's validity rather than being cleared, so the customer sees why.
-- D-56 SUB-95 (proposal, within the scope the owner approved on 2026-12-14): stretches of weeks count from the week of `min` or of today, not from the chosen day, so the same weeks show before and after a press; days of a weekday that is left out are not shown at all rather than shown closed, since they are never a choice.
+- D-56 SUB-95 (owner, 2026-12-15): stretches of weeks count from the week of `min` or of today, not from the chosen day, so the same weeks show before and after a press; days of a weekday that is left out are not shown at all rather than shown closed, since they are never a choice.
 
 ## Known limitations and risks
 
