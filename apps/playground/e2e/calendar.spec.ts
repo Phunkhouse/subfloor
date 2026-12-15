@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
 // Calendar: requirements R-173 to R-176, R-179 to R-183, R-186 and R-188 in docs/SPEC.md (no-JS in no-js.spec.ts; the month's
@@ -513,7 +514,9 @@ test.describe('R-179: closed days and words on a day', () => {
     const closed = day(page, 'delivery', '2026-12-19')
     await expect(closed).toBeVisible()
     await expect(closed).toHaveAttribute('aria-disabled', 'true')
-    await expect(closed).toHaveAccessibleName(/19.*2026, no delivery$/)
+    await expect(closed).toHaveAccessibleName(
+      /^19, no delivery, \w+, December 19, 2026$/,
+    )
     // A press does nothing.
     await closed.click({ force: true })
     expect(await values(page, 'delivery')).toEqual(['2026-12-16'])
@@ -541,7 +544,9 @@ test.describe('R-179: closed days and words on a day', () => {
     await expect(first.locator('.sf-calendar__over')).toHaveText('first')
     await expect(first.locator('.sf-calendar__number')).toHaveText('14')
     await expect(first.locator('.sf-calendar__note')).toHaveText('by 14:00')
-    await expect(first).toHaveAccessibleName(/14.*2026, first, by 14:00$/)
+    await expect(first).toHaveAccessibleName(
+      /^14, first, by 14:00, \w+, December 14, 2026$/,
+    )
     // The number, then the words under it (where the word above goes: R-186).
     const top = async (part: string) =>
       (await first.locator(part).boundingBox())!.y
@@ -625,7 +630,7 @@ test.describe('R-180: a chosen day that is closed now', () => {
     const gone = day(page, 'gone', '2026-12-19')
     await expect(gone).toHaveAttribute('data-gone', '')
     await expect(gone).toHaveAccessibleName(
-      /19.*2026, no delivery, No longer available$/,
+      /^19, no delivery, \w+, December 19, 2026, No longer available$/,
     )
     expect(await style(gone, 'border-top-style')).toBe('dashed')
     expect(await style(gone, 'background-color')).toBe('rgba(0, 0, 0, 0)')
@@ -1431,5 +1436,121 @@ test.describe('R-188: a delivery-day picker that reads clearly', () => {
     )
     // English keeps the first and last day, the month short.
     await expect(title(page, 'weeks')).toHaveText(/Nov/)
+  })
+})
+
+/** axe's label-in-name rule (WCAG 2.5.3) on the days of these calendars: the days it fails. */
+async function labelInName(page: Page, ids: string[]) {
+  if (!(await page.evaluate(() => 'axe' in window))) {
+    await page.addScriptTag({
+      path: createRequire(import.meta.url).resolve('axe-core/axe.min.js'),
+    })
+  }
+  return page.evaluate(async (ids) => {
+    const { axe } = window as unknown as {
+      axe: {
+        run: (
+          context: unknown,
+          options: unknown,
+        ) => Promise<{ violations: { nodes: { target: string[] }[] }[] }>
+      }
+    }
+    const result = await axe.run(
+      { include: ids.map((id) => [`#${id}`]) },
+      { runOnly: { type: 'rule', values: ['label-content-name-mismatch'] } },
+    )
+    return result.violations.flatMap((v) => v.nodes.map((n) => n.target[0]))
+  }, ids)
+}
+
+test.describe('R-189: a day with words is named by what it shows first', () => {
+  const WORDED = ['delivery', 'gone', 'stay-words', 'delivery-cs']
+
+  test("its days pass axe's label-in-name check, with the tag beside the number and above it", async ({
+    page,
+  }) => {
+    await roomy(page)
+    await load(page)
+    // Both layouts are checked: English tags beside their numbers (on wider days, whatever the
+    // fonts), Czech ones above.
+    await root(page, 'delivery').evaluate((el: HTMLElement) =>
+      el.style.setProperty('--sf-calendar-words-day-size', '6rem'),
+    )
+    await expect(
+      root(page, 'delivery').locator('.sf-calendar'),
+    ).not.toHaveAttribute('data-tags', /.*/)
+    const tags = await page.evaluate(() =>
+      ['delivery', 'delivery-cs'].map(
+        (id) =>
+          document.querySelector<HTMLElement>(`#${id} .sf-calendar`)!.dataset
+            .tags ?? '',
+      ),
+    )
+    expect(tags).toEqual(['', 'above'])
+    // No name checks of Playwright's here (the tests above have them): in Firefox, the page
+    // crashes when they and axe run on the same page.
+    expect(await labelInName(page, WORDED)).toEqual([])
+    // The check finds the problem it guards against: named date first, as before, a day fails.
+    await page.evaluate(() => {
+      const first = document.querySelector('#delivery [data-day="2026-12-14"]')!
+      first.setAttribute(
+        'aria-label',
+        'Monday, December 14, 2026, first, by 14:00',
+      )
+    })
+    expect(await labelInName(page, ['delivery'])).not.toEqual([])
+  })
+})
+
+test.describe('R-190: Tab reaches the chosen day, however it was chosen', () => {
+  test('a value set after the calendar was drawn takes the Tab stop from today', async ({
+    page,
+  }) => {
+    await load(page)
+    const today = day(page, 'weeks', TODAY)
+    await expect(today).toHaveAttribute('tabindex', '0')
+    // As a parent's state that chooses a day a moment later: the native field changes.
+    await root(page, 'weeks')
+      .locator('input[name="weeks"]')
+      .evaluate((input: HTMLInputElement) => {
+        input.value = '2026-11-25'
+        input.dispatchEvent(new Event('change', { bubbles: true }))
+      })
+    const chosen = day(page, 'weeks', '2026-11-25')
+    await expect(chosen).toHaveAttribute('aria-selected', 'true')
+    await expect(chosen).toHaveAttribute('tabindex', '0')
+    await expect(today).toHaveAttribute('tabindex', '-1')
+    await root(page, 'weeks')
+      .getByRole('button', { name: 'Later weeks' })
+      .focus()
+    await page.keyboard.press('Tab')
+    await expect(chosen).toBeFocused()
+  })
+
+  test("a day focused by a script's focus() is where the arrows go on from", async ({
+    page,
+  }) => {
+    await load(page)
+    const focused = day(page, 'weeks', '2026-11-18')
+    await focused.evaluate((el: HTMLElement) => el.focus())
+    await expect(focused).toHaveAttribute('tabindex', '0')
+    await expect(day(page, 'weeks', TODAY)).toHaveAttribute('tabindex', '-1')
+    await page.keyboard.press('ArrowRight')
+    await expect(day(page, 'weeks', '2026-11-19')).toBeFocused()
+  })
+
+  test("a range's end the user just pressed keeps the Tab stop", async ({
+    page,
+  }) => {
+    await load(page)
+    await day(page, 'stay', '2026-12-20').click()
+    const end = day(page, 'stay', '2026-12-23')
+    await end.click()
+    await expect(end).toHaveAttribute('aria-selected', 'true')
+    await expect(end).toHaveAttribute('tabindex', '0')
+    await expect(day(page, 'stay', '2026-12-20')).toHaveAttribute(
+      'tabindex',
+      '-1',
+    )
   })
 })

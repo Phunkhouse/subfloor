@@ -468,22 +468,30 @@ export function createMonth(choose: (day: string) => void): Month {
             span.textContent = text
             return span
           }
-          cell.append(
-            ...(over ? [part('sf-calendar__over', over)] : []),
+          // The number first: what a day shows, in this order, starts its name (SUB-103).
+          // Spaces between the parts: text read off the day, as axe and speech control do,
+          // keeps its words apart ("14 first", not "14first"). A flex or grid day draws none.
+          const parts = [
             part('sf-calendar__number', number),
+            ...(over ? [part('sf-calendar__over', over)] : []),
             ...(note ? [part('sf-calendar__note', note)] : []),
-          )
+          ]
+          cell.append(...parts.flatMap((p, i) => (i ? [' ', p] : [p])))
         } else cell.textContent = number
         const gone = view.gone?.includes(day) === true
+        // A day with words is named by what it shows first, in that order, then its date: speech
+        // control finds it by the words on it (WCAG 2.5.3 Label in Name, SUB-103). A day without
+        // words shows its number, which its date already holds.
         const name = [
+          ...(over || note
+            ? [number, ...(over ? [over] : []), ...(note ? [note] : [])]
+            : []),
           formatDay(day, language, {
             weekday: 'long',
             day: 'numeric',
             month: 'long',
             year: 'numeric',
           }),
-          ...(over ? [over] : []),
-          ...(note ? [note] : []),
         ].join(', ')
         const after = gone && labels.gone ? [labels.gone] : []
         if (range) {
@@ -567,6 +575,9 @@ export function createMonth(choose: (day: string) => void): Month {
     }
     render()
   }
+  /** The days chosen: one, or a range's ends; none when nothing is. */
+  const chosen = (of: MonthView) =>
+    (of.range ? [of.range.start, of.range.end] : [of.selected]).filter(isDay)
   /** A month, or as many weeks as are shown (R-182). */
   const page = (day: string, by: number) =>
     weeks() ? addDays(day, 7 * weeks() * by) : addMonths(day, by)
@@ -600,6 +611,20 @@ export function createMonth(choose: (day: string) => void): Month {
     // The day that stays reachable when the month is drawn again.
     current = day
     choose(day)
+  })
+
+  // A day focused by a script's `focus()`, not by the keys, is where Tab and the arrows go on
+  // from (SUB-104).
+  root.addEventListener('focusin', (event) => {
+    const focused =
+      event.target instanceof HTMLElement &&
+      event.target.matches('.sf-calendar__day[data-day]')
+        ? event.target
+        : undefined
+    if (!focused || focused.dataset.day === current) return
+    current = focused.dataset.day!
+    for (const cell of root.querySelectorAll<HTMLElement>('.sf-calendar__day'))
+      cell.tabIndex = cell === focused ? 0 : -1
   })
 
   root.addEventListener('keydown', (event) => {
@@ -651,8 +676,17 @@ export function createMonth(choose: (day: string) => void): Month {
     update(next) {
       const active = document.activeElement
       const inside = !!active && root.contains(active)
+      const before = chosen(view)
       view = next
-      move(current)
+      const after = chosen(view)
+      // A value that came from elsewhere, such as a parent's state set after the first draw:
+      // Tab reaches the chosen day, as when the calendar was shown with it (SUB-104). A day the
+      // user just pressed is chosen already and keeps it.
+      const arrived =
+        after.length > 0 &&
+        after.join() !== before.join() &&
+        !after.includes(current)
+      move(arrived ? after[0]! : current)
       // A day drawn again, or a button now hidden (Clear, once there is nothing to clear), would
       // leave the focus on nothing: it goes to the day that Tab reaches.
       if (inside && (!active!.isConnected || (active as HTMLElement).hidden))
