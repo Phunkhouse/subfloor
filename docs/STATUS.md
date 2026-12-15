@@ -6,7 +6,7 @@ Updated: 2026-12-15 by Claude (agent)
 
 ## Goal
 
-SUB-100: a button's own words on hover and while pressed, for all four variants (the owner's scope, 2026-12-15), for the next release.
+Release `0.29.0`: SUB-100, a button's own words on hover and while pressed, for all four variants.
 
 
 ## State
@@ -14,13 +14,14 @@ SUB-100: a button's own words on hover and while pressed, for all four variants 
 - `0.27.0` is on npm and `latest` for all three packages, with provenance (published 2026-12-15 14:35 UTC). Release run 49562328355 passed all 18 jobs on `af803d3`, the merge of #179; the three `@subfloor/<package>@0.27.0` tags point there. SPEC marks SUB-97 and SUB-98 "released in 0.27.0".
 - SUB-99 merged in #180 (`0801749`) and Done in Vikunja: with words on any day, every day is one box (the number at the top start, `over` a tag beside it, `note` under it, two lines); weeks one height; today an underline; every weeks title with short months; on a phone (a day under 4rem of the page's font, `data-narrow`), a dot per day and the words listed under the grid. New tokens `--sf-calendar-words-day-size`, `-words-day-height`, `-words-number-size`, `-words-narrow-height`, `--sf-calendar-tag-bg`; `--sf-calendar-word-size` 10px → 12px.
 - `0.28.0` is on npm and `latest` for all three packages, with provenance (published 2026-12-15 15:52 UTC). Release run 49579309828 passed all 18 jobs on `d14c5c2`, the merge of #181; the three `@subfloor/<package>@0.28.0` tags point there. SPEC marks SUB-99 "released in 0.28.0".
-- SUB-100 on `feat/sub-100-button-state-words`: `--sf-button-hover-color` and `--sf-button-pressed-color`, and the `-primary-`, `-quiet-` and `-danger-` ones; unset pressed words are the hovered ones; `ButtonLook` follows its control; forced colours keep the system's. A "Words that change with the ground" row on the Button page; R-187 tests (Playwright, Next.js fixture); SPEC, consumer rule, changeset.
+- SUB-100 merged in #182 (`2c5b0e1`) and Done in Vikunja: `--sf-button-hover-color` and `--sf-button-pressed-color`, and the `-primary-`, `-quiet-` and `-danger-` ones; unset pressed words are the hovered ones; `ButtonLook` follows its control; forced colours keep the system's.
+- Release PR for `0.29.0` on `chore/release-0.29.0`: versions and changelogs from the changeset; SPEC marks SUB-100 "done, for 0.29.0".
 - SUB-93 and SUB-94 stay in Review until Kultomat uses them.
 
 
 ## Next step
 
-The owner reviews the SUB-100 PR.
+The owner merges the `0.29.0` release PR, starts a new `release.yml` run (version `0.29.0`, Test run off), approves the staged packages on npm and then the `tag` job.
 
 
 ## Blockers and open questions
@@ -37,7 +38,9 @@ The owner reviews the SUB-100 PR.
 
 ## Last verified
 
-SUB-100 on `d14c5c2` with the branch's changes uncommitted (2026-12-15): `pnpm verify` passed (180 tests); Playwright `button`, `no-js` and `inline-spaces` on five projects: 355 passed, 129 skipped, 1 failed (the new forced-colours test in WebKit, which reports forced colours without applying them; now skipped there, as the other forced-colours tests are); R-187 again: 8 passed, 7 skipped; `pnpm test:next` 138 passed. After Claude's review, a quiet button in the forced-colours test: on `b899fff` with that change, the test passed in Chromium and Firefox (WebKit and phones skip it).
+Release PR for `0.29.0` on `2c5b0e1` with its changes uncommitted (the commit holds exactly these), 2026-12-15: `VERSION=0.29.0 TEST_RUN=true node scripts/release/release.mjs check` said "0.29.0 can be tried"; `pnpm format:check` passed.
+
+SUB-100 (#182, `2c5b0e1`): CI passed all 13 checks on `b8dd710`. Locally on `d14c5c2` with the branch's changes: `pnpm verify` 180 passed; Playwright `button`, `no-js` and `inline-spaces` on five projects 355 passed (the WebKit forced-colours test now skipped, as the others are); `pnpm test:next` 138 passed; the forced-colours test with a quiet button passed in Chromium and Firefox.
 
 `0.28.0` on `d14c5c2`, 2026-12-15: release run 49579309828 passed all 18 jobs; npm `latest` with provenance; tags on `d14c5c2`.
 

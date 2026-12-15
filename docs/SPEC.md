@@ -294,7 +294,7 @@ From Kultomat (its date picker on `Calendar`, KUL-55, Phunkhouse/kultomat#439, 2
 
 From the owner (2026-12-15, a screenshot of the playground's delivery Calendar): with words on its days, the numbers of a week sat at different heights, the weeks differed in height, today was marked two ways and the title of the weeks wrapped. The owner compared three layouts on a design page and **decided** on variant B (owner, 2026-12-15): once any day has words, every day is one larger box with the number at the top start, a word above as a tag beside it, and the words under it in two lines at most, cut with an ellipsis; a range's fill as before, its ends with light words. The weeks title uses short months. A Calendar with no words keeps its look (R-186). On a phone the owner then compared two layouts on the same page and **decided** on the second (owner, 2026-12-15): where a day is too narrow for its words, it keeps its number and a dot, and the words of the days shown are listed in full under the grid.
 
-### Button: the words on hover and while pressed (SUB-100, in progress)
+### Button: the words on hover and while pressed (SUB-100, done, for 0.29.0)
 
 From Kultomat (KUL-51, 2026-12-15): its primary button is ink at rest and red on hover and while pressed, with white words. Subfloor's state tokens changed only the ground and the edge, so the words stayed ink: 3.08:1 on hover and 2.45:1 pressed in its dark theme. Scope approved by the owner on 2026-12-15 ("All four variants"): tokens for the words on hover and while pressed for the primary, secondary, quiet and danger buttons; a pressed button takes the hovered words unless its own are set; `ButtonLook` follows its control (R-187).
 
