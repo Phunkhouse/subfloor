@@ -290,7 +290,7 @@ From Kultomat (its date picker on `Calendar`, KUL-55, Phunkhouse/kultomat#439, 2
 
 From Kultomat (its date picker on `Calendar`, KUL-55, Phunkhouse/kultomat#439, 2026-12-15): with react-day-picker it showed two months side by side on desktop, and the owner wants that back; two Calendars cannot share one range. Scope approved by the owner on 2026-12-15: `months={2}` (`data-months`, up to 3) in the core month, one range, one `maxSpan` and one keyboard across the months, side by side where there is room and under each other where not (R-185). One month on a phone is the page's choice: it passes `months` by the screen's width. Not with `weeks`; the date field keeps one month.
 
-### Calendar: days with words, lined up (SUB-99, in progress)
+### Calendar: days with words, lined up (SUB-99, done, for 0.28.0)
 
 From the owner (2026-12-15, a screenshot of the playground's delivery Calendar): with words on its days, the numbers of a week sat at different heights, the weeks differed in height, today was marked two ways and the title of the weeks wrapped. The owner compared three layouts on a design page and **decided** on variant B (owner, 2026-12-15): once any day has words, every day is one larger box with the number at the top start, a word above as a tag beside it, and the words under it in two lines at most, cut with an ellipsis; a range's fill as before, its ends with light words. The weeks title uses short months. A Calendar with no words keeps its look (R-186). On a phone the owner then compared two layouts on the same page and **decided** on the second (owner, 2026-12-15): where a day is too narrow for its words, it keeps its number and a dot, and the words of the days shown are listed in full under the grid.
 
