@@ -6,19 +6,20 @@ Updated: 2026-12-14 by Claude (agent)
 
 ## Goal
 
-Release `0.26.0`: SUB-95 (a Calendar's closed days, words on a day, a gone day, weeks and fewer weekdays) and SUB-96 (a Segmented choice's count with a tone).
+`0.26.0` is released. Next: try it in a consuming project (runbook step 7); which one, and when, is the owner's call.
 
 
 ## State
 
-- `0.25.0` is on npm and `latest` for all three packages.
-- Release PR for `0.26.0` on `chore/release-0.26.0`: `pnpm changeset version` put all three packages at `0.26.0`, wrote their changelogs and removed the three changesets (two for SUB-95, one for SUB-96). No breaking changes and no upgrade step. SPEC marks both sections "done, for 0.26.0".
-- SUB-95 and SUB-96 are Done. SUB-93 and SUB-94 stay in Review until Kultomat uses them.
+- `0.26.0` is on npm and `latest` for `@subfloor/core`, `@subfloor/react` and `@subfloor/astro`, published 2026-12-15 12:21 UTC with SLSA provenance. Release run 49536971289 passed all 18 jobs on `e7a2f6f` (the merge of #175); the three `@subfloor/<package>@0.26.0` tags point at it.
+- In it: SUB-95 (a Calendar's closed days, words on a day, a gone day, `weeks`, `weekdays`) and SUB-96 (a Segmented choice's count with `countTone` and `countStrong`). Both tasks are Done.
+- SUB-93 and SUB-94 stay in Review until Kultomat uses them.
+- On `test/calendar-range-across-months`: a Playwright test that a Calendar's range runs across months (the owner asked for it, 2026-12-15), and this record of the release.
 
 
 ## Next step
 
-The owner: merge the release PR, start a new `release.yml` run on `main` with version `0.26.0` and Test run off, approve the staged packages on npm (`@subfloor/core` first), then approve the `tag` job. Then the docs PR recording the release.
+The owner: merge the test PR. Then try `0.26.0` in a consuming project when the owner decides; Santana decides whether its `DayPicker` and its Segmented count move to the kit.
 
 
 ## Blockers and open questions
@@ -34,6 +35,8 @@ The owner: merge the release PR, start a new `release.yml` run on `main` with ve
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+Cross-month range test on `e7a2f6f` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-15: Playwright `calendar` on five projects (116 passed, 4 skipped by design; the new test on all five). `pnpm format:check` and `pnpm lint` passed.
 
 Release PR for `0.26.0` on `bf3be28` with its changes uncommitted (the commit holds exactly these), 2026-12-15: `VERSION=0.26.0 TEST_RUN=true node scripts/release/release.mjs check` said "0.26.0 can be tried"; `pnpm format:check` passed.
 
