@@ -313,3 +313,29 @@ test("R-179, R-180: a calendar's closed days, words on a day and a gone day surv
       .evaluate((el) => (el as HTMLInputElement).validationMessage),
   ).toBe('No longer available')
 })
+
+test("R-182, R-183: a calendar's weeks and fewer columns survive the CSS build", async ({
+  page,
+}) => {
+  await page.goto('/calendar')
+  const root = page.locator('#weeks')
+  await expect(root).toHaveAttribute('data-enhanced', '')
+  await expect(root.getByRole('columnheader')).toHaveCount(5)
+  // Two rows of days, five columns wide, and the calendar as narrow as its columns.
+  await expect(root.locator('[role="row"]')).toHaveCount(3)
+  const columns = await root
+    .locator('.sf-calendar__row')
+    .first()
+    .evaluate(
+      (el) => getComputedStyle(el).gridTemplateColumns.split(' ').length,
+    )
+  expect(columns).toBe(5)
+  const [narrow, wide] = await Promise.all(
+    ['#weeks', '#stay'].map((id) =>
+      page
+        .locator(`${id} .sf-calendar`)
+        .evaluate((el) => el.getBoundingClientRect().width),
+    ),
+  )
+  expect(narrow! / wide!).toBeCloseTo(5 / 7, 1)
+})

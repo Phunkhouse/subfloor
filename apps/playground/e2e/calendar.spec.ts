@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Calendar: requirements R-173 to R-176, R-179 and R-180 in docs/SPEC.md (no-JS in no-js.spec.ts; the month's
+// Calendar: requirements R-173 to R-176 and R-179 to R-183 in docs/SPEC.md (no-JS in no-js.spec.ts; the month's
 // keyboard and look, which it shares with the date field, in date-field.spec.ts).
 
 const TODAY = '2026-11-16'
@@ -567,5 +567,120 @@ test.describe('R-180: a chosen day that is closed now', () => {
     await expect(gone).not.toHaveAttribute('data-gone')
     await page.locator('#gone-submit').click()
     await expect(page).toHaveURL(/\?gone=2026-12-17$/)
+  })
+})
+
+test.describe('R-182: a few weeks instead of a month', () => {
+  test('shows three weeks from the week of min, and the buttons move by three weeks while there are days', async ({
+    page,
+  }) => {
+    await load(page)
+    const shown = () =>
+      root(page, 'weeks')
+        .locator('[data-day]')
+        .evaluateAll((all) => all.map((el) => (el as HTMLElement).dataset.day))
+    let days = await shown()
+    expect(days).toHaveLength(18)
+    expect(days[0]).toBe('2026-11-16')
+    expect(days.at(-1)).toBe('2026-12-05')
+    // The title is the stretch, from the first day shown to the last.
+    const stretch = await page.evaluate(() =>
+      new Intl.DateTimeFormat('en', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).formatRange(
+        new Date('2026-11-16T00:00Z'),
+        new Date('2026-12-05T00:00Z'),
+      ),
+    )
+    await expect(title(page, 'weeks')).toHaveText(stretch)
+    await expect(move(page, 'weeks', 'previous')).toHaveAttribute(
+      'aria-label',
+      'Earlier weeks',
+    )
+    await expect(move(page, 'weeks', 'previous')).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+    await expect(move(page, 'weeks', 'next')).toHaveAccessibleName(
+      'Later weeks',
+    )
+    await move(page, 'weeks', 'next').click()
+    days = await shown()
+    expect(days[0]).toBe('2026-12-07')
+    expect(days.at(-1)).toBe('2026-12-26')
+    await expect(move(page, 'weeks', 'previous')).not.toHaveAttribute(
+      'aria-disabled',
+    )
+    // Three rows of days under the names of the days.
+    await expect(root(page, 'weeks').locator('[role="row"]')).toHaveCount(4)
+    // Page Down moves by three weeks too, keeping the weekday.
+    await day(page, 'weeks', '2026-12-09').click()
+    await page.keyboard.press('PageDown')
+    await expect(day(page, 'weeks', '2026-12-30')).toBeFocused()
+    // With Shift, one stretch all the same, not twelve.
+    await page.keyboard.press('Shift+PageUp')
+    await expect(day(page, 'weeks', '2026-12-09')).toBeFocused()
+  })
+})
+
+test.describe('R-183: fewer weekdays', () => {
+  test('only the given weekdays have a column, the others cannot be chosen, and the arrows skip them', async ({
+    page,
+  }) => {
+    await load(page)
+    const heads = root(page, 'weeks').getByRole('columnheader')
+    await expect(heads).toHaveCount(6)
+    await expect(heads.first()).toHaveAttribute('aria-label', 'Monday')
+    await expect(heads.last()).toHaveAttribute('aria-label', 'Saturday')
+    await expect(day(page, 'weeks', '2026-11-22')).toHaveCount(0)
+    // Left and right skip Sunday; up and down keep the weekday; Home and End stay in the columns.
+    await day(page, 'weeks', '2026-11-20').click()
+    expect(await values(page, 'weeks')).toEqual(['2026-11-20'])
+    await page.keyboard.press('ArrowRight')
+    await expect(day(page, 'weeks', '2026-11-21')).toBeFocused()
+    await page.keyboard.press('ArrowRight')
+    await expect(day(page, 'weeks', '2026-11-23')).toBeFocused()
+    await page.keyboard.press('ArrowLeft')
+    await expect(day(page, 'weeks', '2026-11-21')).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(day(page, 'weeks', '2026-11-28')).toBeFocused()
+    await page.keyboard.press('Home')
+    await expect(day(page, 'weeks', '2026-11-23')).toBeFocused()
+    await page.keyboard.press('End')
+    await expect(day(page, 'weeks', '2026-11-28')).toBeFocused()
+    // Five working days: no weekend in the month, and the calendar is as narrow as its columns.
+    await expect(root(page, 'workdays').getByRole('columnheader')).toHaveCount(
+      5,
+    )
+    await expect(day(page, 'workdays', '2026-11-21')).toHaveCount(0)
+    await expect(day(page, 'workdays', '2026-11-20')).toBeVisible()
+    const width = (id: string) =>
+      root(page, id)
+        .locator('.sf-calendar')
+        .evaluate((el) => el.getBoundingClientRect().width)
+    expect((await width('workdays')) / (await width('stay'))).toBeCloseTo(
+      5 / 7,
+      1,
+    )
+    expect((await width('weeks')) / (await width('stay'))).toBeCloseTo(6 / 7, 1)
+  })
+
+  test('a value on a left-out weekday is not sent, and the words under the days still name it', async ({
+    page,
+  }) => {
+    await load(page)
+    await expect(day(page, 'weekend', '2026-11-22')).toHaveCount(0)
+    await expect(status(page, 'weekend')).toContainText('22')
+    const error = root(page, 'weekend').locator('.sf-calendar-field__error')
+    await page.locator('#weekend-submit').click()
+    await expect(error).toHaveText('No longer available')
+    await expect(page).toHaveURL(/\/calendar\/$/)
+    await day(page, 'weekend', '2026-11-23').click()
+    await expect(error).toBeHidden()
+    await page.locator('#weekend-submit').click()
+    await expect(page).toHaveURL(/\?weekend=2026-11-23$/)
   })
 })

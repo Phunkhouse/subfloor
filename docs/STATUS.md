@@ -6,20 +6,20 @@ Updated: 2026-12-14 by Claude (agent)
 
 ## Goal
 
-Before the next release (owner, 2026-12-15): SUB-96, a Segmented choice's count with a tone and a strong look (R-181); then SUB-95's second PR, a few weeks instead of a month and fewer columns.
+Before the next release (owner, 2026-12-15): SUB-95's second PR, a few weeks instead of a month and fewer columns (R-182, R-183, D-56).
 
 
 ## State
 
 - `0.25.0` is on npm and `latest` for all three packages.
 - SUB-93 and SUB-94 stay in Review until Kultomat uses them.
-- SUB-95's first PR is merged (#172, `44d039d`): closed days, words on a day, a gone day (R-179, R-180, D-55). Its second PR is not started.
-- SUB-96 on `feat/sub-96-segmented-count-tone`: `countTone` and `countStrong` on a Segmented option and a SegmentedLinks link (React and Astro), an "Orders" row on the Segmented page, Playwright R-181 tests, the Next.js fixture, SPEC, the consumer rule, a minor changeset.
+- Merged since 0.25.0: SUB-95's first PR (#172: closed days, words on a day, a gone day) and SUB-96 (#173: a Segmented choice's count with a tone).
+- SUB-95's second PR on `feat/sub-95-weeks-weekdays`: `weeks` and `weekdays` on the Calendar (core, React, Astro), new labels `previousWeeks` and `nextWeeks`, columns and rows from the script, a "A few weeks, and fewer days" section on the Calendar page, Playwright R-182 and R-183 tests, the Next.js fixture, SPEC, the consumer rule, a minor changeset.
 
 
 ## Next step
 
-Run SUB-96's checks (after the owner's OK), then its PR. Then SUB-95's second PR, then the release PR when the owner asks.
+Run the checks (after the owner's OK), then the PR. Then the release PR when the owner asks.
 
 
 ## Blockers and open questions
@@ -35,6 +35,10 @@ Run SUB-96's checks (after the owner's OK), then its PR. Then SUB-95's second PR
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+SUB-95 review fixes on `b6b5734` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-15: `pnpm verify` (180 tests); Playwright `calendar` on five projects (111 passed, 4 skipped by design).
+
+SUB-95 (second PR) on `83f26c4` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-15: `pnpm verify` (180 tests); Playwright `calendar`, `date-field` and `no-js` on five projects (503 passed, 27 skipped by design; 10 of them R-182 and R-183); `pnpm test:next` (135 passed).
 
 SUB-96 on `44d039d` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-15: `pnpm verify` (180 tests); Playwright `segmented` on five projects (306 passed, 4 skipped by design; the first run found that a strong count lost the forced-colours rule, fixed in `segmented.css`); `pnpm test:next` (134 passed).
 

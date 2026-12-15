@@ -41,6 +41,9 @@ import Calendar from '@subfloor/astro/Calendar.astro'
 <!-- One day -->
 <Calendar id="day" aria-label="Delivery" name="day" value="2026-11-30" />
 
+<!-- The next three weeks, Monday to Saturday. -->
+<Calendar aria-label="Delivery day" name="day" weeks={3} weekdays={[1, 2, 3, 4, 5, 6]} />
+
 <!-- Closed days, and short words above and under the numbers. -->
 <Calendar aria-label="Delivery day" name="delivery" min="2026-12-14" max="2026-12-31"
   days={{
@@ -158,6 +161,40 @@ const custom = `:root {
         days={delivery}
       />
       <button id="gone-submit">Send</button>
+    </form>
+  </section>
+
+  <h2>A few weeks, and fewer days</h2>
+  <section class="demo calendars" aria-label="Weeks">
+    <Calendar
+      id="weeks"
+      aria-label="Delivery day, three weeks"
+      name="weeks"
+      min="2026-11-16"
+      max="2027-01-31"
+      weeks={3}
+      weekdays={[1, 2, 3, 4, 5, 6]}
+      weekStart={1}
+      days={delivery}
+    />
+    <Calendar
+      id="workdays"
+      aria-label="Appointment, working days"
+      name="workdays"
+      value="2026-11-18"
+      weekdays={[1, 2, 3, 4, 5]}
+      weekStart={1}
+    />
+    <form id="weekend-form" action={url('/calendar/')}>
+      <Calendar
+        id="weekend"
+        aria-label="Appointment, chosen on a Sunday before"
+        name="weekend"
+        value="2026-11-22"
+        weekdays={[1, 2, 3, 4, 5]}
+        weekStart={1}
+      />
+      <button id="weekend-submit">Send</button>
     </form>
   </section>
 
@@ -309,6 +346,16 @@ const custom = `:root {
       <code>--sf-calendar-day-size</code>). They are small (
       <code>--sf-calendar-word-size</code>, 10px); raise it if your words
       matter, and the day grows to hold them.
+    </li>
+    <li>
+      <code>weeks</code> shows that many weeks instead of a month, such as the
+      next three for a delivery day: from the week of <code>min</code> or of
+      today, whichever is later, and the buttons move by as many weeks while
+      there are days to show. <code>weekdays</code> (1 for Monday to 7 for
+      Sunday) shows only those columns; a day of another weekday cannot be
+      chosen, left and right skip it, and up and down keep the weekday. A day
+      chosen before on such a weekday is not sent, as a gone day is: the words
+      under the days name it.
     </li>
     <li>
       A chosen day that is closed now, such as one picked before the cut-off, is

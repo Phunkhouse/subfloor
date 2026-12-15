@@ -1,5 +1,5 @@
 import { createMonth, type MonthDay, type MonthLabels } from './calendar'
-import { addDays, formatDays, isDay, weekStartOf } from './dates'
+import { addDays, formatDays, isDay, weekStartOf, weekday } from './dates'
 
 /**
  * A calendar on the page (`[data-sf-calendar]`), for one day or a range of days (R-173 to R-176,
@@ -19,6 +19,10 @@ import { addDays, formatDays, isDay, weekStartOf } from './dates'
  * number are part of its name. A chosen day that is closed now is "gone" (R-180): marked, and the
  * native field is invalid with `labels.gone`, so the form does not send it. Without the script a
  * native date field cannot refuse one day: the server checks it.
+ *
+ * `data-weeks` shows that many weeks instead of a month, from the week of `min` or of today
+ * (R-182); `data-weekdays` (such as `1,2,3,4,5,6`, 1 for Monday) shows only those weekdays, and a
+ * day of another one cannot be chosen (R-183).
  */
 
 export interface CalendarLabels extends MonthLabels {
@@ -30,6 +34,9 @@ export interface CalendarLabels extends MonthLabels {
   lastDay: string
   /** Added to a chosen day that is closed now, and the browser's message for it (R-180). */
   gone: string
+  /** The buttons' names when weeks are shown instead of a month (R-182). */
+  previousWeeks: string
+  nextWeeks: string
 }
 
 /** What a project tells of one day: closed, and words above and under its number (R-179). */
@@ -44,6 +51,8 @@ export const CALENDAR_LABELS: CalendarLabels = {
   firstDay: 'First day',
   lastDay: 'Last day',
   gone: 'No longer available',
+  previousWeeks: 'Earlier weeks',
+  nextWeeks: 'Later weeks',
 }
 
 /** A range of days as text, such as `{ start: '2026-12-12', end: '2026-12-18' }`; '' for none. */
@@ -164,6 +173,19 @@ function enhance(
     const from = start || end
     return from <= end ? { start: from, end } : { start: end, end: from }
   }
+  /** The weekdays shown, 1 for Monday; none for all of them (R-183). */
+  const shownWeekdays = () =>
+    (root.dataset.weekdays ?? '')
+      .split(/[\s,]+/)
+      .map(Number)
+      .filter((day) => Number.isInteger(day) && day >= 1 && day <= 7)
+  /** A day that cannot be kept: closed now (R-180), or of a weekday that is not shown (R-183). */
+  const isGone = (day: string, closedDays = days()) => {
+    if (!isDay(day)) return false
+    if (closedDays[day]?.closed === true) return true
+    const only = shownWeekdays()
+    return only.length > 0 && !only.includes(weekday(day))
+  }
   /** One day of a range is chosen, and the next press makes it longer. */
   const anchor = () => {
     const { start, end } = chosen()
@@ -178,6 +200,14 @@ function enhance(
     let min = first.min || last?.min || ''
     let max = first.max || last?.max || ''
     const ownDays = days()
+    const weeksFrom = min
+    const weeks = Number(root.dataset.weeks)
+    const weekdays = shownWeekdays()
+    // The field around the days is as wide as its columns (R-183).
+    root.style.setProperty(
+      '--_sf-calendar-columns',
+      String(weekdays.length ? new Set(weekdays).size : 7),
+    )
     const span = Number(root.dataset.maxSpan)
     const from = anchor()
     if (from && span >= 1) {
@@ -199,11 +229,12 @@ function enhance(
       min,
       max,
       days: ownDays,
-      gone: [...new Set([start, end])].filter(
-        (day) => day && ownDays[day]?.closed === true,
-      ),
+      gone: [...new Set([start, end])].filter((day) => isGone(day, ownDays)),
       clearable: !first.required && start !== '',
       today: !last,
+      weeks: weeks >= 1 ? weeks : undefined,
+      weeksFrom,
+      weekdays,
     }
   }
 
@@ -225,15 +256,15 @@ function enhance(
     ui.inert = disabled
     if (disabled) root.dataset.disabled = ''
     else delete root.dataset.disabled
-    // A chosen day that is closed now is not sent (R-180). Only our own message is taken back.
+    // A chosen day that is closed now is not sent (R-180), nor one of a weekday that is not
+    // shown, which has no cell to mark (R-183); the words under the days still name it. Only our
+    // own message is taken back.
     // While a day is gone, this message replaces one the project set on the field itself; a
     // project's own check goes on another field or in its own error. Only a range's ends can be
     // gone: closed days between them are allowed, so the server checks a whole range if it must.
     const closedDays = days()
     for (const native of natives) {
-      const gone =
-        isDay(native.value) && closedDays[native.value]?.closed === true
-      if (gone) {
+      if (isGone(native.value, closedDays)) {
         native.setCustomValidity(labels().gone)
         goneSet.add(native)
       } else if (goneSet.delete(native)) native.setCustomValidity('')
@@ -324,6 +355,8 @@ function enhance(
       'data-week-start',
       'data-max-span',
       'data-days',
+      'data-weeks',
+      'data-weekdays',
     ],
   })
 
