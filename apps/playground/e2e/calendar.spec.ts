@@ -620,6 +620,9 @@ test.describe('R-182: a few weeks instead of a month', () => {
     await day(page, 'weeks', '2026-12-09').click()
     await page.keyboard.press('PageDown')
     await expect(day(page, 'weeks', '2026-12-30')).toBeFocused()
+    // With Shift, one stretch all the same, not twelve.
+    await page.keyboard.press('Shift+PageUp')
+    await expect(day(page, 'weeks', '2026-12-09')).toBeFocused()
   })
 })
 
@@ -663,5 +666,21 @@ test.describe('R-183: fewer weekdays', () => {
       1,
     )
     expect((await width('weeks')) / (await width('stay'))).toBeCloseTo(6 / 7, 1)
+  })
+
+  test('a value on a left-out weekday is not sent, and the words under the days still name it', async ({
+    page,
+  }) => {
+    await load(page)
+    await expect(day(page, 'weekend', '2026-11-22')).toHaveCount(0)
+    await expect(status(page, 'weekend')).toContainText('22')
+    const error = root(page, 'weekend').locator('.sf-calendar-field__error')
+    await page.locator('#weekend-submit').click()
+    await expect(error).toHaveText('No longer available')
+    await expect(page).toHaveURL(/\/calendar\/$/)
+    await day(page, 'weekend', '2026-11-23').click()
+    await expect(error).toBeHidden()
+    await page.locator('#weekend-submit').click()
+    await expect(page).toHaveURL(/\?weekend=2026-11-23$/)
   })
 })

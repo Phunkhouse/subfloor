@@ -380,7 +380,8 @@ export function createMonth(choose: (day: string) => void): Month {
     if (event.ctrlKey || event.altKey || event.metaKey) return
     const rtl = getComputedStyle(grid).direction === 'rtl'
     const into = daysIntoWeek(current, view.weekStart)
-    const months = event.shiftKey ? 12 : 1
+    // With Shift a year, in a month; in weeks, one stretch all the same (R-182).
+    const months = event.shiftKey && !weeks() ? 12 : 1
     // Left and right skip the days without a column; up and down keep the weekday (R-183).
     const back = rtl ? 1 : -1
     const to: Record<string, () => [string, 1 | -1]> = {

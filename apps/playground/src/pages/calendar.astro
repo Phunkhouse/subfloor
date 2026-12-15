@@ -185,6 +185,17 @@ const custom = `:root {
       weekdays={[1, 2, 3, 4, 5]}
       weekStart={1}
     />
+    <form id="weekend-form" action={url('/calendar/')}>
+      <Calendar
+        id="weekend"
+        aria-label="Appointment, chosen on a Sunday before"
+        name="weekend"
+        value="2026-11-22"
+        weekdays={[1, 2, 3, 4, 5]}
+        weekStart={1}
+      />
+      <button id="weekend-submit">Send</button>
+    </form>
   </section>
 
   <h2>Languages</h2>
@@ -342,7 +353,9 @@ const custom = `:root {
       today, whichever is later, and the buttons move by as many weeks while
       there are days to show. <code>weekdays</code> (1 for Monday to 7 for
       Sunday) shows only those columns; a day of another weekday cannot be
-      chosen, left and right skip it, and up and down keep the weekday.
+      chosen, left and right skip it, and up and down keep the weekday. A day
+      chosen before on such a weekday is not sent, as a gone day is: the words
+      under the days name it.
     </li>
     <li>
       A chosen day that is closed now, such as one picked before the cut-off, is
