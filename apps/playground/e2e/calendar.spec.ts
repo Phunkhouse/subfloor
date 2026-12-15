@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Calendar: requirements R-173 to R-176 and R-179 to R-183 in docs/SPEC.md (no-JS in no-js.spec.ts; the month's
+// Calendar: requirements R-173 to R-176, R-179 to R-183 and R-186 in docs/SPEC.md (no-JS in no-js.spec.ts; the month's
 // keyboard and look, which it shares with the date field, in date-field.spec.ts).
 
 const TODAY = '2026-11-16'
@@ -16,6 +16,9 @@ async function load(page: Page) {
     page.locator('.sf-calendar-field:not([data-enhanced])'),
   ).toHaveCount(0)
 }
+
+/** Wide enough that the days hold their words; under 4rem a day shows a dot instead (R-186). */
+const roomy = (page: Page) => page.setViewportSize({ width: 1024, height: 900 })
 
 const root = (page: Page, id: string) => page.locator(`#${id}`)
 const day = (page: Page, id: string, date: string) =>
@@ -532,18 +535,16 @@ test.describe('R-179: closed days and words on a day', () => {
   test('words above and under the number are shown and are part of the name', async ({
     page,
   }) => {
+    await roomy(page)
     await load(page)
     const first = day(page, 'delivery', '2026-12-14')
     await expect(first.locator('.sf-calendar__over')).toHaveText('first')
     await expect(first.locator('.sf-calendar__number')).toHaveText('14')
     await expect(first.locator('.sf-calendar__note')).toHaveText('by 14:00')
     await expect(first).toHaveAccessibleName(/14.*2026, first, by 14:00$/)
-    // Above, then the number, then under it.
+    // The number, then the words under it (where the word above goes: R-186).
     const top = async (part: string) =>
       (await first.locator(part).boundingBox())!.y
-    expect(await top('.sf-calendar__over')).toBeLessThan(
-      await top('.sf-calendar__number'),
-    )
     expect(await top('.sf-calendar__number')).toBeLessThan(
       await top('.sf-calendar__note'),
     )
@@ -665,11 +666,12 @@ test.describe('R-182: a few weeks instead of a month', () => {
     expect(days).toHaveLength(18)
     expect(days[0]).toBe('2026-11-16')
     expect(days.at(-1)).toBe('2026-12-05')
-    // The title is the stretch, from the first day shown to the last.
+    // The title is the stretch, from the first day shown to the last, with short months so that
+    // it keeps to one line (SUB-99).
     const stretch = await page.evaluate(() =>
       new Intl.DateTimeFormat('en', {
         day: 'numeric',
-        month: 'long',
+        month: 'short',
         year: 'numeric',
         timeZone: 'UTC',
       }).formatRange(
@@ -739,15 +741,19 @@ test.describe('R-183: fewer weekdays', () => {
     )
     await expect(day(page, 'workdays', '2026-11-21')).toHaveCount(0)
     await expect(day(page, 'workdays', '2026-11-20')).toBeVisible()
-    const width = (id: string) =>
+    // As wide as its columns: the grid holds that many days, not seven (a calendar with words has
+    // larger days, so each is measured against its own).
+    const columns = (id: string) =>
       root(page, id)
-        .locator('.sf-calendar')
-        .evaluate((el) => el.getBoundingClientRect().width)
-    expect((await width('workdays')) / (await width('stay'))).toBeCloseTo(
-      5 / 7,
-      1,
-    )
-    expect((await width('weeks')) / (await width('stay'))).toBeCloseTo(6 / 7, 1)
+        .locator('.sf-calendar__grid')
+        .first()
+        .evaluate(
+          (el) =>
+            el.getBoundingClientRect().width /
+            el.querySelector('[data-day]')!.getBoundingClientRect().width,
+        )
+    expect(await columns('workdays')).toBeCloseTo(5, 0)
+    expect(await columns('weeks')).toBeCloseTo(6, 0)
   })
 
   test('a value on a left-out weekday is not sent, and the words under the days still name it', async ({
@@ -975,5 +981,247 @@ test.describe('R-185: more than one month', () => {
       'data-months',
       /.*/,
     )
+  })
+})
+
+test.describe('R-186: with words on its days, one shape for every day', () => {
+  /** Each row's days: the top edge of its number and the row's height. */
+  const rows = (page: Page, id: string) =>
+    root(page, id)
+      .locator('.sf-calendar__row:has([data-day])')
+      .evaluateAll((all) =>
+        all.map((row) => ({
+          height: Math.round(row.getBoundingClientRect().height),
+          tops: [...row.querySelectorAll('.sf-calendar__number')].map((n) =>
+            Math.round(n.getBoundingClientRect().top),
+          ),
+          days: row.querySelectorAll('[data-day]').length,
+        })),
+      )
+
+  for (const id of ['weeks', 'delivery', 'stay-words']) {
+    test(`every number in a week is on one line, and every week one height (#${id})`, async ({
+      page,
+    }) => {
+      await load(page)
+      await expect(root(page, id).locator('.sf-calendar')).toHaveAttribute(
+        'data-words',
+        '',
+      )
+      const shown = await rows(page, id)
+      expect(shown.length).toBeGreaterThan(2)
+      for (const row of shown) {
+        // Every day has its number in its own part, words or not.
+        expect(row.tops).toHaveLength(row.days)
+        expect(new Set(row.tops).size).toBe(1)
+      }
+      expect(new Set(shown.map((row) => row.height)).size).toBe(1)
+    })
+  }
+
+  test('the number is at the top start, the word above beside it as a tag, the words under it', async ({
+    page,
+  }) => {
+    await roomy(page)
+    await load(page)
+    const first = day(page, 'weeks', '2026-12-14')
+    await move(page, 'weeks', 'next').click()
+    await expect(first).toBeVisible()
+    const box = async (part: string) =>
+      (await first.locator(`.sf-calendar__${part}`).boundingBox())!
+    const [cell, number, over, note] = await Promise.all([
+      first.boundingBox().then((b) => b!),
+      box('number'),
+      box('over'),
+      box('note'),
+    ])
+    // Top start: near the day's left and top edges.
+    expect(number.x - cell.x).toBeLessThan(16)
+    expect(number.y - cell.y).toBeLessThan(16)
+    // The tag sits on the number's line, after it, and inside the day.
+    expect(over.x).toBeGreaterThanOrEqual(number.x + number.width - 1)
+    expect(
+      Math.abs(over.y + over.height / 2 - (number.y + number.height / 2)),
+    ).toBeLessThan(6)
+    expect(over.x + over.width).toBeLessThanOrEqual(cell.x + cell.width + 0.5)
+    expect(
+      await style(first.locator('.sf-calendar__over'), 'background-color'),
+    ).not.toBe('rgba(0, 0, 0, 0)')
+    // The words start under the number (and the tag), at its start.
+    expect(note.y).toBeGreaterThanOrEqual(
+      Math.max(number.y + number.height, over.y + over.height) - 1,
+    )
+    expect(Math.abs(note.x - number.x)).toBeLessThan(2)
+    // The name keeps every word.
+    await expect(first).toHaveAccessibleName(/first, by 14:00/)
+  })
+
+  test('long words stop at two lines, and the day keeps its height; its name keeps them whole', async ({
+    page,
+  }) => {
+    await roomy(page)
+    await load(page)
+    const long =
+      'delivery only between eight in the morning and noon, ring twice'
+    await root(page, 'stay-words').evaluate((el, note) => {
+      el.dataset.days = JSON.stringify({ '2026-12-15': { note } })
+    }, long)
+    const target = day(page, 'stay-words', '2026-12-15')
+    await expect(target).toHaveAccessibleName(new RegExp(long))
+    const note = target.locator('.sf-calendar__note')
+    const lineHeight = parseFloat(await style(note, 'line-height'))
+    const height = (await note.boundingBox())!.height
+    expect(height).toBeLessThanOrEqual(2 * lineHeight + 1)
+    const plain = day(page, 'stay-words', '2026-12-14')
+    expect(Math.round((await target.boundingBox())!.height)).toBe(
+      Math.round((await plain.boundingBox())!.height),
+    )
+  })
+
+  test('today is an underline on its number', async ({ page }) => {
+    await load(page)
+    const today = day(page, 'weeks', TODAY)
+    await expect(today).toHaveAttribute('aria-current', 'date')
+    expect(
+      await style(
+        today.locator('.sf-calendar__number'),
+        'text-decoration-line',
+      ),
+    ).toContain('underline')
+    expect(
+      await today.evaluate((el) => getComputedStyle(el, '::after').content),
+    ).toBe('none')
+  })
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`a range's ends and the days between keep their words readable (${colorScheme})`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme })
+      await roomy(page)
+      await load(page)
+      const start = day(page, 'stay-words', '2026-12-12')
+      const between = day(page, 'stay-words', '2026-12-15')
+      const end = day(page, 'stay-words', '2026-12-18')
+      await expect(start).toHaveAttribute('data-range', 'start')
+      await expect(end).toHaveAttribute('data-range', 'end')
+      await expect(between).toHaveAttribute('data-range', 'between')
+      for (const cell of [start, between, end]) {
+        const ground = await painted(cell, 'background-color')
+        const words = await painted(cell.locator('.sf-calendar__note'), 'color')
+        expect(contrast(words, ground)).toBeGreaterThanOrEqual(4.5)
+      }
+      // The ends join the days between: square on the side where the range goes on.
+      expect(await style(start, 'border-top-right-radius')).toBe('0px')
+      expect(await style(end, 'border-top-left-radius')).toBe('0px')
+      // The fill runs on with no gap between the days of a week.
+      const [a, b] = await Promise.all([
+        day(page, 'stay-words', '2026-12-14').boundingBox(),
+        between.boundingBox(),
+      ])
+      expect(Math.abs(a!.x + a!.width - b!.x)).toBeLessThan(1)
+    })
+  }
+
+  test('a calendar with no words keeps its smaller days', async ({ page }) => {
+    await load(page)
+    await expect(
+      root(page, 'stay').locator('.sf-calendar'),
+    ).not.toHaveAttribute('data-words', /.*/)
+    // The touch target, 44px by default.
+    const height = (await day(page, 'stay', '2026-12-15').boundingBox())!.height
+    expect(Math.round(height)).toBeLessThanOrEqual(45)
+    // With a day's words added later, it takes the larger days.
+    await root(page, 'stay').evaluate((el) => {
+      el.dataset.days = JSON.stringify({ '2026-12-15': { note: 'quiet' } })
+    })
+    await expect(root(page, 'stay').locator('.sf-calendar')).toHaveAttribute(
+      'data-words',
+      '',
+    )
+  })
+
+  test.describe('on a narrow calendar', () => {
+    const narrow = (page: Page) =>
+      page.setViewportSize({ width: 375, height: 812 })
+
+    test('a day with words shows a dot, and the words are listed in full under the days', async ({
+      page,
+    }) => {
+      await narrow(page)
+      await load(page)
+      const calendar = root(page, 'stay-words').locator('.sf-calendar')
+      await expect(calendar).toHaveAttribute('data-narrow', '')
+      const first = day(page, 'stay-words', '2026-12-12')
+      // The words are not in the day, but its name keeps them.
+      await expect(first.locator('.sf-calendar__note')).toBeHidden()
+      await expect(first.locator('.sf-calendar__over')).toBeHidden()
+      await expect(first).toHaveAccessibleName(/first, check-in 15:00/)
+      // A dot on a day with words, none on a day without.
+      const dot = (cell: Locator) =>
+        cell.evaluate((el) => getComputedStyle(el, '::before').content)
+      expect(await dot(first)).not.toBe('none')
+      expect(await dot(day(page, 'stay-words', '2026-12-13'))).toBe('none')
+      // The list: each day with words, in order, its word above as a tag; a closed day struck.
+      const list = calendar.locator('.sf-calendar__words')
+      await expect(list).toBeVisible()
+      await expect(list).toHaveAttribute('aria-hidden', 'true')
+      await expect(list.locator('dt')).toHaveCount(4)
+      await expect(list.locator('dd').first()).toHaveText(
+        'first check-in 15:00',
+      )
+      await expect(list.locator('dd').nth(2)).toHaveText('full')
+      expect(
+        await style(list.locator('dt').nth(2), 'text-decoration-line'),
+      ).toContain('line-through')
+      // Inside the calendar, under the days, and nothing wider than the page.
+      const grid = (await calendar.locator('.sf-calendar__grid').boundingBox())!
+      const box = (await list.boundingBox())!
+      expect(box.y).toBeGreaterThanOrEqual(grid.y + grid.height - 1)
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(375)
+    })
+
+    test('numbers stay on one line, every week one height, and the days are shorter', async ({
+      page,
+    }) => {
+      await narrow(page)
+      await load(page)
+      const shown = await rows(page, 'stay-words')
+      for (const row of shown) expect(new Set(row.tops).size).toBe(1)
+      expect(new Set(shown.map((row) => row.height)).size).toBe(1)
+      expect(shown[0]!.height).toBeLessThan(70)
+    })
+
+    test('the list follows the days shown, and the calendar turns wide again with room', async ({
+      page,
+    }) => {
+      await narrow(page)
+      await load(page)
+      const calendar = root(page, 'weeks').locator('.sf-calendar')
+      const list = calendar.locator('.sf-calendar__words')
+      // The first three weeks have no words; the next three do.
+      await move(page, 'weeks', 'next').click()
+      await expect(list.locator('dt')).not.toHaveCount(0)
+      await expect(list.locator('dt').first()).toContainText('14')
+      // With room again, the words go back into the days and the list goes.
+      await roomy(page)
+      await expect(calendar).not.toHaveAttribute('data-narrow', /.*/)
+      await expect(list).toBeHidden()
+      await expect(
+        day(page, 'weeks', '2026-12-14').locator('.sf-calendar__note'),
+      ).toBeVisible()
+    })
+
+    test('a calendar without words is never marked narrow', async ({
+      page,
+    }) => {
+      await narrow(page)
+      await load(page)
+      await expect(
+        root(page, 'stay').locator('.sf-calendar'),
+      ).not.toHaveAttribute('data-narrow', /.*/)
+    })
   })
 })

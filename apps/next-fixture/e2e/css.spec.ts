@@ -278,7 +278,7 @@ test("R-175: a calendar's range, its ends and the days between survive the CSS b
   await expect(root.locator('.sf-calendar-field__status')).not.toBeEmpty()
 })
 
-test("R-179, R-180: a calendar's closed days, words on a day and a gone day survive the CSS build", async ({
+test("R-179, R-180, R-186: a calendar's closed days, words on a day and a gone day survive the CSS build", async ({
   page,
 }) => {
   await page.goto('/calendar')
@@ -292,13 +292,32 @@ test("R-179, R-180: a calendar's closed days, words on a day and a gone day surv
     await first.evaluate((el) => {
       const number = el.querySelector('.sf-calendar__number')!
       const note = el.querySelector('.sf-calendar__note')!
+      // One shape for every day once any has words (R-186): a row that wraps, the number first.
       return [
-        getComputedStyle(el).flexDirection,
+        getComputedStyle(el).display,
+        el.closest('.sf-calendar')!.hasAttribute('data-words'),
         parseFloat(getComputedStyle(note).fontSize) <
           parseFloat(getComputedStyle(number).fontSize),
+        note.getBoundingClientRect().top >=
+          number.getBoundingClientRect().bottom - 1,
       ]
     }),
-  ).toEqual(['column', true])
+  ).toEqual(['flex', true, true, true])
+  // Every number in a week on one line, every week one height.
+  const rows = await root
+    .locator('.sf-calendar__row:has([data-day])')
+    .evaluateAll((all) =>
+      all.map((row) => ({
+        height: Math.round(row.getBoundingClientRect().height),
+        tops: new Set(
+          [...row.querySelectorAll('.sf-calendar__number')].map((n) =>
+            Math.round(n.getBoundingClientRect().top),
+          ),
+        ).size,
+      })),
+    )
+  expect(rows.every((row) => row.tops === 1)).toBe(true)
+  expect(new Set(rows.map((row) => row.height)).size).toBe(1)
   const open = await day('2026-12-17').evaluate(
     (el) => getComputedStyle(el).color,
   )

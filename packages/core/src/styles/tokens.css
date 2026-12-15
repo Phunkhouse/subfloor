@@ -252,9 +252,16 @@
     );
     --sf-calendar-range-color: var(--sf-color-text);
     /* A project's words on a day, a closed day and a chosen day that is closed now (R-179, R-180). */
-    --sf-calendar-word-size: 0.625rem;
+    --sf-calendar-word-size: 0.75rem;
     --sf-calendar-closed-color: var(--sf-color-muted);
     --sf-calendar-gone-color: var(--sf-color-danger);
+    /* With words on any day shown (SUB-99): the larger day, its number, and a word above as a tag. */
+    --sf-calendar-words-day-size: 4.75rem;
+    --sf-calendar-words-day-height: 5.25rem;
+    --sf-calendar-words-number-size: 1.125rem;
+    --sf-calendar-tag-bg: color-mix(in srgb, currentcolor 14%, transparent);
+    /* On a narrow calendar with words, a day's height: its number and a dot (SUB-99). */
+    --sf-calendar-words-narrow-height: 3.5rem;
     /* Between months shown side by side, and between rows of them (R-185). */
     --sf-calendar-month-gap: var(--sf-space-6);
 
