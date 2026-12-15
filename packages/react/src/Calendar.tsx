@@ -58,6 +58,11 @@ interface CalendarBaseProps extends Omit<
    * Calendar is `required`.
    */
   clear?: boolean | undefined
+  /**
+   * Leave out the Today button (SUB-101), when today is never a day to choose, as for a delivery
+   * day. Otherwise it shows, and is unusable on a day that cannot be chosen.
+   */
+  today?: boolean | undefined
   /** The kit's own words, in another language than English. */
   labels?: Partial<CalendarLabels> | undefined
   /**
@@ -131,6 +136,7 @@ export function Calendar(props: CalendarProps) {
     months,
     status,
     clear,
+    today,
     labels,
     days,
     required,
@@ -272,6 +278,7 @@ export function Calendar(props: CalendarProps) {
       data-months={months}
       data-status={status === false ? 'off' : undefined}
       data-clear={clear === false ? 'off' : undefined}
+      data-today={today === false ? 'off' : undefined}
       data-labels={labels ? JSON.stringify(labels) : undefined}
       data-days={days ? JSON.stringify(days) : undefined}
     >

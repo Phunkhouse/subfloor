@@ -7,6 +7,7 @@ import {
   daysIntoWeek,
   formatDays,
   isDay,
+  monthIsNumber,
   orderOf,
   parseDay,
   today,
@@ -99,6 +100,14 @@ describe('days in a language', () => {
       '28 December 2026 – 2 January 2027',
     )
     expect(days('2026-12-20', '2026-12-20')).toBe('20 December 2026')
+  })
+
+  it('knows the languages that write a short month as a number (SUB-101)', () => {
+    expect(monthIsNumber('cs')).toBe(true)
+    expect(monthIsNumber('sk')).toBe(true)
+    expect(monthIsNumber('en')).toBe(false)
+    expect(monthIsNumber('de')).toBe(false)
+    expect(monthIsNumber('pl')).toBe(false)
   })
 
   it('writes them in its order, with digits that everyone can type', () => {

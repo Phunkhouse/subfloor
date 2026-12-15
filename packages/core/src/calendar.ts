@@ -5,6 +5,7 @@ import {
   daysInMonth,
   daysIntoWeek,
   formatDay,
+  monthIsNumber,
   formatDays,
   isDay,
   today,
@@ -285,19 +286,45 @@ export function createMonth(choose: (day: string) => void): Month {
   const isUsable = (target: HTMLElement) =>
     target.getAttribute('aria-disabled') !== 'true'
 
-  /** Marks the calendar narrow when a day is under 4rem wide (SUB-99). */
+  /** Words wider than the box they are drawn in: cut, where CSS cannot tell. */
+  const cut = (selector: string) =>
+    [...root.querySelectorAll<HTMLElement>(selector)].some(
+      (part) => part.scrollWidth > part.clientWidth + 1,
+    )
+
+  /**
+   * Fits a day's words to its size, which CSS cannot measure: how wide a day is depends on the
+   * columns and months shown. Narrow (SUB-99): a day under 4rem wide, or one whose words under the
+   * number do not fit whole between words (SUB-101); each day then keeps its number and a dot, and
+   * the words are listed under the days. Otherwise a tag that does not fit beside its number puts
+   * every tag of the calendar above its number (`data-tags="above"`, SUB-101), so the numbers still
+   * line up. Measured with the words shown each time, so that the result never depends on itself.
+   */
   function measure() {
     // Only words need it; a calendar without them keeps one look at every width.
-    if (!('words' in root.dataset)) return void delete root.dataset.narrow
+    if (!('words' in root.dataset)) {
+      delete root.dataset.narrow
+      delete root.dataset.tags
+      return
+    }
     const day = root.querySelector('.sf-calendar__day')
     if (!day) return
     const width = day.getBoundingClientRect().width
-    // A hidden calendar measures nothing and keeps its mark until it is shown.
+    // A hidden calendar measures nothing and keeps its marks until it is shown.
     if (width === 0) return
     // 4rem as the page has it, so a larger font or zoomed text needs a wider day.
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
-    if (width < NARROW_DAY_REM * (rem || 16)) root.dataset.narrow = ''
-    else delete root.dataset.narrow
+    const narrow = () => {
+      root.dataset.narrow = ''
+      delete root.dataset.tags
+    }
+    if (width < NARROW_DAY_REM * (rem || 16)) return narrow()
+    delete root.dataset.narrow
+    delete root.dataset.tags
+    // Beside the number, a tag takes only the room left and ends in "…" where it is short.
+    if (cut('.sf-calendar__over')) root.dataset.tags = 'above'
+    // Words under the number wrap between words only; a word wider than the day would be cut.
+    if (cut('.sf-calendar__note')) narrow()
   }
   watchSize(root, measure)
 
@@ -354,15 +381,27 @@ export function createMonth(choose: (day: string) => void): Month {
     const listed: HTMLElement[] = []
     shownSpans.forEach(({ first, last }, index) => {
       const { title, grid } = panels[index]!
-      const name = inWeeks
-        ? // The first and last days that have a column.
-          formatDays(nearestShown(first, 1), nearestShown(last, -1), language, {
-            day: 'numeric',
-            // Short, so that the span keeps to one line over the days (SUB-99).
-            month: 'short',
-            year: 'numeric',
-          })
-        : formatDay(first, language, { month: 'long', year: 'numeric' })
+      const name = !inWeeks
+        ? formatDay(first, language, { month: 'long', year: 'numeric' })
+        : // Where the language writes a short month as a number ("14.12.2026 – 25.12.2026" in
+          // Czech), the months shown by name, "prosinec 2026"; the days are in the grid (SUB-101).
+          monthIsNumber(language)
+          ? formatDays(first, last, language, {
+              month: 'long',
+              year: 'numeric',
+            })
+          : // The first and last days that have a column.
+            formatDays(
+              nearestShown(first, 1),
+              nearestShown(last, -1),
+              language,
+              {
+                day: 'numeric',
+                // Short, so that the span keeps to one line over the days (SUB-99).
+                month: 'short',
+                year: 'numeric',
+              },
+            )
       // Only when it changes: setting the same words again could read them out again.
       if (title.textContent !== name) title.textContent = name
       if (range) grid.setAttribute('aria-multiselectable', 'true')

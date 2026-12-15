@@ -25,7 +25,7 @@ Like a subfloor, it is the layer under the visible design. The components alread
 ## Components
 
 - **Overlays:** Modal, Sidepanel, Sheet, Mobile nav, Popover, Menu, Theme menu, Snackbar
-- **Form fields:** TextField, TextArea, Select, NumberField, DateField, Calendar (one day or a range), TimeField
+- **Form fields:** TextField, TextArea, Select, NumberField, DateField, Calendar (one day or a range; a month, two months or a few weeks; closed days and short words on days, as a delivery-day picker needs), TimeField
 - **Choices:** Checkbox, CheckboxGroup, RadioGroup, Switch, Segmented, SegmentedLinks
 - **Content:** ScrollRow, Skeleton, Banner, Note, Tag, Count, EmptyState, Disclosure
 - **Actions:** Button, ButtonLink, ButtonLook
@@ -102,7 +102,7 @@ Safari and iOS 17.4+, and the last two versions of Chromium-based browsers (Chro
 - **Customise without forking.** Every visual value is a `--sf-*` token, parts are `sf-<component>__<part>` classes and states are data attributes. All kit CSS is in `@layer subfloor`, so your CSS and Tailwind utilities win without `!important`. As a last resort, `pnpm exec subfloor eject <component>` copies a component's source into your project.
 - **Light and dark** follow the page's `color-scheme`.
 
-The requirements (R-01 to R-178) came mostly from pitfalls found in real projects. They and their tests are in the [specification](docs/SPEC.md), and the reasons behind the main choices are in the [decision records](docs/decisions/README.md).
+The requirements (R-01 to R-188) came mostly from pitfalls found in real projects. They and their tests are in the [specification](docs/SPEC.md), and the reasons behind the main choices are in the [decision records](docs/decisions/README.md).
 
 ## Limitations
 
