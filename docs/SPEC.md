@@ -298,7 +298,7 @@ From the owner (2026-12-15, a screenshot of the playground's delivery Calendar):
 
 From Kultomat (KUL-51, 2026-12-15): its primary button is ink at rest and red on hover and while pressed, with white words. Subfloor's state tokens changed only the ground and the edge, so the words stayed ink: 3.08:1 on hover and 2.45:1 pressed in its dark theme. Scope approved by the owner on 2026-12-15 ("All four variants"): tokens for the words on hover and while pressed for the primary, secondary, quiet and danger buttons; a pressed button takes the hovered words unless its own are set; `ButtonLook` follows its control (R-187).
 
-### Calendar: a delivery-day picker that reads clearly (SUB-101, in progress)
+### Calendar: a delivery-day picker that reads clearly (SUB-101, done, for 0.30.0)
 
 From Santana (SAN-101, 2026-12-15): its delivery-day picker moved onto `Calendar` with `days`, `weeks={2}`, `weekdays` and words, and in Chromium it read less clearly than its own: the days that can be chosen looked like text, the tag "dnes" was cut to "dn…", a note broke inside a word on a phone ("nevozím / e"), the Today button always showed (unusable, as a delivery day is never today), and the weeks title in Czech was all numbers. Scope approved by the owner on 2026-12-15: tokens for a usable day's edge and fill; a tag that does not fit beside its number goes above it, whole; words wrap between words only, and a word wider than its day shows the narrow layout; `today={false}`; a weeks title that names the months where the language writes a short month as a number (R-188). Santana's "extra" day outside the calendar stays Santana's own.
 

@@ -6,19 +6,20 @@ Updated: 2026-12-15 by Claude (agent)
 
 ## Goal
 
-SUB-101: a delivery-day Calendar that reads as clearly as Santana's own picker (R-188), for `0.30.0`.
+Release `0.30.0`: SUB-101, a delivery-day Calendar that reads as clearly as Santana's own picker (R-188).
 
 
 ## State
 
 - `0.29.0` is on npm and `latest` for all three packages, with provenance (published 2026-12-15 16:36 UTC). Release run 49588774763 passed all 18 jobs on `76bea1e`, the merge of #183; the three `@subfloor/<package>@0.29.0` tags point there. SPEC marks SUB-100 "released in 0.29.0".
-- SUB-101 on `feat/sub-101-calendar-delivery-clarity` (uncommitted): `--sf-calendar-day-border-color` and `--sf-calendar-day-bg` for a usable day; a tag that does not fit beside its number puts every tag above its number (`data-tags="above"`); `note` wraps between words only, and a word wider than its day makes the Calendar narrow; `today={false}` (`data-today="off"`); a weeks title that names the months where the short month is a number (`monthIsNumber` in `dates.ts`). Playground "A delivery day" (Czech), Playwright R-188, a Next.js fixture case, SPEC section and R-188, consumer rules (since 0.30.0), changeset, README (component list, R-01 to R-188).
+- SUB-101 merged in #184 (`fa3433d`); in Review until `0.30.0` is out (its "Done when" needs the release): `--sf-calendar-day-border-color` and `--sf-calendar-day-bg`; tags above their number where one does not fit (`data-tags="above"`); `note` wraps between words only, and a too-wide word makes the Calendar narrow; `today={false}`; a weeks title naming the months where the short month is a number.
+- Release PR for `0.30.0` on `chore/release-0.30.0`: versions and changelogs from the changeset; SPEC marks SUB-101 "done, for 0.30.0".
 - SUB-93 and SUB-94 stay in Review until Kultomat uses them.
 
 
 ## Next step
 
-The owner reviews the SUB-101 PR.
+The owner merges the `0.30.0` release PR, starts a new `release.yml` run (version `0.30.0`, Test run off), approves the staged packages on npm and then the `tag` job. Then SUB-101 goes to Done and Santana finishes SAN-101.
 
 
 ## Blockers and open questions
@@ -35,7 +36,9 @@ The owner reviews the SUB-101 PR.
 
 ## Last verified
 
-SUB-101 on `76bea1e` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-15: `pnpm verify` 181 passed; Playwright `calendar`, `date-field`, `no-js` and `inline-spaces` on five projects 680 passed, 145 skipped, 15 failed, all in the new tests (a two-week demo in a test that wants more rows, token colours read through `light-dark()`, a day not shown); after fixing the tests, `calendar` on five projects 259 passed, 6 skipped. `pnpm test:next`: 138 passed, 1 failed (the fixture's tag fitted beside the single-digit 1; days moved to mid-March), then 139 passed. Looked at in the playground at desktop, 430px and 375px. CI then failed one R-186 test in Chromium and phone Chromium: on Linux fonts the English demo's tag "first" does not fit beside 14, so the tags went above (R-188); the test now sets wider days to check the beside layout. R-186 and R-188 again on five projects: 98 passed, 2 skipped.
+Release PR for `0.30.0` on `fa3433d` with its changes uncommitted (the commit holds exactly these), 2026-12-15: `VERSION=0.30.0 TEST_RUN=true node scripts/release/release.mjs check` said "0.30.0 can be tried"; `pnpm format:check` passed.
+
+SUB-101 (#184, `fa3433d`): CI passed all 13 checks on `c812576`. Locally on `76bea1e` with the branch's changes: `pnpm verify` 181 passed; Playwright `calendar`, `date-field`, `no-js` and `inline-spaces` on five projects (15 failures in the new tests, fixed; `calendar` again 259 passed); `pnpm test:next` 139 passed. CI's first run failed one R-186 test on Linux fonts (the English tag moved above); the test now uses wider days, and R-186 with R-188 passed again (98).
 
 `0.29.0` on `76bea1e`, 2026-12-15: release run 49588774763 passed all 18 jobs; npm `latest` with provenance; tags on `76bea1e`.
 
