@@ -286,11 +286,27 @@ export function createMonth(choose: (day: string) => void): Month {
   const isUsable = (target: HTMLElement) =>
     target.getAttribute('aria-disabled') !== 'true'
 
-  /** Words wider than the box they are drawn in: cut, where CSS cannot tell. */
+  /**
+   * Words wider than the room inside the part they are drawn in: cut, where CSS cannot tell. To the
+   * fraction of a pixel (SUB-102): `scrollWidth` and `clientWidth` are whole pixels, so a tag 0.4px
+   * short of room passed as fitting and showed "dn…". A `Range` over the words keeps their whole
+   * width while they are cut; 1/64px is the browsers' finest layout step.
+   */
   const cut = (selector: string) =>
-    [...root.querySelectorAll<HTMLElement>(selector)].some(
-      (part) => part.scrollWidth > part.clientWidth + 1,
-    )
+    [...root.querySelectorAll<HTMLElement>(selector)].some((part) => {
+      // A part that is not drawn has no room to be cut in.
+      if (part.getClientRects().length === 0) return false
+      const words = document.createRange()
+      words.selectNodeContents(part)
+      const style = getComputedStyle(part)
+      const room =
+        part.getBoundingClientRect().width -
+        parseFloat(style.paddingLeft) -
+        parseFloat(style.paddingRight) -
+        parseFloat(style.borderLeftWidth) -
+        parseFloat(style.borderRightWidth)
+      return words.getBoundingClientRect().width > room + 1 / 64
+    })
 
   /**
    * Fits a day's words to its size, which CSS cannot measure: how wide a day is depends on the
@@ -322,9 +338,10 @@ export function createMonth(choose: (day: string) => void): Month {
     delete root.dataset.narrow
     delete root.dataset.tags
     // Beside the number, a tag takes only the room left and ends in "…" where it is short.
-    if (cut('.sf-calendar__over')) root.dataset.tags = 'above'
+    if (cut('.sf-calendar__day > .sf-calendar__over'))
+      root.dataset.tags = 'above'
     // Words under the number wrap between words only; a word wider than the day would be cut.
-    if (cut('.sf-calendar__note')) narrow()
+    if (cut('.sf-calendar__day > .sf-calendar__note')) narrow()
   }
   watchSize(root, measure)
 
