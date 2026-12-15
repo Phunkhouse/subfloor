@@ -317,6 +317,12 @@ test.describe('R-175: look', () => {
       expect(await style(other, 'background-color')).toBe('rgba(0, 0, 0, 0)')
       expect(await style(between, 'border-top-left-radius')).toBe('0px')
       expect(await style(end, 'border-top-left-radius')).not.toBe('0px')
+      // The ends are square on the side where the range goes on, so they join the days between.
+      const last = day(page, 'stay', '2026-12-18')
+      expect(await style(end, 'border-top-right-radius')).toBe('0px')
+      expect(await style(end, 'border-bottom-right-radius')).toBe('0px')
+      expect(await style(last, 'border-top-left-radius')).toBe('0px')
+      expect(await style(last, 'border-top-right-radius')).not.toBe('0px')
       expect(
         contrast(await painted(end, 'color'), fill),
       ).toBeGreaterThanOrEqual(4.5)
@@ -325,6 +331,29 @@ test.describe('R-175: look', () => {
       ).toBeGreaterThanOrEqual(4.5)
     })
   }
+
+  test('right to left, the ends are square on the other side; a range of one day stays round', async ({
+    page,
+  }) => {
+    await load(page)
+    const first = day(page, 'arabic', '2026-12-12')
+    const last = day(page, 'arabic', '2026-12-18')
+    expect(await style(first, 'border-top-left-radius')).toBe('0px')
+    expect(await style(first, 'border-top-right-radius')).not.toBe('0px')
+    expect(await style(last, 'border-top-right-radius')).toBe('0px')
+    expect(await style(last, 'border-top-left-radius')).not.toBe('0px')
+
+    await day(page, 'stay', '2026-12-20').click()
+    const one = day(page, 'stay', '2026-12-20')
+    await expect(one).toHaveAttribute('data-range', 'start end')
+    for (const corner of [
+      'top-left',
+      'top-right',
+      'bottom-left',
+      'bottom-right',
+    ])
+      expect(await style(one, `border-${corner}-radius`)).not.toBe('0px')
+  })
 
   test('in forced colours, the ends are filled and the days between boxed', async ({
     page,
@@ -821,5 +850,108 @@ test.describe("R-184: the page's own words and Clear", () => {
     await expect(status(page, 'own')).toBeHidden()
     await expect(status(page, 'own')).toBeEmpty()
     await expect(own.getByRole('button', { name: 'Clear' })).toHaveCount(0)
+  })
+})
+
+test.describe('R-185: more than one month', () => {
+  const titles = (page: Page) =>
+    root(page, 'two').locator('.sf-calendar__title')
+
+  test('two months, each its own title and grid, with one range across them', async ({
+    page,
+  }) => {
+    await load(page)
+    await expect(titles(page)).toHaveText(['December 2026', 'January 2027'])
+    const grids = root(page, 'two').getByRole('grid')
+    await expect(grids).toHaveCount(2)
+    await expect(grids.nth(1)).toHaveAccessibleName('January 2027')
+    await expect(grids.nth(0)).toHaveAttribute('aria-multiselectable', 'true')
+    expect(await selected(page, 'two')).toEqual([
+      '2026-12-28',
+      '2026-12-29',
+      '2026-12-30',
+      '2026-12-31',
+      '2027-01-01',
+      '2027-01-02',
+      '2027-01-03',
+    ])
+    // One day Tab reaches, in either month.
+    await expect(
+      root(page, 'two').locator('.sf-calendar__day[tabindex="0"]'),
+    ).toHaveCount(1)
+
+    // A press on a complete range starts again; the next, in the other month, ends it.
+    await day(page, 'two', '2026-12-30').click()
+    await day(page, 'two', '2027-01-05').click()
+    expect(await values(page, 'two')).toEqual(['2026-12-30', '2027-01-05'])
+    await expect(titles(page)).toHaveText(['December 2026', 'January 2027'])
+  })
+
+  test('the arrow keys go from one month into the other; Page Down and the buttons move both', async ({
+    page,
+  }) => {
+    await load(page)
+    await day(page, 'two', '2026-12-28').focus()
+    await page.keyboard.press('ArrowDown')
+    await expect(day(page, 'two', '2027-01-04')).toBeFocused()
+    await expect(titles(page)).toHaveText(['December 2026', 'January 2027'])
+    await page.keyboard.press('ArrowUp')
+    await expect(day(page, 'two', '2026-12-28')).toBeFocused()
+
+    await page.keyboard.press('PageDown')
+    await expect(day(page, 'two', '2027-01-28')).toBeFocused()
+    await expect(titles(page)).toHaveText(['January 2027', 'February 2027'])
+
+    await move(page, 'two', 'previous').click()
+    await expect(titles(page)).toHaveText(['December 2026', 'January 2027'])
+    await move(page, 'two', 'previous').click()
+    await expect(titles(page)).toHaveText(['November 2026', 'December 2026'])
+    // November holds `min`: no earlier month.
+    await expect(move(page, 'two', 'previous')).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+    await move(page, 'two', 'next').click()
+    await expect(titles(page)).toHaveText(['December 2026', 'January 2027'])
+  })
+
+  test('side by side where there is room, under each other where not', async ({
+    page,
+  }) => {
+    await load(page)
+    const boxes = await root(page, 'two')
+      .locator('.sf-calendar__month')
+      .evaluateAll((all) =>
+        all.map((el) => {
+          const box = el.getBoundingClientRect()
+          return { x: box.x, y: box.y, width: box.width }
+        }),
+      )
+    expect(boxes).toHaveLength(2)
+    const [first, second] = boxes as [(typeof boxes)[0], (typeof boxes)[0]]
+    if (page.viewportSize()!.width >= 700) {
+      expect(second.y).toBeCloseTo(first.y, 0)
+      expect(second.x).toBeGreaterThan(first.x + first.width)
+    } else {
+      expect(second.y).toBeGreaterThan(first.y)
+      expect(second.x).toBeCloseTo(first.x, 0)
+    }
+    // Never wider than the page.
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true)
+  })
+
+  test('the number of months can change after the Calendar starts', async ({
+    page,
+  }) => {
+    await load(page)
+    await root(page, 'two').evaluate((el) => (el.dataset.months = '1'))
+    await expect(titles(page)).toHaveText(['December 2026'])
+    await expect(root(page, 'two').getByRole('grid')).toHaveCount(1)
+    await root(page, 'two').evaluate((el) => (el.dataset.months = '2'))
+    await expect(titles(page)).toHaveText(['December 2026', 'January 2027'])
   })
 })

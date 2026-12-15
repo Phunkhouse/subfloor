@@ -37,6 +37,14 @@ export default function CalendarPage() {
         weekdays={[1, 2, 3, 4, 5]}
         weekStart={1}
       />
+      {/* Two months, one range across them (R-185). */}
+      <Calendar
+        id="two"
+        aria-label="Your stay, two months"
+        mode="range"
+        months={2}
+        defaultValue={{ start: '2026-12-28', end: '2027-01-03' }}
+      />
       {/* The page says the days and clears them itself (R-184). */}
       <Calendar
         id="own"

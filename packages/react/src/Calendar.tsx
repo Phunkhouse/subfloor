@@ -43,6 +43,12 @@ interface CalendarBaseProps extends Omit<
    */
   weekdays?: readonly (1 | 2 | 3 | 4 | 5 | 6 | 7)[] | undefined
   /**
+   * Show this many months at once, 2 or 3, side by side where there is room and under each other
+   * where not (R-185): one range and one `maxSpan` across them, and the buttons move them all by a
+   * month. Not with `weeks`. For one month on a phone, pass it by the screen's width.
+   */
+  months?: number | undefined
+  /**
    * Leave out the line under the days that says what is chosen (R-184). Only when the page says
    * it itself, beside its own buttons, in a live region (`aria-live="polite"`).
    */
@@ -122,6 +128,7 @@ export function Calendar(props: CalendarProps) {
     weekStart,
     weeks,
     weekdays,
+    months,
     status,
     clear,
     labels,
@@ -262,6 +269,7 @@ export function Calendar(props: CalendarProps) {
       data-week-start={weekStart}
       data-weeks={weeks}
       data-weekdays={weekdays?.join(',')}
+      data-months={months}
       data-status={status === false ? 'off' : undefined}
       data-clear={clear === false ? 'off' : undefined}
       data-labels={labels ? JSON.stringify(labels) : undefined}
