@@ -12,13 +12,13 @@ SUB-3: retire the scroll-lock assumptions that decision 0021 made out of date, a
 ## State
 
 - `0.30.1` is the latest release (2026-12-15). SUB-5 is Done (#189): O-07 confirmed as C-14.
-- SUB-3 on `docs/sub-3-scroll-lock-assumptions` (uncommitted): `docs/assumptions.md` moves O-01 to disproved (X-02, with O-02), and adds O-12, that phone browsers honour `overflow: hidden` on the root for touch. Steps 1 to 5 passed in the iOS 27.0 simulator, recorded in `docs/design/README.md`. Docs only.
+- SUB-3 on `docs/sub-3-scroll-lock-assumptions` (uncommitted): `docs/assumptions.md` moves O-01 to disproved (X-02, with O-02), and adds C-15 (iOS) and O-12 (Android), that phone browsers honour `overflow: hidden` on the root for touch. Steps 1 to 5 passed in the iOS 27.0 simulator and on the owner's iPhone 14 Pro with iOS 27.3 (C-15), recorded in `docs/design/README.md`; Android stays open as O-12. Docs only.
 - SUB-94 stays in Review until Kultomat updates its design notices 21 and 23. SUB-28 waits for Dependabot's run (reminder 2026-12-19).
 
 
 ## Next step
 
-The owner reviews the SUB-3 PR, then runs steps 1 to 5 on a real iPhone and an Android phone and says the model and OS version; that confirms or disproves O-12 and closes SUB-3.
+The owner reviews the SUB-3 PR, then runs steps 1 to 5 on an Android phone with Chrome and says its model and Android version; that confirms or disproves O-12 and closes SUB-3.
 
 
 ## Blockers and open questions
@@ -26,7 +26,7 @@ The owner reviews the SUB-3 PR, then runs steps 1 to 5 on a real iPhone and an A
 - VoiceOver in Safari on the badge button ("Notices 3 new, button") was asked of the owner in #134 and #135; not confirmed.
 - In Firefox, Playwright's own name check and axe on the same page crash the page; the R-157 axe test leaves name checks to the R-136 tests. Cause not known (looks like the tooling, not the kit).
 - SUB-2: the scope and the support floor are confirmed. Its review of decisions 0001 to 0003 is still the owner's.
-- O-12 (SUB-3): steps 1 to 5 of the phone check passed only in the iOS 27.0 simulator (2026-12-16). A real iPhone (at best on iOS 17.4 to 26) and an Android phone are the owner's to run; O-01 and O-02 are retired (X-02), as decision 0021 stopped pinning on phones.
+- O-12 (SUB-3): steps 1 to 5 of the phone check on an Android phone with Chrome are still the owner's to run. On iOS they passed on a real iPhone 14 Pro with iOS 27.3 (C-15); iOS 17.4 to 26 are untested.
 - Before Safari 26, popovers are a sheet along the bottom edge (decision 0004); no automated test covers that.
 - The owner wants to be asked before any local test run, as another project may be testing on the same machine.
 - Resolved 2026-12-14: GitHub's rules for `main` require only `check` and `playwright` (`gh api …/rules/branches/main`), so the sharded browser jobs' new names block nothing.
