@@ -6,20 +6,19 @@ Updated: 2026-12-15 by Claude (agent)
 
 ## Goal
 
-SUB-5: confirm `MobileNav` with `next/link` in a Next.js app (O-07, now C-14), with a test in the Next.js fixture.
+SUB-3: retire the scroll-lock assumptions that decision 0021 made out of date, and check steps 1 to 5 of the phone check.
 
 
 ## State
 
-- `0.30.1` is on npm and `latest` for all three packages, with provenance (published 2026-12-15 18:58 UTC). Release run 49618427666 passed all 18 jobs on `70dee93`, the merge of #188; the three `@subfloor/<package>@0.30.1` tags point there. SUB-101 to SUB-104 are Done; SPEC marks SUB-103 and SUB-104 "released in 0.30.1".
-- SUB-93 is Done (Kultomat sets the tokens on `.signOut`). SUB-94 stays in Review until Kultomat updates its design notices 21 and 23.
-- SUB-28 waits for Dependabot's run of the week of 2026-12-14 (reminder 2026-12-19): `apps/*` is covered by `directory: /`; `packages/*` not shown yet.
-- SUB-5 on `test/sub-5-mobile-nav-next-link` (uncommitted): `apps/next-fixture/app/mobile-nav/` (a layout with a sticky toggle and a `MobileNav` whose links use `next/link`, two long pages) and `e2e/mobile-nav.spec.ts`, in production and Strict Mode. It passes: one `false navigate`, `scrollY` 0, focus on the toggle. `docs/assumptions.md` moves O-07 to C-14; R-11 names the test.
+- `0.30.1` is the latest release (2026-12-15). SUB-5 is Done (#189): O-07 confirmed as C-14.
+- SUB-3 on `docs/sub-3-scroll-lock-assumptions` (uncommitted): `docs/assumptions.md` moves O-01 to disproved (X-02, with O-02), and adds O-12, that phone browsers honour `overflow: hidden` on the root for touch. Steps 1 to 5 passed in the iOS 27.0 simulator, recorded in `docs/design/README.md`. Docs only.
+- SUB-94 stays in Review until Kultomat updates its design notices 21 and 23. SUB-28 waits for Dependabot's run (reminder 2026-12-19).
 
 
 ## Next step
 
-The owner reviews the SUB-5 PR. No code changed, so no release is needed for it.
+The owner reviews the SUB-3 PR, then runs steps 1 to 5 on a real iPhone and an Android phone and says the model and OS version; that confirms or disproves O-12 and closes SUB-3.
 
 
 ## Blockers and open questions
@@ -27,13 +26,15 @@ The owner reviews the SUB-5 PR. No code changed, so no release is needed for it.
 - VoiceOver in Safari on the badge button ("Notices 3 new, button") was asked of the owner in #134 and #135; not confirmed.
 - In Firefox, Playwright's own name check and axe on the same page crash the page; the R-157 axe test leaves name checks to the R-136 tests. Cause not known (looks like the tooling, not the kit).
 - SUB-2: the scope and the support floor are confirmed. Its review of decisions 0001 to 0003 is still the owner's.
-- Manual iPhone check of the scroll lock (steps 1 to 5) not done yet (O-01, O-02; SUB-3). iOS 17.4 to 26 are untested (decision 0021).
+- O-12 (SUB-3): steps 1 to 5 of the phone check passed only in the iOS 27.0 simulator (2026-12-16). A real iPhone (at best on iOS 17.4 to 26) and an Android phone are the owner's to run; O-01 and O-02 are retired (X-02), as decision 0021 stopped pinning on phones.
 - Before Safari 26, popovers are a sheet along the bottom edge (decision 0004); no automated test covers that.
 - The owner wants to be asked before any local test run, as another project may be testing on the same machine.
 - Resolved 2026-12-14: GitHub's rules for `main` require only `check` and `playwright` (`gh api …/rules/branches/main`), so the sharded browser jobs' new names block nothing.
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+SUB-3 on `da565a2` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-16: docs only; `pnpm format:check` passed. Steps 1 to 5 by hand in the iOS 27.0 simulator (iPhone 17) against `astro dev`: passed.
 
 SUB-5 on `70dee93` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-16: `pnpm verify` 181 passed. `pnpm test:next`: 139 passed, the new test failed in both modes only at its last check (it looked for the closed menu's link by role, which a closed dialog hides; the three O-07 checks had passed). With the link found by its `href`, `mobile-nav.spec.ts` passed in production and Strict Mode (2 passed).
 

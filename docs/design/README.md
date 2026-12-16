@@ -63,7 +63,7 @@ Playwright WebKit is not iOS Safari. Before a release that changes the scroll lo
    - "Open a sheet with a time": the lists open above that sheet. Choose an hour and a minute: only the lists close.
    - Turn the phone on its side: both lists can still be reached and scrolled.
 
-Last done by the owner on a real iPhone, 2026-11-30 (model and iOS version not recorded): step 6 (all of it worked), and step 7, still with the native date fields ("It's allright", C-09). Step 8: 2026-12-01 ("verified in iOS", C-11; model and iOS version not recorded). Step 9: 2026-12-01 ("Yes, it passed", C-13; model and iOS version not recorded). Steps 1 to 5, and an Android phone: not yet.
+Last done by the owner on a real iPhone, 2026-11-30 (model and iOS version not recorded): step 6 (all of it worked), and step 7, still with the native date fields ("It's allright", C-09). Step 8: 2026-12-01 ("verified in iOS", C-11; model and iOS version not recorded). Step 9: 2026-12-01 ("Yes, it passed", C-13; model and iOS version not recorded). Steps 1 to 5: in the iOS 27.0 simulator (iPhone 17) only, 2026-12-16 (SUB-3), by Claude with simulated touches: the long modal, the end sidepanel, the sheet and the playground's mobile nav, each opened a little way down the page; drags on the backdrop and past the end of each one's scrolling content did not move the page; the sheet stayed within the screen turned to landscape and back; each closed with the page where it was. Not yet on a real iPhone, on iOS 17.4 to 26 (no simulator for them on this Mac), or on an Android phone (O-12).
 
 ## Open design questions
 

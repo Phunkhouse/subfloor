@@ -25,11 +25,11 @@ Approving a plan does not confirm an assumption: it stays open until the owner c
 
 | Id | Working assumption | Depends on it | How it gets confirmed |
 | --- | --- | --- | --- |
-| O-01 | iOS Safari ignores `overflow: hidden` on the root for touch scrolling, so body pinning is still needed. | R-01, decision 0002 | Manual phone check ([design](design/README.md#manual-check-on-a-phone)) with and without the script |
-| O-02 | Body pinning stops touch scrolling in iOS Safari as it did in Kultomat. | R-01 | Same manual check on an iPhone |
+| O-12 | Phone browsers honour `overflow: hidden` on the root for touch: with a modal, sidepanel, sheet or mobile nav open, dragging the backdrop or past the end of a list does not scroll the page behind, and closing leaves it where it was. Phones are not pinned (decision 0021), so nothing else holds the page. Replaces O-01 and O-02. | R-01, decision 0021 | Steps 1 to 5 of the [manual phone check](design/README.md#manual-check-on-a-phone) on a real iPhone, at best one on iOS 17.4 to 26, and an Android phone with Chrome, recording the model and OS version (SUB-3). So far: steps 1 to 5 passed in the iOS 27.0 simulator, 2026-12-16 |
 
 ## Disproved
 
 | Id | Assumption | What showed it wrong, and when | What changed |
 | --- | --- | --- | --- |
 | X-01 | `scrollbar-gutter: stable` on the root prevents the shift while the body is pinned. | Fixed-position elements ignore the root's gutter (design of 0002, 2026-11-27) | Empty `overflow-y: scroll` track with the script |
+| X-02 | iOS Safari ignores `overflow: hidden` on the root for touch scrolling, so body pinning is still needed (was O-01; O-02, that pinning stops it, went with it). | In the iOS 27.0 simulator, `overflow: hidden` alone held the page against swipes on the backdrop and on the dialog, and pinning made the page jump to the top and back (decision 0021, 2026-12-02, SUB-49). Not shown on a real iPhone, nor on iOS 17.4 to 26: that is O-12 | Phones are no longer pinned; only a classic scrollbar is (decision 0021) |
