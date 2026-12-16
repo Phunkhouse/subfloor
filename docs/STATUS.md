@@ -6,22 +6,20 @@ Updated: 2026-12-15 by Claude (agent)
 
 ## Goal
 
-Release `0.30.1`: a patch for Santana's Calendar (SAN-101) with SUB-102 (a tag cut by under a pixel goes above, R-188, #186), SUB-103 (a day with words named by what it shows first, R-189) and SUB-104 (Tab reaches a chosen day that arrived late, R-190), both in #187.
+SUB-5: confirm `MobileNav` with `next/link` in a Next.js app (O-07, now C-14), with a test in the Next.js fixture.
 
 
 ## State
 
-- `0.30.0` is on npm and `latest` for all three packages, with provenance (published 2026-12-15 17:46 UTC). Release run 49603703299 passed all 18 jobs on `f18ee2e`, the merge of #185; the three `@subfloor/<package>@0.30.0` tags point there. SPEC marks SUB-101 "released in 0.30.0".
-- SUB-101 (#184) stays in Review until SUB-102 ships: its tag fix still let a tag cut by under a pixel show "dn…" in Santana.
-- SUB-102 merged in #186 (`0dffade`): `cut()` in `calendar.ts` measures the drawn words inside the days with a `Range` against the room inside the part (minus padding and border), with no slack; a Playwright test shrinks the delivery demo's days by quarter pixels and finds no tag cut beside its number; SPEC R-188, a patch changeset.
-- SUB-103 and SUB-104 merged in #187 (`03a501c`, all 13 checks passed on `f2efd83`).
-- Release PR for `0.30.1` on `chore/release-0.30.1`: `pnpm changeset version` made all three packages `0.30.1` (patch, from the two changesets); SPEC marks SUB-103 and SUB-104 "done, for 0.30.1". After the release, SUB-101 to SUB-104 go to Done. SUB-104 is still in In Progress on the board: Review is at its limit of 5.
-- SUB-93 and SUB-94 stay in Review until Kultomat uses them.
+- `0.30.1` is on npm and `latest` for all three packages, with provenance (published 2026-12-15 18:58 UTC). Release run 49618427666 passed all 18 jobs on `70dee93`, the merge of #188; the three `@subfloor/<package>@0.30.1` tags point there. SUB-101 to SUB-104 are Done; SPEC marks SUB-103 and SUB-104 "released in 0.30.1".
+- SUB-93 is Done (Kultomat sets the tokens on `.signOut`). SUB-94 stays in Review until Kultomat updates its design notices 21 and 23.
+- SUB-28 waits for Dependabot's run of the week of 2026-12-14 (reminder 2026-12-19): `apps/*` is covered by `directory: /`; `packages/*` not shown yet.
+- SUB-5 on `test/sub-5-mobile-nav-next-link` (uncommitted): `apps/next-fixture/app/mobile-nav/` (a layout with a sticky toggle and a `MobileNav` whose links use `next/link`, two long pages) and `e2e/mobile-nav.spec.ts`, in production and Strict Mode. It passes: one `false navigate`, `scrollY` 0, focus on the toggle. `docs/assumptions.md` moves O-07 to C-14; R-11 names the test.
 
 
 ## Next step
 
-The owner merges the `0.30.1` release PR, starts a new `release.yml` run on `main` with version `0.30.1` and Test run off, approves the staged packages on npm, then the `tag` job.
+The owner reviews the SUB-5 PR. No code changed, so no release is needed for it.
 
 
 ## Blockers and open questions
@@ -30,13 +28,14 @@ The owner merges the `0.30.1` release PR, starts a new `release.yml` run on `mai
 - In Firefox, Playwright's own name check and axe on the same page crash the page; the R-157 axe test leaves name checks to the R-136 tests. Cause not known (looks like the tooling, not the kit).
 - SUB-2: the scope and the support floor are confirmed. Its review of decisions 0001 to 0003 is still the owner's.
 - Manual iPhone check of the scroll lock (steps 1 to 5) not done yet (O-01, O-02; SUB-3). iOS 17.4 to 26 are untested (decision 0021).
-- O-07: `MobileNav` with `next/link` not yet tried in a Next.js app (SUB-5).
 - Before Safari 26, popovers are a sheet along the bottom edge (decision 0004); no automated test covers that.
 - The owner wants to be asked before any local test run, as another project may be testing on the same machine.
 - Resolved 2026-12-14: GitHub's rules for `main` require only `check` and `playwright` (`gh api …/rules/branches/main`), so the sharded browser jobs' new names block nothing.
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+SUB-5 on `70dee93` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-16: `pnpm verify` 181 passed. `pnpm test:next`: 139 passed, the new test failed in both modes only at its last check (it looked for the closed menu's link by role, which a closed dialog hides; the three O-07 checks had passed). With the link found by its `href`, `mobile-nav.spec.ts` passed in production and Strict Mode (2 passed).
 
 Release PR for `0.30.1` on `03a501c`, 2026-12-15: `VERSION=0.30.1 TEST_RUN=true node scripts/release/release.mjs check` said "0.30.1 can be tried"; `pnpm format:check` passed. The code is unchanged from `03a501c`, where CI passed all 13 checks.
 
