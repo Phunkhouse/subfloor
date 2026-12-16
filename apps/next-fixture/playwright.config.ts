@@ -24,6 +24,7 @@ export default defineConfig({
         'return-focus.spec.ts',
         'beside.spec.ts',
         'removed.spec.ts',
+        'mobile-nav.spec.ts',
       ],
       use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:4324' },
     },
