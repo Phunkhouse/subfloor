@@ -18,7 +18,7 @@ SUB-3: retire the scroll-lock assumptions that decision 0021 made out of date, a
 
 ## Next step
 
-The owner reviews and merges #190; SUB-3 then goes to Done.
+The owner merges #190. SUB-3 is Done on the owner's word (2026-12-18), iOS 17.4 to 26 left unchecked by their choice.
 
 
 ## Blockers and open questions
