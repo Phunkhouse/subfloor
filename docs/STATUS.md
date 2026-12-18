@@ -6,19 +6,19 @@ Updated: 2026-12-15 by Claude (agent)
 
 ## Goal
 
-SUB-3: retire the scroll-lock assumptions that decision 0021 made out of date, and check steps 1 to 5 of the phone check.
+SUB-3: retire the scroll-lock assumptions that decision 0021 made out of date, and check steps 1 to 5 of the phone check on real phones.
 
 
 ## State
 
 - `0.30.1` is the latest release (2026-12-15). SUB-5 is Done (#189): O-07 confirmed as C-14.
-- SUB-3 on `docs/sub-3-scroll-lock-assumptions` (uncommitted): `docs/assumptions.md` moves O-01 to disproved (X-02, with O-02), and adds C-15 (iOS) and O-12 (Android), that phone browsers honour `overflow: hidden` on the root for touch. Steps 1 to 5 passed in the iOS 27.0 simulator and on the owner's iPhone 14 Pro with iOS 27.3 (C-15), recorded in `docs/design/README.md`; Android stays open as O-12. Docs only.
+- SUB-3 on `docs/sub-3-scroll-lock-assumptions`, PR #190 (docs only): O-01 and O-02 are retired (X-02). Steps 1 to 5 passed in the iOS 27.0 simulator, on the owner's iPhone 14 Pro with iOS 27.3 (C-15) and on the owner's moto g54 5G with Android 15 and Chrome 159 (C-16), recorded in `docs/design/README.md`.
 - SUB-94 stays in Review until Kultomat updates its design notices 21 and 23. SUB-28 waits for Dependabot's run (reminder 2026-12-19).
 
 
 ## Next step
 
-The owner reviews the SUB-3 PR, then runs steps 1 to 5 on an Android phone with Chrome and says its model and Android version; that confirms or disproves O-12 and closes SUB-3.
+The owner reviews and merges #190; SUB-3 then goes to Done.
 
 
 ## Blockers and open questions
@@ -26,13 +26,14 @@ The owner reviews the SUB-3 PR, then runs steps 1 to 5 on an Android phone with 
 - VoiceOver in Safari on the badge button ("Notices 3 new, button") was asked of the owner in #134 and #135; not confirmed.
 - In Firefox, Playwright's own name check and axe on the same page crash the page; the R-157 axe test leaves name checks to the R-136 tests. Cause not known (looks like the tooling, not the kit).
 - SUB-2: the scope and the support floor are confirmed. Its review of decisions 0001 to 0003 is still the owner's.
-- O-12 (SUB-3): steps 1 to 5 of the phone check on an Android phone with Chrome are still the owner's to run. On iOS they passed on a real iPhone 14 Pro with iOS 27.3 (C-15); iOS 17.4 to 26 are untested.
 - Before Safari 26, popovers are a sheet along the bottom edge (decision 0004); no automated test covers that.
 - The owner wants to be asked before any local test run, as another project may be testing on the same machine.
 - Resolved 2026-12-14: GitHub's rules for `main` require only `check` and `playwright` (`gh api …/rules/branches/main`), so the sharded browser jobs' new names block nothing.
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+SUB-3 on `da565a2` with the branch's commits, 2026-12-18: docs only; `pnpm format:check` passed. Steps 1 to 5 on the published playground (`da565a2`) passed on the owner's iPhone 14 Pro (iOS 27.3) and moto g54 5G (Android 15, Chrome 159.0.8154.58).
 
 SUB-3 on `da565a2` with the branch's changes uncommitted (the commit holds exactly these), 2026-12-16: docs only; `pnpm format:check` passed. Steps 1 to 5 by hand in the iOS 27.0 simulator (iPhone 17) against `astro dev`: passed.
 
