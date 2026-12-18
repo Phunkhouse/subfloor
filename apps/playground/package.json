@@ -22,8 +22,8 @@
     "@astrojs/check": "0.9.12",
     "@fontsource-variable/geist": "5.3.1",
     "@fontsource-variable/geist-mono": "5.3.1",
-    "@playwright/test": "1.65.2",
-    "@types/react": "19.3.3",
+    "@playwright/test": "1.66.0",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "axe-core": "^4.14.1"
   }
