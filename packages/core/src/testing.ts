@@ -52,7 +52,8 @@ export type TestStandIn =
  *
  * - `matchMedia`: no query matches, and none ever changes (a sidepanel's `inlineAt`, a sheet's
  *   phone width, a picker's coarse pointer). To test a change, install your own `matchMedia`
- *   first; this then leaves it in place.
+ *   first; this then leaves it in place. jsdom has its own since 31.1.0, which answers for a
+ *   window 1024px wide, so a query such as `(min-width: 60rem)` matches there.
  * - The dialog's `showModal()`, `show()`, `close(value)` and `returnValue`: they set or remove
  *   `open`, keep the value and fire `close`, so `createDialog`, Modal, Sidepanel, Sheet and Mobile nav open
  *   and close. No top layer, no `inert` page and no Escape: test those in a browser. The `close`
