@@ -318,7 +318,7 @@ Before the release the owner asked for the open list's check mark to stop indent
 
 Also for 0.31.0 (owner, 2026-12-21): every component's height on whole pixels (SUB-107). See R-198.
 
-### Select: long names in the open list (SUB-108, for 0.32.0)
+### Select: long names in the open list (SUB-108, done, for 0.32.0)
 
 From Systerna on 0.31.0 (its SYS-74): one name of about 60 characters made the whole open list wider than a phone, and its end was cut off. Scope approved by the owner on 2026-12-21 ("Approve, build it"). See R-199.
 
