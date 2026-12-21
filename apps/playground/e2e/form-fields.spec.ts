@@ -659,7 +659,7 @@ test('R-192: an uncontrolled React select keeps showing the chosen option', asyn
   }
 })
 
-test('R-195: the open list indents nothing: its words line up with the closed box, the check mark is at the end', async ({
+test('R-195: the open list indents nothing: its words line up with the closed box, and the chosen one is bold, with no check mark', async ({
   page,
 }) => {
   await load(page)
@@ -687,7 +687,6 @@ test('R-195: the open list indents nothing: its words line up with the closed bo
       const style = getComputedStyle(element)
       const chosen = element.selectedOptions[0]!
       const mark = getComputedStyle(chosen, '::checkmark')
-      const row = chosen.getBoundingClientRect()
       return {
         box: shown
           ? words(shown)
@@ -695,18 +694,18 @@ test('R-195: the open list indents nothing: its words line up with the closed bo
             parseFloat(style.borderLeftWidth) +
             parseFloat(style.paddingLeft),
         options: [...element.options].map(words),
-        order: mark.order,
-        visible: mark.visibility,
-        // Pushed away from the words, as far as the row goes.
-        gap: parseFloat(mark.marginLeft),
-        row: row.width,
+        mark: mark.display,
+        weights: [...element.options].map((option) => ({
+          chosen: option === chosen,
+          weight: Number(getComputedStyle(option).fontWeight),
+        })),
       }
     })
     for (const option of at.options)
       expect(Math.abs(option - at.box), id).toBeLessThan(0.6)
-    expect(at.order).toBe('1')
-    expect(at.visible).toBe('visible')
-    expect(at.gap).toBeGreaterThan(at.row / 5)
+    expect(at.mark).toBe('none')
+    for (const { chosen, weight } of at.weights)
+      expect(weight >= 600, id).toBe(chosen)
     await page.keyboard.press('Escape')
   }
 })

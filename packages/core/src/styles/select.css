@@ -322,11 +322,9 @@
       cursor: pointer;
     }
 
-    /* The browser's check mark, at the end instead of before the words (R-195). */
+    /* No check mark: the chosen option is bold on the current tint (R-195, D-60). */
     .sf-select__control option::checkmark {
-      flex: none;
-      order: 1;
-      margin-inline-start: auto;
+      display: none;
     }
 
     .sf-select__control option:where(:not(selectedcontent > option)):checked {
