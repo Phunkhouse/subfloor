@@ -49,7 +49,7 @@ const TYPEAHEAD_RESET = 500
 /** The items a menu moves between and chooses: actions, links and choices of one of several. */
 const ITEM = '[role="menuitem"], [role="menuitemradio"]'
 
-/** An item's words: its `.sf-menu__label` where it has a description (R-100), else its text. */
+/** An item's words: its `.sf-menu__label` where it has one (R-100, R-196), else its text. */
 function itemLabel(item: HTMLElement): string {
   const label = item.querySelector('.sf-menu__label') ?? item
   return (label.textContent ?? '').trim()

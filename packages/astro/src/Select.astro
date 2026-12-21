@@ -122,7 +122,11 @@ const described = [hint && `${id}-hint`, error && `${id}-error`, describedBy]
               )}
             </span>
           )}
-          {option.label}
+          {pictures ? (
+            <span class="sf-select__words">{option.label}</span>
+          ) : (
+            option.label
+          )}
         </option>
       ))}
       <slot />

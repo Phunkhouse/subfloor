@@ -266,6 +266,16 @@
     vertical-align: middle;
   }
 
+  /* `middle` is the middle of the small letters, so words with a capital seem too high beside an
+     icon: up to the middle of the capitals (R-197). Moved, not laid out again, so nothing else
+     moves. An icon alone is centred already. */
+  .sf-button:not([data-icon-only])
+    > :is(.sf-button__label, .sf-button__busy)
+    > :is(svg, .sf-button__spinner:has(+ .sf-button__busy-label)) {
+    position: relative;
+    inset-block-start: var(--sf-button-icon-shift);
+  }
+
   .sf-button[data-icon-only]::before {
     content: none;
   }

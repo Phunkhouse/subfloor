@@ -6,6 +6,9 @@
 
 - a2ab982: Select: `inlineLabel` puts the label inside the box, before the value, for a filter in a bar, and `changedFrom` marks a value other than the default with the accent colour and a dot (SUB-106, R-193, R-194). Both work without a script and in every browser. New tokens: `--sf-select-label-color`, `--sf-select-label-gap`, `--sf-select-changed-color` and `--sf-select-changed-size`; on an `<option>` of your own, `data-default` marks the default.
 - e5d8d33: Select: a picture before each option, also in the closed box (SUB-105, R-191, R-192). An option takes `mark` (a colour, drawn as a dot), and `icon` in React or `image` in Astro. The words line up, and browsers that cannot style the list show the words alone. New in `@subfloor/core`: `syncSelect(select)`, for scripts that change the chosen option, `canStyleSelect()`, and the tokens `--sf-select-mark-size`, `--sf-select-mark-gap` and `--sf-select-dot-size`.
+- Select and Menu: the chosen option's check mark is at the end of its row, no longer before the words, so nothing indents them. In a Select, each option's picture and words start exactly where the closed box's do (R-195).
+- Menu and ThemeMenu: an item's words are centred on its icon by their capital letters, whatever the font; in Chromium they sat about a pixel too high (R-196). A Popover and a Menu now open on whole pixels. In plain HTML, put the words of an item with an icon in `.sf-menu__label`.
+- Select and Button: words are centred on the picture or icon beside them by their capital letters too (R-197). A Select's words are in `.sf-select__words` where options have pictures: add it in plain HTML. In a Button the icon moves up by the new token `--sf-button-icon-shift`. **If your own CSS makes `.sf-button__label` a flex or grid box, set `--sf-button-icon-shift: 0px` there**, or remove that CSS.
 
 ### Patch Changes
 

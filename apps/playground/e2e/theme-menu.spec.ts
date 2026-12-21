@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { wordsOffIcon } from './ink'
 
 // The theme menu: R-76 to R-80 in docs/SPEC.md (decision 0020). Next.js's hydration with the head
 // script: apps/next-fixture/e2e/theme-menu.spec.ts. The menu's own keyboard: R-19 (popover.spec.ts).
@@ -199,4 +200,77 @@ test('R-80: the React menu works the same after hydration', async ({
     page.locator('#react-theme-row input[value="dark"]'),
   ).toBeChecked()
   await expect(trigger(page).locator('[data-choice="dark"]')).toBeVisible()
+})
+
+test('R-195: the check mark is at the end, also beside a description, and indents nothing', async ({
+  page,
+}) => {
+  await load(page)
+  await trigger(page).click()
+  const look = (name: string) =>
+    item(page, name).evaluate((element) => {
+      const mark = getComputedStyle(element, '::before')
+      const row = element.getBoundingClientRect()
+      const icon = element.querySelector('svg')!.getBoundingClientRect()
+      return {
+        visible: mark.visibility,
+        start:
+          icon.left -
+          row.left -
+          parseFloat(getComputedStyle(element).paddingLeft),
+        gap: parseFloat(mark.marginLeft),
+        column: mark.gridColumnStart,
+      }
+    })
+  const chosen = await look('System')
+  expect(chosen.visible).toBe('visible')
+  expect(Math.abs(chosen.start)).toBeLessThan(0.6)
+  expect(chosen.gap).toBeGreaterThan(8)
+  const other = await look('Dark')
+  expect(other.visible).toBe('hidden')
+  expect(Math.abs(other.start)).toBeLessThan(0.6)
+
+  // With a line under the words (R-100), the mark has a column of its own after them.
+  await item(page, 'System').evaluate((element) => {
+    const line = document.createElement('span')
+    line.className = 'sf-menu__description'
+    line.setAttribute('aria-hidden', 'true')
+    line.textContent = 'As your device'
+    element.append(line)
+  })
+  const described = await look('System')
+  expect(described.column).toBe('end')
+  expect(Math.abs(described.start)).toBeLessThan(0.6)
+})
+
+test("R-196: an item's words are centred on its icon, by their capital letters", async ({
+  page,
+}) => {
+  await load(page)
+  test.skip(
+    !(await page.evaluate(() =>
+      CSS.supports('text-box', 'trim-both cap alphabetic'),
+    )),
+    "the browser's own centring here",
+  )
+  await trigger(page).click()
+  // Open and still: while it slides in, everything is at a fraction of a pixel.
+  await page
+    .locator('#theme')
+    .evaluate((menu) =>
+      Promise.all(menu.getAnimations().map((animation) => animation.finished)),
+    )
+  // Not the current choice, so neither focused nor hovered: a plain row.
+  await expect(item(page, 'Dark')).toHaveAttribute('aria-checked', 'false')
+  const row = page.locator('#theme .sf-menu__item').nth(2)
+  // The menu opens on a whole pixel, wherever its button ends: else the words are rounded away.
+  const top = await row.evaluate(
+    (element) => element.getBoundingClientRect().top,
+  )
+  expect(Math.abs(top - Math.round(top))).toBeLessThan(0.02)
+  for (const font of ['', 'Georgia, serif', 'monospace'])
+    expect(
+      Math.abs(await wordsOffIcon(row, '.sf-menu__label', 'svg', font)),
+      font || "the page's font",
+    ).toBeLessThan(0.55)
 })

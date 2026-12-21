@@ -8,6 +8,12 @@
     rotate: 180deg;
   }
 
+  /* Beside the words' capitals, as an icon is in button.css (R-197). */
+  .sf-button:not([data-icon-only]) > .sf-button__label > .sf-caret {
+    position: relative;
+    inset-block-start: var(--sf-button-icon-shift);
+  }
+
   /* caret.css gives the caret ButtonText, which fills a primary button: take the button's own
      system colour. Named, not `currentcolor`, which Chromium takes from the colour the button had
      before forced colours. */

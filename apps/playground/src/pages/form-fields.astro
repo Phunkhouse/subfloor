@@ -106,15 +106,19 @@ const markup = `<div class="sf-field">
   <p class="sf-field__error" id="group-error" role="alert">Choose a group.</p>
 </div>
 
-<!-- Pictures: the button first, a mark in every option. An option without one keeps an empty mark. -->
+<!-- Pictures: the button first, a mark and the words in every
+     option. An option without one keeps an empty mark. -->
 <div class="sf-select">
   <select class="sf-field__control sf-select__control" id="project" name="project">
     <button type="button"><selectedcontent></selectedcontent></button>
-    <option value="all"><span class="sf-select__mark" aria-hidden="true"></span>All projects</option>
+    <option value="all"><span class="sf-select__mark" aria-hidden="true"></span
+      ><span class="sf-select__words">All projects</span></option>
     <option value="systerna"><span class="sf-select__mark" aria-hidden="true"
-      ><span class="sf-select__dot" style="--sf-select-dot-color: #2563eb"></span></span>Systerna</option>
+      ><span class="sf-select__dot" style="--sf-select-dot-color: #2563eb"></span></span
+      ><span class="sf-select__words">Systerna</span></option>
     <option value="github"><span class="sf-select__mark" aria-hidden="true"
-      ><svg viewBox="0 0 16 16">…</svg></span>GitHub</option>
+      ><svg viewBox="0 0 16 16">…</svg></span
+      ><span class="sf-select__words">GitHub</span></option>
   </select>
   <span class="sf-caret" aria-hidden="true"></span>
 </div>
@@ -266,7 +270,7 @@ const custom = `:root {
             <circle cx="8" cy="8" r="7"></circle>
           </svg>
         </span>
-        Round
+        <span class="sf-select__words">Round</span>
       </option>
       <option value="square">
         <span class="sf-select__mark" aria-hidden="true">
@@ -274,7 +278,7 @@ const custom = `:root {
             <rect x="1" y="1" width="14" height="14"></rect>
           </svg>
         </span>
-        Square
+        <span class="sf-select__words">Square</span>
       </option>
     </Select>
   </section>

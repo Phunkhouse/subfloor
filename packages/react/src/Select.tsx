@@ -136,8 +136,14 @@ export function Select({
                 disabled={option.disabled}
                 data-default={option.value === changedFrom ? '' : undefined}
               >
-                {pictures && <Mark mark={option.mark} icon={option.icon} />}
-                {option.label}
+                {pictures ? (
+                  <>
+                    <Mark mark={option.mark} icon={option.icon} />
+                    <span className="sf-select__words">{option.label}</span>
+                  </>
+                ) : (
+                  option.label
+                )}
               </option>
             ))}
             {children}

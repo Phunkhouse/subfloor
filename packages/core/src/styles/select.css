@@ -64,6 +64,18 @@
     height: var(--sf-select-mark-size);
   }
 
+  /* The words beside it, centred on it by their capitals, as in a Menu (R-196, R-197). */
+  .sf-select__words {
+    min-width: 0;
+  }
+
+  @supports (text-box: trim-both cap alphabetic) {
+    .sf-select__words {
+      margin-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
   .sf-select__mark > :is(img, svg) {
     display: block;
     width: 100%;
@@ -303,9 +315,18 @@
     .sf-select__control option:where(:not(selectedcontent > option)) {
       box-sizing: border-box;
       min-height: var(--sf-touch-target);
-      padding: var(--sf-space-2) var(--sf-space-3);
+      /* With the list's own padding, the closed box's: the words line up with its value (R-195). */
+      padding: var(--sf-space-2)
+        max(0px, var(--sf-field-padding) - var(--sf-space-1));
       border-radius: calc(var(--sf-radius-popover) - var(--sf-space-1) / 2);
       cursor: pointer;
+    }
+
+    /* The browser's check mark, at the end instead of before the words (R-195). */
+    .sf-select__control option::checkmark {
+      flex: none;
+      order: 1;
+      margin-inline-start: auto;
     }
 
     .sf-select__control option:where(:not(selectedcontent > option)):checked {

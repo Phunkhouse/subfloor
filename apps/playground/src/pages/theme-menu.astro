@@ -82,9 +82,10 @@ const markup = `<button type="button" class="sf-button sf-theme-menu__trigger" d
   class="sf-popover sf-menu sf-theme-menu" data-sf-theme-menu data-placement="bottom-end"
   style="position-anchor: --theme">
   <button type="button" class="sf-menu__item" role="menuitemradio" aria-checked="false"
-    tabindex="-1" data-value="system">…System</button>
-  <button … data-value="light">…Light</button>
-  <button … data-value="dark">…Dark</button>
+    tabindex="-1" data-value="system"><svg …>…</svg>
+    <span class="sf-menu__label">System</span></button>
+  <button … data-value="light">…<span class="sf-menu__label">Light</span></button>
+  <button … data-value="dark">…<span class="sf-menu__label">Dark</span></button>
 </div>
 
 <script type="module">
