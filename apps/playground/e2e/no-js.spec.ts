@@ -330,6 +330,25 @@ test('disclosure: a press opens and closes it, the same name opens one at a time
   await open('react-disclosure', true)
 })
 
+test('R-192: pictures in a select show in its closed box where the browser can draw them', async ({
+  page,
+}) => {
+  await page.goto('/form-fields/')
+  const select = page.locator('#picture-select')
+  await expect(select).toHaveValue('systerna')
+  const styled = await page.evaluate(() =>
+    CSS.supports('appearance: base-select'),
+  )
+  const shown = select.locator('selectedcontent')
+  if (styled) {
+    await expect(shown).toHaveText('Systerna')
+    await expect(shown.locator('.sf-select__dot')).toBeVisible()
+  }
+  // React's select is words alone until React runs.
+  await expect(page.locator('#react-picture')).toHaveValue('work')
+  await expect(page.locator('#react-picture .sf-select__mark')).toHaveCount(0)
+})
+
 test('text fields: no clear button that does nothing; search and a suffix are sent', async ({
   page,
 }) => {

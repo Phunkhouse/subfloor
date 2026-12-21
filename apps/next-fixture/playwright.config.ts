@@ -25,6 +25,7 @@ export default defineConfig({
         'beside.spec.ts',
         'removed.spec.ts',
         'mobile-nav.spec.ts',
+        'select-pictures.spec.ts',
       ],
       use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:4324' },
     },

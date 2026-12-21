@@ -247,9 +247,10 @@ export const COMPONENTS = {
     ],
     astro: ['src/Count.astro', 'src/Disclosure.astro'],
   },
-  // Select and TextArea are markup and CSS only: no core module, so no `entry`.
   select: {
+    entry: './select',
     core: [
+      'src/select.ts',
       'src/styles/field.css',
       'src/styles/select.css',
       'src/styles/caret.css',

@@ -8,6 +8,7 @@ import TextField from '@subfloor/astro/TextField.astro'
 import Docs from '../layouts/Docs.astro'
 import Filler from '../components/Filler.astro'
 import ReactFieldsDemo from '../components/ReactFieldsDemo'
+import ReactSelectPicturesDemo from '../components/ReactSelectPicturesDemo'
 import TokenTable from '../components/TokenTable.astro'
 import { url } from '../lib/url'
 
@@ -16,6 +17,12 @@ const groups = [
   { value: 'restaurants', label: 'Restaurants (−8 %)' },
   { value: 'closed', label: 'Closed group', disabled: true },
   { value: 'public', label: 'Public' },
+]
+const projects = [
+  { value: 'all', label: 'All projects' },
+  { value: 'systerna', label: 'Systerna', mark: '#2563eb' },
+  { value: 'santana', label: 'Santana', mark: '#b45309' },
+  { value: 'subfloor', label: 'Subfloor', image: url('/favicon.svg') },
 ]
 const long = [
   {
@@ -41,6 +48,14 @@ import TextField from '@subfloor/astro/TextField.astro'
   <optgroup label="Paid"><option value="pro">Pro</option></optgroup>
 </Select>
 
+<!-- a colour or a picture before each option, also in the closed box -->
+<Select id="project" name="project" label="Project" value="systerna"
+  options={[
+    { value: 'all', label: 'All projects' },
+    { value: 'systerna', label: 'Systerna', mark: '#2563eb' },
+    { value: 'subfloor', label: 'Subfloor', image: '/subfloor.svg' },
+  ]} />
+
 <TextField id="email" name="email" type="email" label="E-mail"
   hint="We only use it to reply." error={errors.email} required />
 
@@ -55,6 +70,13 @@ const react = `import { Select, TextArea, TextField } from '@subfloor/react'
   error={errors.group}
   options={groups}
   {...register('group')} // native props and ref go to the <select>
+/>
+<Select
+  label="Project"
+  options={[
+    { value: 'systerna', label: 'Systerna', mark: '#2563eb' },
+    { value: 'github', label: 'GitHub', icon: <GitHubLogo /> }, // or <img alt="">
+  ]}
 />
 <TextField label="E-mail" type="email" autoComplete="email" />
 <TextArea label="Message" rows={6} />
@@ -75,6 +97,19 @@ const markup = `<div class="sf-field">
     <span class="sf-caret" aria-hidden="true"></span>
   </div>
   <p class="sf-field__error" id="group-error" role="alert">Choose a group.</p>
+</div>
+
+<!-- Pictures: the button first, a mark in every option. An option without one keeps an empty mark. -->
+<div class="sf-select">
+  <select class="sf-field__control sf-select__control" id="project" name="project">
+    <button type="button"><selectedcontent></selectedcontent></button>
+    <option value="all"><span class="sf-select__mark" aria-hidden="true"></span>All projects</option>
+    <option value="systerna"><span class="sf-select__mark" aria-hidden="true"
+      ><span class="sf-select__dot" style="--sf-select-dot-color: #2563eb"></span></span>Systerna</option>
+    <option value="github"><span class="sf-select__mark" aria-hidden="true"
+      ><svg viewBox="0 0 16 16">…</svg></span>GitHub</option>
+  </select>
+  <span class="sf-caret" aria-hidden="true"></span>
 </div>
 
 <!-- Search. The label is hidden on screen. Keep the placeholder, a space if you have none:
@@ -195,6 +230,35 @@ const custom = `:root {
       <Select id="long-select" label="Narrow, long value" options={long} />
     </div>
   </section>
+
+  <h2>Pictures in a select</h2>
+  <section class="demo fields" aria-label="Pictures">
+    <Select
+      id="picture-select"
+      label="Project"
+      value="systerna"
+      options={projects}
+    />
+    <Select id="picture-slot" label="Service" pictures>
+      <option value="circle">
+        <span class="sf-select__mark" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="currentColor">
+            <circle cx="8" cy="8" r="7"></circle>
+          </svg>
+        </span>
+        Round
+      </option>
+      <option value="square">
+        <span class="sf-select__mark" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="currentColor">
+            <rect x="1" y="1" width="14" height="14"></rect>
+          </svg>
+        </span>
+        Square
+      </option>
+    </Select>
+  </section>
+  <ReactSelectPicturesDemo client:load />
 
   <h2>Search and suffix</h2>
   <form
@@ -367,6 +431,16 @@ const custom = `:root {
       picker (Firefox, Safari before 27).
     </li>
     <li>
+      An option takes a <code>mark</code> (a colour, drawn as a dot) or a
+      picture: <code>icon</code> in React, <code>image</code> (an address) in
+      Astro. The words line up, and the closed box shows the chosen option's
+      picture. It is decorative: screen readers skip it, so the words must say
+      it all. Where the browser cannot style the list, only the words show. In
+      React the pictures come once React runs; the server's HTML has the words.
+      A script that changes the chosen option in plain HTML calls{' '}
+      <code>syncSelect(select)</code> from <code>@subfloor/core</code>.
+    </li>
+    <li>
       Where only the closed box is styled, a long value is cut with an ellipsis;
       where the list is styled too, it wraps. Either way it stays clear of the
       caret.
@@ -387,7 +461,7 @@ const custom = `:root {
 
   <h2>Customisation</h2>
   <Code code={custom} lang="css" />
-  <TokenTable only={['field', 'caret', 'danger', 'radius-control']} />
+  <TokenTable only={['field', 'select', 'caret', 'danger', 'radius-control']} />
 
   <h2>Background</h2>
   <Filler />

@@ -2,24 +2,21 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page; history lives in Git.
 
-Updated: 2026-12-15 by Claude (agent)
+Updated: 2026-12-21 by Claude (agent)
 
 ## Goal
 
-SUB-3: retire the scroll-lock assumptions that decision 0021 made out of date, and check steps 1 to 5 of the phone check on real phones.
-
+SUB-105 (a picture before a Select's option), then SUB-106 (the name inside the closed box and a changed look), each in its own PR, before the next release. Both for Systerna's filter bar (SYS-74).
 
 ## State
 
-- `0.30.1` is the latest release (2026-12-15). SUB-5 is Done (#189): O-07 confirmed as C-14.
-- SUB-3 on `docs/sub-3-scroll-lock-assumptions`, PR #190 (docs only): O-01 and O-02 are retired (X-02). Steps 1 to 5 passed in the iOS 27.0 simulator, on the owner's iPhone 14 Pro with iOS 27.3 (C-15) and on the owner's moto g54 5G with Android 15 and Chrome 159 (C-16), recorded in `docs/design/README.md`.
-- SUB-94 stays in Review until Kultomat updates its design notices 21 and 23. SUB-28 waits for Dependabot's run (reminder 2026-12-19).
-
+- `0.30.1` is the latest release. SUB-3 is Done (#190 merged as `c7d1e7a`).
+- SUB-105 is built on `feat/sub-105-select-pictures`, PR open: core (`select.ts`, CSS, tokens), React, Astro, playground, tests, SPEC (R-191, R-192, D-57), rule, changeset. The checks passed.
+- SUB-94 stays in Review until Kultomat updates its design notices 21 and 23. SUB-28 waits for a look at Dependabot's run (reminder 2026-12-19).
 
 ## Next step
 
-The owner merges #190. SUB-3 is Done on the owner's word (2026-12-18), iOS 17.4 to 26 left unchecked by their choice.
-
+The owner reviews and merges SUB-105's PR. Then SUB-106: `inlineLabel` (the name inside the box, only with `base-select`; above it elsewhere) and `changedFrom` (accent colour and a dot), R-193 and R-194.
 
 ## Blockers and open questions
 
@@ -32,6 +29,8 @@ The owner merges #190. SUB-3 is Done on the owner's word (2026-12-18), iOS 17.4 
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+SUB-105 on `c7d1e7a` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-21: `pnpm verify` 181 passed; Playwright `form-fields`, `no-js` and `inline-spaces` on five projects 266 passed, 119 skipped; `pnpm test:next` 143 passed. A first run failed lint in the new fixture page, so its browser run tested an old build and failed the new tests. Not checked on a real phone or with a screen reader.
 
 SUB-3 on `da565a2` with the branch's commits, 2026-12-18: docs only; `pnpm format:check` passed. Steps 1 to 5 on the published playground (`da565a2`) passed on the owner's iPhone 14 Pro (iOS 27.3) and moto g54 5G (Android 15, Chrome 159.0.8154.58).
 
