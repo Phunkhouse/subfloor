@@ -6,7 +6,7 @@ Updated: 2026-12-21 by Claude (agent)
 
 ## Goal
 
-SUB-109: a React Snackbar keeps its words while it fades out, found in Systerna on `0.31.0` (SYS-75).
+Release `0.32.1` (patch): a Snackbar keeps its words while it fades out (SUB-109, #201), for Systerna (SYS-75).
 
 ## State
 
@@ -14,12 +14,12 @@ SUB-109: a React Snackbar keeps its words while it fades out, found in Systerna 
 - On upgrade, Santana makes `.sf-button__label` a flex box: it must set `--sf-button-icon-shift: 0px` there (or drop its flex). Any project writes its page line height as a number.
 - #194 also fixed SUB-105's pictures in Playwright 1.66's WebKit, which copies every option into the closed box. Not known whether Safari will do the same; both forms work.
 - Systerna can drop its Select workaround (`Select.module.scss`) on `0.32.0`.
-- On `fix/snackbar-words-stay`, PR open: SUB-109 (R-200, D-61), in the core; a patch changeset, for `0.32.1`. Once released, Systerna can drop its workaround in `Snackbar.scss`.
+- SUB-109 (R-200, D-61) is merged (`c47e27d`) and Done. Release PR for `0.32.1` on `chore/release-0.32.1`, open: `pnpm changeset version` made all three packages `0.32.1` from its one changeset. Once released, Systerna can drop its workaround in `Snackbar.scss`.
 - SUB-94 stays in Review until Kultomat updates its design notices 21 and 23.
 
 ## Next step
 
-The owner reviews and merges the PR for SUB-109, then says whether `0.32.1` is released now or waits for more.
+The owner merges the `0.32.1` release PR, starts a new `release.yml` run on `main` with version `0.32.1` and Test run off, approves the staged packages on npm, then the `tag` job.
 
 ## Blockers and open questions
 
@@ -32,6 +32,8 @@ The owner reviews and merges the PR for SUB-109, then says whether `0.32.1` is r
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+Release PR for `0.32.1` on `c47e27d`, 2026-12-21: `VERSION=0.32.1 TEST_RUN=true node scripts/release/release.mjs check` said "0.32.1 can be tried"; `pnpm format:check` passed. The code is unchanged from `c47e27d`, whose PR head `01cdb87` passed all 13 CI checks.
 
 SUB-109 on `967dfc8` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-21: `pnpm verify` 183 passed; the Next.js fixture 143 passed; Playwright `snackbar`, `snackbar-disabled`, `focus-rings`, `no-js` and `whole-pixels`, five projects: 375 passed, 3 skipped, 7 failed, all in the new R-200 tests, which closed the snackbar before it had begun to appear (then it has nothing to fade). They now wait until it is shown; only that test file changed after, and `snackbar.spec.ts` again: 145 passed, with lint, format and `astro check`. The rest is left to CI. Not tried with a screen reader.
 

@@ -322,7 +322,7 @@ Also for 0.31.0 (owner, 2026-12-21): every component's height on whole pixels (S
 
 From Systerna on 0.31.0 (its SYS-74): one name of about 60 characters made the whole open list wider than a phone, and its end was cut off. Scope approved by the owner on 2026-12-21 ("Approve, build it"). See R-199.
 
-### Snackbar: its words while it fades out (SUB-109)
+### Snackbar: its words while it fades out (SUB-109, done, for 0.32.1)
 
 From Systerna on 0.31.0 (its SYS-75): a React snackbar's words went as it started to close, so an empty, narrow box faded out. Asked for by the owner on 2026-12-21 ("now do SUB-109"). See R-200 and D-61.
 
