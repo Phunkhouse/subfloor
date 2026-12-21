@@ -306,11 +306,11 @@ From Santana (SAN-101, 2026-12-15): its delivery-day picker moved onto `Calendar
 
 From Santana's checks on 0.30.0 (SAN-101, 2026-12-15): a day with words was named date first ("Friday, December 25, 2026, no delivery") while it showed "25" and "no delivery", so axe's `label-content-name-mismatch` (WCAG 2.5.3 Label in Name) failed on every such day at a wide size (SUB-103). And a controlled Calendar whose `value` arrived after the first draw kept its Tab stop on today; the arrows also went on from that day, not from a day the page focused with `focus()` (SUB-104). See R-189 and R-190.
 
-### Select: a picture before an option (SUB-105)
+### Select: a picture before an option (SUB-105, done, for 0.31.0)
 
 From Systerna (its SYS-74): its filters show a project's colour or website icon, or a service's logo, before each option and before the chosen value. Scope approved by the owner on 2026-12-21 ("Approve, build it"). See R-191, R-192 and D-57. The name inside the box and the changed look are SUB-106.
 
-### Select: the label inside the box, and a changed value (SUB-106)
+### Select: the label inside the box, and a changed value (SUB-106, done, for 0.31.0)
 
 From Systerna (its SYS-74): its filter bar draws each filter as one compact box with its name inside, before the value, and shows a value away from its default in the accent colour. Scope approved by the owner on 2026-12-21 ("build SUB-106"). See R-193, R-194 and D-58.
 

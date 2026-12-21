@@ -1,5 +1,16 @@
 # @subfloor/core
 
+## 0.31.0
+
+### Minor Changes
+
+- a2ab982: Select: `inlineLabel` puts the label inside the box, before the value, for a filter in a bar, and `changedFrom` marks a value other than the default with the accent colour and a dot (SUB-106, R-193, R-194). Both work without a script and in every browser. New tokens: `--sf-select-label-color`, `--sf-select-label-gap`, `--sf-select-changed-color` and `--sf-select-changed-size`; on an `<option>` of your own, `data-default` marks the default.
+- e5d8d33: Select: a picture before each option, also in the closed box (SUB-105, R-191, R-192). An option takes `mark` (a colour, drawn as a dot), and `icon` in React or `image` in Astro. The words line up, and browsers that cannot style the list show the words alone. New in `@subfloor/core`: `syncSelect(select)`, for scripts that change the chosen option, `canStyleSelect()`, and the tokens `--sf-select-mark-size`, `--sf-select-mark-gap` and `--sf-select-dot-size`.
+
+### Patch Changes
+
+- 8e6744a: Docs: `addTestStandIns()` leaves jsdom's own `matchMedia` in place (jsdom 31.1.0 and later). It answers for a window 1024px wide, so a query that the kit's stand-in never matched may match in your component tests.
+
 ## 0.30.1
 
 ### Patch Changes
