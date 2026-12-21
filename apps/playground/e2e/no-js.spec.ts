@@ -341,12 +341,31 @@ test('R-192: pictures in a select show in its closed box where the browser can d
   )
   const shown = select.locator('selectedcontent')
   if (styled) {
-    await expect(shown).toHaveText('Systerna')
-    await expect(shown.locator('.sf-select__dot')).toBeVisible()
+    // As it is seen: WebKit may keep a copy of every option there and show one.
+    await expect(shown).toHaveText('Systerna', { useInnerText: true })
+    await expect(
+      shown.locator('.sf-select__dot').filter({ visible: true }),
+    ).toHaveCount(1)
   }
   // React's select is words alone until React runs.
   await expect(page.locator('#react-picture')).toHaveValue('work')
   await expect(page.locator('#react-picture .sf-select__mark')).toHaveCount(0)
+})
+
+test('R-193, R-194: a filter has its label inside and its changed look', async ({
+  page,
+}) => {
+  await page.goto('/form-fields/')
+  const dot = (id: string) =>
+    page
+      .locator('.sf-select', { has: page.locator(`#${id}`) })
+      .evaluate((el) => getComputedStyle(el, '::after').content !== 'none')
+  for (const id of ['filter-project', 'react-filter']) {
+    await expect(page.locator(`.sf-select > label[for="${id}"]`)).toBeVisible()
+    expect(await dot(id)).toBe(false)
+    await page.locator(`#${id}`).selectOption({ index: 1 })
+    await expect.poll(() => dot(id)).toBe(true)
+  }
 })
 
 test('text fields: no clear button that does nothing; search and a suffix are sent', async ({

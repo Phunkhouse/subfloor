@@ -14,6 +14,8 @@ export function Demo() {
       <Select
         id="project"
         label="Project"
+        inlineLabel
+        changedFrom="all"
         value={project}
         onValueChange={setProject}
         options={[

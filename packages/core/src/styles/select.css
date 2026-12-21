@@ -38,7 +38,9 @@
   }
 
   /* The browser's own list, where it takes page colours (it would mix them with dark text). */
-  .sf-select__control :is(option, optgroup) {
+  /* Not the copies that a browser may keep in the closed box (select.ts), here and below. */
+  .sf-select__control
+    :is(option, optgroup):where(:not(selectedcontent > option)) {
     background-color: var(--sf-color-surface);
     color: var(--sf-color-text);
   }
@@ -93,6 +95,129 @@
     }
   }
 
+  /* The label inside the box, before the value (R-193): the box is drawn around both, and the
+     select in it has none of its own. */
+  .sf-select[data-inline-label] {
+    position: relative;
+    box-sizing: border-box;
+    grid-template-columns: fit-content(60%) minmax(0, 1fr);
+    min-height: var(--sf-touch-target);
+    border: var(--sf-border-width) solid var(--sf-field-border-color);
+    border-radius: var(--sf-radius-control);
+    background-color: var(--sf-color-surface);
+  }
+
+  .sf-select[data-inline-label] > * {
+    grid-column: 2;
+  }
+
+  .sf-select[data-inline-label] > .sf-select__label {
+    grid-column: 1;
+    align-self: center;
+    padding-inline: var(--sf-field-padding) var(--sf-select-label-gap);
+    color: var(--sf-select-label-color);
+    /* The value's own size, which iOS keeps at 16px or more. */
+    font-size: max(16px, var(--sf-field-font-size));
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .sf-select[data-inline-label] > .sf-field__control.sf-select__control {
+    min-height: calc(var(--sf-touch-target) - 2 * var(--sf-border-width));
+    padding-inline-start: 0;
+    border: 0;
+    background-color: transparent;
+    box-shadow: none;
+    outline: none;
+  }
+
+  @media (hover: hover) {
+    .sf-select[data-inline-label]:not(
+        :has(> :is(:disabled, [aria-invalid='true']))
+      ):hover {
+      border-color: var(--sf-color-text);
+    }
+  }
+
+  .sf-select[data-inline-label]:has(> :focus-visible) {
+    outline: 2px solid var(--sf-color-focus);
+    outline-offset: 1px;
+  }
+
+  .sf-select[data-inline-label]:has(> [aria-invalid='true']) {
+    border-color: var(--sf-color-danger);
+    box-shadow: inset 0 0 0 1px var(--sf-color-danger);
+  }
+
+  .sf-select[data-inline-label]:has(> :disabled) {
+    border-style: dashed;
+  }
+
+  .sf-select[data-inline-label]:has(> :disabled) > .sf-select__label {
+    opacity: 0.6;
+  }
+
+  /* A value changed from its default (R-194): the option with `data-default` is not the chosen one.
+     In the accent colour, and with a dot before the caret, so not by colour alone. The dot's room
+     is always there, so a change moves nothing. */
+  .sf-select:has(option[data-default]) > .sf-field__control.sf-select__control {
+    padding-inline-end: calc(
+      var(--sf-field-padding) + var(--sf-caret-size) + 2 * var(--sf-caret-gap) +
+        var(--sf-select-changed-size)
+    );
+  }
+
+  .sf-select:has(option[data-default]):not(:has(option[data-default]:checked))
+    > .sf-field__control.sf-select__control {
+    color: var(--sf-select-changed-color);
+  }
+
+  .sf-select:has(option[data-default]):not(
+      :has(option[data-default]:checked)
+    )::after {
+    grid-area: 1 / -2;
+    align-self: center;
+    justify-self: end;
+    width: var(--sf-select-changed-size);
+    height: var(--sf-select-changed-size);
+    margin-inline-end: calc(
+      var(--sf-field-padding) + var(--sf-caret-size) + var(--sf-caret-gap)
+    );
+    border-radius: 50%;
+    background: var(--sf-select-changed-color);
+    content: '';
+    pointer-events: none;
+  }
+
+  .sf-select:has(> :disabled)::after {
+    opacity: 0.6;
+  }
+
+  @media (forced-colors: active) {
+    .sf-select[data-inline-label]:has(> [aria-invalid='true']) {
+      border-width: 3px;
+    }
+
+    .sf-select[data-inline-label]:has(> :disabled) {
+      border-color: GrayText;
+    }
+
+    .sf-select[data-inline-label]:has(> :disabled) > .sf-select__label {
+      color: GrayText;
+      opacity: 1;
+    }
+
+    .sf-select:has(option[data-default])::after {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    .sf-select:has(> :disabled)::after {
+      background: GrayText;
+      opacity: 1;
+    }
+  }
+
   /* The open list in the kit's look (R-30), wherever the browser can style it: also on phones,
      where it replaces their own picker (decision 0019). Elsewhere the rules above stand. */
   @supports (appearance: base-select) {
@@ -117,9 +242,39 @@
       min-width: 0;
     }
 
+    /* Where the browser copies every option, it shows only the chosen one. */
+    .sf-select__control selectedcontent > option:checked {
+      display: flex;
+      align-items: center;
+      gap: var(--sf-select-mark-gap);
+      min-width: 0;
+      min-height: 0;
+      padding: 0;
+      font-weight: inherit;
+      white-space: inherit;
+    }
+
     /* An option without a picture keeps its room in the list, not in the closed box. */
     .sf-select__control selectedcontent .sf-select__mark:not(:has(*)) {
       display: none;
+    }
+
+    /* With the label inside, the list opens under the whole box, as wide as it, and pressing the
+       label opens it too: the select's own `::before` lies over the label. Elsewhere pressing the
+       label moves focus to the select, as labels do. */
+    .sf-select[data-inline-label] {
+      anchor-name: --sf-select-box;
+      anchor-scope: --sf-select-box;
+    }
+
+    .sf-select[data-inline-label] > .sf-select__control::picker(select) {
+      position-anchor: --sf-select-box;
+    }
+
+    .sf-select[data-inline-label] > .sf-select__control::before {
+      position: absolute;
+      inset: 0;
+      content: '';
     }
 
     .sf-select__control::picker-icon {
@@ -140,11 +295,12 @@
       color: var(--sf-color-text);
     }
 
-    .sf-select__control option:has(> .sf-select__mark) {
+    .sf-select__control
+      option:where(:not(selectedcontent > option)):has(> .sf-select__mark) {
       gap: var(--sf-select-mark-gap);
     }
 
-    .sf-select__control option {
+    .sf-select__control option:where(:not(selectedcontent > option)) {
       box-sizing: border-box;
       min-height: var(--sf-touch-target);
       padding: var(--sf-space-2) var(--sf-space-3);
@@ -152,30 +308,34 @@
       cursor: pointer;
     }
 
-    .sf-select__control option:checked {
+    .sf-select__control option:where(:not(selectedcontent > option)):checked {
       background-color: var(--sf-color-current);
       font-weight: var(--sf-title-weight);
     }
 
     :where(:root:not([data-sf-input='pointer']))
       .sf-select__control
-      option:not(:disabled):focus-visible {
+      option:where(:not(selectedcontent > option)):not(
+        :disabled
+      ):focus-visible {
       background-color: var(--sf-color-hover);
     }
 
     /* Not by touch, where a tapped or scrolled option would keep its hover. */
     @media (hover: hover) {
-      .sf-select__control option:not(:disabled):hover {
+      .sf-select__control
+        option:where(:not(selectedcontent > option)):not(:disabled):hover {
         background-color: var(--sf-color-hover);
       }
     }
 
-    .sf-select__control option:focus-visible {
+    .sf-select__control
+      option:where(:not(selectedcontent > option)):focus-visible {
       outline: 2px solid var(--sf-color-focus);
       outline-offset: -2px;
     }
 
-    .sf-select__control option:disabled {
+    .sf-select__control option:where(:not(selectedcontent > option)):disabled {
       color: var(--sf-color-muted);
       opacity: 0.6;
       cursor: default;

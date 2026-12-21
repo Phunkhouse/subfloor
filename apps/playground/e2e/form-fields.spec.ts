@@ -404,6 +404,9 @@ test('R-34: the caret of a select turns while its list is open', async ({
   await expect(caretOf(select)).toHaveCSS('rotate', 'none')
 })
 
+// The closed box as it is seen: WebKit may keep a copy of every option there and show one.
+const SHOWN = { useInnerText: true }
+
 test('R-191: pictures line up the words of every option, and screen readers skip them', async ({
   page,
 }) => {
@@ -425,7 +428,7 @@ test('R-191: pictures line up the words of every option, and screen readers skip
   )
 
   await select.click()
-  await expect(select.locator('option').first()).toBeVisible()
+  await expect(select.locator('> option').first()).toBeVisible()
   const starts = await select.evaluate((el: HTMLSelectElement) =>
     [...el.options].map((option) => {
       const range = document.createRange()
@@ -447,7 +450,7 @@ test('R-191: pictures line up the words of every option, and screen readers skip
     expect(start.width).toBe(16)
     expect(start.words).toBeGreaterThan(start.mark + 16)
   }
-  const image = select.locator('option[value="subfloor"] img')
+  const image = select.locator('> option[value="subfloor"] img')
   expect((await image.boundingBox())!.width).toBe(16)
 })
 
@@ -465,13 +468,16 @@ for (const id of ['picture-select', 'react-picture'])
       await expect(select).toHaveValue('all')
       return
     }
-    await expect(shown).toHaveText(react ? 'Work (3)' : 'Systerna')
-    const dot = shown.locator('.sf-select__dot')
+    await expect(shown).toHaveText(react ? 'Work (3)' : 'Systerna', SHOWN)
+    const dot = shown.locator('.sf-select__dot').filter({ visible: true })
     await expect(dot).toBeVisible()
     expect(await style(dot, 'background-color')).toBe(
       react ? 'rgb(21, 128, 61)' : 'rgb(37, 99, 235)',
     )
-    const mark = (await shown.locator('.sf-select__mark').boundingBox())!
+    const mark = (await shown
+      .locator('.sf-select__mark')
+      .filter({ visible: true })
+      .boundingBox())!
     const box = (await select.boundingBox())!
     expect(
       Math.abs(mark.y + mark.height / 2 - (box.y + box.height / 2)),
@@ -481,13 +487,20 @@ for (const id of ['picture-select', 'react-picture'])
     )
 
     await select.selectOption(react ? 'home' : 'subfloor')
-    await expect(shown).toHaveText(react ? 'Home' : 'Subfloor')
-    await expect(shown.locator(react ? 'svg' : 'img')).toBeVisible()
+    await expect(shown).toHaveText(react ? 'Home' : 'Subfloor', SHOWN)
+    await expect(
+      shown.locator(react ? 'svg' : 'img').filter({ visible: true }),
+    ).toHaveCount(1)
 
     // An option without a picture leaves no gap in the closed box.
     await select.selectOption('all')
-    await expect(shown).toHaveText(react ? 'All accounts' : 'All projects')
-    await expect(shown.locator('.sf-select__mark')).toBeHidden()
+    await expect(shown).toHaveText(
+      react ? 'All accounts' : 'All projects',
+      SHOWN,
+    )
+    await expect(
+      shown.locator('.sf-select__mark').filter({ visible: true }),
+    ).toHaveCount(0)
   })
 
 test('R-192: React shows new words of the chosen option in the closed box', async ({
@@ -496,7 +509,154 @@ test('R-192: React shows new words of the chosen option in the closed box', asyn
   await load(page)
   const select = page.locator('#react-picture')
   await page.locator('#react-picture-more').click()
-  await expect(select.locator('option[value="work"]')).toHaveText('Work (4)')
+  await expect(select.locator('> option[value="work"]')).toHaveText('Work (4)')
   if (await styledList(page))
-    await expect(select.locator('selectedcontent')).toHaveText('Work (4)')
+    await expect(select.locator('selectedcontent')).toHaveText(
+      'Work (4)',
+      SHOWN,
+    )
+})
+
+const boxOf = (page: Page, id: string) =>
+  page.locator('.sf-select', { has: page.locator(`#${id}`) })
+
+/** The changed look: the dot's own box, and the value's colour. */
+const changedLook = (page: Page, id: string) =>
+  boxOf(page, id).evaluate((el) => {
+    const dot = getComputedStyle(el, '::after')
+    const probe = document.createElement('span')
+    probe.style.color = 'var(--sf-select-changed-color)'
+    el.append(probe)
+    const accent = getComputedStyle(probe).color
+    probe.remove()
+    const value = getComputedStyle(el.querySelector('select')!).color
+    return { dot: dot.content !== 'none', accent: value === accent }
+  })
+
+for (const id of ['filter-project', 'react-filter'])
+  test(`R-193: the label is inside the box, before the value, and names the select (#${id})`, async ({
+    page,
+  }) => {
+    await load(page)
+    const select = page.locator(`#${id}`)
+    const box = boxOf(page, id)
+    const name = id === 'react-filter' ? 'Account' : 'Project'
+    await expect(select).toHaveAccessibleName(name)
+    const label = box.locator('label')
+    await expect(label).toBeVisible()
+    await expect(page.locator(`label[for="${id}"]`)).toHaveCount(1)
+
+    const outer = (await box.boundingBox())!
+    const words = (await label.boundingBox())!
+    const inner = (await select.boundingBox())!
+    // One box, no taller than any other field's; the value starts where the label ends.
+    expect(outer.height).toBe(
+      (await page.locator('#group').boundingBox())!.height,
+    )
+    expect(words.x).toBeGreaterThanOrEqual(outer.x)
+    expect(Math.abs(words.x + words.width - inner.x)).toBeLessThan(1)
+    expect(
+      Math.abs(inner.x + inner.width - (outer.x + outer.width)),
+    ).toBeLessThan(2)
+    expect(await style(select, 'border-top-width')).toBe('0px')
+    expect(await style(box, 'border-top-color')).toBe(
+      await style(page.locator('#group'), 'border-top-color'),
+    )
+    expect(
+      Math.abs(words.y + words.height / 2 - (inner.y + inner.height / 2)),
+    ).toBeLessThan(1)
+  })
+
+test('R-193: pressing the label opens the list under the whole box, or moves focus to the select', async ({
+  page,
+}) => {
+  await load(page)
+  const select = page.locator('#filter-project')
+  const box = boxOf(page, 'filter-project')
+  await box.scrollIntoViewIfNeeded()
+  const outer = (await box.boundingBox())!
+  // At the place, not on the label: the select's own part lies over it.
+  await page.mouse.click(outer.x + 20, outer.y + outer.height / 2)
+  if (!(await styledList(page))) {
+    await expect(select).toBeFocused()
+    return
+  }
+  // Opening moves focus on to an option.
+  const option = select.locator('> option').first()
+  await expect(option).toBeVisible()
+  const first = (await option.boundingBox())!
+  expect(first.x - outer.x).toBeGreaterThanOrEqual(0)
+  expect(first.x - outer.x).toBeLessThan(12)
+  expect(first.width).toBeGreaterThan(outer.width - 24)
+})
+
+test('R-193: the box around both shows focus and an error', async ({
+  page,
+}) => {
+  await load(page)
+  await page.locator('#filter-project').focus()
+  await page.keyboard.press('Shift')
+  const box = boxOf(page, 'filter-project')
+  expect(await style(box, 'outline-style')).toBe('solid')
+  expect(await style(page.locator('#filter-project'), 'outline-style')).toBe(
+    'none',
+  )
+  await expect(page.locator('#react-filter-error')).toHaveAttribute(
+    'aria-invalid',
+    'true',
+  )
+  expect(
+    await style(boxOf(page, 'react-filter-error'), 'border-top-color'),
+  ).toBe(await style(page.locator('#invalid-select'), 'border-top-color'))
+  expect(await style(boxOf(page, 'filter-off'), 'border-top-style')).toBe(
+    'dashed',
+  )
+})
+
+test('R-194: a value changed from its default has the accent colour and a dot, and a reset clears both', async ({
+  page,
+}) => {
+  await load(page)
+  const off = { dot: false, accent: false }
+  const on = { dot: true, accent: true }
+  expect(await changedLook(page, 'filter-project')).toEqual(off)
+  // Loaded with another value, by an option of your own, and with the label above.
+  expect(await changedLook(page, 'filter-sort')).toEqual(on)
+  expect(await changedLook(page, 'filter-above')).toEqual(on)
+  // Without a default there is nothing to compare with.
+  expect(await changedLook(page, 'filter-off')).toEqual(off)
+  expect(await changedLook(page, 'group')).toEqual(off)
+
+  const before = (await page.locator('#filter-project').boundingBox())!
+  await page.locator('#filter-project').selectOption('santana')
+  await expect.poll(() => changedLook(page, 'filter-project')).toEqual(on)
+  expect(await page.locator('#filter-project').boundingBox()).toEqual(before)
+  await page.locator('#filters-reset').click()
+  await expect.poll(() => changedLook(page, 'filter-project')).toEqual(off)
+
+  await page.locator('#react-filter').selectOption('home')
+  await expect.poll(() => changedLook(page, 'react-filter')).toEqual(on)
+  await page.locator('#react-filter-clear').click()
+  await expect.poll(() => changedLook(page, 'react-filter')).toEqual(off)
+})
+
+test('R-192: an uncontrolled React select keeps showing the chosen option', async ({
+  page,
+}) => {
+  await load(page)
+  test.skip(
+    !(await styledList(page)),
+    "the browser's own list here: words only",
+  )
+  const select = page.locator('#react-filter-own')
+  const shown = select.locator('selectedcontent')
+  // React does not render again on these, so the browser alone keeps the closed box right.
+  for (const [value, words] of [
+    ['work', 'Work'],
+    ['home', 'Home'],
+    ['all', 'All accounts'],
+  ]) {
+    await select.selectOption(value!)
+    await expect(shown).toHaveText(words!, SHOWN)
+  }
 })

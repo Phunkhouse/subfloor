@@ -55,6 +55,17 @@ export interface SelectProps
     > {
   /** The options; or pass `<option>` and `<optgroup>` as children (after these, if both). */
   options?: readonly SelectOption[] | undefined
+  /**
+   * Shows the label inside the box, before the value, instead of above it: for a filter in a bar.
+   * `hideLabel` then does nothing.
+   */
+  inlineLabel?: boolean | undefined
+  /**
+   * The value this select has when nothing is filtered or set. With any other value it is marked as
+   * changed: the value in the accent colour, and a dot. Among `options`; on an `<option>` of your
+   * own, set `data-default` instead.
+   */
+  changedFrom?: string | undefined
 }
 
 /**
@@ -69,6 +80,8 @@ export function Select({
   fieldClassName,
   options = [],
   children,
+  inlineLabel = false,
+  changedFrom,
   onValueChange,
   ...select
 }: SelectProps) {
@@ -94,10 +107,19 @@ export function Select({
       hint={hint}
       error={error}
       fieldClassName={fieldClassName}
+      ownLabel={inlineLabel}
       control={select}
     >
       {(attributes) => (
-        <div className="sf-select">
+        <div
+          className="sf-select"
+          data-inline-label={inlineLabel ? '' : undefined}
+        >
+          {inlineLabel && (
+            <label className="sf-select__label" htmlFor={attributes.id}>
+              {label}
+            </label>
+          )}
           <select
             {...select}
             {...attributes}
@@ -112,6 +134,7 @@ export function Select({
                 key={option.value}
                 value={option.value}
                 disabled={option.disabled}
+                data-default={option.value === changedFrom ? '' : undefined}
               >
                 {pictures && <Mark mark={option.mark} icon={option.icon} />}
                 {option.label}

@@ -31,6 +31,8 @@ export interface Props {
    * A short control, `--sf-field-short-width` (6rem) wide, for a few characters. TextField and NumberField.
    */
   short?: boolean | undefined
+  /** The control draws the label itself (Select's `inlineLabel`). */
+  ownLabel?: boolean | undefined
 }
 
 const {
@@ -42,17 +44,20 @@ const {
   fieldClass,
   suffix,
   short = false,
+  ownLabel = false,
 } = Astro.props
 ---
 
 <div class:list={['sf-field', fieldClass]} data-short={short ? '' : undefined}>
-  <label
-    class="sf-field__label"
-    for={id}
-    data-hidden={hideLabel ? '' : undefined}
-  >
-    {label}
-  </label>
+  {!ownLabel && (
+    <label
+      class="sf-field__label"
+      for={id}
+      data-hidden={hideLabel ? '' : undefined}
+    >
+      {label}
+    </label>
+  )}
   {hint && (
     <p class="sf-field__hint" id={`${id}-hint`}>
       {hint}

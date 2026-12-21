@@ -9,7 +9,10 @@ import '@subfloor/core/styles/select.css'
 import type { ComponentProps, HTMLAttributes } from 'astro/types'
 import Field from './Field.astro'
 
-type FieldProps = Omit<ComponentProps<typeof Field>, 'suffix' | 'short'>
+type FieldProps = Omit<
+  ComponentProps<typeof Field>,
+  'suffix' | 'short' | 'ownLabel'
+>
 
 export interface SelectOption {
   value: string
@@ -34,6 +37,17 @@ export type Props = FieldProps &
      * `image`; set it yourself for `<option>`s in the slot that hold a `sf-select__mark`.
      */
     pictures?: boolean | undefined
+    /**
+     * Shows the label inside the box, before the value, instead of above it: for a filter in a bar.
+     * `hideLabel` then does nothing.
+     */
+    inlineLabel?: boolean | undefined
+    /**
+     * The value this select has when nothing is filtered or set. With any other value it is marked
+     * as changed: the value in the accent colour, and a dot. Among `options`; on an `<option>` in
+     * the slot, set `data-default` instead.
+     */
+    changedFrom?: string | undefined
     /** The value selected at first, among `options`. */
     value?: string | undefined
   }
@@ -47,6 +61,8 @@ const {
   fieldClass,
   options = [],
   pictures = options.some((option) => option.mark || option.image),
+  inlineLabel = false,
+  changedFrom,
   value,
   class: className,
   'aria-describedby': describedBy,
@@ -65,8 +81,14 @@ const described = [hint && `${id}-hint`, error && `${id}-error`, describedBy]
   hint={hint}
   error={error}
   fieldClass={fieldClass}
+  ownLabel={inlineLabel}
 >
-  <div class="sf-select">
+  <div class="sf-select" data-inline-label={inlineLabel ? '' : undefined}>
+    {inlineLabel && (
+      <label class="sf-select__label" for={id}>
+        {label}
+      </label>
+    )}
     <select
       {...rest}
       id={id}
@@ -83,6 +105,7 @@ const described = [hint && `${id}-hint`, error && `${id}-error`, describedBy]
         <option
           value={option.value}
           disabled={option.disabled}
+          data-default={option.value === changedFrom ? '' : undefined}
           selected={option.value === value}
         >
           {pictures && (

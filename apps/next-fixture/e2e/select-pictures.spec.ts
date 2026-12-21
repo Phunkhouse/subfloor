@@ -30,5 +30,14 @@ test('pictures in a select come without a hydration error, in the list and the c
   await expect(page.locator('#project-value')).toHaveText('drawn')
   await expect(shown).toHaveText('Drawn')
   await expect(shown.locator('svg')).toBeVisible()
+
+  // R-193, R-194: the label inside and the changed look survive the CSS build.
+  const box = page.locator('.sf-select')
+  await expect(box.locator('> label')).toBeVisible()
+  await expect(page.locator('#project')).toHaveCSS('border-top-width', '0px')
+  const dot = () => box.evaluate((el) => getComputedStyle(el, '::after').width)
+  expect(await dot()).toBe('8px')
+  await page.locator('#project').selectOption('all')
+  await expect.poll(dot).toBe('auto')
   expect(errors).toEqual([])
 })
