@@ -71,6 +71,7 @@
   .sf-snackbar__message {
     flex: 1 1 auto;
     min-width: 0;
+    line-height: var(--sf-line-height-whole);
   }
 
   .sf-snackbar__action,

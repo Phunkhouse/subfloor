@@ -29,6 +29,7 @@
       )
     );
     color: var(--sf-banner-color, var(--sf-color-text));
+    line-height: var(--sf-line-height-whole);
   }
 
   .sf-banner[data-tone='attention'] {

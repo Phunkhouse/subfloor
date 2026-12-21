@@ -4,6 +4,14 @@
  * sit in `@layer subfloor`, which loses to unlayered project CSS and to later layers.
  */
 @layer subfloor {
+  /* The text size of the parent of small text (R-198): registered, so `1em` set on the parent
+     reaches its child as a length. Firefox reads `1lh` wrongly here, so only the size goes this way. */
+  @property --_sf-parent-size {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 16px;
+  }
+
   :root {
     /* Colour */
     --sf-color-surface: #fff;
@@ -31,7 +39,12 @@
     /* Type */
     --sf-title-size: 1.125rem;
     --sf-title-weight: 600;
-    --sf-title-line-height: 1.4;
+    /* 1.4, on whole pixels (R-198): a number, so smaller text inside keeps its proportion. */
+    --sf-title-line-height: tan(atan2(round(1.4em, 1px), 1em));
+    /* The line height that an element inherits, on whole pixels (R-198): `lh` and `em` are read
+       where it is used. It is a number too: CSS cannot divide lengths everywhere yet, but the
+       tangent of their angle is their ratio. */
+    --sf-line-height-whole: tan(atan2(round(1lh, 1px), 1em));
 
     /* Size */
     --sf-touch-target: 44px;

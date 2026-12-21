@@ -34,7 +34,7 @@
     );
     font-size: var(--sf-tag-font-size);
     font-weight: var(--sf-tag-font-weight);
-    line-height: 1.4;
+    line-height: round(1.4em, 1px);
     white-space: nowrap;
     vertical-align: middle;
   }
@@ -72,8 +72,8 @@
   }
 
   .sf-tag__icon > svg {
-    width: 1.1em;
-    height: 1.1em;
+    width: round(1.1em, 1px);
+    height: round(1.1em, 1px);
   }
 
   @media (forced-colors: active) {
