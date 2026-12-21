@@ -30,6 +30,9 @@ export default function ReactSnackbarDemo() {
         <button id="react-snackbar-again" onClick={() => show('Saved again')}>
           Another React snackbar
         </button>
+        <button id="react-snackbar-hide" onClick={() => setSnackbar(null)}>
+          Take it away
+        </button>
         <button id="react-snackbar-stays" onClick={() => setStays(true)}>
           React, stays until closed
         </button>
