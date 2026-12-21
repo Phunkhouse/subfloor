@@ -26,11 +26,12 @@ for (const name of PAGES) {
     await page.evaluate(() => document.fonts.ready)
     const found = await page.evaluate(async () => {
       // Pictures keep their proportions; a skeleton copies the text it stands for; trimmed words and
-      // a button's label are inside a part whose own height is whole; a spinner turns, so its box
-      // grows and shrinks.
+      // a button's label are inside a part whose own height is whole.
       const picture = '.sf-choice__media, .sf-empty-state__art, .sf-skeleton'
       const inside =
-        '.sf-menu__label, .sf-select__words, .sf-button__label, .sf-button__busy, .sf-button__spinner'
+        '.sf-menu__label, .sf-select__words, .sf-button__label, .sf-button__busy'
+      // These turn, and a turning box measures larger.
+      const turns = '.sf-caret, .sf-button__spinner, .sf-disclosure__marker'
       const off = new Set<string>()
       let seen = 0
       const scan = (root: ParentNode) => {
@@ -38,6 +39,9 @@ for (const name of PAGES) {
           const group = el.closest('.sf-choice-group') ?? el
           if (
             el.matches(inside) ||
+            el.matches(turns) ||
+            // The page's own list: its bullets make Firefox's lines taller on Linux.
+            el.closest('.sf-disclosure')?.querySelector('li') ||
             el.closest(picture) ||
             group.querySelector(picture) ||
             getComputedStyle(el).display === 'inline'
