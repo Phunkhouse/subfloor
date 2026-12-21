@@ -21,7 +21,9 @@ import { transitionsDone } from './transitions'
  *   `then: 'close'` closes it too, and with `then: 'stay'` it goes and leaves focus on the ×;
  * - an action that can be disabled while its work runs: `aria-disabled`, because `disabled` would
  *   drop the focus it has to the page; its presses are ignored here meanwhile (R-101);
- * - one at a time: a new snackbar replaces the current one (R-27).
+ * - its words while it fades: a copy, so a framework that removes them on `sf:snackbar-close` or on
+ *   unmount does not leave an empty box to fade (R-200);
+ * - one at a time: a new snackbar replaces the current one, also one that still fades (R-27).
  */
 
 export type SnackbarTone = 'done' | 'info' | 'problem'
@@ -71,7 +73,10 @@ export interface SnackbarOptions {
 
 export interface SnackbarController {
   readonly element: HTMLElement
-  /** Where the message goes (the React adapter renders into it). */
+  /**
+   * Where the message goes (the React adapter renders into it). Off the page once the snackbar starts
+   * to close: a copy of it fades out.
+   */
   readonly message: HTMLElement
   /** Closes it, if still open. */
   close(reason?: SnackbarCloseReason): Promise<void>
@@ -203,6 +208,12 @@ export function createSnackbar(
   let closed = false
 
   if (current && current.element !== element) void current.close('replaced')
+  // One still fading leaves too: closed just before, or unmounted for a new `key` (R-27).
+  for (const other of shown)
+    if (other !== element && other.dataset.state === 'closing') {
+      shown.delete(other)
+      other.remove()
+    }
 
   // A problem interrupts (alert); the others wait for a pause (status).
   element.setAttribute('role', lasts ? 'alert' : 'status')
@@ -342,6 +353,14 @@ export function createSnackbar(
       if (current === controller) current = null
       const hadFocus = element.contains(document.activeElement)
       element.dataset.state = 'closing'
+      // Before anyone hears of it, and before React removes the words it rendered: they are taken
+      // from a node off the page, while a copy keeps the box's words and size (R-200). `inert`, so
+      // the copy is not announced again (a problem's message is in the alert) and takes no focus.
+      if (reason !== 'replaced' && message !== element) {
+        const copy = message.cloneNode(true) as HTMLElement
+        copy.setAttribute('inert', '')
+        message.replaceWith(copy)
+      }
       element.dispatchEvent(
         new CustomEvent('sf:snackbar-close', { detail: { reason } }),
       )

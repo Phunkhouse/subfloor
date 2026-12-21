@@ -472,3 +472,148 @@ test('React: onClose reports the user and the timeout, not its own unmount', asy
     },
   )
 })
+
+/**
+ * Every snackbar on the page, noted every few milliseconds until none is left. By a timer, not by
+ * frames, which headless WebKit may not draw. The fade is longer, so it is seen many times.
+ */
+const watch = async (page: Page) => {
+  // Closed before it has begun to appear, it has nothing to fade and goes at once.
+  await expect(snackbar(page)).toHaveCSS('opacity', '1')
+  return page.evaluate(() => {
+    document.documentElement.style.setProperty('--sf-duration-exit', '300ms')
+    type Seen = {
+      count: number
+      state: string | undefined
+      words: string | null
+      width: number
+      inert: boolean
+    }
+    const seen: Seen[] = []
+    const look = () => {
+      const all = document.querySelectorAll<HTMLElement>('.sf-snackbar')
+      const message = all[0]?.querySelector('.sf-snackbar__message')
+      if (all[0])
+        seen.push({
+          count: all.length,
+          state: all[0].dataset.state,
+          words: message?.textContent ?? null,
+          width: all[0].offsetWidth,
+          inert: !!message?.hasAttribute('inert'),
+        })
+    }
+    look()
+    const timer = setInterval(look, 10)
+    Object.assign(window, {
+      stopWatching: () => {
+        clearInterval(timer)
+        return seen
+      },
+    })
+    return seen[0]!
+  })
+}
+
+const watched = (page: Page) =>
+  page.evaluate(() =>
+    (
+      window as unknown as {
+        stopWatching: () => {
+          count: number
+          state: string | undefined
+          words: string | null
+          width: number
+          inert: boolean
+        }[]
+      }
+    ).stopWatching(),
+  )
+
+for (const [how, close] of [
+  [
+    'its button',
+    (page: Page) => snackbar(page).locator('.sf-snackbar__close').click(),
+  ],
+  [
+    'Escape',
+    async (page: Page) => {
+      await snackbar(page).locator('.sf-snackbar__close').focus()
+      await page.keyboard.press('Escape')
+    },
+  ],
+  ['the timeout', async () => {}],
+  [
+    'React, which stops rendering it',
+    (page: Page) =>
+      page
+        .locator('#react-snackbar-hide')
+        .evaluate((el: HTMLElement) => el.click()),
+  ],
+] as const)
+  test(`R-200: React: the words and the width stay while it fades, closed by ${how}`, async ({
+    page,
+  }) => {
+    await load(page)
+    await expect
+      .poll(async () => {
+        await page.locator('#react-snackbar').click()
+        return snackbar(page).count()
+      })
+      .toBe(1)
+    const open = await watch(page)
+    expect(open.words).toBe('Saved from React')
+    await close(page)
+    await expect(page.locator('.sf-snackbar')).toHaveCount(0)
+    const closing = (await watched(page)).filter((s) => s.state === 'closing')
+    expect(closing.length).toBeGreaterThan(2)
+    for (const at of closing) {
+      expect(at.words).toBe(open.words)
+      expect(at.width).toBe(open.width)
+      expect(at.inert).toBe(true)
+    }
+  })
+
+test('R-200: a problem keeps its words while it fades, in an inert copy that the alert does not read again', async ({
+  page,
+}) => {
+  await load(page)
+  await page.locator('#snackbar-problem').click()
+  const open = await watch(page)
+  expect(open.words).not.toBe('')
+  await snackbar(page).locator('.sf-snackbar__close').click()
+  await expect(page.locator('.sf-snackbar')).toHaveCount(0)
+  const closing = (await watched(page)).filter((s) => s.state === 'closing')
+  expect(closing.length).toBeGreaterThan(2)
+  for (const at of closing)
+    expect(at).toMatchObject({
+      words: open.words,
+      width: open.width,
+      inert: true,
+    })
+})
+
+test('R-27: a new snackbar removes one that still fades, also for a new key in React', async ({
+  page,
+}) => {
+  await load(page)
+  await expect
+    .poll(async () => {
+      await page.locator('#react-snackbar').click()
+      return snackbar(page).count()
+    })
+    .toBe(1)
+  await watch(page)
+  const again = () =>
+    page
+      .locator('#react-snackbar-again')
+      .evaluate((el: HTMLElement) => el.click())
+  await again()
+  await expect(snackbar(page)).toHaveText(/Saved again/)
+  // Closed by the user, and the next one comes at once.
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>('.sf-snackbar__close')!.click()
+    document.getElementById('snackbar-info')!.click()
+  })
+  await expect(snackbar(page)).toHaveText(/Already being collected/)
+  expect(Math.max(...(await watched(page)).map((s) => s.count))).toBe(1)
+})
