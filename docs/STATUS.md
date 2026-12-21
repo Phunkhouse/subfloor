@@ -11,14 +11,14 @@ Release `0.31.0` (minor): a Select's pictures (SUB-105, #193), its label inside 
 ## State
 
 - `0.30.1` is the latest release. SUB-105, SUB-106 and SUB-28 are Done. #195 (`826b293`) made all three packages `0.31.0`; no release run has started.
-- #196 (`d0c8c37`) is merged: the check mark at the end of the row (R-195) and words centred on their icon (R-196, R-197). Santana makes `.sf-button__label` a flex box: on upgrade it must set `--sf-button-icon-shift: 0px` there (or drop its flex).
-- SUB-107 is built on `feat/sub-107-whole-pixels`, PR open: every component's height on whole pixels (R-198), also for `0.31.0` (owner, 2026-12-21). Changelog lines are added to `0.31.0` by hand, as that version is not published. Measured on every playground page in Chromium, WebKit and Firefox.
+- #196 (`d0c8c37`) and #197 (`fb3f9ec`, SUB-107, Done) are merged: no indent for the chosen option (R-195), words centred on their icon (R-196, R-197), and whole heights (R-198). Santana makes `.sf-button__label` a flex box: on upgrade it must set `--sf-button-icon-shift: 0px` there (or drop its flex).
+- On `feat/select-bold-only`, PR open: a Select's chosen option is bold on its tint, without a check mark (D-60; the owner changed their mind, 2026-12-21); Menu keeps its check mark at the end. Its changelog line is edited by hand, as `0.31.0` is not published.
 - #194 also fixed SUB-105's pictures in Playwright 1.66's WebKit, which copies every option into the closed box. Not known whether Safari will do the same; both forms work.
 - SUB-94 stays in Review until Kultomat updates its design notices 21 and 23.
 
 ## Next step
 
-The owner reviews and merges the SUB-107 PR. Then the owner starts a new `release.yml` run on `main` with version `0.31.0` and Test run off, approves the staged packages on npm, then the `tag` job.
+The owner reviews and merges the PR for the bold-only Select, then starts a new `release.yml` run on `main` with version `0.31.0` and Test run off, approves the staged packages on npm, then the `tag` job.
 
 ## Blockers and open questions
 
@@ -32,7 +32,7 @@ The owner reviews and merges the SUB-107 PR. Then the owner starts a new `releas
 
 ## Last verified
 
-SUB-107 on `d0c8c37` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-21: `pnpm verify` 183 passed; `pnpm test:next` 143 passed. Playwright on the affected spec files, five projects: 3,408 passed, 274 skipped, 28 failed, all in the new `whole-pixels.spec.ts` (it measured spinners while they turned; a popover's height limit could end in .5, now rounded; an empty state's 1.5px edge on a 3x phone, now an exception in R-198). After those fixes, `whole-pixels` and the popover, menu, date and time specs: 950 passed, 65 skipped. The rest is left to CI. Not checked on a real phone.
+The bold-only Select on `fb3f9ec` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-21: `pnpm verify` 183 passed; `pnpm test:next` 143 passed; Playwright `form-fields`, `theme-menu`, `no-js` and `whole-pixels`, five projects: 389 passed, 6 skipped. The rest is left to CI, which passed in full on #197. Not checked on a real phone.
 
 Release PR for `0.31.0` on `a2ab982`, 2026-12-21: `VERSION=0.31.0 TEST_RUN=true node scripts/release/release.mjs check` said "0.31.0 can be tried"; `pnpm format:check` passed. The code is unchanged from `a2ab982`, whose files are those of `e94a571`, where CI passed all 13 checks.
 
