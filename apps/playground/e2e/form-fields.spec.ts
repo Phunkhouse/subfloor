@@ -403,3 +403,100 @@ test('R-34: the caret of a select turns while its list is open', async ({
   await page.keyboard.press('Escape')
   await expect(caretOf(select)).toHaveCSS('rotate', 'none')
 })
+
+test('R-191: pictures line up the words of every option, and screen readers skip them', async ({
+  page,
+}) => {
+  await load(page)
+  const select = page.locator('#picture-select')
+  // The words alone, for the name and the value, in every browser.
+  await expect(select).toHaveAccessibleName('Project')
+  await expect(select).toHaveValue('systerna')
+  expect(
+    await select.evaluate((el: HTMLSelectElement) =>
+      [...el.options].map((option) => option.text),
+    ),
+  ).toEqual(['All projects', 'Systerna', 'Santana', 'Subfloor'])
+  for (const mark of await select.locator('.sf-select__mark').all())
+    await expect(mark).toHaveAttribute('aria-hidden', 'true')
+  test.skip(
+    !(await styledList(page)),
+    "the browser's own list here: words only",
+  )
+
+  await select.click()
+  await expect(select.locator('option').first()).toBeVisible()
+  const starts = await select.evaluate((el: HTMLSelectElement) =>
+    [...el.options].map((option) => {
+      const range = document.createRange()
+      const words = [...option.childNodes].find(
+        (node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim(),
+      )!
+      range.selectNodeContents(words)
+      const mark = option.querySelector('.sf-select__mark')!
+      const box = mark.getBoundingClientRect()
+      return {
+        words: range.getBoundingClientRect().left,
+        mark: box.left,
+        width: box.width,
+      }
+    }),
+  )
+  for (const start of starts) {
+    expect(Math.abs(start.words - starts[0]!.words)).toBeLessThan(0.5)
+    expect(start.width).toBe(16)
+    expect(start.words).toBeGreaterThan(start.mark + 16)
+  }
+  const image = select.locator('option[value="subfloor"] img')
+  expect((await image.boundingBox())!.width).toBe(16)
+})
+
+for (const id of ['picture-select', 'react-picture'])
+  test(`R-192: the closed box shows the chosen option's picture beside its words (#${id})`, async ({
+    page,
+  }) => {
+    await load(page)
+    const select = page.locator(`#${id}`)
+    const shown = select.locator('selectedcontent')
+    const react = id === 'react-picture'
+    if (!(await styledList(page))) {
+      // Words only, and choosing works as ever.
+      await select.selectOption('all')
+      await expect(select).toHaveValue('all')
+      return
+    }
+    await expect(shown).toHaveText(react ? 'Work (3)' : 'Systerna')
+    const dot = shown.locator('.sf-select__dot')
+    await expect(dot).toBeVisible()
+    expect(await style(dot, 'background-color')).toBe(
+      react ? 'rgb(21, 128, 61)' : 'rgb(37, 99, 235)',
+    )
+    const mark = (await shown.locator('.sf-select__mark').boundingBox())!
+    const box = (await select.boundingBox())!
+    expect(
+      Math.abs(mark.y + mark.height / 2 - (box.y + box.height / 2)),
+    ).toBeLessThan(1)
+    expect(box.height).toBe(
+      (await page.locator('#group').boundingBox())!.height,
+    )
+
+    await select.selectOption(react ? 'home' : 'subfloor')
+    await expect(shown).toHaveText(react ? 'Home' : 'Subfloor')
+    await expect(shown.locator(react ? 'svg' : 'img')).toBeVisible()
+
+    // An option without a picture leaves no gap in the closed box.
+    await select.selectOption('all')
+    await expect(shown).toHaveText(react ? 'All accounts' : 'All projects')
+    await expect(shown.locator('.sf-select__mark')).toBeHidden()
+  })
+
+test('R-192: React shows new words of the chosen option in the closed box', async ({
+  page,
+}) => {
+  await load(page)
+  const select = page.locator('#react-picture')
+  await page.locator('#react-picture-more').click()
+  await expect(select.locator('option[value="work"]')).toHaveText('Work (4)')
+  if (await styledList(page))
+    await expect(select.locator('selectedcontent')).toHaveText('Work (4)')
+})

@@ -67,6 +67,7 @@ export {
   type TimeFieldController,
   type TimeFieldLabels,
 } from './time-field'
+export { canStyleSelect, syncSelect } from './select'
 export { initClearButtons } from './clear-button'
 export {
   createNumberField,

@@ -52,10 +52,44 @@
     opacity: 0.6;
   }
 
+  /* A picture before an option's words (R-191): the same room on every option, so the words line
+     up. Browsers that cannot draw it show the words alone. */
+  .sf-select__mark {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--sf-select-mark-size);
+    height: var(--sf-select-mark-size);
+  }
+
+  .sf-select__mark > :is(img, svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .sf-select__dot {
+    width: var(--sf-select-dot-size);
+    height: var(--sf-select-dot-size);
+    border-radius: 50%;
+    background: var(--sf-select-dot-color, currentColor);
+  }
+
   @media (forced-colors: active) {
     .sf-select__control:disabled + .sf-caret {
       background-color: GrayText;
       opacity: 1;
+    }
+
+    /* Its colour would be lost: the dot is still seen, in the text's colour. */
+    .sf-select__dot {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    .sf-select__control:disabled .sf-select__dot {
+      background: GrayText;
     }
   }
 
@@ -75,6 +109,19 @@
       overflow-wrap: anywhere;
     }
 
+    /* The chosen option, copied here by the browser: its picture beside its words (R-192). */
+    .sf-select__control selectedcontent {
+      display: flex;
+      align-items: center;
+      gap: var(--sf-select-mark-gap);
+      min-width: 0;
+    }
+
+    /* An option without a picture keeps its room in the list, not in the closed box. */
+    .sf-select__control selectedcontent .sf-select__mark:not(:has(*)) {
+      display: none;
+    }
+
     .sf-select__control::picker-icon {
       display: none;
     }
@@ -91,6 +138,10 @@
       background: var(--sf-color-surface);
       box-shadow: var(--sf-shadow-popover);
       color: var(--sf-color-text);
+    }
+
+    .sf-select__control option:has(> .sf-select__mark) {
+      gap: var(--sf-select-mark-gap);
     }
 
     .sf-select__control option {

@@ -78,6 +78,11 @@
     --sf-caret-gap: var(--sf-space-2);
     --sf-caret-color: currentcolor;
 
+    /* Select: the picture before an option's words (R-191). A colour is a dot in its middle. */
+    --sf-select-mark-size: 1rem;
+    --sf-select-mark-gap: var(--sf-space-2);
+    --sf-select-dot-size: 0.625rem;
+
     /* Segmented. The edge of the current choice needs a contrast of 3:1 (R-37). */
     --sf-segmented-bg: var(--sf-color-hover);
     --sf-segmented-current-bg: var(--sf-color-surface);
