@@ -17,6 +17,7 @@
 
   .sf-field__label {
     font-weight: var(--sf-title-weight);
+    line-height: var(--sf-line-height-whole);
   }
 
   /* Still the control's name (R-63). */
@@ -29,10 +30,19 @@
     white-space: nowrap;
   }
 
+  /* The size of the text around it, for the small text's line height (R-198; tokens.css). */
+  :where(:has(> .sf-field__hint, > .sf-field__error)) {
+    --_sf-parent-size: 1em;
+  }
+
   .sf-field__hint,
   .sf-field__error {
     margin: 0;
     font-size: 0.875rem;
+    /* The line height it inherits, for its own size, on whole pixels (R-198). */
+    line-height: tan(
+      atan2(round(1lh * tan(atan2(1em, var(--_sf-parent-size))), 1px), 1em)
+    );
     overflow-wrap: anywhere;
   }
 
@@ -47,8 +57,8 @@
 
   .sf-field__error::before {
     display: inline-grid;
-    width: 1.25em;
-    height: 1.25em;
+    width: round(1.25em, 1px);
+    height: round(1.25em, 1px);
     place-items: center;
     margin-inline-end: var(--sf-space-1);
     border: 1px solid currentcolor;
@@ -174,6 +184,7 @@
   .sf-field__suffix {
     min-width: 0;
     color: var(--sf-color-muted);
+    line-height: var(--sf-line-height-whole);
     overflow-wrap: anywhere;
   }
 

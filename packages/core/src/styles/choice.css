@@ -16,6 +16,7 @@
   .sf-choice-group__label {
     padding: 0;
     font-weight: var(--sf-title-weight);
+    line-height: var(--sf-line-height-whole);
     overflow-wrap: anywhere;
   }
 

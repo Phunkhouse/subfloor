@@ -45,7 +45,7 @@
   background: var(--site-ground);
   color: var(--site-ink);
   font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 body {

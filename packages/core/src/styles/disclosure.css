@@ -23,6 +23,7 @@
     /* A project's own, such as a muted "Delete…" line (R-170); the marker follows it. */
     color: var(--sf-disclosure-title-color, inherit);
     font-weight: var(--sf-disclosure-title-weight);
+    line-height: var(--sf-line-height-whole);
     list-style: none;
     overflow-wrap: anywhere;
   }

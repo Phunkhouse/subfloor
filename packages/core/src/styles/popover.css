@@ -97,9 +97,14 @@
      about half the screen: one side always has that, beside a button up to 4rem tall. */
   @supports (anchor-name: --sf) {
     .sf-popover {
-      max-height: min(
-        var(--sf-popover-max-height),
-        var(--sf-popover-room, 50dvh - 2rem) - 2 * var(--sf-popover-offset)
+      /* Whole pixels (R-198), and never more than the room. */
+      max-height: round(
+        down,
+        min(
+          var(--sf-popover-max-height),
+          var(--sf-popover-room, 50dvh - 2rem) - 2 * var(--sf-popover-offset)
+        ),
+        1px
       );
       top: round(anchor(bottom) + var(--sf-popover-offset), 1px);
       bottom: auto;
