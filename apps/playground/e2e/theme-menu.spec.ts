@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { wordsOffIcon } from './ink'
+import { CENTRED, wordsOffIcon } from './ink'
 
 // The theme menu: R-76 to R-80 in docs/SPEC.md (decision 0020). Next.js's hydration with the head
 // script: apps/next-fixture/e2e/theme-menu.spec.ts. The menu's own keyboard: R-19 (popover.spec.ts).
@@ -272,5 +272,5 @@ test("R-196: an item's words are centred on its icon, by their capital letters",
     expect(
       Math.abs(await wordsOffIcon(row, '.sf-menu__label', 'svg', font)),
       font || "the page's font",
-    ).toBeLessThan(0.55)
+    ).toBeLessThan(CENTRED)
 })

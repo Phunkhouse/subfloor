@@ -1,6 +1,12 @@
 import type { Locator } from '@playwright/test'
 
 /**
+ * How far off is still centred: browsers draw words on whole pixels, which is up to 0.5, and smooth
+ * their edges. The fault that R-196 mends was 0.98.
+ */
+export const CENTRED = 0.7
+
+/**
  * How far the words' ink is below (or, negative, above) the middle of the icon's, in CSS pixels, as
  * drawn. The words become an H and the icon a square, whose middles are where they seem to be.
  * `row` holds both, on a plain ground.

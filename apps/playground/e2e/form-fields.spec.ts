@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { wordsOffIcon } from './ink'
+import { CENTRED, wordsOffIcon } from './ink'
 
 // Form fields: requirements R-28 to R-34 in docs/SPEC.md (no-JS in no-js.spec.ts).
 
@@ -725,7 +725,7 @@ test("R-197: a Select's words are centred on their picture, in the list and the 
   await page.mouse.move(0, 0)
   expect(
     Math.abs(await wordsOffIcon(option, '.sf-select__words', 'svg')),
-  ).toBeLessThan(0.55)
+  ).toBeLessThan(CENTRED)
   await page.keyboard.press('Escape')
   await expect(option).toBeHidden()
 
@@ -738,7 +738,7 @@ test("R-197: a Select's words are centred on their picture, in the list and the 
     Math.abs(
       await wordsOffIcon(shown, `${own}.sf-select__words`, `${own}* > svg`),
     ),
-  ).toBeLessThan(0.55)
+  ).toBeLessThan(CENTRED)
 
   // The kit's components add the element themselves.
   for (const id of ['picture-select', 'react-picture'])
