@@ -197,6 +197,9 @@
     --sf-button-spinner-size: 1rem;
     --sf-button-spin-duration: 800ms;
     --sf-button-badge-ring: var(--sf-color-surface);
+    /* An icon beside a button's words: from the middle of the small letters, where `vertical-align`
+       puts it, up to that of the capitals. 0px where your own flex or grid label centres it. */
+    --sf-button-icon-shift: calc((1ex - 1cap) / 2);
     --sf-button-badge-ring-width: 2px;
     --sf-button-badge-offset: 0.375rem;
     --sf-radius-button: var(--sf-radius-control);

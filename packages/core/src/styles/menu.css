@@ -63,16 +63,18 @@
     }
   }
 
-  /* One choice of several: a check mark before the chosen one, and its room before the others, so
-     the words line up. A border, not a colour, so it shows in forced colours too. */
+  /* One choice of several: a check mark at the end of the chosen one (R-195), and its room on the
+     others, so the menu keeps its width. A border, not a colour, so it shows in forced colours
+     too. */
   .sf-menu__item[role='menuitemradio']::before {
     content: '';
-    /* Its end margin (0.3125em) is repeated for items with a description, below: keep both. */
     flex: none;
+    order: 1;
     box-sizing: border-box;
     width: 0.375em;
     height: 0.75em;
-    margin: 0 0.3125em 0.1875em;
+    margin-block: 0 0.1875em;
+    margin-inline: auto 0.3125em;
     border: solid currentColor;
     border-width: 0 2px 2px 0;
     rotate: 45deg;
@@ -83,12 +85,12 @@
     visibility: visible;
   }
 
-  /* A quieter line under the words (R-100): the words and the line share one column, and anything
-     before them (an icon, the check mark) stands beside both. Its room comes from a margin, not
-     the gap, so an item without an icon has no empty column before its words. */
+  /* A quieter line under the words (R-100): the words and the line share one column, and what is
+     before them (an icon) or after them (the check mark) stands beside both. Its room comes from a
+     margin, not the gap, so an item without an icon has no empty column before its words. */
   .sf-menu__item:has(> .sf-menu__description) {
     display: grid;
-    grid-template-columns: [lead] auto [text] minmax(0, 1fr);
+    grid-template-columns: [lead] auto [text] minmax(0, 1fr) [end] auto;
     align-content: center;
     column-gap: 0;
     row-gap: 0;
@@ -103,16 +105,25 @@
 
   .sf-menu__item[role='menuitemradio']:has(> .sf-menu__description)::before {
     grid-row: 1 / span 2;
-    grid-column: lead;
+    grid-column: end;
     align-self: center;
-    /* The check mark's own end margin (0.3125em, above) plus the gap that flex gave. */
-    margin-inline-end: calc(0.3125em + var(--sf-space-2));
+    margin-inline-start: calc(0.3125em + var(--sf-space-2));
   }
 
   .sf-menu__label,
   .sf-menu__description {
     grid-column: text;
     min-width: 0;
+  }
+
+  /* The words' capitals on the middle of the icon (R-196). Without it a browser centres the font's
+     line box, whose middle is elsewhere in most fonts, and Chromium rounds it up by a pixel too.
+     The margins give back the room it trims, so a row or a wrapped line is as tall as before. */
+  @supports (text-box: trim-both cap alphabetic) {
+    .sf-menu__label {
+      margin-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
   }
 
   .sf-menu__description {

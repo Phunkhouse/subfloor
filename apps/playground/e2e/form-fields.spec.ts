@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { CENTRED, wordsOffIcon } from './ink'
 
 // Form fields: requirements R-28 to R-34 in docs/SPEC.md (no-JS in no-js.spec.ts).
 
@@ -432,10 +433,7 @@ test('R-191: pictures line up the words of every option, and screen readers skip
   const starts = await select.evaluate((el: HTMLSelectElement) =>
     [...el.options].map((option) => {
       const range = document.createRange()
-      const words = [...option.childNodes].find(
-        (node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim(),
-      )!
-      range.selectNodeContents(words)
+      range.selectNodeContents(option.querySelector('.sf-select__words')!)
       const mark = option.querySelector('.sf-select__mark')!
       const box = mark.getBoundingClientRect()
       return {
@@ -659,4 +657,92 @@ test('R-192: an uncontrolled React select keeps showing the chosen option', asyn
     await select.selectOption(value!)
     await expect(shown).toHaveText(words!, SHOWN)
   }
+})
+
+test('R-195: the open list indents nothing: its words line up with the closed box, the check mark is at the end', async ({
+  page,
+}) => {
+  await load(page)
+  test.skip(!(await styledList(page)), "the browser's own list here")
+  // With pictures, and without.
+  for (const id of ['picture-select', 'filter-above', 'react-size']) {
+    const select = page.locator(`#${id}`)
+    await select.scrollIntoViewIfNeeded()
+    await select.click()
+    await expect(select.locator('> option').first()).toBeVisible()
+    const at = await select.evaluate((element: HTMLSelectElement) => {
+      /** Where the element's own drawn words start. */
+      const words = (from: Element) => {
+        const walker = document.createTreeWalker(from, NodeFilter.SHOW_TEXT)
+        while (walker.nextNode()) {
+          const range = document.createRange()
+          range.selectNodeContents(walker.currentNode)
+          const box = range.getBoundingClientRect()
+          if (walker.currentNode.textContent!.trim() && box.width)
+            return box.left
+        }
+        return NaN
+      }
+      const shown = element.querySelector('selectedcontent')
+      const style = getComputedStyle(element)
+      const chosen = element.selectedOptions[0]!
+      const mark = getComputedStyle(chosen, '::checkmark')
+      const row = chosen.getBoundingClientRect()
+      return {
+        box: shown
+          ? words(shown)
+          : element.getBoundingClientRect().left +
+            parseFloat(style.borderLeftWidth) +
+            parseFloat(style.paddingLeft),
+        options: [...element.options].map(words),
+        order: mark.order,
+        visible: mark.visibility,
+        // Pushed away from the words, as far as the row goes.
+        gap: parseFloat(mark.marginLeft),
+        row: row.width,
+      }
+    })
+    for (const option of at.options)
+      expect(Math.abs(option - at.box), id).toBeLessThan(0.6)
+    expect(at.order).toBe('1')
+    expect(at.visible).toBe('visible')
+    expect(at.gap).toBeGreaterThan(at.row / 5)
+    await page.keyboard.press('Escape')
+  }
+})
+
+test("R-197: a Select's words are centred on their picture, in the list and the closed box", async ({
+  page,
+}) => {
+  await load(page)
+  test.skip(!(await styledList(page)), "the browser's own list: no pictures")
+  const select = page.locator('#picture-slot')
+  await select.scrollIntoViewIfNeeded()
+  await select.click()
+  // Neither chosen nor focused: a plain row.
+  const option = select.locator('> option').nth(1)
+  await expect(option).toBeVisible()
+  await page.mouse.move(0, 0)
+  expect(
+    Math.abs(await wordsOffIcon(option, '.sf-select__words', 'svg')),
+  ).toBeLessThan(CENTRED)
+  await page.keyboard.press('Escape')
+  await expect(option).toBeHidden()
+
+  // The copy in the closed box, also where the browser keeps one of every option.
+  const shown = select.locator('selectedcontent')
+  const own = (await shown.locator('> option').count())
+    ? 'option:checked > '
+    : ''
+  expect(
+    Math.abs(
+      await wordsOffIcon(shown, `${own}.sf-select__words`, `${own}* > svg`),
+    ),
+  ).toBeLessThan(CENTRED)
+
+  // The kit's components add the element themselves.
+  for (const id of ['picture-select', 'react-picture'])
+    await expect(
+      page.locator(`#${id} > option > .sf-select__words`).first(),
+    ).toBeAttached()
 })

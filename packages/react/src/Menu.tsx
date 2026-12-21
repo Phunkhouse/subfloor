@@ -184,11 +184,13 @@ export function Menu({
                 {item.description}
               </span>
             </>
-          ) : (
+          ) : item.icon ? (
             <>
               {item.icon}
-              {item.label}
+              <span className="sf-menu__label">{item.label}</span>
             </>
+          ) : (
+            item.label
           )
           if (item.href)
             return (

@@ -166,7 +166,7 @@ export function ThemeMenu({
             data-value={choice}
           >
             <Icon choice={choice} />
-            {words[choice]}
+            <span className="sf-menu__label">{words[choice]}</span>
           </button>
         ))}
       </div>

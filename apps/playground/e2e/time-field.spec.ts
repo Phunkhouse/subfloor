@@ -1321,8 +1321,9 @@ test.describe('R-75: look', () => {
         opened.getByRole('button', { name: 'Clear' }),
       ]) {
         const box = (await part.boundingBox())!
-        expect(box.height).toBeGreaterThanOrEqual(44)
-        expect(box.width).toBeGreaterThanOrEqual(44)
+        // Firefox reports a 44px box as 43.99999 at some places on the page.
+        expect(box.height).toBeGreaterThan(43.99)
+        expect(box.width).toBeGreaterThan(43.99)
       }
       const sizes = await opened.evaluate((el) => ({
         wide: el.scrollWidth - el.clientWidth,

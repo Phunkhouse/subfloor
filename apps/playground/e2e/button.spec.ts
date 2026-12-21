@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { wordsOffIcon } from './ink'
 
 // Button and ButtonLink: requirements R-42 to R-47, R-132, R-136, R-157, R-159, R-164 to R-166, R-172 and R-187 in docs/SPEC.md (no-JS in no-js.spec.ts;
 // useLinkStatus, production and Strict Mode in apps/next-fixture).
@@ -1464,4 +1465,34 @@ test("R-172: a text button's underline is the words' colour unless a project set
   const linkHovered = await underline(link)
   expect(hovered.color).toBe(linkHovered.color)
   expect(hovered.thickness).toBe(linkHovered.thickness)
+})
+
+test("R-197: a button's icon is centred on its words, and an icon alone stays put", async ({
+  page,
+}) => {
+  await page.goto('/button/')
+  // Its words in an element, so they can be measured.
+  const look = page.locator('#look-cart-button')
+  await look.evaluate((element) => {
+    const label = element.querySelector('.sf-button__label')!
+    const words = document.createElement('span')
+    words.className = 'words'
+    label.replaceChildren(words, ' ', label.querySelector('svg')!)
+  })
+  await look.scrollIntoViewIfNeeded()
+  await page.mouse.move(0, 0)
+  // Under a pixel: each browser rounds the baseline to a whole one.
+  expect(Math.abs(await wordsOffIcon(look, '.words', 'svg'))).toBeLessThan(0.8)
+
+  const alone = page.locator('#badge-button > .sf-button__label > svg')
+  expect(await alone.evaluate((svg) => getComputedStyle(svg).position)).toBe(
+    'static',
+  )
+  // A project whose own flex box centres it turns the shift off.
+  await look.evaluate((element) =>
+    element.style.setProperty('--sf-button-icon-shift', '0px'),
+  )
+  expect(
+    await look.locator('svg').evaluate((svg) => getComputedStyle(svg).top),
+  ).toBe('0px')
 })

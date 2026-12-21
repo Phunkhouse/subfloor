@@ -10,14 +10,15 @@ Release `0.31.0` (minor): a Select's pictures (SUB-105, #193), its label inside 
 
 ## State
 
-- `0.30.1` is the latest release. SUB-105, SUB-106 and SUB-28 are Done.
-- Release PR for `0.31.0` on `chore/release-0.31.0`: `pnpm changeset version` made all three packages `0.31.0` from the three changesets; SPEC marks SUB-105 and SUB-106 "done, for 0.31.0".
+- `0.30.1` is the latest release. SUB-105, SUB-106 and SUB-28 are Done. #195 (`826b293`) made all three packages `0.31.0`; no release run has started.
+- Before the release, on `feat/select-check-at-end`, PR open: the check mark of a Select's chosen option and of a Menu's radio item moves to the end of the row (R-195, D-59; owner's choice from three mocks, 2026-12-21), and words are centred on their icon in Menu (R-196), Select and Button (R-197), as the owner asked. Santana makes `.sf-button__label` a flex box: on upgrade it must set `--sf-button-icon-shift: 0px` there (or drop its flex). The changelog lines are added to `0.31.0` by hand, as that version is not published.
+- SUB-107 (every component's height on whole pixels) also goes into `0.31.0` (owner, 2026-12-21), as its own PR after this one: measure first, then propose the fix.
 - #194 also fixed SUB-105's pictures in Playwright 1.66's WebKit, which copies every option into the closed box. Not known whether Safari will do the same; both forms work.
 - SUB-94 stays in Review until Kultomat updates its design notices 21 and 23.
 
 ## Next step
 
-The owner merges the `0.31.0` release PR, starts a new `release.yml` run on `main` with version `0.31.0` and Test run off, approves the staged packages on npm, then the `tag` job.
+The owner reviews and merges this PR; SUB-107 follows. After both, the owner starts a new `release.yml` run on `main` with version `0.31.0` and Test run off, approves the staged packages on npm, then the `tag` job.
 
 ## Blockers and open questions
 
@@ -30,6 +31,8 @@ The owner merges the `0.31.0` release PR, starts a new `release.yml` run on `mai
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+The check mark and the centring on `826b293` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-21: `pnpm verify` 183 passed; `pnpm test:next` 143 passed; Playwright on the affected spec files, five projects: 1,858 passed, 218 skipped, 4 failed, all in tests (one measured the menu while it slid open; one compared 43.99999 with 44 in Firefox). With both fixed, `theme-menu` and `time-field` passed again. The rest of the suite is left to CI. Not checked on a real phone.
 
 Release PR for `0.31.0` on `a2ab982`, 2026-12-21: `VERSION=0.31.0 TEST_RUN=true node scripts/release/release.mjs check` said "0.31.0 can be tried"; `pnpm format:check` passed. The code is unchanged from `a2ab982`, whose files are those of `e94a571`, where CI passed all 13 checks.
 
