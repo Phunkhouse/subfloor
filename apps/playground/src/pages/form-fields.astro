@@ -8,6 +8,7 @@ import TextField from '@subfloor/astro/TextField.astro'
 import Docs from '../layouts/Docs.astro'
 import Filler from '../components/Filler.astro'
 import ReactFieldsDemo from '../components/ReactFieldsDemo'
+import ReactFilterDemo from '../components/ReactFilterDemo'
 import ReactSelectPicturesDemo from '../components/ReactSelectPicturesDemo'
 import TokenTable from '../components/TokenTable.astro'
 import { url } from '../lib/url'
@@ -56,6 +57,10 @@ import TextField from '@subfloor/astro/TextField.astro'
     { value: 'subfloor', label: 'Subfloor', image: '/subfloor.svg' },
   ]} />
 
+<!-- a filter: its label inside the box, and marked while it is not on "all" -->
+<Select id="account" name="account" label="Account" inlineLabel changedFrom="all"
+  options={accounts} />
+
 <TextField id="email" name="email" type="email" label="E-mail"
   hint="We only use it to reply." error={errors.email} required />
 
@@ -78,6 +83,8 @@ const react = `import { Select, TextArea, TextField } from '@subfloor/react'
     { value: 'github', label: 'GitHub', icon: <GitHubLogo /> }, // or <img alt="">
   ]}
 />
+<Select label="Account" inlineLabel changedFrom="all" options={accounts}
+  value={account} onValueChange={setAccount} />
 <TextField label="E-mail" type="email" autoComplete="email" />
 <TextArea label="Message" rows={6} />
 
@@ -110,6 +117,19 @@ const markup = `<div class="sf-field">
       ><svg viewBox="0 0 16 16">…</svg></span>GitHub</option>
   </select>
   <span class="sf-caret" aria-hidden="true"></span>
+</div>
+
+<!-- A filter: the label inside the box, before the select; data-default on the option that counts as
+     not changed. -->
+<div class="sf-field">
+  <div class="sf-select" data-inline-label>
+    <label class="sf-select__label" for="account">Account</label>
+    <select class="sf-field__control sf-select__control" id="account" name="account">
+      <option value="all" data-default>All accounts</option>
+      <option value="work">Work</option>
+    </select>
+    <span class="sf-caret" aria-hidden="true"></span>
+  </div>
 </div>
 
 <!-- Search. The label is hidden on screen. Keep the placeholder, a space if you have none:
@@ -259,6 +279,44 @@ const custom = `:root {
     </Select>
   </section>
   <ReactSelectPicturesDemo client:load />
+
+  <h2>Filters: the label inside the box</h2>
+  <form class="demo filters" id="filters" aria-label="Filters">
+    <Select
+      id="filter-project"
+      name="project"
+      label="Project"
+      inlineLabel
+      changedFrom="all"
+      options={projects}
+    />
+    <Select id="filter-sort" name="sort" label="Sort" inlineLabel>
+      <option value="new" data-default>
+        Newest first
+      </option>
+      <option value="name" selected>
+        By name
+      </option>
+    </Select>
+    <Select
+      id="filter-off"
+      label="Account"
+      inlineLabel
+      disabled
+      options={[{ value: 'all', label: 'All accounts' }]}
+    />
+    <Select
+      id="filter-above"
+      label="Label above, changed"
+      changedFrom="all"
+      value="santana"
+      options={projects}
+    />
+    <button type="reset" id="filters-reset">
+      Reset
+    </button>
+  </form>
+  <ReactFilterDemo client:load />
 
   <h2>Search and suffix</h2>
   <form
@@ -441,6 +499,19 @@ const custom = `:root {
       <code>syncSelect(select)</code> from <code>@subfloor/core</code>.
     </li>
     <li>
+      <code>inlineLabel</code> puts the label inside the box, before the value,
+      as a filter in a bar needs. It is the same label, so it names the select.
+      Pressing it opens the list where the browser can style the list; elsewhere
+      it moves focus to the select.
+    </li>
+    <li>
+      <code>changedFrom</code> names the value that counts as not changed. With
+      any other, the value takes the accent colour and a dot shows before the
+      caret. It is for the eye only: screen readers read the value itself. No
+      script is involved, so a form's reset clears it too. On an{' '}
+      <code>&lt;option&gt;</code> of your own, set <code>data-default</code>.
+    </li>
+    <li>
       Where only the closed box is styled, a long value is cut with an ellipsis;
       where the list is styled too, it wraps. Either way it stays clear of the
       caret.
@@ -470,6 +541,13 @@ const custom = `:root {
 <style>
   .narrow {
     width: 10rem;
+  }
+
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 0.75rem;
+    align-items: end;
   }
 
   .note {

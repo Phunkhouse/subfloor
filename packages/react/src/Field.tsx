@@ -45,12 +45,15 @@ export function Field({
   fieldClassName,
   suffix,
   short = false,
+  ownLabel = false,
   control,
   children,
 }: FieldProps & {
   /** TextField's and NumberField's own. */
   suffix?: ReactNode
   short?: boolean | undefined
+  /** The control draws the label itself (Select's `inlineLabel`). */
+  ownLabel?: boolean | undefined
   control: ControlProps
   children: (attributes: ControlProps & { id: string }) => ReactNode
 }) {
@@ -77,13 +80,15 @@ export function Field({
       className={fieldClassName ? `sf-field ${fieldClassName}` : 'sf-field'}
       data-short={short ? '' : undefined}
     >
-      <label
-        className="sf-field__label"
-        htmlFor={id}
-        data-hidden={hideLabel ? '' : undefined}
-      >
-        {label}
-      </label>
+      {ownLabel ? null : (
+        <label
+          className="sf-field__label"
+          htmlFor={id}
+          data-hidden={hideLabel ? '' : undefined}
+        >
+          {label}
+        </label>
+      )}
       {hint ? (
         <p className="sf-field__hint" id={hintId}>
           {hint}

@@ -6,17 +6,17 @@ Updated: 2026-12-21 by Claude (agent)
 
 ## Goal
 
-SUB-105 (a picture before a Select's option), then SUB-106 (the name inside the closed box and a changed look), each in its own PR, before the next release. Both for Systerna's filter bar (SYS-74).
+SUB-106 (a Select's label inside its box, and a changed look), then the next release with SUB-105. Both for Systerna's filter bar (SYS-74).
 
 ## State
 
-- `0.30.1` is the latest release. SUB-3 is Done (#190 merged as `c7d1e7a`).
-- SUB-105 is built on `feat/sub-105-select-pictures`, PR open: core (`select.ts`, CSS, tokens), React, Astro, playground, tests, SPEC (R-191, R-192, D-57), rule, changeset. The checks passed.
-- SUB-94 stays in Review until Kultomat updates its design notices 21 and 23. SUB-28 waits for a look at Dependabot's run (reminder 2026-12-19).
+- `0.30.1` is the latest release. Merged since: SUB-105 (#193, `e5d8d33`), Astro 7.5.1 (#192), eight development packages with Playwright 1.66.1 (#191, `8e6744a`). SUB-105 and SUB-28 are Done.
+- SUB-106 is built on `feat/sub-106-select-inline-label`, PR open: CSS, tokens, React, Astro, playground, tests, SPEC (R-193, R-194, D-58), rule, changeset. The checks passed. The PR also fixes SUB-105's pictures in Playwright 1.66's WebKit, which copies every option into the closed box: `form-fields` and `no-js` fail there on `main` until it is merged (#191 and #193 were each green alone).
+- SUB-94 stays in Review until Kultomat updates its design notices 21 and 23.
 
 ## Next step
 
-The owner reviews and merges SUB-105's PR. Then SUB-106: `inlineLabel` (the name inside the box, only with `base-select`; above it elsewhere) and `changedFrom` (accent colour and a dot), R-193 and R-194.
+The owner reviews and merges SUB-106's PR. Then prepare the release (minor).
 
 ## Blockers and open questions
 
@@ -29,6 +29,8 @@ The owner reviews and merges SUB-105's PR. Then SUB-106: `inlineLabel` (the name
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+SUB-106 on `e5d8d33` with the branch's changes uncommitted (the commit holds exactly these, plus docs), 2026-12-21: `pnpm verify` 183 passed; Playwright 1.66.1 `form-fields`, `no-js` and `inline-spaces` on five projects 300 passed, 120 skipped; `pnpm test:next` 143 passed. A first run failed 12: in WebKit for the copies above, and one test that expected focus on the select after its list opened. Not checked on a real phone or with a screen reader.
 
 SUB-105 on `c7d1e7a` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-21: `pnpm verify` 181 passed; Playwright `form-fields`, `no-js` and `inline-spaces` on five projects 266 passed, 119 skipped; `pnpm test:next` 143 passed. A first run failed lint in the new fixture page, so its browser run tested an old build and failed the new tests. Not checked on a real phone or with a screen reader.
 

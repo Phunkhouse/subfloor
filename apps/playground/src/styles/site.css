@@ -467,7 +467,12 @@ label > input:not(.sf-segmented__input, [type='radio']):focus-visible {
 }
 
 /* Only the playground's own labels and inputs: unlayered, these would win over the kit's fields. */
-label:not(.sf-field__label, .sf-segmented__item, .sf-choice__label) {
+label:not(
+  .sf-field__label,
+  .sf-select__label,
+  .sf-segmented__item,
+  .sf-choice__label
+) {
   display: grid;
   gap: 0.25rem;
   margin-block: 0.75rem;

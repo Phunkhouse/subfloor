@@ -82,6 +82,11 @@
     --sf-select-mark-size: 1rem;
     --sf-select-mark-gap: var(--sf-space-2);
     --sf-select-dot-size: 0.625rem;
+    /* The label inside the box, and a value changed from its default (R-193, R-194). */
+    --sf-select-label-color: var(--sf-color-muted);
+    --sf-select-label-gap: var(--sf-space-2);
+    --sf-select-changed-color: var(--sf-color-focus);
+    --sf-select-changed-size: 0.5rem;
 
     /* Segmented. The edge of the current choice needs a contrast of 3:1 (R-37). */
     --sf-segmented-bg: var(--sf-color-hover);
