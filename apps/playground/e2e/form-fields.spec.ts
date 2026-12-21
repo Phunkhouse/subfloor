@@ -710,6 +710,104 @@ test('R-195: the open list indents nothing: its words line up with the closed bo
   }
 })
 
+for (const inline of [false, true]) {
+  test(`R-199: long names wrap in the open list, which stays on the screen (${inline ? 'label inside' : 'label above'})`, async ({
+    page,
+  }) => {
+    await load(page)
+    test.skip(!(await styledList(page)), "the browser's own list here")
+    // A field of its own, so its box can be put anywhere, as a project's layout may.
+    await page.evaluate((inline) => {
+      const name = 'Regional office for northern Moravia, on the second floor'
+      const label =
+        '<label class="sf-select__label" for="long-names">In</label>'
+      document.body.innerHTML = `<div id="place" style="position: absolute; top: 16px">
+        <div class="sf-select" ${inline ? 'data-inline-label' : ''}>${inline ? label : ''}
+          <select id="long-names" aria-label="In" class="sf-field__control sf-select__control">
+            <option>All</option>
+            <option><span class="sf-select__mark"></span><span class="sf-select__words">${name}</span></option>
+            <option>${name}</option>
+            <option>${'x'.repeat(60)}</option>
+            <optgroup label="${name}"><option>${name}</option></optgroup>
+          </select><span class="sf-caret"></span>
+        </div></div>`
+    }, inline)
+    const select = page.locator('#long-names')
+    const open = async (width: number, left: number, box: number) => {
+      await page.setViewportSize({ width, height: 700 })
+      await page.locator('#place').evaluate(
+        (el, at) => {
+          el.style.left = `${at.left}px`
+          el.style.width = `${at.box}px`
+        },
+        { left, box },
+      )
+      await select.click()
+      await expect(select.locator('> option').first()).toBeVisible()
+      const rows = await select.evaluate((el) =>
+        [
+          ...el.querySelectorAll(':scope > option, optgroup, optgroup option'),
+        ].map((row) => {
+          const { left, right, height } = row.getBoundingClientRect()
+          // The words themselves too: they may run out of their row.
+          const range = document.createRange()
+          range.selectNodeContents(row)
+          const words = range.getBoundingClientRect()
+          return {
+            left: Math.min(left, words.left || left),
+            right: Math.max(right, words.right || right),
+            width: right - left,
+            height,
+          }
+        }),
+      )
+      await page.keyboard.press('Escape')
+      await expect(select.locator('> option').first()).toBeHidden()
+      return rows
+    }
+
+    for (const dir of ['ltr', 'rtl']) {
+      await page.evaluate((dir) => (document.documentElement.dir = dir), dir)
+      for (const width of [320, 390])
+        // Across the screen, and a narrow box at the left, in the middle and at the right.
+        for (const [left, box] of [
+          [16, width - 32],
+          [16, 120],
+          [(width - 120) / 2, 120],
+          [width - 136, 120],
+        ] as const) {
+          const at = `${dir}, ${width}px, box of ${box}px at ${left}px`
+          const rows = await open(width, left, box)
+          expect(rows).toHaveLength(6)
+          for (const row of rows) {
+            expect(row.left, at).toBeGreaterThanOrEqual(0)
+            expect(row.right, at).toBeLessThanOrEqual(width)
+            // Not squeezed into the room beside the box.
+            expect(row.width, at).toBeGreaterThan(240)
+          }
+          // The long word is on more than one line.
+          expect(rows[3]!.height, at).toBeGreaterThan(rows[0]!.height)
+        }
+    }
+
+    // On a wide screen: at most 22rem, the project's own limit, or as wide as the closed box.
+    await page.evaluate(() => (document.documentElement.dir = 'ltr'))
+    const widest = async (box: number) =>
+      Math.max(...(await open(1200, 16, box)).map((row) => row.width))
+    expect(await widest(200)).toBeLessThanOrEqual(352)
+    expect(await widest(600)).toBeGreaterThan(560)
+    await page.evaluate(() =>
+      document.documentElement.style.setProperty(
+        '--sf-select-list-max-width',
+        '28rem',
+      ),
+    )
+    const own = await widest(200)
+    expect(own).toBeGreaterThan(352)
+    expect(own).toBeLessThanOrEqual(448)
+  })
+}
+
 test("R-197: a Select's words are centred on their picture, in the list and the closed box", async ({
   page,
 }) => {

@@ -100,6 +100,8 @@
     --sf-select-label-gap: var(--sf-space-2);
     --sf-select-changed-color: var(--sf-color-focus);
     --sf-select-changed-size: 0.5rem;
+    /* The open list, unless the closed box is wider: a longer name wraps (R-199). */
+    --sf-select-list-max-width: var(--sf-popover-max-width);
 
     /* Segmented. The edge of the current choice needs a contrast of 3:1 (R-37). */
     --sf-segmented-bg: var(--sf-color-hover);
