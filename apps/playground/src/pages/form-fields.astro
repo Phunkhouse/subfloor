@@ -521,6 +521,12 @@ const custom = `:root {
       caret.
     </li>
     <li>
+      Long names wrap in the styled list too, which is never wider than{' '}
+      <code>--sf-select-list-max-width</code>, or than the closed box if that is
+      wider. By default that is a Popover's limit, which keeps it on a phone's
+      screen.
+    </li>
+    <li>
       Controls are at least 44px tall with text of at least 16px, so iOS does
       not zoom in. An error has a mark and a thicker border, not only a colour.
     </li>

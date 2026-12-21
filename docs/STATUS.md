@@ -6,19 +6,19 @@ Updated: 2026-12-21 by Claude (agent)
 
 ## Goal
 
-Release `0.31.0` (minor): a Select's pictures (SUB-105, #193), its label inside the box and its changed look (SUB-106, #194), for Systerna's filter bar (SYS-74), and a note on jsdom's `matchMedia` (#191).
+Next: SUB-108 (a long option name pushes a Select's open list past a phone's edge), found in Systerna on `0.31.0`.
 
 ## State
 
-- `0.30.1` is the latest release. SUB-105, SUB-106 and SUB-28 are Done. #195 (`826b293`) made all three packages `0.31.0`; no release run has started.
-- #196 (`d0c8c37`) and #197 (`fb3f9ec`, SUB-107, Done) are merged: no indent for the chosen option (R-195), words centred on their icon (R-196, R-197), and whole heights (R-198). Santana makes `.sf-button__label` a flex box: on upgrade it must set `--sf-button-icon-shift: 0px` there (or drop its flex).
-- On `feat/select-bold-only`, PR open: a Select's chosen option is bold on its tint, without a check mark (D-60; the owner changed their mind, 2026-12-21); Menu keeps its check mark at the end. Its changelog line is edited by hand, as `0.31.0` is not published.
+- `0.31.0` is the latest release (2026-12-21, from `3a7745b`): all three packages are on npm as `latest` with provenance, and the three tags point at that commit. It holds #191, #193, #194, #196, #197 and #198.
+- On upgrade, Santana makes `.sf-button__label` a flex box: it must set `--sf-button-icon-shift: 0px` there (or drop its flex). Any project writes its page line height as a number.
 - #194 also fixed SUB-105's pictures in Playwright 1.66's WebKit, which copies every option into the closed box. Not known whether Safari will do the same; both forms work.
+- On `fix/select-long-options`, PR open: SUB-108 (R-199). The open list is at most `--sf-select-list-max-width` wide and long names wrap; the changeset is a minor, for `0.32.0`. Systerna can then drop its workaround in `Select.module.scss`.
 - SUB-94 stays in Review until Kultomat updates its design notices 21 and 23.
 
 ## Next step
 
-The owner reviews and merges the PR for the bold-only Select, then starts a new `release.yml` run on `main` with version `0.31.0` and Test run off, approves the staged packages on npm, then the `tag` job.
+The owner reviews and merges the PR for SUB-108, then says whether `0.32.0` is released now or waits for more.
 
 ## Blockers and open questions
 
@@ -32,7 +32,9 @@ The owner reviews and merges the PR for the bold-only Select, then starts a new 
 
 ## Last verified
 
-The bold-only Select on `fb3f9ec` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-21: `pnpm verify` 183 passed; `pnpm test:next` 143 passed; Playwright `form-fields`, `theme-menu`, `no-js` and `whole-pixels`, five projects: 389 passed, 6 skipped. The rest is left to CI, which passed in full on #197. Not checked on a real phone.
+SUB-108 on `3a7745b` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-21: `pnpm verify` 183 passed; Playwright `form-fields`, `no-js`, `theme-menu` and `whole-pixels`, five projects: 397 passed, 8 skipped (R-199 in Firefox, whose list is its own, among them); the Next.js fixture 143 passed, on the packages that `verify` had built. The rest is left to CI. Not checked on a real phone.
+
+The bold-only Select on `fb3f9ec` with the branch's changes uncommitted (merged as #198, `3a7745b`), 2026-12-21: `pnpm verify` 183 passed; `pnpm test:next` 143 passed; Playwright `form-fields`, `theme-menu`, `no-js` and `whole-pixels`, five projects: 389 passed, 6 skipped. CI passed in full on #198, and the `0.31.0` release run succeeded. Not checked on a real phone.
 
 Release PR for `0.31.0` on `a2ab982`, 2026-12-21: `VERSION=0.31.0 TEST_RUN=true node scripts/release/release.mjs check` said "0.31.0 can be tried"; `pnpm format:check` passed. The code is unchanged from `a2ab982`, whose files are those of `e94a571`, where CI passed all 13 checks.
 

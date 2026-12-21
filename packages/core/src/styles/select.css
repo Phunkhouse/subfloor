@@ -297,6 +297,11 @@
       box-sizing: border-box;
       /* Below when it fits, like a Popover (R-17), not on the side with more room. */
       position-try-order: normal;
+      /* As wide as its longest name, up to the limit; the browser keeps it at least as wide as
+         the closed box. Without a width of its own, a list whose names can wrap is squeezed into
+         the room beside a box at the screen's edge, where it should open the other way (R-199). */
+      width: max-content;
+      max-width: var(--sf-select-list-max-width);
       max-height: var(--sf-popover-max-height);
       margin-block: var(--sf-popover-offset);
       padding: var(--sf-space-1);
@@ -305,6 +310,13 @@
       background: var(--sf-color-surface);
       box-shadow: var(--sf-shadow-popover);
       color: var(--sf-color-text);
+    }
+
+    /* A long name wraps, also one long word and a group's name (R-199). */
+    .sf-select__control
+      :is(option, optgroup):where(:not(selectedcontent > option)) {
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     .sf-select__control
