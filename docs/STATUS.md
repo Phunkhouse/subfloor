@@ -10,9 +10,8 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## State
 
-- Merged and not released: SUB-111 (R-202, #205), SUB-117 (R-203, #206), SUB-112 and SUB-118 (R-204, R-205, #207), SUB-122 (R-206, `c535eb5`, #208). The owner wants SUB-126 with them in the next release (`0.33.1`; 2026-12-22).
-- On `docs/upgrade-command`, PR open: SUB-126 (PRD-001), the upgrade command names the version. Documentation only.
-- The production audit advises against a stable 1.0 until SUB-113, SUB-120, SUB-125 with SUB-119, SUB-126 and SUB-127 are settled. No date is set for 1.0.
+- Merged and not released: SUB-111 (R-202, #205), SUB-117 (R-203, #206), SUB-112 and SUB-118 (R-204, R-205, #207), SUB-122 (R-206, #208), SUB-126 (upgrade command, `efafa92`, #209). All are in `0.33.1`, whose release PR is open (`chore/release-0.33.1`).
+- The production audit advises against a stable 1.0 until SUB-113, SUB-120, SUB-125 with SUB-119, and SUB-127 are settled (SUB-126 is done). No date is set for 1.0.
 - In Backlog since 2026-12-22: SUB-125, other ejected components that also act on the installed ones.
 - In Backlog, in the order proposed: SUB-113 pickers with SUB-119 Astro's page change and React's fields, SUB-120 a Calendar's mode, SUB-123 redraws, SUB-114 Snackbar, SUB-115 ScrollRow; SUB-116 with SUB-121 (workflows) and SUB-127 (runbook) at any time; SUB-124 styles in Astro and SUB-128 unreleased behaviour on the public site need the owner's decision.
 - The security report is kept out of Git until SUB-121 is done and the owner agrees to publish it.
@@ -24,7 +23,7 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## Next step
 
-The owner reviews and merges the PR for SUB-126. Then the release `0.33.1`.
+The owner merges the release PR for `0.33.1`, runs `release.yml` and approves the packages and the tags. Then SUB-113 with SUB-119.
 
 ## Blockers and open questions
 
@@ -38,4 +37,4 @@ The owner reviews and merges the PR for SUB-126. Then the release `0.33.1`.
 
 ## Last verified
 
-SUB-126 on `c535eb5` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-22: `pnpm verify` 224 passed. Text only, so the browser tests are left to CI; they last passed there for #208 (13 of 13). The upgrade commands were tried with pnpm 12.9.1 on published core and React.
+The release change for `0.33.1` on `efafa92`, 2026-12-22: `release.mjs check` passed ("can be tried") and `pnpm format:check` passed. It changes only versions, changelogs and docs. The files of `efafa92` are those of `6a4e872`, where CI passed all 13 checks.
