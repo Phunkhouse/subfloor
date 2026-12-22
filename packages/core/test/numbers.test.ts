@@ -71,6 +71,27 @@ describe('formatNumber', () => {
     expect(Object.is(roundTo(-0.004, 2), -0)).toBe(false)
     expect(roundTo(1e-7, 2)).toBe(0)
     expect(roundTo(1e21, 2)).toBe(1e21)
+    expect(roundTo(-2.5, 0)).toBe(-3)
+    expect(roundTo(1.5e-7, 7)).toBe(2e-7)
+    expect(roundTo(-1.5e-7, 7)).toBe(-2e-7)
+  })
+
+  // COR-013: the shifted number was written with an exponent, and a second one made it NaN.
+  it('writes large numbers, and small ones with enough decimals, and reads them back', () => {
+    for (const [value, decimals] of [
+      [1e19, 2],
+      [-1e19, 2],
+      [1e12, 9],
+      [123456789012.345, 3],
+      [1e21, 2],
+      [1e-7, 7],
+      [-2.5e-7, 8],
+    ] as const)
+      for (const locale of ['en', 'cs'])
+        expect(
+          parseNumber(formatNumber(value, { locale, decimals })),
+          `${locale} ${value}`,
+        ).toBe(value)
   })
 
   it('uses the locale’s decimal mark and a real minus sign', () => {
@@ -109,6 +130,10 @@ describe('decimalsOf and inputModeOf', () => {
     expect(decimalsOf(undefined, 0.125)).toBe(3)
     expect(decimalsOf(undefined, 5)).toBe(2)
     expect(decimalsOf(0, 0.5)).toBe(0)
+    expect(decimalsOf(undefined, 1e-7)).toBe(7)
+    expect(decimalsOf(undefined, 2.5e-7)).toBe(8)
+    expect(decimalsOf(undefined, 1e21)).toBe(2)
+    expect(decimalsOf(undefined, 1e-30)).toBe(20)
   })
 
   it('asks for the numeric keyboard only for whole numbers that cannot be negative', () => {
@@ -139,6 +164,25 @@ describe('stepNumber', () => {
     expect(stepNumber(150, 1, { step: 1, max: 100 })).toBe(100)
     expect(stepNumber(150, -1, { step: 1, max: 100 })).toBe(100)
     expect(stepNumber(-5, -1, { step: 1, min: 0 })).toBe(0)
+  })
+
+  // COR-012: ten steps down from 21 gave 11.
+  it('takes it to that end first, however far the step goes', () => {
+    const range = { step: 1, min: 0, max: 20 }
+    expect(stepNumber(21, -10, range)).toBe(20)
+    expect(stepNumber(-1, 10, range)).toBe(0)
+    // Also where that end is not on the grid.
+    expect(stepNumber(11, -1, { step: 3, min: 0, max: 10 })).toBe(10)
+    expect(stepNumber(10, -1, { step: 3, min: 0, max: 10 })).toBe(9)
+  })
+
+  it('takes very fine steps, up and down', () => {
+    const range = { step: 1e-7 }
+    let value = 0
+    for (const expected of [1e-7, 2e-7, 3e-7, 4e-7])
+      expect((value = stepNumber(value, 1, range))).toBe(expected)
+    for (const expected of [3e-7, 2e-7, 1e-7, 0, -1e-7])
+      expect((value = stepNumber(value, -1, range))).toBe(expected)
   })
 
   it('counts an empty field as 0, or goes to the nearest end where 0 is out of range', () => {

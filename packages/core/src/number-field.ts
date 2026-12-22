@@ -21,12 +21,15 @@ export {
  * with a decimal keyboard has none of `type="number"`'s gaps (the wheel, commas, `1e5`); this adds
  * what a text input does not do (R-102 to R-104, docs/SPEC.md):
  *
- * - leaving the field rounds the number to `data-decimals` and writes it in `data-locale`;
+ * - leaving the field rounds the number to `data-decimals` and writes it in `data-locale`, but never
+ *   rounds one out of range: 20.4 with `data-max` 20 would become a valid 20;
  * - text it cannot read, and a number outside `data-min` and `data-max`, make the field invalid
  *   (`setCustomValidity` and `aria-invalid`); they are kept, never changed;
  * - with `data-step`, it is a `spinbutton`: ↑ ↓ and Page Up and Page Down step it, and so do the
  *   optional − and + buttons (`[data-step="down"]`, `[data-step="up"]`), which take no focus and
- *   are `aria-disabled` at the ends.
+ *   are `aria-disabled` at the ends;
+ * - a change of these attributes, or of `disabled` and `readonly`, applies at once, and a form reset
+ *   checks the number again (R-204).
  *
  * `data-sf-numbers` on the root element, set here, shows the buttons: without the script they would
  * do nothing. It is not on the fields themselves, as React would find an attribute it did not render
@@ -46,6 +49,28 @@ export interface NumberFieldController {
 const INVALID_MESSAGE = 'Enter a number.'
 const fields = new WeakMap<HTMLElement, NumberFieldController>()
 const live = new Set<NumberFieldController>()
+
+/** What the field reads from its input, besides its text. */
+const SETTINGS = [
+  'data-min',
+  'data-max',
+  'data-step',
+  'data-decimals',
+  'data-locale',
+  'data-invalid-message',
+  'data-range-message',
+  'disabled',
+  'readonly',
+  // Written here too. React sets or removes it with the page's own error.
+  'aria-invalid',
+]
+
+/** Sets or removes an attribute, only when that changes it: the observer below would never rest. */
+function attribute(element: Element, name: string, value: string | undefined) {
+  if (value === undefined) element.removeAttribute(name)
+  else if (element.getAttribute(name) !== value)
+    element.setAttribute(name, value)
+}
 
 const numberOf = (text: string | undefined) => {
   if (text === undefined || text.trim() === '') return undefined
@@ -73,28 +98,33 @@ export function createNumberField(
   document.documentElement.dataset.sfNumbers = ''
 
   const data = input.dataset
-  const min = numberOf(data.min)
-  const max = numberOf(data.max)
-  const step = numberOf(data.step)
-  const decimals = decimalsOf(numberOf(data.decimals), step)
-  const locale =
-    data.locale || input.closest<HTMLElement>('[lang]')?.lang || undefined
-  const format = (value: number) => formatNumber(value, { locale, decimals })
-  const range: NumberRange | undefined = step ? { step, min, max } : undefined
-  const down = root.querySelector<HTMLElement>('[data-step="down"]')
-  const up = root.querySelector<HTMLElement>('[data-step="up"]')
+  // Read each time: the page may change them (R-204).
+  const settings = () => {
+    const min = numberOf(data.min)
+    const max = numberOf(data.max)
+    const step = numberOf(data.step)
+    const range: NumberRange | undefined = step ? { step, min, max } : undefined
+    return { min, max, step, range }
+  }
+  const format = (value: number) =>
+    formatNumber(value, {
+      locale:
+        data.locale || input.closest<HTMLElement>('[lang]')?.lang || undefined,
+      decimals: decimalsOf(numberOf(data.decimals), settings().step),
+    })
+  const isOutside = (value: number) => {
+    const { min, max } = settings()
+    return (
+      (min !== undefined && value < min) || (max !== undefined && value > max)
+    )
+  }
   const abort = new AbortController()
   const on = { signal: abort.signal }
-
-  if (range) {
-    input.setAttribute('role', 'spinbutton')
-    if (min !== undefined) input.setAttribute('aria-valuemin', String(min))
-    if (max !== undefined) input.setAttribute('aria-valuemax', String(max))
-  }
 
   const read = () => parseNumber(input.value)
 
   const rangeMessage = () => {
+    const { min, max } = settings()
     const template =
       data.rangeMessage ??
       (min !== undefined && max !== undefined
@@ -109,12 +139,10 @@ export function createNumberField(
 
   // Validity, the spinbutton's value and the buttons follow the text (R-103, R-104).
   const update = () => {
+    const { min, max, range } = settings()
     const value = read()
     const unreadable = value !== null && Number.isNaN(value)
-    const outside =
-      value !== null &&
-      !unreadable &&
-      ((min !== undefined && value < min) || (max !== undefined && value > max))
+    const outside = value !== null && !unreadable && isOutside(value)
     input.setCustomValidity(
       unreadable
         ? (data.invalidMessage ?? INVALID_MESSAGE)
@@ -126,30 +154,40 @@ export function createNumberField(
     const shown = !!input
       .closest('.sf-field')
       ?.querySelector('.sf-field__error')
-    if (unreadable || outside || shown)
-      input.setAttribute('aria-invalid', 'true')
-    else input.removeAttribute('aria-invalid')
+    attribute(
+      input,
+      'aria-invalid',
+      unreadable || outside || shown ? 'true' : undefined,
+    )
 
-    if (range) {
-      if (value === null || unreadable) {
-        input.removeAttribute('aria-valuenow')
-        input.removeAttribute('aria-valuetext')
-      } else {
-        input.setAttribute('aria-valuenow', String(value))
-        input.setAttribute('aria-valuetext', input.value.trim())
-      }
+    const text = (n: number | undefined) =>
+      n === undefined ? undefined : String(n)
+    const known = value !== null && !unreadable
+    if (range || input.getAttribute('role') === 'spinbutton') {
+      attribute(input, 'role', range && 'spinbutton')
+      attribute(input, 'aria-valuemin', range && text(min))
+      attribute(input, 'aria-valuemax', range && text(max))
+      attribute(
+        input,
+        'aria-valuenow',
+        range && known ? text(value) : undefined,
+      )
+      attribute(
+        input,
+        'aria-valuetext',
+        range && known ? input.value.trim() : undefined,
+      )
     }
     const locked = input.disabled || input.readOnly
-    const known = value !== null && !unreadable
     const atMin = known && min !== undefined && value <= min
     const atMax = known && max !== undefined && value >= max
-    for (const [button, end] of [
-      [down, atMin],
-      [up, atMax],
+    for (const [step, end] of [
+      ['down', atMin],
+      ['up', atMax],
     ] as const) {
-      if (!button) continue
-      if (locked || end) button.setAttribute('aria-disabled', 'true')
-      else button.removeAttribute('aria-disabled')
+      const button = root.querySelector(`[data-step="${step}"]`)
+      if (button)
+        attribute(button, 'aria-disabled', locked || end ? 'true' : undefined)
     }
   }
 
@@ -159,6 +197,7 @@ export function createNumberField(
   }
 
   const stepBy = (by: number) => {
+    const { range } = settings()
     if (!range || input.disabled || input.readOnly) return
     const before = read()
     const next = stepNumber(before, by, range)
@@ -170,7 +209,8 @@ export function createNumberField(
 
   input.addEventListener('input', update, on)
 
-  // Leaving it: rounded and written in the locale. A number that rounding changed is a change.
+  // Leaving it: rounded and written in the locale. A number that rounding changed is a change. One
+  // out of range is not rounded: that could pull it into range, and send what nobody typed (R-103).
   input.addEventListener(
     'blur',
     () => {
@@ -178,9 +218,11 @@ export function createNumberField(
       if (value === null || Number.isNaN(value)) return
       const text = format(value)
       if (text === input.value) return
+      const changed = parseNumber(text) !== value
+      if (changed && isOutside(value)) return
       write(input, text)
       update()
-      if (parseNumber(text) !== value) change()
+      if (changed) change()
     },
     on,
   )
@@ -190,7 +232,7 @@ export function createNumberField(
     (event) => {
       // Not while an input method composes text: its arrows choose among candidates.
       if (
-        !range ||
+        !settings().range ||
         event.isComposing ||
         event.altKey ||
         event.ctrlKey ||
@@ -210,26 +252,59 @@ export function createNumberField(
     on,
   )
 
-  for (const [button, by] of [
-    [down, -1],
-    [up, 1],
-  ] as const) {
-    if (!button) continue
-    // No focus move: a phone's keyboard stays closed, and focus stays where it was.
-    button.addEventListener(
-      'pointerdown',
-      (event) => event.preventDefault(),
-      on,
+  // On the root: React may render the buttons later.
+  const buttonOf = (event: Event) =>
+    (event.target as Element).closest<HTMLElement>(
+      '[data-step="down"], [data-step="up"]',
     )
-    button.addEventListener(
-      'click',
-      () => {
-        if (button.getAttribute('aria-disabled') === 'true') return
-        stepBy(by)
-      },
-      on,
+  // No focus move: a phone's keyboard stays closed, and focus stays where it was.
+  root.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (buttonOf(event)) event.preventDefault()
+    },
+    on,
+  )
+  root.addEventListener(
+    'click',
+    (event) => {
+      const button = buttonOf(event)
+      if (!button || button.getAttribute('aria-disabled') === 'true') return
+      stepBy(button.dataset.step === 'up' ? 1 : -1)
+    },
+    on,
+  )
+
+  // The form's values are back only after the event, and a later listener may still cancel it.
+  document.addEventListener(
+    'reset',
+    (event) => {
+      if (event.target !== input.form) return
+      setTimeout(() => {
+        if (!event.defaultPrevented && !abort.signal.aborted) update()
+      })
+    },
+    on,
+  )
+
+  // Limits, step, locale and decimals that change on the page (R-204), before the next paint.
+  const observer = new MutationObserver((records) => {
+    const rewrite = records.some(
+      ({ attributeName }) =>
+        attributeName === 'data-locale' || attributeName === 'data-decimals',
     )
-  }
+    // Not while it is being typed, and never to another number: leaving the field rounds it.
+    const value = read()
+    if (rewrite && value !== null && document.activeElement !== input) {
+      const text = format(value)
+      if (text !== input.value && parseNumber(text) === value)
+        write(input, text)
+    }
+    update()
+  })
+  observer.observe(input, { attributes: true, attributeFilter: SETTINGS })
+  // The buttons come and go.
+  observer.observe(root, { childList: true })
 
   update()
 
@@ -244,6 +319,7 @@ export function createNumberField(
     },
     destroy() {
       abort.abort()
+      observer.disconnect()
       fields.delete(root)
       live.delete(controller)
     },

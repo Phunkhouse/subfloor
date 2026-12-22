@@ -122,7 +122,16 @@ export function NumberField({
       latest.current?.(now)
     }
     field.input.addEventListener('input', report)
+    // The number a form reset puts back is not a change, but the next one counts from it (R-204).
+    const reset = (event: Event) => {
+      if (event.target !== field.input.form) return
+      setTimeout(() => {
+        if (!event.defaultPrevented) last.current = field.value()
+      })
+    }
+    document.addEventListener('reset', reset)
     return () => {
+      document.removeEventListener('reset', reset)
       field.input.removeEventListener('input', report)
       field.destroy()
       controller.current = undefined

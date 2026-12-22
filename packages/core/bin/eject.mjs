@@ -11,7 +11,9 @@ const coreDir = join(dirname(fileURLToPath(import.meta.url)), '..')
 /**
  * What each component consists of, per package. Modal, Sidepanel and Sheet are one dialog; the mobile
  * nav is the dialog plus its own files. `entry` is the core module an adapter file of that
- * component imports instead of `@subfloor/core` once copied.
+ * component imports instead of `@subfloor/core` once copied. `hook` is the attribute by which its
+ * script finds it on the page: the copy gets one of its own, so that the package's script and the
+ * copy's each start and clean up only their own (R-205).
  */
 export const COMPONENTS = {
   dialog: {
@@ -354,6 +356,7 @@ export const COMPONENTS = {
   },
   'number-field': {
     entry: './number-field',
+    hook: 'data-sf-number',
     core: [
       'src/number-field.ts',
       'src/numbers.ts',
@@ -478,6 +481,12 @@ export async function eject({
       text = text.replaceAll(/from '@subfloor\/core'/g, `from '${entry}'`)
     // The copied stylesheet, not the package's: otherwise editing the copy changes nothing.
     text = text.replaceAll("import '@subfloor/core/styles/", "import './")
+    // Whole names only: `data-sf-numbers` on the root element is shared by both.
+    if (parts.hook)
+      text = text.replaceAll(
+        new RegExp(`${parts.hook}(?![\\w-])`, 'g'),
+        `${parts.hook}-ejected`,
+      )
     let name = file.split('/').at(-1)
     for (const module of renamed) {
       text = text.replaceAll(`from './${module}'`, `from './${module}-core'`)
