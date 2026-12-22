@@ -342,6 +342,12 @@ From Systerna (its PRs #458 and #459, 2026-12-22): its buttons and filters have 
 
 [The report](audits/2026-12-22/performance.md) confirms 4 findings, PERF-001 to PERF-004. The owner asked on 2026-12-22 to plan them: formatters made again for each day (SUB-122, PERF-001), days drawn again when nothing visible changed (SUB-123, PERF-002 and PERF-003), and styles of React components on other pages in Astro (SUB-124, PERF-004).
 
+### Audit of 2026-12-22: production (SUB-126 to SUB-128)
+
+[The report](audits/2026-12-22/production.md) confirms 4 findings, PRD-001 to PRD-004, and advises against a stable 1.0 for now. The owner asked on 2026-12-22 to plan them: the upgrade command (SUB-126, PRD-001), the runbook for a half-published release (SUB-127, PRD-002 and PRD-004), and unreleased behaviour on the public site (SUB-128, PRD-003).
+
+Of the audits' tasks, `0.33.1` holds SUB-111, SUB-112, SUB-117, SUB-118, SUB-122 and SUB-126 (all done).
+
 ### Names
 
 Sidepanel and Snackbar were called Drawer and Toast until 2026-11-29; earlier decision records and Git history use the old names. **Decided** (owner, 2026-11-29; [0009](decisions/0009-sidepanel-and-snackbar-names.md)).

@@ -1,5 +1,27 @@
 # @subfloor/react
 
+## 0.33.1
+
+### Patch Changes
+
+- 41052f9: `subfloor eject theme-menu --adapter react`: the copy compiles in TypeScript as it is (SUB-117, R-203). Two types were missing from it, `ThemeChoice` and `PopoverPlacement`. Imports from `@subfloor/react` stay as they were. For a copy you already have, eject to a new folder and compare the two.
+- 26483ff: NumberField keeps to its limits and its form (SUB-112):
+  
+  - A number out of range is no longer rounded into it when the field is left: 20.4 with `max` 20 and no decimals stayed on the page as a valid 20, and was sent.
+  - New `min`, `max`, `step`, `locale`, `decimals`, messages, `disabled` and `error` apply to a mounted field at once. In React they were ignored until it was mounted again.
+  - A form reset checks the number it puts back, so an old error no longer blocks the form.
+  - Page Up and Page Down take a number out of range to the nearer end first (21 with `max` 20 gives 20, not 11).
+  - Very large numbers no longer show as `NaN`, and very small steps such as `0.0000001` work.
+  
+  `subfloor eject number-field`: the copy has an attribute of its own, `data-sf-number-ejected`, so its script leaves the installed NumberFields alone (SUB-118). In a copy you already have, make that change by hand if both are on one page: see "Upgrading Subfloor" in the consumer rules.
+- efafa92: The rules for projects and the READMEs give an upgrade command that names the version (SUB-126). `pnpm up` without one stays in the range of `package.json`: before 1.0, `^0.33.0` does not take 0.34.0, and pnpm reports no error. Use `pnpm up @subfloor/core@<version> @subfloor/react@<version>`, or `@subfloor/astro`, with the packages your project has.
+- Updated dependencies [41a4a19]
+- Updated dependencies [41052f9]
+- Updated dependencies [26483ff]
+- Updated dependencies [c535eb5]
+- Updated dependencies [efafa92]
+  - @subfloor/core@0.33.1
+
 ## 0.33.0
 
 ### Minor Changes
