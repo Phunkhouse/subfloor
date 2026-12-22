@@ -80,9 +80,12 @@
     --sf-radius-snackbar: var(--sf-radius-control);
 
     /* Form fields. The border is darker than `--sf-color-border`: the edge of a control needs a
-       contrast of 3:1 (R-32). Text is never smaller than 16px, whatever the size here (R-33). */
+       contrast of 3:1 (R-32). The font size is never under 16px, whatever the size here (R-33). */
     --sf-field-border-color: #71717a;
     --sf-field-font-size: 1rem;
+    /* Your font's x-height / its size, such as 0.53: then a size under 16px shows, as smaller
+       letters, and iOS still does not zoom in (R-201). Without it the letters stay at 16px. */
+    --sf-field-font-aspect: none;
     --sf-field-gap: var(--sf-space-1);
     --sf-field-padding: var(--sf-space-3);
     --sf-field-short-width: 6rem;

@@ -470,3 +470,25 @@ test("R-188: a delivery-day picker's day tokens, tags above and title survive th
   await expect(czech.locator('.sf-calendar__action').first()).toBeHidden()
   await expect(czech.locator('.sf-calendar__title')).toHaveText('březen 2027')
 })
+
+test('R-201: the smaller letters of fields and selects survive the CSS build', async ({
+  page,
+}) => {
+  for (const path of ['/fields/', '/select-only/']) {
+    await page.goto(path)
+    const control = page.locator('.sf-field__control').first()
+    const adjust = () =>
+      control.evaluate((el) =>
+        getComputedStyle(el).getPropertyValue('font-size-adjust'),
+      )
+    expect(await adjust(), path).toBe('none')
+    await page.evaluate(() => {
+      const root = document.documentElement.style
+      root.setProperty('--sf-field-font-size', '14px')
+      root.setProperty('--sf-field-font-aspect', '0.5')
+    })
+    // 14/16 of the font's x-height, and a font size that iOS does not zoom in on.
+    expect(parseFloat(await adjust()), path).toBeCloseTo(0.4375, 3)
+    await expect(control).toHaveCSS('font-size', '16px')
+  }
+})

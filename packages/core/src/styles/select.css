@@ -130,6 +130,11 @@
     color: var(--sf-select-label-color);
     /* The value's own size, which iOS keeps at 16px or more. */
     font-size: max(16px, var(--sf-field-font-size));
+    /* And its letters, as in field.css (R-201). */
+    font-size-adjust: calc(
+      var(--sf-field-font-aspect) *
+        min(1, tan(atan2(var(--sf-field-font-size), 16px)))
+    );
     line-height: 1.5;
     overflow-wrap: anywhere;
   }
