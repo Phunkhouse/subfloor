@@ -167,6 +167,16 @@ const custom = `:root {
   --sf-caret-size: 1.25rem;
   --sf-caret-color: var(--brand);
 }`
+
+const smallText = `:root {
+  --sf-field-font-size: 14px;
+  --sf-field-font-aspect: 0.53; /* Geist; Manrope is 0.54 */
+}`
+
+const aspect = `const probe = document.createElement('span')
+probe.style.cssText = "position: absolute; font: 1000px 'Your Font'; width: 1ex"
+document.body.append(probe)
+probe.getBoundingClientRect().width / 1000`
 ---
 
 <Docs
@@ -527,8 +537,9 @@ const custom = `:root {
       screen.
     </li>
     <li>
-      Controls are at least 44px tall with text of at least 16px, so iOS does
-      not zoom in. An error has a mark and a thicker border, not only a colour.
+      Controls are at least 44px tall with a font size of at least 16px, so iOS
+      does not zoom in. An error has a mark and a thicker border, not only a
+      colour.
     </li>
   </ul>
 
@@ -542,6 +553,29 @@ const custom = `:root {
 
   <h2>Customisation</h2>
   <Code code={custom} lang="css" />
+
+  <h3>Text under 16px</h3>
+  <p>
+    iOS zooms the page in on a field whose font size is under 16px. So a smaller{' '}
+    <code>--sf-field-font-size</code> does nothing alone. With{' '}
+    <code>--sf-field-font-aspect</code>, your font's x-height divided by its
+    size, the font size stays at 16px and the letters are drawn smaller. A
+    browser that cannot do this shows them at 16px.
+  </p>
+  <div class="demo fields" id="small-text">
+    <TextField id="small-name" label="Name, 14px" value="Handgloves" />
+    <Select id="small-sort" label="Sort, 14px">
+      <option>Newest first</option>
+      <option>By name</option>
+    </Select>
+    <Select id="small-inline" label="Sort" inlineLabel>
+      <option>Newest first</option>
+      <option>By name</option>
+    </Select>
+  </div>
+  <Code code={smallText} lang="css" />
+  <p>To read the number, run this in the browser's console on your page:</p>
+  <Code code={aspect} lang="js" />
   <TokenTable only={['field', 'select', 'caret', 'danger', 'radius-control']} />
 
   <h2>Background</h2>
@@ -549,6 +583,12 @@ const custom = `:root {
 </Docs>
 
 <style>
+  /* Geist, the playground's font. */
+  #small-text {
+    --sf-field-font-size: 14px;
+    --sf-field-font-aspect: 0.53;
+  }
+
   .narrow {
     width: 10rem;
   }

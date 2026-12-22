@@ -353,6 +353,105 @@ test('R-33: 44px tall, text of at least 16px, and nothing wider than a 320px scr
   expect(overflowing).toEqual([])
 })
 
+test('R-201: with the font’s aspect, text under 16px has smaller letters, and the font size stays 16px', async ({
+  page,
+}) => {
+  await load(page)
+  await page.evaluate(() => document.fonts.ready)
+  // The demo's own font: its x-height, as the page tells projects to measure it.
+  const aspect = await page.evaluate(() => {
+    const probe = document.createElement('span')
+    probe.style.cssText = 'position: absolute; font-size: 1000px; width: 1ex'
+    document.body.append(probe)
+    const width = probe.getBoundingClientRect().width
+    probe.remove()
+    return width / 1000
+  })
+  expect(aspect).toBeCloseTo(0.53, 2)
+
+  /** How wide the control's font draws some words, and how wide a plain size would. */
+  const letters = (control: Locator, size: string) =>
+    control.evaluate((el, size) => {
+      const own = getComputedStyle(el)
+      const width = (fontSize: string, adjust: string) => {
+        const span = document.createElement('span')
+        span.textContent = 'Handgloves Hxg 0123456789'
+        span.style.cssText = `position: absolute; white-space: nowrap; font-family: ${own.fontFamily}`
+        span.style.fontSize = fontSize
+        span.style.setProperty('font-size-adjust', adjust)
+        document.body.append(span)
+        const { width } = span.getBoundingClientRect()
+        span.remove()
+        return width
+      }
+      return {
+        fontSize: own.fontSize,
+        off:
+          width(own.fontSize, own.getPropertyValue('font-size-adjust')) -
+          width(size, 'none'),
+      }
+    }, size)
+
+  const small = page.locator('#small-text')
+  const controls = [
+    small.locator('#small-name'),
+    small.locator('#small-sort'),
+    small.locator('#small-inline'),
+    small.locator('.sf-select__label'),
+  ]
+  const heights = () =>
+    Promise.all(
+      ['#small-name', '#small-sort'].map(
+        async (id) => (await page.locator(id).boundingBox())!.height,
+      ),
+    )
+  // 13px and 0.875rem are drawn smaller; 18px is the font's own.
+  for (const [token, size, fontSize] of [
+    ['13px', '13px', '16px'],
+    ['0.875rem', '14px', '16px'],
+    ['16px', '16px', '16px'],
+    ['18px', '18px', '18px'],
+  ] as const) {
+    await small.evaluate(
+      (el, token) => el.style.setProperty('--sf-field-font-size', token),
+      token,
+    )
+    for (const control of controls) {
+      const drawn = await letters(control, size)
+      expect(drawn.fontSize, token).toBe(fontSize)
+      expect(Math.abs(drawn.off), token).toBeLessThan(0.5)
+    }
+    // The box is no smaller for it (a larger font makes it taller, as ever).
+    if (fontSize === '16px') expect(await heights(), token).toEqual([44, 44])
+  }
+
+  // Without the aspect, as before: 16px letters.
+  await small.evaluate((el) => {
+    el.style.setProperty('--sf-field-font-size', '14px')
+    el.style.setProperty('--sf-field-font-aspect', 'none')
+  })
+  for (const control of controls) {
+    expect(await style(control, 'font-size-adjust')).toBe('none')
+    expect(Math.abs((await letters(control, '16px')).off)).toBeLessThan(0.01)
+  }
+  expect(await style(page.locator('#name'), 'font-size-adjust')).toBe('none')
+})
+
+test('R-201: the open list has the smaller letters too', async ({ page }) => {
+  await load(page)
+  test.skip(!(await styledList(page)), "the browser's own list here")
+  const select = page.locator('#small-sort')
+  await select.scrollIntoViewIfNeeded()
+  await select.click()
+  const option = select.locator('> option').nth(1)
+  await expect(option).toBeVisible()
+  expect(await style(option, 'font-size-adjust')).toBe(
+    await style(select, 'font-size-adjust'),
+  )
+  expect(await style(option, 'font-size-adjust')).not.toBe('none')
+  expect((await option.boundingBox())!.height).toBe(44)
+})
+
 for (const id of [
   'caret-menu',
   'caret-popover',

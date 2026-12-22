@@ -84,6 +84,12 @@
     font: inherit;
     /* iOS zooms the page in on a smaller field, whatever the token says (R-33). */
     font-size: max(16px, var(--sf-field-font-size));
+    /* A smaller size is drawn, not set: letters at their share of 16px, by the font's x-height
+       (R-201). `none` makes this invalid, so it is inherited: as the text around it. */
+    font-size-adjust: calc(
+      var(--sf-field-font-aspect) *
+        min(1, tan(atan2(var(--sf-field-font-size), 16px)))
+    );
     line-height: 1.5;
   }
 
