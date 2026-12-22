@@ -6,20 +6,21 @@ Updated: 2026-12-22 by Claude (agent)
 
 ## Goal
 
-Release `0.33.0` (minor): field text under 16px without the iOS zoom (SUB-110, #203), from Systerna.
+Clear the 14 findings of the [correctness audit of 2026-12-22](audits/2026-12-22/correctness.md), in six tasks (SUB-111 to SUB-116), and the 4 of the [architecture audit](audits/2026-12-22/architecture.md) of the same day (SUB-117 to SUB-120).
 
 ## State
 
-- `0.32.1` is the latest release (2026-12-21, from `ad83513`): all three packages are on npm as `latest` with provenance, and the three tags point at that commit. It holds SUB-109 (#201). `0.31.0` and `0.32.0` (SUB-108) came out the same day.
+- On `fix/calendar-last-month`, PR open: SUB-111 (COR-001, R-202), a Calendar or DateField on December 9999 froze the page.
+- The other findings are in Backlog: SUB-112 NumberField, SUB-113 date and time pickers, SUB-114 Snackbar, SUB-115 ScrollRow, SUB-116 CI, SUB-117 the ejected ThemeMenu's types, SUB-118 an ejected NumberField beside the installed one (with SUB-112), SUB-119 Astro's page change and React's fields (with SUB-113), SUB-120 a Calendar's mode changed in place.
+- `0.33.0` is the latest release (2026-12-22, from `45585ff`): all three packages are on npm as `latest` with provenance, and the three tags point at that commit. It holds SUB-110 (#203). `stage` failed once and passed when run again (runbook).
 - On upgrade, Santana makes `.sf-button__label` a flex box: it must set `--sf-button-icon-shift: 0px` there (or drop its flex). Any project writes its page line height as a number.
 - #194 also fixed SUB-105's pictures in Playwright 1.66's WebKit, which copies every option into the closed box. Not known whether Safari will do the same; both forms work.
 - On `0.32.1` Systerna can drop its workarounds in `Select.module.scss` (SUB-108) and `Snackbar.scss` (SUB-109).
-- SUB-110 (R-201, D-62) is merged (`5e5608b`) and Done. Release PR for `0.33.0` on `chore/release-0.33.0`, open: `pnpm changeset version` made all three packages `0.33.0` from its one changeset. Once released, Systerna can replace its own `font-size-adjust` rule with the two tokens.
-- SUB-94 stays in Review until Kultomat updates its design notices 21 and 23.
+- On `0.33.0` Systerna can replace its own `font-size-adjust` rule with `--sf-field-font-size` and `--sf-field-font-aspect`.
 
 ## Next step
 
-The owner merges the `0.33.0` release PR, starts a new `release.yml` run on `main` with version `0.33.0` and Test run off, approves the staged packages on npm, then the `tag` job.
+The owner reviews and merges the PR for SUB-111, and says whether it is released alone as `0.33.1` or waits for the other findings.
 
 ## Blockers and open questions
 
@@ -33,7 +34,9 @@ The owner merges the `0.33.0` release PR, starts a new `release.yml` run on `mai
 
 ## Last verified
 
-Release PR for `0.33.0` on `5e5608b`, 2026-12-22: `VERSION=0.33.0 TEST_RUN=true node scripts/release/release.mjs check` said "0.33.0 can be tried"; `pnpm format:check` passed. The code is unchanged from `5e5608b`, whose PR head `bfe2d75` passed all 13 CI checks.
+SUB-111 on `45585ff` with the branch's changes uncommitted (the commit holds exactly these, plus docs), 2026-12-22: `pnpm verify` 188 passed; the Next.js fixture 144 passed; Playwright `calendar`, `date-field` and `no-js`, five projects: 691 passed, 29 skipped, 5 failed, all the new R-202 test, which used the wrong order of day and month and then a field with a maximum. Only that test changed after, and `date-field` again: 292 passed, 23 skipped. The rest is left to CI.
+
+Release PR for `0.33.0` on `5e5608b`, 2026-12-22: `VERSION=0.33.0 TEST_RUN=true node scripts/release/release.mjs check` said "0.33.0 can be tried"; `pnpm format:check` passed. The code is unchanged from `5e5608b`, whose PR head `bfe2d75` passed all 13 CI checks. Release run 51044438927 succeeded on its second attempt.
 
 SUB-110 on `ad83513` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-22: `pnpm verify` 183 passed; the Next.js fixture 144 passed; Playwright `form-fields`, `no-js`, `whole-pixels`, `number-field`, `date-field` and `time-field`, five projects: 1021 passed, 59 skipped, 5 failed, all one new test that expected an 18px field to be 44px tall (it is 45px, as before). Only that test file changed after, and `form-fields` again: 171 passed, 9 skipped, with lint and `astro check`. By hand in the iOS 27.0 simulator (iPhone 17), on a scratch page with the same rule: no zoom. The rest is left to CI. Not checked in older iOS or on a real phone.
 

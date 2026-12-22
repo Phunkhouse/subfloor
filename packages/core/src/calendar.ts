@@ -349,6 +349,9 @@ export function createMonth(choose: (day: string) => void): Month {
     const { language, weekStart, selected, labels, range } = view
     const now = today()
     const inWeeks = weeks() > 0
+    // Never months after the last one there can be, December 9999: they would show it again (R-202).
+    const latest = addMonths('9999-12-01', 1 - months())
+    if (!inWeeks && start > latest) start = latest
     layout(months())
     const shownSpans = spans()
     const first = shownSpans[0]!.first
@@ -438,18 +441,22 @@ export function createMonth(choose: (day: string) => void): Month {
         element('span', 'sf-calendar__empty', { role: 'gridcell' })
       let week = row()
       // Whole weeks, from the start of the first one shown to the end of the last; a month's days
-      // of other months are empty cells, days without a column are left out.
-      const end = addDays(startOfWeek(last), 6)
-      for (let day = startOfWeek(first); day <= end; day = addDays(day, 1)) {
-        if (day !== startOfWeek(first) && daysIntoWeek(day, weekStart) === 0) {
+      // of other months are empty cells, days without a column are left out. By counting cells:
+      // there is no day after 31 December 9999, so `addDays` gives that day again (R-202).
+      const before = daysIntoWeek(first, weekStart)
+      const after = 6 - daysIntoWeek(last, weekStart)
+      const cells = before + between(first, last) + 1 + after
+      for (let i = 0; i < cells; i++) {
+        if (i > 0 && i % 7 === 0) {
           rows.push(week)
           week = row()
         }
-        if (!shown(day)) continue
-        if (day < first || day > last) {
+        if (!shown(addDays(monday, i % 7))) continue
+        if (i < before || i >= cells - after) {
           week.append(empty())
           continue
         }
+        const day = addDays(first, i - before)
         const cell = button('sf-calendar__day')
         cell.setAttribute('role', 'gridcell')
         cell.dataset.day = day
@@ -493,7 +500,7 @@ export function createMonth(choose: (day: string) => void): Month {
             year: 'numeric',
           }),
         ].join(', ')
-        const after = gone && labels.gone ? [labels.gone] : []
+        const state = gone && labels.gone ? [labels.gone] : []
         if (range) {
           // Its ends are told by name, and drawn apart from the days between (R-173).
           const ends = (['start', 'end'] as const).filter(
@@ -503,12 +510,12 @@ export function createMonth(choose: (day: string) => void): Month {
             isDay(range.start) && day >= range.start && day <= range.end
           cell.setAttribute(
             'aria-label',
-            [name, ...ends.map((end) => range.names[end]), ...after].join(', '),
+            [name, ...ends.map((end) => range.names[end]), ...state].join(', '),
           )
           cell.setAttribute('aria-selected', String(inside))
           if (inside) cell.dataset.range = ends.join(' ') || 'between'
         } else {
-          cell.setAttribute('aria-label', [name, ...after].join(', '))
+          cell.setAttribute('aria-label', [name, ...state].join(', '))
           cell.setAttribute('aria-selected', String(day === selected))
         }
         if (day === now) cell.setAttribute('aria-current', 'date')
