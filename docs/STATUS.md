@@ -10,11 +10,11 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## State
 
-- On `fix/snackbar-top-dialog`, PR open: SUB-114 (R-23, D-64).
-- On `main`, not released: SUB-113 (R-207 to R-209) and SUB-119 (R-210), #211; SUB-120 (R-211), #212.
+- On `fix/scroll-row-updates`, PR open: SUB-115 (R-107, R-108).
+- On `main`, not released: SUB-113 (R-207 to R-209) and SUB-119 (R-210), #211; SUB-120 (R-211), #212; SUB-114 (R-23, D-64), #213.
 - The production audit advises against a stable 1.0 until SUB-125 and SUB-127 are settled (SUB-113, SUB-119, SUB-120 and SUB-126 are done). No date is set for 1.0.
 - In Backlog since 2026-12-22: SUB-125, other ejected components that also act on the installed ones; SUB-129, a React Modal that stays through Astro's page change no longer closes on Escape beside an Astro Dialog.
-- In Backlog, in the order proposed: SUB-115 ScrollRow, SUB-123 redraws; SUB-116 with SUB-121 (workflows) and SUB-127 (runbook) at any time; SUB-124 styles in Astro and SUB-128 unreleased behaviour on the public site need the owner's decision.
+- In Backlog, in the order proposed: SUB-123 redraws; SUB-116 with SUB-121 (workflows) and SUB-127 (runbook) at any time; SUB-124 styles in Astro and SUB-128 unreleased behaviour on the public site need the owner's decision.
 - The security report is kept out of Git until SUB-121 is done and the owner agrees to publish it.
 - `0.33.1` is the latest release (2026-12-22, from `b7f3cfc`, #210): all three packages are on npm as `latest` with provenance and the SHASUMs from the log of `stage`, and the three tags point at that commit. Every job of `release.yml` passed on the first attempt. It holds SUB-111, SUB-112, SUB-117, SUB-118, SUB-122 and SUB-126.
 - On upgrade to `0.33.1`, check NumberFields with a limit in Santana, Moneyverse and Systerna: a number out of range now shows an error instead of being changed.
@@ -25,7 +25,7 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## Next step
 
-The owner reviews and merges the PR for SUB-114. Then SUB-115 for `0.33.2`, and SUB-116 with SUB-121 (workflows, no release).
+The owner reviews and merges the PR for SUB-115, the last of the batch for `0.33.2`; then that release. Then SUB-116 with SUB-121 (workflows, no release).
 
 ## Blockers and open questions
 
@@ -39,4 +39,4 @@ The owner reviews and merges the PR for SUB-114. Then SUB-115 for `0.33.2`, and 
 
 ## Last verified
 
-SUB-114 on `d42da87` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-22: `pnpm verify` 245 passed; Playwright, five projects, the dialog, sidepanel, mobile nav, snackbar, swipe, focus, early-open, keep-mounted, stay and no-js specs: 1152 passed, 32 skipped, 1 failed (a click lost in Firefox, as the test page had no Snackbar CSS and its button moved); with that CSS on the page, `snackbar-dialogs` five times on each project 325 passed; the Next.js fixture 146 passed. The other Playwright specs are left to CI.
+SUB-115 on `3c287b2` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-22: `pnpm verify` 245 passed; Playwright `scroll-row`, `scroll-row-updates`, `chip-looks`, `choices`, `segmented` and `no-js`, five projects: 830 passed, 15 skipped; the Next.js fixture 146 passed. The other Playwright specs are left to CI.

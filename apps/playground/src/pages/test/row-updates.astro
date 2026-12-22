@@ -1,0 +1,49 @@
+---
+// A test page, not in the site's navigation (R-107, R-108, SUB-115): rows whose controls are disabled
+// or whose choice is set by script, without a change of size or an event.
+import RadioGroup from '@subfloor/astro/RadioGroup.astro'
+import ScrollRow from '@subfloor/astro/ScrollRow.astro'
+import ReactRowChoicesDemo from '../../components/ReactRowChoicesDemo'
+import Docs from '../../layouts/Docs.astro'
+
+const names = ['One', 'Two', 'Three', 'Four', 'Five']
+const options = names.map((label) => ({ value: label, label }))
+---
+
+<Docs
+  title="Scroll row updates"
+  description="A test page: scroll rows whose controls and choice change."
+>
+  <div style="width: 200px">
+    <button id="before-row" type="button">
+      Before
+    </button>
+    <ScrollRow id="actions" label="Actions">
+      {names.map((name) => (
+        <button type="button" style="flex: none; width: 100px">
+          {name}
+        </button>
+      ))}
+    </ScrollRow>
+    <button id="after-row" type="button">
+      After
+    </button>
+    <ScrollRow id="links" label="Links" as="ul">
+      {names.map((name) => (
+        <li style="flex: none; width: 100px">
+          <a href="#links">{name}</a>
+        </li>
+      ))}
+    </ScrollRow>
+    <RadioGroup
+      id="group"
+      label="Group"
+      name="group"
+      look="chips"
+      scroll
+      options={options}
+      value="One"
+    />
+  </div>
+  <ReactRowChoicesDemo client:load />
+</Docs>

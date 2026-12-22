@@ -7,7 +7,8 @@ import { markDirection, showCurrent } from './scroll-current'
  * - A row should start at its current item and follow it when it changes (R-107): CSS's
  *   `scroll-initial-target` is in Chromium only, and `scrollIntoView` can move the page too.
  *   scroll-current.ts does it, shared with Segmented. A MutationObserver sees a new current item
- *   from anywhere (React state, a router), so a project calls nothing.
+ *   from anywhere (React state, a router), so a project calls nothing. Only an input checked by
+ *   script tells nobody: then `enhanceScrollRow` is called again, as the React components do.
  * - A labelled row that scrolls with nothing focusable in it cannot be scrolled by keyboard (R-108).
  *   Chromium makes such a row a Tab stop by itself; this does it everywhere.
  */
@@ -59,11 +60,16 @@ function target(row: HTMLElement) {
 
 /**
  * A Tab stop only while it is named, scrolls and has nothing focusable (R-108). With focusable items,
- * never one: Firefox makes every row that scrolls a Tab stop. A `tabindex` the project set stays.
+ * never one: Firefox makes every row that scrolls a Tab stop. A `tabindex` the project set stays, also
+ * one set later: `data-sf-tab-stop` holds the value set here.
  */
 function updateTabStop(row: HTMLElement) {
-  const ours = row.dataset.sfTabStop !== undefined
-  if (!ours && row.hasAttribute('tabindex')) return
+  const now = row.getAttribute('tabindex')
+  const ours = now !== null && row.dataset.sfTabStop === now
+  if (!ours) {
+    delete row.dataset.sfTabStop
+    if (now !== null) return
+  }
   const named =
     row.hasAttribute('aria-label') || row.hasAttribute('aria-labelledby')
   const stop = hasFocusable(row)
@@ -75,18 +81,22 @@ function updateTabStop(row: HTMLElement) {
     if (!ours) return
     row.removeAttribute('tabindex')
     delete row.dataset.sfTabStop
-  } else if (!ours || row.tabIndex !== stop) {
+  } else if (now !== String(stop)) {
     row.tabIndex = stop
-    row.dataset.sfTabStop = ''
+    row.dataset.sfTabStop = String(stop)
   }
 }
 
 /**
  * Starts a row at its current item, follows it when another one becomes current, and makes a
- * labelled row that needs it a Tab stop. Once per row; another call does nothing.
+ * labelled row that needs it a Tab stop. Safe to call again: it then only follows a new current item,
+ * such as an input that a script or React checked, for which there is no event.
  */
 export function enhanceScrollRow(row: HTMLElement): void {
-  if (enhanced.has(row)) return
+  if (enhanced.has(row)) {
+    showCurrent(target(row))
+    return
+  }
   enhanced.add(row)
   markDirection(row)
   sizes ??= new ResizeObserver((entries) => {
@@ -105,8 +115,10 @@ export function enhanceScrollRow(row: HTMLElement): void {
   }
   sizes.observe(row)
   update()
-  // Another item became current, items came and went, or the row got its name.
-  new MutationObserver(update).observe(row, {
+  // Another item became current, items came and went, the row got its name, or a control in it can
+  // take focus or no longer can. The row's own `tabindex` set here comes back once, and changes nothing.
+  const changes = new MutationObserver(update)
+  changes.observe(row, {
     subtree: true,
     childList: true,
     attributes: true,
@@ -118,8 +130,18 @@ export function enhanceScrollRow(row: HTMLElement): void {
       'aria-labelledby',
       'hidden',
       'inert',
+      'disabled',
+      'href',
+      'tabindex',
     ],
   })
+  // A group of choices is disabled as a whole on the fieldset around its row.
+  for (
+    let group = row.closest('fieldset');
+    group;
+    group = group.parentElement?.closest('fieldset') ?? null
+  )
+    changes.observe(group, { attributeFilter: ['disabled'] })
   // A checked input is no attribute.
   row.addEventListener('change', update)
 }

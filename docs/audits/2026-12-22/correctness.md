@@ -269,3 +269,5 @@ Keep the findings as audited. Record later fixes, mitigations, acceptance or def
 | COR-008 | Fixed in code | SUB-113 (R-208), 2026-12-22 | Limits tightened and relaxed while open; a read-only field takes no day. |
 | COR-011 | Fixed in code | SUB-113 (R-209), 2026-12-22 | Over midnight both ways, a weekday that is not shown, and a computer that slept. |
 | COR-006 | Fixed in code | SUB-114 (R-23), 2026-12-22 | The core records the opening order (D-64). Both orders, shown before and after the second opens, kit dialogs and plain `showModal()`, reopened, and three open: focus, one click, and the move as the top one closes. |
+| COR-009 | Fixed in code | SUB-115 (R-108), 2026-12-22 | The last control disabled and enabled again, Tab both ways and the arrows; links without an address; a `tabindex` in the row or set on it later. Also fixed: a `fieldset` disabled around the row. |
+| COR-010 | Fixed in code | SUB-115 (R-107, R-145), 2026-12-22 | Another `enhanceScrollRow` follows a new choice, and React calls it after every render. Both ends, a row scrolled by hand and rendered again, right to left, a checkbox group and a page's own inputs. |

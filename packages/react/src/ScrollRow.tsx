@@ -3,7 +3,13 @@
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/scroll-row.css'
 import { enhanceScrollRow } from '@subfloor/core'
-import { useCallback, type ComponentPropsWithRef, type ReactNode } from 'react'
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  type ComponentPropsWithRef,
+  type ReactNode,
+} from 'react'
 
 export interface ScrollRowProps extends Omit<
   ComponentPropsWithRef<'div'>,
@@ -35,10 +41,14 @@ export function ScrollRow({
   children,
   ...rest
 }: ScrollRowProps) {
-  // Once per row; the core sees later changes itself.
+  const row = useRef<HTMLDivElement>(null)
+  // After every render: the core sees other changes itself, but React checks an input silently.
+  useLayoutEffect(() => {
+    if (row.current) enhanceScrollRow(row.current)
+  })
   const attach = useCallback(
     (element: HTMLDivElement | null) => {
-      if (element) enhanceScrollRow(element)
+      row.current = element
       // Returned on purpose: in React 19 what a callback ref returns is its cleanup, so a ref of
       // yours that gives one keeps it.
       if (typeof ref === 'function') return ref(element)
