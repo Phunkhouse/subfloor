@@ -1,0 +1,57 @@
+---
+// A test page, not in the site's navigation (R-23, SUB-114): dialogs side by side in the HTML, so a
+// test can open them in either order. The last two have no kit behaviour: plain `showModal()`.
+import '@subfloor/core/styles/snackbar.css'
+import Modal from '@subfloor/astro/Modal.astro'
+import Docs from '../../layouts/Docs.astro'
+
+const kit = ['first', 'second', 'third']
+const plain = ['plain-first', 'plain-second']
+---
+
+<Docs
+  title="Dialogs side by side"
+  description="A test page: which open dialog a snackbar goes into."
+>
+  <p>
+    Undo pressed: <output id="undo-count">0</output>
+  </p>
+  {kit.map((id) => (
+    <Modal id={id} title={`The ${id} dialog`}>
+      <p>One of three dialogs.</p>
+    </Modal>
+  ))}
+  {plain.map((id) => (
+    <dialog id={id} aria-label={id}>
+      <button type="button">In {id}</button>
+    </dialog>
+  ))}
+</Docs>
+
+<script>
+  import { createDialog, showSnackbar } from '@subfloor/core'
+
+  const dialog = (id: string) =>
+    document.getElementById(id) as HTMLDialogElement
+  const count = document.getElementById('undo-count')!
+  Object.assign(window, {
+    openDialog: (id: string) => {
+      if (id.startsWith('plain')) dialog(id).showModal()
+      else createDialog(dialog(id)).open()
+    },
+    closeDialog: (id: string) => {
+      if (id.startsWith('plain')) dialog(id).close()
+      else void createDialog(dialog(id)).close()
+    },
+    showUndo: () => {
+      showSnackbar('Deleted.', {
+        timeout: Infinity,
+        action: {
+          label: 'Undo',
+          onClick: () =>
+            (count.textContent = String(Number(count.textContent) + 1)),
+        },
+      })
+    },
+  })
+</script>

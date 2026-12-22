@@ -1,4 +1,5 @@
 import { trackInput } from './input-modality'
+import { topModal } from './modal-order'
 import { transitionsDone } from './transitions'
 
 /**
@@ -97,12 +98,9 @@ const shown = new Set<HTMLElement>()
 /** The topmost open modal dialog, or the body. A dialog already closing does not count: the
  * snackbar leaves it when it starts to close, not after, so it never vanishes with it. */
 function host(): HTMLElement {
-  const modals = [
-    ...document.querySelectorAll<HTMLDialogElement>('dialog'),
-  ].filter(
-    (dialog) => dialog.matches(':modal') && dialog.dataset.state !== 'closing',
+  return (
+    topModal((dialog) => dialog.dataset.state !== 'closing') ?? document.body
   )
-  return modals.at(-1) ?? document.body
 }
 
 /** Puts a shown snackbar where it can be used, and keeps it in the top layer. */
