@@ -268,3 +268,4 @@ Keep the findings as audited. Record later fixes, mitigations, acceptance or def
 | COR-005 | Fixed in code | SUB-113 (R-208), 2026-12-22 | 14:37 set while open, then hour 16, gives 16:37; also another step and a limited hour. |
 | COR-008 | Fixed in code | SUB-113 (R-208), 2026-12-22 | Limits tightened and relaxed while open; a read-only field takes no day. |
 | COR-011 | Fixed in code | SUB-113 (R-209), 2026-12-22 | Over midnight both ways, a weekday that is not shown, and a computer that slept. |
+| COR-006 | Fixed in code | SUB-114 (R-23), 2026-12-22 | The core records the opening order (D-64). Both orders, shown before and after the second opens, kit dialogs and plain `showModal()`, reopened, and three open: focus, one click, and the move as the top one closes. |

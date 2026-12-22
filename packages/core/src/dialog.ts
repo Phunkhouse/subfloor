@@ -1,3 +1,4 @@
+import { trackModals } from './modal-order'
 import { currentOpener, trackPresses } from './opener'
 import { lockScroll } from './scroll-lock'
 import { trackSheetSwipe } from './sheet-swipe'
@@ -117,6 +118,8 @@ function listenOnDocument() {
   if (documentListeners || typeof document === 'undefined') return
   documentListeners = true
   trackPresses()
+  // Before any dialog opens: a snackbar goes into the one opened last (R-23).
+  trackModals()
   // Browsers without Invoker Commands: the same `command` / `commandfor` buttons, run by script.
   if (!('command' in HTMLButtonElement.prototype)) {
     document.addEventListener('click', (event) => {
