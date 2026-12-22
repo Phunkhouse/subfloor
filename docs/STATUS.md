@@ -6,12 +6,14 @@ Updated: 2026-12-22 by Claude (agent)
 
 ## Goal
 
-Clear the 14 findings of the [correctness audit of 2026-12-22](audits/2026-12-22/correctness.md), in six tasks (SUB-111 to SUB-116), and the 4 of the [architecture audit](audits/2026-12-22/architecture.md) of the same day (SUB-117 to SUB-120).
+Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/correctness.md) (SUB-111 to SUB-116), [architecture](audits/2026-12-22/architecture.md) (SUB-117 to SUB-120), security (SUB-121) and [performance](audits/2026-12-22/performance.md) (SUB-122 to SUB-124).
 
 ## State
 
-- On `fix/calendar-last-month`, PR open: SUB-111 (COR-001, R-202), a Calendar or DateField on December 9999 froze the page.
-- The other findings are in Backlog: SUB-112 NumberField, SUB-113 date and time pickers, SUB-114 Snackbar, SUB-115 ScrollRow, SUB-116 CI, SUB-117 the ejected ThemeMenu's types, SUB-118 an ejected NumberField beside the installed one (with SUB-112), SUB-119 Astro's page change and React's fields (with SUB-113), SUB-120 a Calendar's mode changed in place.
+- SUB-111 (COR-001, R-202) is merged (`41a4a19`, #205) and not released: the owner batches it (2026-12-22) with SUB-117, SUB-112 and SUB-118.
+- On `fix/eject-theme-menu-types`, PR open: SUB-117 (ARC-004, R-203), an ejected React ThemeMenu did not compile.
+- In Backlog, in the order proposed: SUB-112 NumberField with SUB-118 an ejected one beside the installed one; SUB-122 formatters; then SUB-113 pickers with SUB-119 Astro's page change and React's fields, SUB-120 a Calendar's mode, SUB-123 redraws, SUB-114 Snackbar, SUB-115 ScrollRow; SUB-116 with SUB-121 (workflows) at any time; SUB-124 styles in Astro needs the owner's decision.
+- The security report is kept out of Git until SUB-121 is done and the owner agrees to publish it.
 - `0.33.0` is the latest release (2026-12-22, from `45585ff`): all three packages are on npm as `latest` with provenance, and the three tags point at that commit. It holds SUB-110 (#203). `stage` failed once and passed when run again (runbook).
 - On upgrade, Santana makes `.sf-button__label` a flex box: it must set `--sf-button-icon-shift: 0px` there (or drop its flex). Any project writes its page line height as a number.
 - #194 also fixed SUB-105's pictures in Playwright 1.66's WebKit, which copies every option into the closed box. Not known whether Safari will do the same; both forms work.
@@ -20,7 +22,7 @@ Clear the 14 findings of the [correctness audit of 2026-12-22](audits/2026-12-22
 
 ## Next step
 
-The owner reviews and merges the PR for SUB-111, and says whether it is released alone as `0.33.1` or waits for the other findings.
+The owner reviews and merges the PR for SUB-117. Then SUB-112 with SUB-118 (NumberField).
 
 ## Blockers and open questions
 
@@ -33,6 +35,8 @@ The owner reviews and merges the PR for SUB-111, and says whether it is released
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+SUB-117 on `41a4a19` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-22: `pnpm verify` 212 passed, 24 of them new (one for each ejected React component); the Next.js fixture 144 passed. Playwright is left to CI: only types moved.
 
 SUB-111 on `45585ff` with the branch's changes uncommitted (the commit holds exactly these, plus docs), 2026-12-22: `pnpm verify` 188 passed; the Next.js fixture 144 passed; Playwright `calendar`, `date-field` and `no-js`, five projects: 691 passed, 29 skipped, 5 failed, all the new R-202 test, which used the wrong order of day and month and then a field with a maximum. Only that test changed after, and `date-field` again: 292 passed, 23 skipped. The rest is left to CI.
 

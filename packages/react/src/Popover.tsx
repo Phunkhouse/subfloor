@@ -6,6 +6,7 @@ import '@subfloor/core/styles/popover.css'
 import '@subfloor/core/styles/button.css'
 import '@subfloor/core/styles/trigger.css'
 import type { ButtonVariant } from './ButtonContent'
+import type { PopoverPlacement } from './placement'
 import {
   createPopover,
   type OpenChangeDetail,
@@ -21,8 +22,7 @@ import {
   type ReactNode,
 } from 'react'
 
-export type PopoverPlacement =
-  'bottom-start' | 'bottom-end' | 'top-start' | 'top-end'
+export type { PopoverPlacement } from './placement'
 
 export interface PopoverProps extends Omit<
   ComponentPropsWithoutRef<'div'>,

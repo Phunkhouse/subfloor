@@ -62,7 +62,7 @@ export const COMPONENTS = {
       'src/styles/button.css',
       'src/styles/trigger.css',
     ],
-    react: ['src/Popover.tsx', 'src/ButtonContent.tsx'],
+    react: ['src/Popover.tsx', 'src/placement.ts', 'src/ButtonContent.tsx'],
     astro: ['src/Popover.astro'],
   },
   menu: {
@@ -82,7 +82,12 @@ export const COMPONENTS = {
       'src/styles/button.css',
       'src/styles/trigger.css',
     ],
-    react: ['src/Menu.tsx', 'src/Popover.tsx', 'src/ButtonContent.tsx'],
+    react: [
+      'src/Menu.tsx',
+      'src/Popover.tsx',
+      'src/placement.ts',
+      'src/ButtonContent.tsx',
+    ],
     astro: ['src/Menu.astro'],
   },
   'theme-menu': {
@@ -103,7 +108,7 @@ export const COMPONENTS = {
       'src/styles/button.css',
       'src/styles/theme-menu.css',
     ],
-    react: ['src/ThemeMenu.tsx'],
+    react: ['src/ThemeMenu.tsx', 'src/placement.ts'],
     astro: ['src/ThemeMenu.astro'],
   },
   snackbar: {

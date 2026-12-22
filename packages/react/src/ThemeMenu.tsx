@@ -12,7 +12,7 @@ import {
   useRef,
   type ComponentPropsWithoutRef,
 } from 'react'
-import type { PopoverPlacement } from './Popover'
+import type { PopoverPlacement } from './placement'
 
 export interface ThemeMenuLabels {
   /** The button's and the menu's name. */
