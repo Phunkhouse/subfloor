@@ -1,5 +1,16 @@
 # @subfloor/react
 
+## 0.33.2
+
+### Patch Changes
+
+- d42da87: A `Calendar` whose `mode` changes in place, from one day to a range or back, works (SUB-120). Before, `onValueChange` still gave the old kind of value and a range's last day stayed empty in the form. It now starts anew with its `value` or `defaultValue`, as with `key={mode}`, which is no longer needed.
+- 6af325f: A `ScrollRow` stays reachable by keyboard when its last control is disabled, and follows a choice that React sets in a controlled `RadioGroup` or `CheckboxGroup` with `scroll` (SUB-115). Calling `initScrollRows()` or `enhanceScrollRow()` again now follows a choice that a script made.
+- Updated dependencies [11eb516]
+- Updated dependencies [6af325f]
+- Updated dependencies [3c287b2]
+  - @subfloor/core@0.33.2
+
 ## 0.33.1
 
 ### Patch Changes

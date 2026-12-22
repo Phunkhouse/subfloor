@@ -10,8 +10,7 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## State
 
-- On `fix/scroll-row-updates`, PR open: SUB-115 (R-107, R-108).
-- On `main`, not released: SUB-113 (R-207 to R-209) and SUB-119 (R-210), #211; SUB-120 (R-211), #212; SUB-114 (R-23, D-64), #213.
+- `0.33.2` is prepared on `chore/release-0.33.2`, not published: SUB-113 (R-207 to R-209) and SUB-119 (R-210), #211; SUB-120 (R-211), #212; SUB-114 (R-23, D-64), #213; SUB-115 (R-107, R-108), #214.
 - The production audit advises against a stable 1.0 until SUB-125 and SUB-127 are settled (SUB-113, SUB-119, SUB-120 and SUB-126 are done). No date is set for 1.0.
 - In Backlog since 2026-12-22: SUB-125, other ejected components that also act on the installed ones; SUB-129, a React Modal that stays through Astro's page change no longer closes on Escape beside an Astro Dialog.
 - In Backlog, in the order proposed: SUB-123 redraws; SUB-116 with SUB-121 (workflows) and SUB-127 (runbook) at any time; SUB-124 styles in Astro and SUB-128 unreleased behaviour on the public site need the owner's decision.
@@ -25,7 +24,7 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## Next step
 
-The owner reviews and merges the PR for SUB-115, the last of the batch for `0.33.2`; then that release. Then SUB-116 with SUB-121 (workflows, no release).
+The owner merges the release PR for `0.33.2`, does the Safari check and runs the release (steps in the PR). Then SUB-116 with SUB-121 (workflows, no release).
 
 ## Blockers and open questions
 
@@ -39,4 +38,4 @@ The owner reviews and merges the PR for SUB-115, the last of the batch for `0.33
 
 ## Last verified
 
-SUB-115 on `3c287b2` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-22: `pnpm verify` 245 passed; Playwright `scroll-row`, `scroll-row-updates`, `chip-looks`, `choices`, `segmented` and `no-js`, five projects: 830 passed, 15 skipped; the Next.js fixture 146 passed. The other Playwright specs are left to CI.
+The code of `0.33.2` is `6af325f` (#214), whose files are those of `aee6532`, where CI passed all 13 checks. The release branch changes only versions, changelogs, changesets, `docs/SPEC.md` and this file; 2026-12-23: `pnpm format:check` passed and `scripts/release/release.mjs check` (a test run) accepted `0.33.2`.
