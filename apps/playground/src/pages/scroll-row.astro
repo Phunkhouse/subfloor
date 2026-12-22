@@ -200,7 +200,8 @@ const markup = `<div class="sf-scroll-row" data-sf-scroll-row role="group" aria-
       card's "favourite" button, does not count. The row starts with it in view,
       and follows when another item becomes current, however that happens: React
       state, a router or a script. It never scrolls the page, and a row the user
-      scrolled stays.
+      scrolled stays. Outside React, an input your script checks gives no event:
+      call <code>initScrollRows()</code> after it.
     </li>
     <li>
       With <code>label</code> the row is a <code>region</code> of that name, or
