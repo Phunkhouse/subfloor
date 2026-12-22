@@ -28,11 +28,11 @@ const options = names.map((label) => ({ value: label, label }))
     <button id="after-row" type="button">
       After
     </button>
-    <ScrollRow id="links" label="Links">
+    <ScrollRow id="links" label="Links" as="ul">
       {names.map((name) => (
-        <a href="#links" style="flex: none; width: 100px">
-          {name}
-        </a>
+        <li style="flex: none; width: 100px">
+          <a href="#links">{name}</a>
+        </li>
       ))}
     </ScrollRow>
     <RadioGroup
