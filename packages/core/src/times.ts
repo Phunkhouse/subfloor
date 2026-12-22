@@ -3,6 +3,8 @@
  * this file: a time of day has no day and no time zone. Such texts also compare in order.
  */
 
+import { dateFormat } from './date-formats'
+
 const pad = (value: number) => String(value).padStart(2, '0')
 
 export const toTime = (hour: number, minute: number) =>
@@ -51,20 +53,13 @@ export function minutesOf(step: number, own?: number): number[] {
 }
 
 /** In 24 hours or with AM and PM, as the language has it; for one it does not know, the browser's. */
-function formatter(language: string): Intl.DateTimeFormat {
-  const options = {
+const formatter = (language: string) =>
+  dateFormat(language, {
     hour: 'numeric',
     minute: '2-digit',
-    timeZone: 'UTC',
     // Digits that everyone can type.
     numberingSystem: 'latn',
-  } as const
-  try {
-    return new Intl.DateTimeFormat(language, options)
-  } catch {
-    return new Intl.DateTimeFormat(undefined, options)
-  }
-}
+  })
 
 const toDate = (hour: number, minute: number) =>
   new Date(Date.UTC(1970, 0, 1, hour, minute))

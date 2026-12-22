@@ -198,3 +198,4 @@ Keep the findings as audited. Record later changes and verification here.
 
 | Finding | Status (fixed in code, mitigated, accepted, deferred) | Change and date | Notes |
 | --- | --- | --- | --- |
+| PERF-001 | Fixed in code | SUB-122 (R-206), 2026-12-22 | `packages/core/src/date-formats.ts` keeps at most 50 formats. Measured on the playground's uncontrolled two-month range in Chromium on the owner's Mac, old and new build in turn, 80 actions each, median: next or previous month 5.3 to 0.6 ms, a choice 5.2 to 1.1 ms, an arrow key 6.3 to 1.7 ms; new formats per action 151 to 155, now 0; the same texts. Not the audit's own scenario (a controlled React range), so the times do not compare with its table. |

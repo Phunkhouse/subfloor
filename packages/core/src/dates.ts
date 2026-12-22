@@ -4,6 +4,8 @@
  * every `Date` is a UTC midnight. Such texts also compare in order.
  */
 
+import { dateFormat } from './date-formats'
+
 export type Order = ('day' | 'month' | 'year')[]
 
 const pad = (value: number, length = 2) => String(value).padStart(length, '0')
@@ -110,18 +112,9 @@ export function weekStartOf(language: string): number {
   }
 }
 
-/** `Intl.DateTimeFormat` for days: for a language it does not know, in the browser's own. */
-function formatter(
-  language: string,
-  options: Intl.DateTimeFormatOptions,
-): Intl.DateTimeFormat {
-  const all = { ...options, timeZone: 'UTC', calendar: 'gregory' }
-  try {
-    return new Intl.DateTimeFormat(language, all)
-  } catch {
-    return new Intl.DateTimeFormat(undefined, all)
-  }
-}
+/** The format for days: whatever the language, in the calendar that a date field has. */
+const formatter = (language: string, options: Intl.DateTimeFormatOptions) =>
+  dateFormat(language, { ...options, calendar: 'gregory' })
 
 export function formatDay(
   day: string,
