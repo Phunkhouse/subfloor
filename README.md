@@ -89,7 +89,13 @@ In a test DOM, call `addTestStyles()` from `@subfloor/core/testing` in the setup
 
 Without React or Astro, use the behaviour from `@subfloor/core` (`createDialog`, `showSnackbar`, …) with the styles of what you use (`@subfloor/core/styles/snackbar.css`), or all of them (`@subfloor/core/components.css`).
 
-The three packages share one version; update them together. Before 1.0, a new minor version can contain breaking changes, so read the changelog first.
+The three packages share one version. Update the ones you use together:
+
+```sh
+pnpm up @subfloor/core@<version> @subfloor/react@<version>   # or @subfloor/astro@<version>
+```
+
+Name the version: without it, `pnpm up` stays in the range of your `package.json`, and `^0.33.0` does not take 0.34.0. Before 1.0, a new minor version can contain breaking changes, so read the changelog first.
 
 ## Browser support
 
