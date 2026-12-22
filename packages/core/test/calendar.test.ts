@@ -92,3 +92,18 @@ it('draws January of the year 1 under the right weekdays', () => {
   expect(days()).toHaveLength(31)
   expect(weeks()[0]).toEqual(['', '1', '2', '3', '4', '5', '6'])
 })
+
+// R-206: each day needs a number and a name, in the same few formats.
+it('makes its date formats once, not for each day or each month drawn', () => {
+  // A language of its own: the other tests have used en-GB.
+  const { days, next, previous } = show('2026-12-12', {
+    language: 'en-NZ',
+    months: 2,
+  })
+  const make = vi.spyOn(Intl, 'DateTimeFormat')
+  next.click()
+  expect(days()[0]).toBe('2027-01-01')
+  previous.click()
+  expect(days()[0]).toBe('2026-12-01')
+  expect(make).not.toHaveBeenCalled()
+})
