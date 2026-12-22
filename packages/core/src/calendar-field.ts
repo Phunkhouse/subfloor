@@ -390,6 +390,7 @@ function enhance(
     remove() {
       abort.abort()
       observer.disconnect()
+      month.destroy()
       for (const native of goneSet) native.setCustomValidity('')
       ui.remove()
       delete root.dataset.enhanced

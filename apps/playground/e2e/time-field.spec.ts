@@ -840,6 +840,46 @@ test.describe('R-72: opening and choosing', () => {
     expect(await focused(page)).toBe('hour 14')
   })
 
+  // R-208
+  test('while open, the minutes follow a new time or step, and an hour keeps the minute', async ({
+    page,
+  }) => {
+    await load(page)
+    await open(page, 'american')
+    const at = await focused(page)
+    await page.locator('#american').evaluate((el: HTMLInputElement) => {
+      el.value = '14:37'
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    const chosen = list(page, 'american', 'minute').locator(
+      '[aria-selected="true"]',
+    )
+    await expect(chosen).toHaveText('37')
+    expect(await focused(page)).toBe(at)
+    await hour(page, 'american', 16).click()
+    expect(await value(page, 'american')).toBe('16:37')
+    expect(await focused(page)).toBe('minute 37')
+
+    // Another step: the minute with the focus is still there, in its place in the list.
+    await field(page, 'american').evaluate(
+      (el) => (el.dataset.minuteStep = '30'),
+    )
+    const minutes = list(page, 'american', 'minute').locator('[data-value]')
+    await expect(minutes).toHaveText(['00', '30', '37'])
+    expect(await focused(page)).toBe('minute 37')
+    // It goes with its time, and the focus to the one chosen now.
+    await page.locator('#american').evaluate((el: HTMLInputElement) => {
+      el.value = '16:30'
+      el.max = '17:00'
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await expect(minutes).toHaveText(['00', '30'])
+    expect(await focused(page)).toBe('minute 30')
+    // With the limit, the last hour has only its first minute.
+    await hour(page, 'american', 17).click()
+    expect(await value(page, 'american')).toBe('17:00')
+  })
+
   test('its button closes the popover again, and a press outside leaves the focus', async ({
     page,
   }, info) => {
@@ -1014,6 +1054,44 @@ test.describe('R-73: React', () => {
     await page.locator('#react-set').click()
     await expect(text(page, 'react-start')).toHaveValue('4:45 PM')
     await expect(message(page, 'react-start')).toBeHidden()
+  })
+
+  // R-207
+  test('what is being typed stays while its parent renders, and counts once it is left', async ({
+    page,
+  }) => {
+    await load(page)
+    const render = (id = 'react-render') =>
+      page.locator(`#${id}`).evaluate((el: HTMLElement) => el.click())
+    const free = text(page, 'react-free')
+    await free.fill('14')
+    await render()
+    await expect(page.locator('#react-renders')).toHaveText('1')
+    await expect(free).toHaveValue('14')
+    await free.fill('14:37')
+    await render()
+    await expect(page.locator('#react-renders')).toHaveText('2')
+    await expect(free).toHaveValue('14:37')
+    expect(await value(page, 'react-free')).toBe('09:05')
+    await free.blur()
+    expect(await value(page, 'react-free')).toBe('14:37')
+    await expect(log(page)).toHaveText('free 14:37')
+
+    // Emptied, and taken with Enter.
+    await free.fill('')
+    await render()
+    await expect(page.locator('#react-renders')).toHaveText('3')
+    await expect(free).toHaveValue('')
+    await free.press('Enter')
+    await expect(log(page)).toHaveText('free 14:37, free')
+
+    // The parent's own new value takes its place, and leaving the field changes nothing.
+    await text(page, 'react-start').fill('14')
+    await render('react-set')
+    await expect(text(page, 'react-start')).toHaveValue(/4:45/)
+    await text(page, 'react-start').blur()
+    await expect(text(page, 'react-start')).toHaveValue(/4:45/)
+    await expect(log(page)).toHaveText('free 14:37, free')
   })
 
   test('another render follows the language of the page', async ({ page }) => {

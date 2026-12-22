@@ -1,0 +1,43 @@
+---
+// Two test pages, not in the site's navigation (R-210): Astro's own components beside a React
+// island that stays on the page as Astro's client router goes from one to the other.
+import Calendar from '@subfloor/astro/Calendar.astro'
+import DateField from '@subfloor/astro/DateField.astro'
+import TimeField from '@subfloor/astro/TimeField.astro'
+import '@subfloor/core/base.css'
+import { ClientRouter } from 'astro:transitions'
+import ReactStayDemo from '../../../components/ReactStayDemo'
+import { url } from '../../../lib/url'
+
+export const getStaticPaths = () =>
+  ['one', 'two'].map((page) => ({ params: { page } }))
+const { page } = Astro.params
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Staying on the page, {page} · Subfloor</title>
+    <ClientRouter />
+  </head>
+  <body>
+    <main>
+      <h1>Page {page}</h1>
+      <p>
+        <a id="to-one" href={url('/test/stay/one/')}>
+          One
+        </a>
+        <a id="to-two" href={url('/test/stay/two/')}>
+          Two
+        </a>
+      </p>
+      <DateField id="astro-date" label="Astro date" value="2026-12-10" />
+      <TimeField id="astro-time" label="Astro time" value="10:30" />
+      <Calendar id="astro-calendar" aria-label="Astro days" name="day" />
+      <ReactStayDemo client:load transition:persist="react" />
+    </main>
+  </body>
+</html>

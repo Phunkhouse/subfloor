@@ -264,3 +264,7 @@ Keep the findings as audited. Record later fixes, mitigations, acceptance or def
 | COR-007 | Fixed in code | SUB-112 (R-204), 2026-12-22 | The core checks again after a reset of the owning form; React counts the next change from the number put back. |
 | COR-012 | Fixed in code | SUB-112 (R-104), 2026-12-22 | The nearer end comes before any step. |
 | COR-013 | Fixed in code | SUB-112 (R-102, R-104), 2026-12-22 | Decimals are counted and shifted by digits and exponent. A step's own decimals count up to 20. |
+| COR-002 | Fixed in code | SUB-113 (R-207), 2026-12-22 | Partial, complete and emptied text through renders, blur, Enter and the parent's new value, in both fields. |
+| COR-005 | Fixed in code | SUB-113 (R-208), 2026-12-22 | 14:37 set while open, then hour 16, gives 16:37; also another step and a limited hour. |
+| COR-008 | Fixed in code | SUB-113 (R-208), 2026-12-22 | Limits tightened and relaxed while open; a read-only field takes no day. |
+| COR-011 | Fixed in code | SUB-113 (R-209), 2026-12-22 | Over midnight both ways, a weekday that is not shown, and a computer that slept. |

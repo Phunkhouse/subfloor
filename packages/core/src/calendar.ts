@@ -97,6 +97,8 @@ export interface Month {
   update(view: MonthView): void
   /** Focuses the day that Tab reaches, or the first button when there is none. */
   focus(): void
+  /** Stops waiting for the next day. */
+  destroy(): void
 }
 
 /**
@@ -227,6 +229,8 @@ export function createMonth(choose: (day: string) => void): Month {
   let current = today()
   /** The first day of the first month shown (R-185). */
   let start = ''
+  /** Today as it was drawn. */
+  let drawnToday = ''
 
   const allowed = (day: string) => clampDay(day, view.min, view.max) === day
   const closed = (day: string) => view.days?.[day]?.closed === true
@@ -348,6 +352,7 @@ export function createMonth(choose: (day: string) => void): Month {
   const render = () => {
     const { language, weekStart, selected, labels, range } = view
     const now = today()
+    drawnToday = now
     const inWeeks = weeks() > 0
     // Never months after the last one there can be, December 9999: they would show it again (R-202).
     const latest = addMonths('9999-12-01', 1 - months())
@@ -602,6 +607,7 @@ export function createMonth(choose: (day: string) => void): Month {
   step(previous, -1)
   step(next, 1)
   toToday.addEventListener('click', () => {
+    newDay()
     if (!isUsable(toToday)) return
     // On the page, the month stays: today's is shown with it (R-173).
     current = today()
@@ -668,10 +674,39 @@ export function createMonth(choose: (day: string) => void): Month {
     focusDay()?.focus()
   })
 
-  return {
+  // A page that stays open goes into another day (R-209): its mark, and whether Today may be chosen,
+  // change without anything else. A timer does not run while a computer sleeps, so also on return.
+  const abort = new AbortController()
+  let midnight: ReturnType<typeof setTimeout> | undefined
+  const wait = () => {
+    clearTimeout(midnight)
+    const now = new Date()
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+    midnight = setTimeout(
+      () => {
+        newDay()
+        wait()
+      },
+      // Not many times over, should the clock stand still.
+      Math.max(next.getTime() - now.getTime(), 1000),
+    )
+  }
+  const newDay = () => {
+    if (drawnToday && drawnToday !== today()) month.update(view)
+  }
+  const back = () => {
+    if (document.visibilityState !== 'visible' || !drawnToday) return
+    newDay()
+    wait()
+  }
+  document.addEventListener('visibilitychange', back, { signal: abort.signal })
+  window.addEventListener('pageshow', back, { signal: abort.signal })
+
+  const month: Month = {
     element: root,
     show(next) {
       view = next
+      wait()
       const first = view.range ? view.range.start : view.selected
       // Shown afresh: the months start at the chosen day's, or today's (R-185).
       start = ''
@@ -702,5 +737,10 @@ export function createMonth(choose: (day: string) => void): Month {
     focus() {
       ;(focusDay() ?? previous).focus()
     },
+    destroy() {
+      abort.abort()
+      clearTimeout(midnight)
+    },
   }
+  return month
 }

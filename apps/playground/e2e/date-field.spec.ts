@@ -636,6 +636,39 @@ test.describe('R-66: opening and choosing', () => {
     await expect(opened).toHaveAttribute('data-state', 'open')
   })
 
+  // R-208
+  test('while open, the days follow new limits, and a field that is closed takes no day', async ({
+    page,
+  }) => {
+    await load(page)
+    const id = 'react-free'
+    await open(page, id)
+    const limit = (name: 'min' | 'max', to: string) =>
+      page
+        .locator(`#${id}`)
+        .evaluate((el, [key, day]) => el.setAttribute(key!, day!), [name, to])
+    await limit('min', '2026-12-26')
+    await expect(day(page, id, '2026-12-25')).toBeDisabled()
+    // The day with the focus can no longer be chosen: on to the nearest one that can.
+    await expect(day(page, id, '2026-12-26')).toBeFocused()
+    await expect(
+      panel(page, id).getByRole('button', { name: 'Today' }),
+    ).toHaveAttribute('aria-disabled', 'true')
+    await limit('max', '2026-12-28')
+    await expect(day(page, id, '2026-12-29')).toBeDisabled()
+    await limit('min', '2026-12-05')
+    await expect(day(page, id, '2026-12-05')).toBeEnabled()
+    await expect(day(page, id, '2026-12-26')).toBeFocused()
+
+    await page
+      .locator(`#${id}`)
+      .evaluate((el: HTMLInputElement) => (el.readOnly = true))
+    await day(page, id, '2026-12-05').click()
+    await expect(panel(page, id)).toHaveAttribute('data-state', 'closed')
+    expect(await value(page, id)).toBe('2026-12-24')
+    await expect(page.locator('#react-log')).toHaveText('none')
+  })
+
   test('a choice replaces text that is no day', async ({ page }) => {
     await load(page)
     await type(page, 'start', 'soon')
@@ -799,6 +832,44 @@ test.describe('R-67: React', () => {
     await page.locator('#react-set').click()
     await expect(text(page, 'react-until')).toHaveValue(/2027/)
     await expect(message(page, 'react-until')).toBeHidden()
+  })
+
+  // R-207
+  test('what is being typed stays while its parent renders, and counts once it is left', async ({
+    page,
+  }) => {
+    await load(page)
+    const render = (id = 'react-render') =>
+      page.locator(`#${id}`).evaluate((el: HTMLElement) => el.click())
+    const free = text(page, 'react-free')
+    await free.fill('12/1')
+    await render()
+    await expect(page.locator('#react-renders')).toHaveText('1')
+    await expect(free).toHaveValue('12/1')
+    await free.fill('12/15/2026')
+    await render()
+    await expect(page.locator('#react-renders')).toHaveText('2')
+    await expect(free).toHaveValue('12/15/2026')
+    expect(await value(page, 'react-free')).toBe('2026-12-24')
+    await free.blur()
+    expect(await value(page, 'react-free')).toBe('2026-12-15')
+    await expect(log(page)).toHaveText('free 2026-12-15')
+
+    // Emptied, and taken with Enter.
+    await free.fill('')
+    await render()
+    await expect(page.locator('#react-renders')).toHaveText('3')
+    await expect(free).toHaveValue('')
+    await free.press('Enter')
+    await expect(log(page)).toHaveText('free 2026-12-15, free')
+
+    // The parent's own new value takes its place, and leaving the field changes nothing.
+    await text(page, 'react-until').fill('12/1')
+    await render('react-set')
+    await expect(text(page, 'react-until')).toHaveValue(/2027/)
+    await text(page, 'react-until').blur()
+    await expect(text(page, 'react-until')).toHaveValue(/2027/)
+    await expect(log(page)).toHaveText('free 2026-12-15, free')
   })
 
   test('another render follows the language of the page', async ({ page }) => {
