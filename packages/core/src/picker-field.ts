@@ -44,9 +44,11 @@ export interface Picker<Labels> {
   readonly element: HTMLElement
   /** Starts at the value, as it opens. */
   show(view: PickerView<Labels>): void
-  /** Follows the field while it is open; without it, the picker stays as it opened. */
-  update?(view: PickerView<Labels>): void
+  /** Follows the field while it is open. */
+  update(view: PickerView<Labels>): void
   focus(): void
+  /** Ends what goes on without the user, such as waiting for the next day. */
+  destroy?(): void
 }
 
 export interface PickerFieldKind<Labels extends PickerFieldLabels> {
@@ -203,6 +205,11 @@ function enhance<Labels extends PickerFieldLabels>(
 
   /** What was typed and cannot be read, so the native field cannot have it. */
   let wrong: string | null = null
+  /**
+   * The native field's value as the user began to type, or null when all that was typed has been
+   * read. Until then the text is theirs: a React parent renders for many reasons (R-207).
+   */
+  let typing: string | null = null
   /** Once the user has changed it, what is wrong is also shown below. */
   let changed = false
 
@@ -230,10 +237,14 @@ function enhance<Labels extends PickerFieldLabels>(
 
   const sync = () => {
     const words = labels()
-    if (native.value) wrong = null
-    const shown =
-      wrong ?? (native.value && kind.write(native.value, language()))
-    if (text.value !== shown) text.value = shown
+    // Another value takes its place, and a field that cannot be changed shows what it has.
+    if (native.value !== typing || !editable()) typing = null
+    if (typing === null) {
+      if (native.value) wrong = null
+      const shown =
+        wrong ?? (native.value && kind.write(native.value, language()))
+      if (text.value !== shown) text.value = shown
+    }
 
     // The project's own classes too, as it cannot see the native field.
     const classes = [...native.classList].filter(
@@ -291,7 +302,7 @@ function enhance<Labels extends PickerFieldLabels>(
       )
     }
     if (panel.matches(':popover-open') || sheet?.element.open)
-      picker.update?.(view())
+      picker.update(view())
   }
 
   /** While the native field's events are our own. */
@@ -315,6 +326,7 @@ function enhance<Labels extends PickerFieldLabels>(
 
   /** Reads what was typed: on Enter, and when the field is left. */
   const read = () => {
+    typing = null
     // Nothing was typed. A time's seconds are not shown, and would be lost.
     if (
       wrong === null &&
@@ -330,7 +342,14 @@ function enhance<Labels extends PickerFieldLabels>(
   }
 
   // The text field is the kit's own: a form around it hears of the native one only.
-  text.addEventListener('input', (event) => event.stopPropagation(), on)
+  text.addEventListener(
+    'input',
+    (event) => {
+      event.stopPropagation()
+      typing ??= native.value
+    },
+    on,
+  )
   text.addEventListener(
     'change',
     (event) => {
@@ -377,6 +396,7 @@ function enhance<Labels extends PickerFieldLabels>(
       setTimeout(() => {
         if (event.defaultPrevented || signal.aborted) return
         wrong = null
+        typing = null
         changed = false
         sync()
       })
@@ -395,7 +415,10 @@ function enhance<Labels extends PickerFieldLabels>(
   let sheet: DialogController | null = null
   let close = () => {}
   const picker = kind.createPicker(root, (value, done = true) => {
+    // It may have been closed to changes since the picker opened.
+    if (!editable()) return close()
     wrong = null
+    typing = null
     set(value)
     if (done) close()
   })
@@ -513,6 +536,7 @@ function enhance<Labels extends PickerFieldLabels>(
     sync,
     remove() {
       observer.disconnect()
+      picker.destroy?.()
       popover.destroy()
       sheet?.destroy()
       ui.remove()

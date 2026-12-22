@@ -77,9 +77,15 @@ const described = [hint && `${id}-hint`, error && `${id}-error`, describedBy]
 </Field>
 
 <script>
-  import { destroyTimeFields, initTimeFields } from '@subfloor/core'
+  import { initTimeFields } from '@subfloor/core'
 
-  initTimeFields()
-  document.addEventListener('astro:before-swap', () => destroyTimeFields())
-  document.addEventListener('astro:page-load', () => initTimeFields())
+  const fields = new Set(initTimeFields())
+  const add = () => initTimeFields().forEach((one) => fields.add(one))
+  // Only Astro's own: a React island that stays on the page keeps its fields (R-210).
+  document.addEventListener('astro:before-swap', () => {
+    add()
+    fields.forEach((one) => one.destroy())
+    fields.clear()
+  })
+  document.addEventListener('astro:page-load', add)
 </script>

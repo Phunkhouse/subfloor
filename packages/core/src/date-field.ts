@@ -1,9 +1,10 @@
-import { createMonth, type MonthLabels } from './calendar'
+import { createMonth, type MonthLabels, type MonthView } from './calendar'
 import { parseDay, weekStartOf, writeDay } from './dates'
 import {
   pickerFields,
   type PickerFieldController,
   type PickerFieldLabels,
+  type PickerView,
 } from './picker-field'
 
 /**
@@ -38,17 +39,23 @@ const fields = /* @__PURE__ */ pickerFields<DateFieldLabels>({
   example: () => `${new Date().getFullYear()}-12-31`,
   createPicker(root, choose) {
     const calendar = createMonth((day) => choose(day))
+    const month = ({
+      optional,
+      ...view
+    }: PickerView<DateFieldLabels>): MonthView => {
+      const own = Number(root.dataset.weekStart)
+      return {
+        ...view,
+        weekStart: own >= 1 && own <= 7 ? own : weekStartOf(view.language),
+        clearable: optional && view.selected !== '',
+      }
+    }
     return {
       element: calendar.element,
-      show({ optional, ...view }) {
-        const own = Number(root.dataset.weekStart)
-        calendar.show({
-          ...view,
-          weekStart: own >= 1 && own <= 7 ? own : weekStartOf(view.language),
-          clearable: optional && view.selected !== '',
-        })
-      },
+      show: (view) => calendar.show(month(view)),
+      update: (view) => calendar.update(month(view)),
       focus: () => calendar.focus(),
+      destroy: () => calendar.destroy(),
     }
   },
 })

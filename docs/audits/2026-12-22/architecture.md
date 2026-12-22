@@ -151,3 +151,4 @@ Keep the findings as audited. Record later changes and their verification here.
 | --- | --- | --- | --- |
 | ARC-004 | Fixed in code | SUB-117 (R-203), 2026-12-22 | The theme menu's core module exports `ThemeChoice`, and `PopoverPlacement` has a file of its own that is copied. A test compiles the React copy of every component on its own. |
 | ARC-001 | Fixed in code | SUB-118 (R-205), 2026-12-22 | The ejected NumberField has an attribute of its own, `data-sf-number-ejected`, in its markup and its script. Copies made before need the same change by hand (consumer rules). |
+| ARC-003 | Fixed in code | SUB-119 (R-210), 2026-12-22 | DateField, TimeField and Calendar, with two routes and a persisted island. A probe of the other components in Chromium: a React Modal kept on the page no longer closes on Escape after a page change, as React's dialogs carry the marker that Astro's script looks for. Not fixed here. |

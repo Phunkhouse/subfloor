@@ -10,12 +10,13 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## State
 
-- Merged and not released: SUB-111 (R-202, #205), SUB-117 (R-203, #206), SUB-112 and SUB-118 (R-204, R-205, #207), SUB-122 (R-206, #208), SUB-126 (upgrade command, `efafa92`, #209). All are in `0.33.1`, whose release PR is open (`chore/release-0.33.1`).
+- On `fix/picker-edits`, PR open: SUB-113 (R-207 to R-209) and SUB-119 (R-210). Found on the way, not on the board: a React Modal in an island that stays through Astro's page change no longer closes on Escape when the page also has an Astro Dialog.
 - The production audit advises against a stable 1.0 until SUB-113, SUB-120, SUB-125 with SUB-119, and SUB-127 are settled (SUB-126 is done). No date is set for 1.0.
 - In Backlog since 2026-12-22: SUB-125, other ejected components that also act on the installed ones.
 - In Backlog, in the order proposed: SUB-113 pickers with SUB-119 Astro's page change and React's fields, SUB-120 a Calendar's mode, SUB-123 redraws, SUB-114 Snackbar, SUB-115 ScrollRow; SUB-116 with SUB-121 (workflows) and SUB-127 (runbook) at any time; SUB-124 styles in Astro and SUB-128 unreleased behaviour on the public site need the owner's decision.
 - The security report is kept out of Git until SUB-121 is done and the owner agrees to publish it.
-- `0.33.0` is the latest release (2026-12-22, from `45585ff`): all three packages are on npm as `latest` with provenance, and the three tags point at that commit. It holds SUB-110 (#203). `stage` failed once and passed when run again (runbook).
+- `0.33.1` is the latest release (2026-12-22, from `b7f3cfc`, #210): all three packages are on npm as `latest` with provenance and the SHASUMs from the log of `stage`, and the three tags point at that commit. Every job of `release.yml` passed on the first attempt. It holds SUB-111, SUB-112, SUB-117, SUB-118, SUB-122 and SUB-126.
+- On upgrade to `0.33.1`, check NumberFields with a limit in Santana, Moneyverse and Systerna: a number out of range now shows an error instead of being changed.
 - On upgrade, Santana makes `.sf-button__label` a flex box: it must set `--sf-button-icon-shift: 0px` there (or drop its flex). Any project writes its page line height as a number.
 - #194 also fixed SUB-105's pictures in Playwright 1.66's WebKit, which copies every option into the closed box. Not known whether Safari will do the same; both forms work.
 - On `0.32.1` Systerna can drop its workarounds in `Select.module.scss` (SUB-108) and `Snackbar.scss` (SUB-109).
@@ -23,7 +24,7 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## Next step
 
-The owner merges the release PR for `0.33.1`, runs `release.yml` and approves the packages and the tags. Then SUB-113 with SUB-119.
+The owner reviews and merges the PR for SUB-113 and SUB-119. Then SUB-120, SUB-114 and SUB-115 for `0.33.2`, and SUB-116 with SUB-121 (workflows, no release).
 
 ## Blockers and open questions
 
@@ -37,4 +38,4 @@ The owner merges the release PR for `0.33.1`, runs `release.yml` and approves th
 
 ## Last verified
 
-The release change for `0.33.1` on `efafa92`, 2026-12-22: `release.mjs check` passed ("can be tried") and `pnpm format:check` passed. It changes only versions, changelogs and docs. The files of `efafa92` are those of `6a4e872`, where CI passed all 13 checks.
+SUB-113 and SUB-119 on `b7f3cfc` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-22: `pnpm verify` 229 passed; Playwright `stay`, `calendar`, `date-field`, `time-field` and `no-js`, five projects: 1048 passed, 52 skipped; the Next.js fixture 144 passed. The other Playwright specs are left to CI. Not checked on a real phone.

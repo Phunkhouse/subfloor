@@ -31,7 +31,7 @@ export interface TimeLists {
   readonly element: HTMLElement
   /** Fills the lists, with the hour to focus: the selected one, or the nearest to now. */
   show(view: TimeListsView): void
-  /** Shows another time or other limits, without moving the focus. */
+  /** Shows another time, other limits or another step, without moving the focus. */
   update(view: TimeListsView): void
   /** Focuses the hour that Tab reaches, with both lists scrolled to theirs. */
   focus(): void
@@ -90,20 +90,54 @@ export function createTimeLists(
   const stopOf = ({ options }: Column) =>
     options.find(({ element }) => element.tabIndex === 0)
 
-  const fill = (
-    target: Column,
-    values: number[],
-    write: (value: number) => string,
-  ) => {
-    target.options = values.map((value) => {
-      const option = element('button', 'sf-time-lists__option')
-      option.type = 'button'
-      option.setAttribute('role', 'option')
-      option.dataset.value = String(value)
-      option.textContent = write(value)
-      return { element: option, value }
+  const optionOf = (value: number, words: string): Option => {
+    const option = element('button', 'sf-time-lists__option')
+    option.type = 'button'
+    option.setAttribute('role', 'option')
+    option.dataset.value = String(value)
+    option.textContent = words
+    return { element: option, value }
+  }
+  const twoDigits = (minute: number) => String(minute).padStart(2, '0')
+  const fill = (target: Column, options: Option[]) => {
+    target.options = options
+    target.list.replaceChildren(...options.map(({ element }) => element))
+  }
+  const minutesFor = (next: TimeListsView) =>
+    minutesOf(next.minuteStep, partsOf(next.selected)?.minute)
+
+  /**
+   * Gives the open list of minutes others, for another time or step (R-208). Those that stay are not
+   * touched, which would drop the focus, and the list keeps its place under the user's eyes.
+   * Returns whether the one with the focus has gone.
+   */
+  const refill = (values: number[]) => {
+    const { list, options } = minutes
+    if (
+      values.length === options.length &&
+      values.every((value, i) => options[i]!.value === value)
+    )
+      return false
+    const kept = options.filter(({ value }) => values.includes(value))
+    const seen = kept.find(({ element }) => element.offsetTop >= list.scrollTop)
+    const place = seen && seen.element.offsetTop - list.scrollTop
+    let lost = false
+    for (const option of options)
+      if (!kept.includes(option)) {
+        lost ||= option.element === document.activeElement
+        option.element.remove()
+      }
+    minutes.options = values.map(
+      (value) =>
+        kept.find((option) => option.value === value) ??
+        optionOf(value, twoDigits(value)),
+    )
+    minutes.options.forEach(({ element }, i) => {
+      const there = list.children[i]
+      if (there !== element) list.insertBefore(element, there ?? null)
     })
-    target.list.replaceChildren(...target.options.map(({ element }) => element))
+    if (seen) list.scrollTop = seen.element.offsetTop - place!
+    return lost
   }
 
   /** The states of one list, and the option that Tab reaches. */
@@ -135,6 +169,8 @@ export function createTimeLists(
 
   const update = (next: TimeListsView) => {
     view = next
+    // Before the hours, which can be chosen by the minutes in the list.
+    const lost = refill(minutesFor(next))
     const { labels } = view
     const time = partsOf(view.selected)
     hours.title.textContent = labels.hour
@@ -156,6 +192,8 @@ export function createTimeLists(
     clear.textContent = labels.clear
     clear.hidden = !time
     footer.hidden = !view.optional
+    const stop = lost && stopOf(minutes)
+    if (stop) focusOption(minutes, stop)
   }
 
   /** Scrolls only the list: `scrollIntoView` could also move the page. */
@@ -244,14 +282,15 @@ export function createTimeLists(
   return {
     element: root,
     show(next) {
-      const time = partsOf(next.selected)
       fill(
         hours,
-        Array.from({ length: 24 }, (_, hour) => hour),
-        (hour) => writeHour(hour, next.language),
+        Array.from({ length: 24 }, (_, hour) =>
+          optionOf(hour, writeHour(hour, next.language)),
+        ),
       )
-      fill(minutes, minutesOf(next.minuteStep, time?.minute), (minute) =>
-        String(minute).padStart(2, '0'),
+      fill(
+        minutes,
+        minutesFor(next).map((minute) => optionOf(minute, twoDigits(minute))),
       )
       update(next)
       // The browser focuses it as it opens what the lists are in, before any other key.

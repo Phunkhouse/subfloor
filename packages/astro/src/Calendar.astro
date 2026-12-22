@@ -161,9 +161,15 @@ const fields = range
 </div>
 
 <script>
-  import { destroyCalendars, initCalendars } from '@subfloor/core'
+  import { initCalendars } from '@subfloor/core'
 
-  initCalendars()
-  document.addEventListener('astro:before-swap', () => destroyCalendars())
-  document.addEventListener('astro:page-load', () => initCalendars())
+  const calendars = new Set(initCalendars())
+  const add = () => initCalendars().forEach((one) => calendars.add(one))
+  // Only Astro's own: a React island that stays on the page keeps its calendars (R-210).
+  document.addEventListener('astro:before-swap', () => {
+    add()
+    calendars.forEach((one) => one.destroy())
+    calendars.clear()
+  })
+  document.addEventListener('astro:page-load', add)
 </script>
