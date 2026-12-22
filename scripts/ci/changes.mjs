@@ -9,7 +9,7 @@
 // format settings, the other workflows) passes without running. Any file not on that list counts,
 // so a new kind of file runs the browsers until it is added here.
 //
-// Usage: git diff --name-only <base>...<head> | node scripts/ci/changes.mjs check|e2e
+// Usage: git diff --name-only --no-renames <base>...<head> | node scripts/ci/changes.mjs check|e2e
 // Prints `code=true` or `code=false`, for $GITHUB_OUTPUT.
 
 import { readFileSync } from 'node:fs'

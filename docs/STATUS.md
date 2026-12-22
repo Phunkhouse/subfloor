@@ -10,13 +10,14 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## State
 
-- `0.33.2` is prepared on `chore/release-0.33.2`, not published: SUB-113 (R-207 to R-209) and SUB-119 (R-210), #211; SUB-120 (R-211), #212; SUB-114 (R-23, D-64), #213; SUB-115 (R-107, R-108), #214.
+- On `chore/ci-file-list-and-pins`, PR open: SUB-116 (a moved file counts under its old name in CI's file list) and SUB-121 (every action pinned to a commit). No release needed.
 - The production audit advises against a stable 1.0 until SUB-125 and SUB-127 are settled (SUB-113, SUB-119, SUB-120 and SUB-126 are done). No date is set for 1.0.
 - In Backlog since 2026-12-22: SUB-125, other ejected components that also act on the installed ones; SUB-129, a React Modal that stays through Astro's page change no longer closes on Escape beside an Astro Dialog.
-- In Backlog, in the order proposed: SUB-123 redraws; SUB-116 with SUB-121 (workflows) and SUB-127 (runbook) at any time; SUB-124 styles in Astro and SUB-128 unreleased behaviour on the public site need the owner's decision.
+- In Backlog, in the order proposed: SUB-123 redraws; SUB-127 (runbook) at any time; SUB-124 styles in Astro and SUB-128 unreleased behaviour on the public site need the owner's decision.
+- Dependabot reported six advisories in `domutils` 3.2.2 on 2026-12-23 (two high; fixed in 4.1.0). Only `astro` > `svgo` > `css-select` brings it here; no task yet.
 - The security report is kept out of Git until SUB-121 is done and the owner agrees to publish it.
-- `0.33.1` is the latest release (2026-12-22, from `b7f3cfc`, #210): all three packages are on npm as `latest` with provenance and the SHASUMs from the log of `stage`, and the three tags point at that commit. Every job of `release.yml` passed on the first attempt. It holds SUB-111, SUB-112, SUB-117, SUB-118, SUB-122 and SUB-126.
-- On upgrade to `0.33.1`, check NumberFields with a limit in Santana, Moneyverse and Systerna: a number out of range now shows an error instead of being changed.
+- `0.33.2` is the latest release (2026-12-23, from `f1b95ca`, #215): all three packages are on npm as `latest` with provenance and the SHASUMs from the log of `stage`, and the three tags point at that commit. Every job of `release.yml` passed on the first attempt. It holds SUB-113, SUB-114, SUB-115, SUB-119 and SUB-120.
+- On upgrade from before `0.33.1`, check NumberFields with a limit in Santana, Moneyverse and Systerna: a number out of range now shows an error instead of being changed.
 - On upgrade, Santana makes `.sf-button__label` a flex box: it must set `--sf-button-icon-shift: 0px` there (or drop its flex). Any project writes its page line height as a number.
 - #194 also fixed SUB-105's pictures in Playwright 1.66's WebKit, which copies every option into the closed box. Not known whether Safari will do the same; both forms work.
 - On `0.32.1` Systerna can drop its workarounds in `Select.module.scss` (SUB-108) and `Snackbar.scss` (SUB-109).
@@ -24,7 +25,7 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## Next step
 
-The owner merges the release PR for `0.33.2`, does the Safari check and runs the release (steps in the PR). Then SUB-116 with SUB-121 (workflows, no release).
+The owner reviews and merges the PR for SUB-116 and SUB-121. After its merge: check the Pages build, and ask the owner whether the security report may be published.
 
 ## Blockers and open questions
 
@@ -38,4 +39,4 @@ The owner merges the release PR for `0.33.2`, does the Safari check and runs the
 
 ## Last verified
 
-The code of `0.33.2` is `6af325f` (#214), whose files are those of `aee6532`, where CI passed all 13 checks. The release branch changes only versions, changelogs, changesets, `docs/SPEC.md` and this file; 2026-12-23: `pnpm format:check` passed and `scripts/release/release.mjs check` (a test run) accepted `0.33.2`.
+SUB-116 and SUB-121 on `f1b95ca` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-23: `pnpm verify` 259 passed. No package or page changed, so the browser tests are left to CI, which runs them all as `e2e.yml` changed. The code of `0.33.2` is `6af325f`, whose files are those of `aee6532`, where CI passed all 13 checks.

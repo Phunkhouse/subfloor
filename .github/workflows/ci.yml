@@ -29,7 +29,7 @@ jobs:
     outputs:
       code: ${{ steps.diff.outputs.code }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - id: diff
@@ -41,7 +41,8 @@ jobs:
           if [ -z "$BASE" ]; then
             echo code=true >> "$GITHUB_OUTPUT"
           else
-            git diff --name-only "$BASE...$HEAD" | node scripts/ci/changes.mjs check >> "$GITHUB_OUTPUT"
+            # A moved file counts under its old name too, not only its new one.
+            git diff --name-only --no-renames "$BASE...$HEAD" | node scripts/ci/changes.mjs check >> "$GITHUB_OUTPUT"
           fi
           cat "$GITHUB_OUTPUT"
 
@@ -55,11 +56,11 @@ jobs:
       - name: Only docs/ changed, nothing to check
         if: needs.changes.outputs.code == 'false'
         run: echo 'Only docs/ changed (scripts/ci/changes.mjs).'
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: needs.changes.outputs.code != 'false'
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         if: needs.changes.outputs.code != 'false'
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: needs.changes.outputs.code != 'false'
         with:
           node-version-file: .nvmrc
