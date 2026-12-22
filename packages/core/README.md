@@ -20,6 +20,12 @@ Change the look with the `--sf-*` tokens. All of the CSS is in `@layer subfloor`
 
 Documentation, live demos and tokens: https://phunkhouse.github.io/subfloor/
 
-All `@subfloor/*` packages share one version: update them together. Before 1.0, a new minor version (such as 0.2.0) can contain breaking changes, so read the changelog first.
+All `@subfloor/*` packages share one version: update the ones you use together.
+
+```sh
+pnpm up @subfloor/core@<version>
+```
+
+Name the version: without it, `pnpm up` stays in the range of your `package.json`, and `^0.33.0` does not take 0.34.0. Before 1.0, a new minor version can contain breaking changes, so read the changelog first.
 
 MIT

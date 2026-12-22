@@ -6,14 +6,15 @@ Updated: 2026-12-22 by Claude (agent)
 
 ## Goal
 
-Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/correctness.md) (SUB-111 to SUB-116), [architecture](audits/2026-12-22/architecture.md) (SUB-117 to SUB-120), security (SUB-121) and [performance](audits/2026-12-22/performance.md) (SUB-122 to SUB-124).
+Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/correctness.md) (SUB-111 to SUB-116), [architecture](audits/2026-12-22/architecture.md) (SUB-117 to SUB-120), security (SUB-121) [performance](audits/2026-12-22/performance.md) (SUB-122 to SUB-124) and [production](audits/2026-12-22/production.md) (SUB-126 to SUB-128).
 
 ## State
 
-- Merged and not released: SUB-111 (R-202, #205), SUB-117 (R-203, #206), SUB-112 and SUB-118 (R-204, R-205, `26483ff`, #207). The owner wants SUB-122 with them in the next release (`0.33.1`; 2026-12-22).
-- On `fix/reuse-formatters`, PR open: SUB-122 (PERF-001, R-206), date and time formats used again.
+- Merged and not released: SUB-111 (R-202, #205), SUB-117 (R-203, #206), SUB-112 and SUB-118 (R-204, R-205, #207), SUB-122 (R-206, `c535eb5`, #208). The owner wants SUB-126 with them in the next release (`0.33.1`; 2026-12-22).
+- On `docs/upgrade-command`, PR open: SUB-126 (PRD-001), the upgrade command names the version. Documentation only.
+- The production audit advises against a stable 1.0 until SUB-113, SUB-120, SUB-125 with SUB-119, SUB-126 and SUB-127 are settled. No date is set for 1.0.
 - In Backlog since 2026-12-22: SUB-125, other ejected components that also act on the installed ones.
-- In Backlog, in the order proposed: SUB-113 pickers with SUB-119 Astro's page change and React's fields, SUB-120 a Calendar's mode, SUB-123 redraws, SUB-114 Snackbar, SUB-115 ScrollRow; SUB-116 with SUB-121 (workflows) at any time; SUB-124 styles in Astro needs the owner's decision.
+- In Backlog, in the order proposed: SUB-113 pickers with SUB-119 Astro's page change and React's fields, SUB-120 a Calendar's mode, SUB-123 redraws, SUB-114 Snackbar, SUB-115 ScrollRow; SUB-116 with SUB-121 (workflows) and SUB-127 (runbook) at any time; SUB-124 styles in Astro and SUB-128 unreleased behaviour on the public site need the owner's decision.
 - The security report is kept out of Git until SUB-121 is done and the owner agrees to publish it.
 - `0.33.0` is the latest release (2026-12-22, from `45585ff`): all three packages are on npm as `latest` with provenance, and the three tags point at that commit. It holds SUB-110 (#203). `stage` failed once and passed when run again (runbook).
 - On upgrade, Santana makes `.sf-button__label` a flex box: it must set `--sf-button-icon-shift: 0px` there (or drop its flex). Any project writes its page line height as a number.
@@ -23,7 +24,7 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## Next step
 
-The owner reviews and merges the PR for SUB-122. Then the release `0.33.1`.
+The owner reviews and merges the PR for SUB-126. Then the release `0.33.1`.
 
 ## Blockers and open questions
 
@@ -37,4 +38,4 @@ The owner reviews and merges the PR for SUB-122. Then the release `0.33.1`.
 
 ## Last verified
 
-SUB-122 on `26483ff` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-22: `pnpm verify` 224 passed; Playwright `calendar`, `date-field`, `time-field` and `no-js`, five projects: 1018 passed, 52 skipped; the Next.js fixture 144 passed. The other Playwright specs are left to CI. Speed measured in Chromium on a Mac only, not on a phone.
+SUB-126 on `c535eb5` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-22: `pnpm verify` 224 passed. Text only, so the browser tests are left to CI; they last passed there for #208 (13 of 13). The upgrade commands were tried with pnpm 12.9.1 on published core and React.
