@@ -121,8 +121,15 @@ type Values = string | DayRange | undefined
  * one native `<input type="date">`, or two for a range, and hands them to `createCalendar`, which
  * shows the days instead. Without the script, the native fields stay, with `labels.day` or
  * `labels.firstDay` and `labels.lastDay` as their labels. Other props and `ref` go to the root.
+ *
+ * Another `mode` starts it anew (R-211): with `value`, or `defaultValue` when uncontrolled.
  */
 export function Calendar(props: CalendarProps) {
+  // The core and the listeners below hold on to one day's field or a range's two.
+  return <OneMode key={props.mode ?? 'single'} {...props} />
+}
+
+function OneMode(props: CalendarProps) {
   const {
     mode,
     value,
@@ -239,7 +246,7 @@ export function Calendar(props: CalendarProps) {
     }
     element.addEventListener('change', onChange)
     return () => element.removeEventListener('change', onChange)
-    // `shown` and `fromKey` read the fields and `range`, which stay as they are.
+    // `shown` and `fromKey` read the fields and `range`, which stay as they are for one mode.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

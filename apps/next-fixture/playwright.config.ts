@@ -26,6 +26,7 @@ export default defineConfig({
         'removed.spec.ts',
         'mobile-nav.spec.ts',
         'select-pictures.spec.ts',
+        'calendar-mode.spec.ts',
       ],
       use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:4324' },
     },
