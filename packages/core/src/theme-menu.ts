@@ -7,6 +7,9 @@ import {
   THEME_STORAGE_KEY,
 } from './theme'
 
+// The type too, from here: an ejected adapter imports everything from this module (R-203).
+export type { ThemeChoice } from './theme'
+
 /**
  * The theme menu (`[popover][data-sf-theme-menu]`): a menu of three `role="menuitemradio"` items
  * (`data-value` `system`, `light` and `dark`) that sets the user's choice (`./theme`). The menu

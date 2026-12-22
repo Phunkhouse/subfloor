@@ -17,7 +17,7 @@ import {
   type ReactNode,
 } from 'react'
 import type { ButtonVariant } from './ButtonContent'
-import type { PopoverPlacement } from './Popover'
+import type { PopoverPlacement } from './placement'
 
 export type MenuItem =
   | {
