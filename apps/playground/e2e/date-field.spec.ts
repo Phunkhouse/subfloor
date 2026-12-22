@@ -1301,3 +1301,17 @@ test.describe('R-69: look', () => {
       await expect(opened).toHaveCSS('animation-name', 'none')
   })
 })
+
+test('R-202: opens on December 9999, the last month there is', async ({
+  page,
+}) => {
+  await load(page)
+  await text(page, 'start').fill('9999-12-31')
+  await text(page, 'start').blur()
+  expect(await value(page, 'start')).toBe('9999-12-31')
+  await open(page, 'start')
+  await expect(day(page, 'start', '9999-12-31')).toHaveCount(1)
+  await expect(day(page, 'start', '9999-12-31')).toBeFocused()
+  await panel(page, 'start').locator('.sf-calendar__move').first().click()
+  await expect(title(page, 'start')).toHaveText(/November 9999/)
+})
