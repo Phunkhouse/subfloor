@@ -162,7 +162,8 @@ const amount = parseNumber(form.get('amount') ?? '')
       Text that is not a number, and a number outside <code>min</code> and{' '}
       <code>max</code>, stay as typed and make the field invalid: the form does
       not submit, and the message is <code>invalidMessage</code> or{' '}
-      <code>rangeMessage</code>. A typed number is never pulled into range.
+      <code>rangeMessage</code>. A typed number is never pulled into range, also
+      not by rounding: 20.4 with <code>max</code> 20 stays 20.4.
     </li>
     <li>
       With <code>step</code> it is a spinbutton: ↑ ↓ step it, Page Up and Page
@@ -172,6 +173,11 @@ const amount = parseNumber(form.get('amount') ?? '')
       − and + do the same; they are not Tab stops, a press does not move focus
       (a phone's keyboard stays closed), and at the ends they are{' '}
       <code>aria-disabled</code>.
+    </li>
+    <li>
+      New limits, <code>step</code>, <code>locale</code> or{' '}
+      <code>decimals</code> apply at once, without changing the text being
+      typed. A form reset checks the number it puts back.
     </li>
     <li>
       The iPhone's decimal keyboard has no minus key: a negative number comes

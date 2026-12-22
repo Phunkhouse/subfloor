@@ -259,3 +259,8 @@ Keep the findings as audited. Record later fixes, mitigations, acceptance or def
 | Finding | Status (fixed in code, mitigated, accepted, deferred) | Change and date | Notes |
 | --- | --- | --- | --- |
 | COR-001 | Fixed in code | SUB-111 (R-202), 2026-12-22 | The month is drawn by counting its cells. Also fixed: several months starting in December 9999 repeated its last day, and January 0001 stood under the wrong weekdays when weeks start on another day than Monday. |
+| COR-003 | Fixed in code | SUB-112 (R-103), 2026-12-22 | A number out of range is not rounded when the field is left. It is still written in the locale where that keeps the number (250000 as 250 000), so it is not left fully untouched as the remediation says. |
+| COR-004 | Fixed in code | SUB-112 (R-204), 2026-12-22 | The core reads its settings each time and watches their attributes and the buttons. |
+| COR-007 | Fixed in code | SUB-112 (R-204), 2026-12-22 | The core checks again after a reset of the owning form; React counts the next change from the number put back. |
+| COR-012 | Fixed in code | SUB-112 (R-104), 2026-12-22 | The nearer end comes before any step. |
+| COR-013 | Fixed in code | SUB-112 (R-102, R-104), 2026-12-22 | Decimals are counted and shifted by digits and exponent. A step's own decimals count up to 20. |

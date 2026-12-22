@@ -1,0 +1,52 @@
+---
+// A test page, not in the site's navigation (R-103, R-204): number fields in forms that are sent and
+// reset, and a React one whose settings change.
+import NumberField from '@subfloor/astro/NumberField.astro'
+import ReactNumberLimitsDemo from '../../components/ReactNumberLimitsDemo'
+import Docs from '../../layouts/Docs.astro'
+
+const count = { locale: 'en', decimals: 0, step: 1, min: 0, max: 20 } as const
+---
+
+<Docs
+  title="Number field limits"
+  description="A test page: number fields that are sent, reset and given other limits."
+>
+  <form id="limits-form" class="fields">
+    <NumberField
+      id="guests"
+      name="guests"
+      label="Guests"
+      {...count}
+      value={2}
+      buttons
+    />
+    <button id="limits-send" type="submit">
+      Send
+    </button>
+  </form>
+  <!-- Belongs to the form by its attribute, and starts out of range. -->
+  <NumberField
+    id="outside"
+    name="outside"
+    label="Outside the form"
+    form="other-form"
+    {...count}
+    value={25}
+  />
+  <form id="other-form"></form>
+  <p>
+    Sent: <output id="limits-sent">nothing yet</output>
+  </p>
+  <ReactNumberLimitsDemo client:load />
+</Docs>
+
+<script>
+  const form = document.getElementById('limits-form') as HTMLFormElement
+  form.addEventListener('submit', (event) => {
+    event.preventDefault()
+    document.getElementById('limits-sent')!.textContent = String(
+      new FormData(form).get('guests'),
+    )
+  })
+</script>

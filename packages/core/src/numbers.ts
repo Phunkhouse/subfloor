@@ -77,17 +77,29 @@ export function formatNumber(value: number, options: NumberFormat): string {
  */
 export function roundTo(value: number, decimals: number): number {
   const places = Math.min(Math.max(decimals, 0), 100)
-  const size = Math.abs(value)
-  // Shifts the decimal point in the text, not by multiplying, which brings the error back.
-  const shifted = String(size).includes('e')
-    ? Number(size.toFixed(places))
-    : Number(`${Math.round(Number(`${size}e${places}`))}e-${places}`)
-  const rounded = value < 0 ? 0 - shifted : shifted
+  // Nothing to round. Also keeps a large number away from the shift, which could not hold it.
+  if (decimalsIn(value) <= places) return value === 0 ? 0 : value
+  const size = shift(Math.round(shift(Math.abs(value), places)), -places)
+  const rounded = value < 0 ? 0 - size : size
   return rounded === 0 ? 0 : rounded
 }
 
-const decimalsIn = (value: number) =>
-  (String(value).split(/[.]/)[1] ?? '').replace(/e.*$/, '').length
+/** A number as JavaScript writes it, `1.5e-7` as `['1.5', -7]`. */
+function partsOf(value: number): [digits: string, exponent: number] {
+  const [digits = '', exponent = '0'] = String(value).split('e')
+  return [digits, Number(exponent)]
+}
+
+/** Moves the decimal point in the text, not by multiplying, which brings an error back. */
+function shift(value: number, by: number): number {
+  const [digits, exponent] = partsOf(value)
+  return Number(`${digits}e${exponent + by}`)
+}
+
+function decimalsIn(value: number): number {
+  const [digits, exponent] = partsOf(value)
+  return Math.max(0, (digits.split('.')[1] ?? '').length - exponent)
+}
 
 /** `decimals` as given, or 2, or as many as `step` has where it has more. */
 export function decimalsOf(
@@ -95,7 +107,8 @@ export function decimalsOf(
   step: number | undefined,
 ): number {
   if (decimals !== undefined) return decimals
-  return Math.max(2, step === undefined ? 0 : decimalsIn(step))
+  // At most 20: older browsers' `Intl.NumberFormat` refuses more.
+  return Math.min(20, Math.max(2, step === undefined ? 0 : decimalsIn(step)))
 }
 
 /** The phone keyboard: digits only for whole numbers that cannot be negative. */
@@ -115,8 +128,9 @@ export interface NumberRange {
 /**
  * `by` steps up (or down, below zero) to the next value on the step grid, which starts at `min` or
  * 0, and never past `min` or `max` (R-104). A number already out of range goes to the nearer end,
- * whichever way the step goes, as a native spinbutton does: ↑ on 150 with `max` 100 gives 100. An empty field (`null`) counts as 0; where 0 is out of
- * range, it goes to the nearest end. `NaN` (text that cannot be read) stays `NaN`.
+ * whichever way and however far the step goes, as a native spinbutton does: ↑ on 150 with `max` 100
+ * gives 100. An empty field (`null`) counts as 0; where 0 is out of range, it goes to the nearest
+ * end. `NaN` (text that cannot be read) stays `NaN`.
  */
 export function stepNumber(
   value: number | null,
@@ -126,8 +140,9 @@ export function stepNumber(
   if (value !== null && Number.isNaN(value)) return NaN
   const clamp = (n: number) =>
     Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n))
-  if (value === null && clamp(0) !== 0) return clamp(0)
   const start = value ?? 0
+  // Out of range: to the nearer end, before any step (21 with `max` 20 and ten down is 20, not 11).
+  if (clamp(start) !== start) return clamp(start)
   const base = min ?? 0
   const places = Math.max(decimalsIn(step), decimalsIn(base))
   // Steps from the base, with a little room for floating point (0.1 + 0.2).

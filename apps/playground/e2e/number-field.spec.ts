@@ -268,6 +268,212 @@ test('R-102: React reports each change of the number once, and follows its value
   await expect(log).toHaveText('2.5, null, 0.5')
 })
 
+// Sending, resetting and new limits, on a test page (COR-003, COR-004 and COR-007 in
+// docs/audits/2026-12-22/correctness.md).
+async function loadLimits(page: Page) {
+  await page.goto('/test/number-limits/')
+  await page.waitForFunction(
+    () =>
+      document.documentElement.hasAttribute('data-sf-numbers') &&
+      !!document.querySelector('[aria-label="React limits"][data-hydrated]'),
+  )
+}
+const reset = (page: Page, form: string) =>
+  page.locator(`#${form}`).evaluate((el) => (el as HTMLFormElement).reset())
+const setLimits = (page: Page, settings: Record<string, unknown>) =>
+  page.evaluate(
+    (next) =>
+      (
+        window as unknown as { setNumberSettings: (next: unknown) => void }
+      ).setNumberSettings(next),
+    settings,
+  )
+
+test('R-103: a number out of range is not rounded into it, however the form is sent', async ({
+  page,
+}) => {
+  await loadLimits(page)
+  const guests = field(page, 'guests')
+  const sent = page.locator('#limits-sent')
+  for (const text of ['20.4', '-0.4']) {
+    await guests.fill(text)
+    await page.locator('#limits-send').click()
+    await expect(guests).toHaveValue(text)
+    await expect(guests).toHaveAttribute('aria-invalid', 'true')
+
+    await guests.fill(text)
+    await guests.press('Tab')
+    await expect(guests).toHaveValue(text)
+    expect(await valid(guests)).toBe(false)
+
+    await guests.fill(text)
+    await guests.press('Enter')
+    await expect(sent).toHaveText('nothing yet')
+  }
+  // In range, it is rounded as before.
+  await guests.fill('19.6')
+  await page.locator('#limits-send').click()
+  await expect(guests).toHaveValue('20')
+  await expect(sent).toHaveText('20')
+})
+
+test('R-104: a Page key takes a number out of range to the nearer end', async ({
+  page,
+}) => {
+  await loadLimits(page)
+  const guests = field(page, 'guests')
+  await guests.fill('21')
+  await guests.press('PageDown')
+  await expect(guests).toHaveValue('20')
+  await guests.fill('-1')
+  await guests.press('PageUp')
+  await expect(guests).toHaveValue('0')
+})
+
+test('R-204: a form reset checks the number it puts back', async ({ page }) => {
+  await loadLimits(page)
+  const guests = field(page, 'guests')
+  const plus = button(page, 'guests', 'up')
+  await guests.fill('25')
+  await guests.blur()
+  await expect(guests).toHaveAttribute('aria-invalid', 'true')
+  await expect(plus).toHaveAttribute('aria-disabled', 'true')
+
+  // A reset that the page cancels changes nothing.
+  await page.locator('#limits-form').evaluate((form) => {
+    form.addEventListener('reset', (event) => event.preventDefault(), {
+      once: true,
+    })
+    ;(form as HTMLFormElement).reset()
+  })
+  await page.evaluate(() => new Promise((done) => setTimeout(done, 50)))
+  await expect(guests).toHaveValue('25')
+  await expect(guests).toHaveAttribute('aria-valuenow', '25')
+  expect(await valid(guests)).toBe(false)
+
+  await reset(page, 'limits-form')
+  await expect(guests).toHaveValue('2')
+  await expect(guests).not.toHaveAttribute('aria-invalid')
+  await expect(guests).toHaveAttribute('aria-valuenow', '2')
+  await expect(plus).not.toHaveAttribute('aria-disabled')
+  await page.locator('#limits-send').click()
+  await expect(page.locator('#limits-sent')).toHaveText('2')
+
+  // The other way, in a form it belongs to by its attribute: the number it starts with is invalid.
+  const outside = field(page, 'outside')
+  await outside.fill('5')
+  await expect(outside).not.toHaveAttribute('aria-invalid')
+  await reset(page, 'other-form')
+  await expect(outside).toHaveValue('25')
+  await expect(outside).toHaveAttribute('aria-invalid', 'true')
+  expect(await valid(outside)).toBe(false)
+})
+
+test('R-204: React: new limits apply at once, without mounting it again', async ({
+  page,
+}) => {
+  await loadLimits(page)
+  const input = field(page, 'react-limits')
+  const log = page.locator('#react-limits-log')
+  await input.fill('16')
+  await expect(input).not.toHaveAttribute('aria-invalid')
+
+  await setLimits(page, { max: 10 })
+  await expect(input).toHaveAttribute('aria-invalid', 'true')
+  await expect(input).toHaveAttribute('aria-valuemax', '10')
+  expect(await valid(input)).toBe(false)
+  expect(
+    await input.evaluate((el) => (el as HTMLInputElement).validationMessage),
+  ).toBe('Enter a number from 0 to 10.')
+  await input.fill('17')
+  expect(await valid(input)).toBe(false)
+  await setLimits(page, { max: 30 })
+  await expect(input).not.toHaveAttribute('aria-invalid')
+  await expect(input).toHaveValue('17')
+
+  // The keys and the buttons follow min and step.
+  await setLimits(page, { min: 5, step: 5 })
+  await input.press('ArrowUp')
+  await expect(input).toHaveValue('20')
+  await button(page, 'react-limits', 'down').click()
+  await expect(input).toHaveValue('15')
+  await input.press('PageDown')
+  await expect(input).toHaveValue('5')
+  await expect(button(page, 'react-limits', 'down')).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  )
+  // One report for each change: no listener was added twice.
+  await expect(log).toHaveText('16, 17, 20, 15, 5')
+
+  // Disabled, and with an error of the page's own that goes again.
+  await setLimits(page, { disabled: true })
+  await expect(button(page, 'react-limits', 'up')).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  )
+  await setLimits(page, { disabled: false, min: 6, error: 'Sold out.' })
+  await expect(button(page, 'react-limits', 'up')).not.toHaveAttribute(
+    'aria-disabled',
+  )
+  await setLimits(page, { error: undefined })
+  await expect(page.locator('.sf-field__error')).toHaveCount(0)
+  await expect(input).toHaveAttribute('aria-invalid', 'true')
+})
+
+test('R-204: React: a new locale, new decimals and buttons that come and go', async ({
+  page,
+}) => {
+  await loadLimits(page)
+  const input = field(page, 'react-limits')
+  await input.fill('2.5')
+  // Not while it is being typed.
+  await setLimits(page, { locale: 'cs' })
+  await expect(input).toHaveAttribute('data-locale', 'cs')
+  await expect(input).toHaveValue('2.5')
+  await input.blur()
+  await expect(input).toHaveValue('2,5')
+  await setLimits(page, { locale: 'en' })
+  await expect(input).toHaveValue('2.5')
+  // Fewer decimals never change the number by themselves.
+  await setLimits(page, { decimals: 0 })
+  await expect(input).toHaveAttribute('data-decimals', '0')
+  await expect(input).toHaveValue('2.5')
+
+  await setLimits(page, { decimals: 1, max: 2.5, buttons: false })
+  await expect(button(page, 'react-limits', 'up')).toHaveCount(0)
+  await setLimits(page, { buttons: true })
+  await expect(button(page, 'react-limits', 'up')).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  )
+  await button(page, 'react-limits', 'down').click()
+  await expect(input).toHaveValue('2')
+
+  // Without a step it is a text field again.
+  await setLimits(page, { step: undefined })
+  await expect(input).not.toHaveAttribute('role')
+  await expect(input).not.toHaveAttribute('aria-valuenow')
+  await input.press('ArrowUp')
+  await expect(input).toHaveValue('2')
+})
+
+test('R-204: React: a reset is not reported, and the same number typed after it is', async ({
+  page,
+}) => {
+  await loadLimits(page)
+  const input = field(page, 'react-limits')
+  const log = page.locator('#react-limits-log')
+  await input.fill('25')
+  await expect(input).toHaveAttribute('aria-invalid', 'true')
+  await reset(page, 'react-limits-form')
+  await expect(input).toHaveValue('2')
+  await expect(input).not.toHaveAttribute('aria-invalid')
+  await expect(log).toHaveText('25')
+  await input.fill('25')
+  await expect(log).toHaveText('25, 25')
+})
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
