@@ -326,7 +326,7 @@ From Systerna on 0.31.0 (its SYS-74): one name of about 60 characters made the w
 
 From Systerna on 0.31.0 (its SYS-75): a React snackbar's words went as it started to close, so an empty, narrow box faded out. Asked for by the owner on 2026-12-21 ("now do SUB-109"). See R-200 and D-61.
 
-### Fields: letters under 16px without the iOS zoom (SUB-110)
+### Fields: letters under 16px without the iOS zoom (SUB-110, done, for 0.33.0)
 
 From Systerna (its PRs #458 and #459, 2026-12-22): its buttons and filters have 14px text on phones, and the fields beside them were kept at 16px. Asked for by the owner on 2026-12-22 ("Let's make sub-110"). See R-201 and D-62.
 

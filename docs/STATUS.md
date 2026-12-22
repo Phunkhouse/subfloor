@@ -6,7 +6,7 @@ Updated: 2026-12-22 by Claude (agent)
 
 ## Goal
 
-SUB-110: field text under 16px without the iOS zoom, from Systerna.
+Release `0.33.0` (minor): field text under 16px without the iOS zoom (SUB-110, #203), from Systerna.
 
 ## State
 
@@ -14,12 +14,12 @@ SUB-110: field text under 16px without the iOS zoom, from Systerna.
 - On upgrade, Santana makes `.sf-button__label` a flex box: it must set `--sf-button-icon-shift: 0px` there (or drop its flex). Any project writes its page line height as a number.
 - #194 also fixed SUB-105's pictures in Playwright 1.66's WebKit, which copies every option into the closed box. Not known whether Safari will do the same; both forms work.
 - On `0.32.1` Systerna can drop its workarounds in `Select.module.scss` (SUB-108) and `Snackbar.scss` (SUB-109).
-- On `feat/field-letters-under-16px`, PR open: SUB-110 (R-201, D-62), CSS only; a minor changeset, for `0.33.0`. Once released, Systerna can replace its own `font-size-adjust` rule with the two tokens.
+- SUB-110 (R-201, D-62) is merged (`5e5608b`) and Done. Release PR for `0.33.0` on `chore/release-0.33.0`, open: `pnpm changeset version` made all three packages `0.33.0` from its one changeset. Once released, Systerna can replace its own `font-size-adjust` rule with the two tokens.
 - SUB-94 stays in Review until Kultomat updates its design notices 21 and 23.
 
 ## Next step
 
-The owner reviews and merges the PR for SUB-110, then says whether `0.33.0` is released now or waits for more.
+The owner merges the `0.33.0` release PR, starts a new `release.yml` run on `main` with version `0.33.0` and Test run off, approves the staged packages on npm, then the `tag` job.
 
 ## Blockers and open questions
 
@@ -32,6 +32,8 @@ The owner reviews and merges the PR for SUB-110, then says whether `0.33.0` is r
 - Not known: whether npm allows a rejected version to be staged again.
 
 ## Last verified
+
+Release PR for `0.33.0` on `5e5608b`, 2026-12-22: `VERSION=0.33.0 TEST_RUN=true node scripts/release/release.mjs check` said "0.33.0 can be tried"; `pnpm format:check` passed. The code is unchanged from `5e5608b`, whose PR head `bfe2d75` passed all 13 CI checks.
 
 SUB-110 on `ad83513` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-22: `pnpm verify` 183 passed; the Next.js fixture 144 passed; Playwright `form-fields`, `no-js`, `whole-pixels`, `number-field`, `date-field` and `time-field`, five projects: 1021 passed, 59 skipped, 5 failed, all one new test that expected an 18px field to be 44px tall (it is 45px, as before). Only that test file changed after, and `form-fields` again: 171 passed, 9 skipped, with lint and `astro check`. By hand in the iOS 27.0 simulator (iPhone 17), on a scratch page with the same rule: no zoom. The rest is left to CI. Not checked in older iOS or on a real phone.
 
