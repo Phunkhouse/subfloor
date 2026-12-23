@@ -11,3 +11,6 @@ overrides:
   # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff: fixed in 8.1.0. Reached through
   # astro > svgo 4.1.0 > css-select 6.0.0, which asks for ^7. css-what 8 is ESM-only, as both are.
   css-what: 8.1.0
+  # GHSA-67qx-9g9r-35qr, GHSA-42h4-gpjh-8xhf and four more: fixed in 4.1.0. 4.1.2 also asks for a
+  # dom-serializer with its own two fixes. Reached the same way: css-select 6 asks for ^3. ESM-only.
+  domutils: 4.1.2
