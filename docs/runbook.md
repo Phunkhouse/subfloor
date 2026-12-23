@@ -6,7 +6,7 @@ Subfloor has no servers. Releasing means publishing the packages to npm; GitHub 
 
 - Local: `pnpm dev` (playground on http://localhost:4321).
 - CI: GitHub Actions `ci.yml` and `e2e.yml` on pull requests. `e2e.yml` runs each Playwright project and the Next.js tests side by side. Its last job, `playwright`, passes only when all of them did. `main` requires it and `check`. `release.yml`, started by hand, runs both too.
-- GitHub Pages: the playground at https://phunkhouse.github.io/subfloor/, deployed by `pages.yml` on every push to `main` (enabled 2026-11-27).
+- GitHub Pages: the playground at https://phunkhouse.github.io/subfloor/, deployed by `pages.yml` (enabled 2026-11-27). It shows the latest release: `release.yml` runs it after `tag`, and it builds the tag. Until 2026-12-23 it was deployed on every push to `main` (**decided** by the owner, SUB-128). To see `main`, use the preview in step 3 of the release.
 - npm: `@subfloor/core`, `@subfloor/react`, `@subfloor/astro`, in the owner's `subfloor` organisation. The latest release is in [STATUS.md](STATUS.md). `npm view @subfloor/core dist-tags.latest` shows what npm gives by default; all three packages must agree.
 
 ## Release
@@ -25,14 +25,14 @@ Only the owner releases, and only with an explicit go-ahead for that release. It
 
 **A browser test failed for `0.33.3`, before `stage`, and running the failed jobs again worked** (2026-12-23, `59e42a8`): in [the run's first attempt](https://github.com/Phunkhouse/subfloor/actions/runs/51330603377/attempts/1), one Calendar test failed on the iPhone project, on a commit whose files had passed in the PR. Nothing was staged. "Re-run failed jobs" kept the packed files, and everything after it passed.
 
-**Still unverified:** `tag` waiting for a package that is not public yet, running it again on GitHub, rejecting a staged version and staging it again (staging `0.13.0` a second time worked; see above), and installing `0.2.0` or `0.3.0` from npm.
+**Still unverified:** the job `site` and Pages started by hand (both new on 2026-12-23, SUB-128), `tag` waiting for a package that is not public yet, running it again on GitHub, rejecting a staged version and staging it again (staging `0.13.0` a second time worked; see above), and installing `0.2.0` or `0.3.0` from npm.
 
 1. Every PR that changes a package carries a changeset (`pnpm changeset`). Before 1.0, a breaking change is a `minor` one, and its changeset starts with **Breaking** and says how to upgrade. From 1.0 it is a `major` one. (Decided by the owner with the merge of #40, 2026-12-01.)
 2. In a release PR: `pnpm changeset version`, review the version bumps and changelogs (a breaking change must come first; they cannot be changed once published), commit `chore: release vX.Y.Z`. The owner merges it, with CI green on it. The changelog of `0.1.0` is written by hand: its 24 changesets described changes between versions that nobody could install. They are in Git history.
-3. Check the Form fields page in the released Safari, on a Mac and an iPhone: Playwright's WebKit can be ahead of it (decision 0007). The closed select has the kit's box and one caret; on a Mac its list may be Safari's own, on an iPhone it must be the phone's picker. On the Segmented page, a long row starts at its current choice and scrolls by touch, its fade is there or cleanly missing, and on a Mac the focus ring stays after arrow keys. The owner reported these as finished for `0.1.0` and as ok for `0.2.0` and `0.3.0` (2026-12-01; for `0.3.0` they were asked about both pages on their Mac and iPhone: "Yes, both are OK"; models and versions not recorded).
+3. On the release's commit, open the site from the Mac, as the public one still shows the previous release: `pnpm build`, then `pnpm --filter playground exec astro preview --host`. It prints the addresses; the one under Network works on a phone on the same Wi-Fi. Check the Form fields page in the released Safari, on a Mac and an iPhone: Playwright's WebKit can be ahead of it (decision 0007). The closed select has the kit's box and one caret; on a Mac its list may be Safari's own, on an iPhone it must be the phone's picker. On the Segmented page, a long row starts at its current choice and scrolls by touch, its fade is there or cleanly missing, and on a Mac the focus ring stays after arrow keys. The owner reported these as finished for `0.1.0` and as ok for `0.2.0` and `0.3.0` (2026-12-01; for `0.3.0` they were asked about both pages on their Mac and iPhone: "Yes, both are OK"; models and versions not recorded).
 4. On GitHub: Actions > Release > Run workflow, on `main`, with the version and **Test run off**. It tests, packs, installs and stages that commit. Its summary lists the sha512 checksums. GitHub asks for the approval of `tag` as soon as `stage` is done: wait until step 5 is done. To read a job's log with `gh api`, save it to a file with `--allow-escape-sequences` and remove the control codes.
 5. On npm, under Staged Packages, the owner checks that each package is there once, with that version and the tag `latest`. npm's docs say that the page shows SHASUMs, a different checksum from sha512: compare them with those in the log of `stage`. Then they approve them one by one with 2FA, **core first**: React and Astro need that exact version. npm is adding approval of several at once, but does not say in which order it publishes them.
-6. In the same run, the owner approves the job `tag`. It waits up to ten minutes for npm to show all three. Then it compares their checksums with the packed files and makes the tags, all or none.
+6. In the same run, the owner approves the job `tag`. It waits up to ten minutes for npm to show all three. Then it compares their checksums with the packed files and makes the tags, all or none. After it, the job `site` publishes the documentation of this version.
 7. Tell the consuming projects, with the command that names the version (`pnpm up @subfloor/core@X.Y.Z @subfloor/react@X.Y.Z`, or `@subfloor/astro@X.Y.Z`) and what to change: the new rules reach a project only once it has upgraded, and `pnpm up` without a version leaves it on the old minor version (SUB-126). Install the new version in one consuming project and run its checks. pnpm waits one day before it uses a new version by default. If it is not strict and nothing older fits, pnpm 12.9.1 installs it anyway and adds it to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml` (seen on 2026-12-01). It is simplest to wait a day. Otherwise, review that change, and commit it with the lockfile only if it is wanted. Without it, CI may refuse the version (not tested).
 
 ### When something goes wrong
@@ -42,6 +42,7 @@ Only the owner releases, and only with an explicit go-ahead for that release. It
 - **A release stopped halfway, or a public one is broken:** see the next section.
 - **`tag` says that a package is not public:** approve it on npm, wait, and run the job again. Do not stage or publish it again.
 - **`tag` says that a package is different:** make no tags: the public file is not the one this run packed. See "A public file is wrong" in the next section.
+- **`site` fails:** the packages and tags are right, and the site still shows the previous release. Run that job again, or start Actions > Pages > Run workflow on `main` with the version.
 - **`tag` cannot run any more:** on the run's commit, with a clean working tree, use step 4 of [By hand](#by-hand-a-backup). `CHECKSUMS` is then made from the run's summary: `{"@subfloor/core":"sha512-…","@subfloor/react":"sha512-…","@subfloor/astro":"sha512-…"}`.
 
 ### Stopped halfway, or a broken version is public
@@ -77,7 +78,7 @@ npm dist-tag add @subfloor/core@<good version> latest
 npm deprecate @subfloor/core@<bad version> "Broken: <reason>. Use <good version>."
 ```
 
-Then read `latest` of all three again. The next release sets it to its own version by itself. An empty message (`""`) takes a deprecation away.
+Then read `latest` of all three again. Then show the site of that version: Actions > Pages > Run workflow, on `main`, with the good version. The next release sets both to its own version by itself. An empty message (`""`) takes a deprecation away.
 
 Do both, as neither is enough alone. Tried on 2026-12-23 with npm 11.20.0 and pnpm 12.30.1 on a local copy of npm's data that had only core `0.33.2` public, in a project that installs core and React itself:
 
@@ -135,6 +136,8 @@ Only if the workflow cannot be used, and nothing of that version is staged. Step
    ```bash
    VERSION=X.Y.Z CHECKSUMS="$(sed -n 's/^checksums=//p' ~/subfloor-X.Y.Z.txt)" node scripts/release/release.mjs tag
    ```
+
+5. Show the site of this version: Actions > Pages > Run workflow, on `main`, with the version.
 
 Steps 2 and 4 were rehearsed on 2026-12-23 in a copy of the repository with a local folder as its remote and a stand-in for npm: with nothing public, only core, Astro missing, or another file, no tag was made; with all three right, the three tags were on the commit, and a second run changed nothing. Step 3 was tried only with `--dry-run`. It has no provenance.
 
