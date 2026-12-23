@@ -11,11 +11,9 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 ## State
 
 - SUB-116 (a moved file counts under its old name in CI's file list) and SUB-121 (every action pinned to a commit) are merged (#216, `31efff5`); CI and the Pages build passed. No release needed. All findings of the correctness, architecture and security audits are fixed.
-- 1.0 comes when everything in the Backlog is cleared (owner, 2026-12-23): SUB-2, SUB-124, SUB-128 and SUB-130 are open besides the current work. The production audit's own conditions are met.
-- SUB-125 is merged (#222, `55e93f5`), not released: an ejected copy beside the installed component (R-205). A patch for `@subfloor/core`.
-- On `fix/dialogs-that-stay`, PR open: SUB-129, what stays through Astro's page change keeps its behaviour (R-213), and SUB-131, one scroll lock for all copies (R-214). Patches for `@subfloor/astro` and `@subfloor/core`.
+- `0.33.3` is prepared on `chore/release-0.33.3`, not published: SUB-123 (R-212), #220; SUB-125 (R-205), #222; SUB-129 (R-213) and SUB-131 (R-214), #223.
+- 1.0 comes when everything in the Backlog is cleared (owner, 2026-12-23): SUB-2, SUB-124, SUB-128 and SUB-130 are open. The production audit's own conditions are met.
 - In Backlog: SUB-130, room for a phone's keyboard in a dialog; SUB-2 is the owner's review.
-- SUB-123 is merged (#220, `847f200`), not released: the Calendar draws its days again only when they look different (R-212). A patch for `@subfloor/core`; the owner has not decided when to release.
 - SUB-127 is merged (#221, `7d8eb00`): the runbook for a release stopped halfway or broken; the owner approved the parts about `latest` with the merge.
 - In Backlog: SUB-124 styles in Astro and SUB-128 unreleased behaviour on the public site need the owner's decision.
 - `domutils` is forced to 4.1.2 for six advisories (#218, `5c63757`). Only `astro` > `svgo` > `css-select` brings it here: remove the override when they allow it.
@@ -29,11 +27,10 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## Next step
 
-The owner reviews and merges the PR for SUB-129 and SUB-131. After it a release, `0.33.3`, with SUB-123, SUB-125, SUB-129 and SUB-131, as the owner decides.
+The owner merges the release PR for `0.33.3`, does the Safari check and runs the release (steps in the PR). Then SUB-130, room for a phone's keyboard in a dialog.
 
 ## Blockers and open questions
 
-- The consumer rules name `0.33.3` as the first version with SUB-125 and SUB-131: check that when releasing.
 - VoiceOver in Safari on the badge button ("Notices 3 new, button") was asked of the owner in #134 and #135; not confirmed.
 - In Firefox, Playwright's own name check and axe on the same page crash the page; the R-157 axe test leaves name checks to the R-136 tests. Cause not known (looks like the tooling, not the kit).
 - SUB-2: the scope and the support floor are confirmed. Its review of decisions 0001 to 0003 is still the owner's.
@@ -44,4 +41,4 @@ The owner reviews and merges the PR for SUB-129 and SUB-131. After it a release,
 
 ## Last verified
 
-SUB-129 and SUB-131 on `55e93f5` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-23: `pnpm verify` 312 passed; Playwright `stay`, `stay-overlays`, `eject-beside`, the dialog, mobile nav, popover, menu, number field, sidepanel, focus return, snackbar, swipe, early-open, `inline-spaces` and `site` specs on all five projects 1702 passed, 198 skipped; the Next.js tests 146 passed. The other browser tests are left to CI.
+The code of `0.33.3` is `e402298` (#223), whose files are those of `be5540b`, where CI passed all 13 checks. The release branch changes only versions, changelogs, changesets, `docs/SPEC.md` and this file; 2026-12-23: `pnpm format:check` passed and `scripts/release/release.mjs check` (a test run) accepted `0.33.3`.

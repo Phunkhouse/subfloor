@@ -348,7 +348,7 @@ From Systerna (its PRs #458 and #459, 2026-12-22): its buttons and filters have 
 
 **1.0** comes when everything in the Backlog is cleared (**decided** by the owner, 2026-12-23).
 
-Of the audits' tasks, `0.33.1` holds SUB-111, SUB-112, SUB-117, SUB-118, SUB-122 and SUB-126 (all done), and `0.33.2` holds SUB-113, SUB-114, SUB-115, SUB-119 and SUB-120 (all done). SUB-116, SUB-121 (no release needed) and SUB-123 came after it.
+Of the audits' tasks, `0.33.1` holds SUB-111, SUB-112, SUB-117, SUB-118, SUB-122 and SUB-126 (all done), `0.33.2` holds SUB-113, SUB-114, SUB-115, SUB-119 and SUB-120 (all done), and `0.33.3` holds SUB-123, and SUB-125, SUB-129 and SUB-131, which were found while fixing them (all done). SUB-116, SUB-121 and SUB-127 needed no release.
 
 ### Names
 

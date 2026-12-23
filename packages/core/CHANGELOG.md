@@ -1,5 +1,13 @@
 # @subfloor/core
 
+## 0.33.3
+
+### Patch Changes
+
+- 847f200: The Calendar and the date field's calendar draw their days again only when they look different (SUB-123). A parent's unrelated React render, or an arrow key to a day already in view, now keeps the days as they are, and a choice draws them once.
+- 55e93f5: An ejected copy can share a page with the installed component (SUB-125). `subfloor eject` gives every copy an attribute and numbered ids of its own, as NumberField's had since 0.33.1; before, both scripts acted on both, so a menu skipped items, events came twice and date fields were drawn twice. A copy made earlier needs ejecting again: see the consumer rules. The press on a text field's clear button is now marked as handled (`defaultPrevented`).
+- e402298: An ejected dialog and an installed one share the page's scroll lock (SUB-131): the page is free to scroll once both are closed, in any order. Before, it stayed locked when the one opened first closed first. A copy made earlier needs ejecting again.
+
 ## 0.33.2
 
 ### Patch Changes

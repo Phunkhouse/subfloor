@@ -1,5 +1,14 @@
 # @subfloor/react
 
+## 0.33.3
+
+### Patch Changes
+
+- Updated dependencies [847f200]
+- Updated dependencies [55e93f5]
+- Updated dependencies [e402298]
+  - @subfloor/core@0.33.3
+
 ## 0.33.2
 
 ### Patch Changes
