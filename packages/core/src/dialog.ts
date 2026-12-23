@@ -1,3 +1,4 @@
+import { makeKeyboardRoom } from './keyboard-room'
 import { trackModals } from './modal-order'
 import { currentOpener, trackPresses } from './opener'
 import { lockScroll } from './scroll-lock'
@@ -28,7 +29,8 @@ import { transitionsDone } from './transitions'
  * - `data-inline-at="<media query>"`: where it matches, a sidepanel opens beside the page's content
  *   rather than over it, a non-modal dialog (`show()`) with no scroll lock or inert page; Escape
  *   and focus, which the platform leaves to a modal one, come from here. It switches form when
- *   the window crosses the query while open (R-90 to R-93).
+ *   the window crosses the query while open (R-90 to R-93);
+ * - a modal one makes room for a phone's keyboard, which would cover its fields (R-215).
  *
  * Without JavaScript the same markup still works where the platform allows (R-10): `command` /
  * `commandfor` buttons open it, `<form method="dialog">` closes it, and CSS locks the page.
@@ -181,6 +183,7 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
   const on = { signal: abort.signal }
   let state: DialogState = dialog.open ? 'open' : 'closed'
   let release: ReturnType<typeof lockScroll> | null = null
+  let leaveKeyboard: (() => void) | null = null
   let closing: CloseOptions = DEFAULT_CLOSE
   let closedBecause: DialogCloseReason = 'api'
   let returnFocus: HTMLElement | null = null
@@ -257,6 +260,8 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
   const showAs = (next: 'modal' | 'inline') => {
     mode = next
     dialog.dataset.mode = next
+    leaveKeyboard?.()
+    leaveKeyboard = null
     if (next === 'inline') {
       dialog.show()
       followPage()
@@ -265,6 +270,7 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
       besidePage = null
       release = lockScroll()
       dialog.showModal()
+      leaveKeyboard = makeKeyboardRoom(dialog)
     }
   }
 
@@ -319,6 +325,8 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
     const { returnFocus: focusBack, restoreScroll } = closing
     closing = DEFAULT_CLOSE
     swipe.release()
+    leaveKeyboard?.()
+    leaveKeyboard = null
     setState('closed')
     watchQuery()
     const restore = restoreScroll()
@@ -538,7 +546,10 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
 
   setState(state)
   // Opened natively before the script ran (a `commandfor` button pressed early).
-  if (state === 'open' && dialog.matches(':modal')) release = lockScroll()
+  if (state === 'open' && dialog.matches(':modal')) {
+    release = lockScroll()
+    leaveKeyboard = makeKeyboardRoom(dialog)
+  }
 
   controllers.set(dialog, controller)
   closers.set(controller, closeWith)
