@@ -14,7 +14,8 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 - The production audit advises against a stable 1.0 until SUB-125 and SUB-127 are settled (SUB-113, SUB-119, SUB-120 and SUB-126 are done). No date is set for 1.0.
 - In Backlog since 2026-12-22: SUB-125, other ejected components that also act on the installed ones; SUB-129, a React Modal that stays through Astro's page change no longer closes on Escape beside an Astro Dialog.
 - In Backlog, in the order proposed: SUB-123 redraws; SUB-127 (runbook) at any time; SUB-124 styles in Astro and SUB-128 unreleased behaviour on the public site need the owner's decision.
-- Dependabot reported six advisories in `domutils` 3.2.2 on 2026-12-23 (two high; fixed in 4.1.0). Only `astro` > `svgo` > `css-select` brings it here; no task yet.
+- On `chore/domutils`, PR open: `domutils` is forced to 4.1.2 for six advisories (two high). Only `astro` > `svgo` > `css-select` brings it here. No release needed.
+- `pnpm audit` lists a critical advisory for pnpm 12.9.1 itself (GHSA-jg5c-8mvg-5wph, fixed in 12.10.0). It needs `enable-global-virtual-store`, which this project does not set. Proposed to the owner: upgrade pnpm in a PR of its own.
 - `0.33.2` is the latest release (2026-12-23, from `f1b95ca`, #215): all three packages are on npm as `latest` with provenance and the SHASUMs from the log of `stage`, and the three tags point at that commit. Every job of `release.yml` passed on the first attempt. It holds SUB-113, SUB-114, SUB-115, SUB-119 and SUB-120.
 - On upgrade from before `0.33.1`, check NumberFields with a limit in Santana, Moneyverse and Systerna: a number out of range now shows an error instead of being changed.
 - On upgrade, Santana makes `.sf-button__label` a flex box: it must set `--sf-button-icon-shift: 0px` there (or drop its flex). Any project writes its page line height as a number.
@@ -24,7 +25,7 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## Next step
 
-The owner merges the PR that publishes the security report, and decides whether the `domutils` advisories are fixed now or go to the Backlog.
+The owner reviews and merges the PR for `domutils`, and decides on the pnpm upgrade. Then SUB-123: measure the Calendar's redraws again first.
 
 ## Blockers and open questions
 
@@ -38,4 +39,4 @@ The owner merges the PR that publishes the security report, and decides whether 
 
 ## Last verified
 
-`31efff5` (#216), 2026-12-23: CI passed all 13 checks on `c6c6cb6`, which holds the same files, and the Pages build and deploy passed on `main`. Since then only `docs/` changed.
+`31efff5` with the `domutils` override uncommitted (the commit holds exactly that, plus `docs/`), 2026-12-23: `pnpm verify` 259 passed; the built playground is identical to the one before, and so is SVGO's output for four configurations that use selectors. The browser tests are left to CI, which runs them all as the lockfile changed.
