@@ -11,10 +11,11 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 ## State
 
 - SUB-116 (a moved file counts under its old name in CI's file list) and SUB-121 (every action pinned to a commit) are merged (#216, `31efff5`); CI and the Pages build passed. No release needed. All findings of the correctness, architecture and security audits are fixed.
-- The production audit advises against a stable 1.0 until SUB-125 and SUB-127 are settled (its other conditions are done). No date is set for 1.0.
-- In Backlog since 2026-12-22: SUB-125, other ejected components that also act on the installed ones; SUB-129, a React Modal that stays through Astro's page change no longer closes on Escape beside an Astro Dialog.
+- 1.0 comes when everything in the Backlog is cleared (owner, 2026-12-23): SUB-2, SUB-124, SUB-128, SUB-129 and SUB-130 are open besides SUB-125. The production audit's conditions are met once SUB-125 is merged.
+- On `fix/eject-beside`, PR open: SUB-125, an ejected copy beside the installed component (R-205). A patch for `@subfloor/core`.
+- In Backlog: SUB-129, a React Modal that stays through Astro's page change no longer closes on Escape beside an Astro Dialog; SUB-130, room for a phone's keyboard in a dialog; SUB-2 is the owner's review.
 - SUB-123 is merged (#220, `847f200`), not released: the Calendar draws its days again only when they look different (R-212). A patch for `@subfloor/core`; the owner has not decided when to release.
-- On `docs/release-recovery`, PR open: SUB-127, the runbook for a release stopped halfway or broken, and checksums before tags by hand. Docs only. The owner approves the parts about moving `latest`.
+- SUB-127 is merged (#221, `7d8eb00`): the runbook for a release stopped halfway or broken; the owner approved the parts about `latest` with the merge.
 - In Backlog: SUB-124 styles in Astro and SUB-128 unreleased behaviour on the public site need the owner's decision.
 - `domutils` is forced to 4.1.2 for six advisories (#218, `5c63757`). Only `astro` > `svgo` > `css-select` brings it here: remove the override when they allow it.
 - pnpm is 12.30.1 (#219, `0f79122`), for a critical advisory; `pnpm audit` finds nothing. The owner's other projects still pin 12.9.1 (told on 2026-12-23).
@@ -27,10 +28,12 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## Next step
 
-The owner reviews and merges the PR for SUB-127. After it: SUB-125 or SUB-129, as the owner decides, then a release with SUB-123.
+The owner reviews and merges the PR for SUB-125. After it: SUB-129, then a release with SUB-123 and SUB-125, as the owner decides.
 
 ## Blockers and open questions
 
+- Found with SUB-125, not in the Backlog (the owner was asked): with an installed and an ejected dialog open together, the page stays locked when the one opened first closes first, as each copy of `scroll-lock.ts` saves and restores the page's styles. Confirmed in a quick unit test; there before SUB-125.
+- The consumer rules name `0.33.3` as the first version with SUB-125: check that when releasing.
 - VoiceOver in Safari on the badge button ("Notices 3 new, button") was asked of the owner in #134 and #135; not confirmed.
 - In Firefox, Playwright's own name check and axe on the same page crash the page; the R-157 axe test leaves name checks to the R-136 tests. Cause not known (looks like the tooling, not the kit).
 - SUB-2: the scope and the support floor are confirmed. Its review of decisions 0001 to 0003 is still the owner's.
@@ -41,4 +44,4 @@ The owner reviews and merges the PR for SUB-127. After it: SUB-125 or SUB-129, a
 
 ## Last verified
 
-`847f200` (#220), 2026-12-23: all 13 CI checks passed on its branch, and the Pages build on `main`. On top of it only files under `docs/` changed (SUB-127); the runbook's new steps were rehearsed locally as it says, nothing was run against npm or GitHub.
+SUB-125 on `7d8eb00` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-23: `pnpm verify` 308 passed; Playwright `eject-beside`, `date-field`, `time-field`, `text-field`, `popover`, `focus-scroll` and `no-js` on all five projects 1347 passed, 68 skipped; the Next.js tests 146 passed. The other browser tests are left to CI.

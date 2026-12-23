@@ -12,12 +12,13 @@ const coreDir = join(dirname(fileURLToPath(import.meta.url)), '..')
  * What each component consists of, per package. Modal, Sidepanel and Sheet are one dialog; the mobile
  * nav is the dialog plus its own files. `entry` is the core module an adapter file of that
  * component imports instead of `@subfloor/core` once copied. `hook` is the attribute by which its
- * script finds it on the page: the copy gets one of its own, so that the package's script and the
- * copy's each start and clean up only their own (R-205).
+ * script finds it on the page (`ownNames`). ScrollRow, the choices and Button have none here: two
+ * scripts on one of those do the same as one.
  */
 export const COMPONENTS = {
   dialog: {
     entry: './dialog',
+    hook: 'data-sf-dialog',
     core: [
       'src/dialog.ts',
       'src/modal-order.ts',
@@ -33,6 +34,7 @@ export const COMPONENTS = {
   },
   'mobile-nav': {
     entry: './mobile-nav',
+    hook: 'data-sf-mobile-nav',
     core: [
       'src/mobile-nav.ts',
       'src/focus-clearance.ts',
@@ -53,6 +55,7 @@ export const COMPONENTS = {
   },
   popover: {
     entry: './popover',
+    hook: 'data-sf-popover',
     core: [
       'src/popover.ts',
       'src/dialog.ts',
@@ -72,6 +75,7 @@ export const COMPONENTS = {
   },
   menu: {
     entry: './menu',
+    hook: 'data-sf-menu',
     core: [
       'src/menu.ts',
       'src/popover.ts',
@@ -98,6 +102,7 @@ export const COMPONENTS = {
   },
   'theme-menu': {
     entry: './theme-menu',
+    hook: 'data-sf-theme-menu',
     core: [
       'src/theme-menu.ts',
       'src/theme.ts',
@@ -120,6 +125,7 @@ export const COMPONENTS = {
   },
   snackbar: {
     entry: './snackbar',
+    hook: 'data-sf-snackbar',
     core: [
       'src/snackbar.ts',
       'src/modal-order.ts',
@@ -132,6 +138,7 @@ export const COMPONENTS = {
   },
   segmented: {
     entry: './segmented',
+    hook: 'data-sf-segmented',
     core: [
       'src/segmented.ts',
       'src/scroll-current.ts',
@@ -289,6 +296,7 @@ export const COMPONENTS = {
   },
   'date-field': {
     entry: './date-field',
+    hook: 'data-sf-date',
     core: [
       'src/date-field.ts',
       'src/picker-field.ts',
@@ -320,6 +328,7 @@ export const COMPONENTS = {
   },
   calendar: {
     entry: './calendar-field',
+    hook: 'data-sf-calendar',
     core: [
       'src/calendar-field.ts',
       'src/calendar.ts',
@@ -337,6 +346,7 @@ export const COMPONENTS = {
   },
   'time-field': {
     entry: './time-field',
+    hook: 'data-sf-time',
     core: [
       'src/time-field.ts',
       'src/picker-field.ts',
@@ -438,6 +448,33 @@ function renamedModules(parts) {
     .filter((name) => react.has(name.toLowerCase()))
 }
 
+const camel = (attribute) =>
+  attribute.replace(/^data-/, '').replace(/-(\w)/g, (_, c) => c.toUpperCase())
+
+/**
+ * Gives a copy names of its own, so that the package's script and the copy's each start and clean
+ * up only their own on a page with both (R-205): the attributes by which scripts find their
+ * elements, and the ids that scripts number from 1. A copy can hold another component too, such as
+ * the date field's sheet, a dialog: that one's attribute also names the copy, as an ejected dialog
+ * may be on the page as well. Whole names only: `data-sf-numbers` on the root element is shared.
+ */
+function ownNames(text, name) {
+  for (const { hook } of Object.values(COMPONENTS)) {
+    if (!hook) continue
+    const own =
+      hook === COMPONENTS[name].hook
+        ? `${hook}-ejected`
+        : `${hook}-ejected-${name}`
+    text = text
+      .replaceAll(new RegExp(`${hook}(?![\\w-])`, 'g'), own)
+      .replaceAll(
+        new RegExp(`dataset\\.${camel(hook)}(?!\\w)`, 'g'),
+        `dataset.${camel(own)}`,
+      )
+  }
+  return text.replaceAll('-${++count}`', `-ejected-${name}-\${++count}\``)
+}
+
 /**
  * Copies the files and points the adapter's import of `@subfloor/core` at the copied behaviour.
  * Returns the written paths. `adapterDir` overrides where the adapter package is found.
@@ -492,18 +529,13 @@ export async function eject({
       text = text.replaceAll(/from '@subfloor\/core'/g, `from '${entry}'`)
     // The copied stylesheet, not the package's: otherwise editing the copy changes nothing.
     text = text.replaceAll("import '@subfloor/core/styles/", "import './")
-    // Whole names only: `data-sf-numbers` on the root element is shared by both.
-    if (parts.hook)
-      text = text.replaceAll(
-        new RegExp(`${parts.hook}(?![\\w-])`, 'g'),
-        `${parts.hook}-ejected`,
-      )
-    let name = file.split('/').at(-1)
+    text = ownNames(text, name)
+    let copy = file.split('/').at(-1)
     for (const module of renamed) {
       text = text.replaceAll(`from './${module}'`, `from './${module}-core'`)
-      if (name === `${module}.ts`) name = `${module}-core.ts`
+      if (copy === `${module}.ts`) copy = `${module}-core.ts`
     }
-    const to = join(target, name)
+    const to = join(target, copy)
     await writeFile(to, text)
     written.push(relative(cwd, to))
   }

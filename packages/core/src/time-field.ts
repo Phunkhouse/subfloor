@@ -29,6 +29,7 @@ export type TimeFieldController = PickerFieldController
 
 const fields = /* @__PURE__ */ pickerFields<TimeFieldLabels>({
   type: 'time',
+  hook: 'data-sf-time',
   labels: TIME_FIELD_LABELS,
   icon: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 8v4l3 2',
   attributes: ['data-minute-step'],

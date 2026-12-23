@@ -31,6 +31,7 @@ export type DateFieldController = PickerFieldController
 
 const fields = /* @__PURE__ */ pickerFields<DateFieldLabels>({
   type: 'date',
+  hook: 'data-sf-date',
   labels: DATE_FIELD_LABELS,
   icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
   attributes: ['data-week-start'],
