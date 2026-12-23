@@ -30,7 +30,8 @@ import { transitionsDone } from './transitions'
  *   rather than over it, a non-modal dialog (`show()`) with no scroll lock or inert page; Escape
  *   and focus, which the platform leaves to a modal one, come from here. It switches form when
  *   the window crosses the query while open (R-90 to R-93);
- * - a modal one makes room for a phone's keyboard, which would cover its fields (R-215).
+ * - a modal one makes room for a phone's keyboard, which would cover its fields (R-215);
+ * - opened again, it starts at the top, where browsers keep the old scroll position (R-216).
  *
  * Without JavaScript the same markup still works where the platform allows (R-10): `command` /
  * `commandfor` buttons open it, `<form method="dialog">` closes it, and CSS locks the page.
@@ -171,6 +172,22 @@ function onBackdrop(dialog: HTMLDialogElement, event: MouseEvent): boolean {
     event.clientY < box.top ||
     event.clientY > box.bottom
   )
+}
+
+/**
+ * R-216: takes the contents back to the top as the dialog leaves the page. Not at the next opening:
+ * WebKit puts the old position back some time after it, and focus may have scrolled to a field.
+ */
+function backToTop(dialog: HTMLDialogElement) {
+  const body = dialog.querySelector(':scope > .sf-dialog__body')
+  if (!body) return
+  // The browser has closed it already: only what has a box can be scrolled. Nothing is drawn
+  // before it is hidden again.
+  const { display } = dialog.style
+  if (!dialog.open) dialog.style.display = 'flex'
+  // At once, also where the project scrolls smoothly.
+  if (body.scrollTop !== 0) body.scrollTo({ top: 0, behavior: 'instant' })
+  if (!dialog.open) dialog.style.display = display
 }
 
 /** Adds the behaviour to a `<dialog>`, or returns the controller it already has. */
@@ -346,6 +363,7 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
     // Before `close()`: the browser's own focus restoring there is not the user's choice (R-92).
     besidePage?.abort()
     besidePage = null
+    backToTop(dialog)
     if (dialog.open) dialog.close()
     delete dialog.dataset.mode
     mode = 'modal'
