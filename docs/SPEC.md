@@ -346,7 +346,7 @@ From Systerna (its PRs #458 and #459, 2026-12-22): its buttons and filters have 
 
 [The report](audits/2026-12-22/production.md) confirms 4 findings, PRD-001 to PRD-004, and advises against a stable 1.0 for now. The owner asked on 2026-12-22 to plan them: the upgrade command (SUB-126, PRD-001), the runbook for a half-published release (SUB-127, PRD-002 and PRD-004), and unreleased behaviour on the public site (SUB-128, PRD-003). For the last one the owner chose on 2026-12-23 to publish the site only from releases (**decided**).
 
-**1.0** comes when everything in the Backlog is cleared (**decided** by the owner, 2026-12-23). It is the next release, straight after `0.34.0` and with SUB-132 in it, as several projects have used Subfloor already; the supported versions stay as they are, and a later major is fine (**decided** by the owner, 2026-12-23).
+**1.0** comes when everything in the Backlog is cleared (**decided** by the owner, 2026-12-23). It is released straight after `0.34.0`, with SUB-132 in it, as several projects have used Subfloor already; the supported versions stay as they are, and a later major is fine (**decided** by the owner, 2026-12-23).
 
 Of the audits' tasks, `0.33.1` holds SUB-111, SUB-112, SUB-117, SUB-118, SUB-122 and SUB-126 (all done), `0.33.2` holds SUB-113, SUB-114, SUB-115, SUB-119 and SUB-120 (all done), and `0.33.3` holds SUB-123, and SUB-125, SUB-129 and SUB-131, which were found while fixing them (all done). SUB-116, SUB-121 and SUB-127 needed no release. `0.34.0` holds SUB-130 (R-215), found in Moneyverse and checked by the owner on an iPhone and an Android phone. SUB-132 (R-216), also from Moneyverse, is for `1.0.0`.
 

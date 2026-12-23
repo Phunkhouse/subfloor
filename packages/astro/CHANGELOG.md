@@ -1,5 +1,19 @@
 # @subfloor/astro
 
+## 1.0.0
+
+### Major Changes
+
+- The first stable version. Nothing public is removed or renamed since 0.34.0, so upgrading from it needs no change to your code. From now on a breaking change comes only in a new major version, with how to upgrade in this changelog: it covers the exports, props, classes, data attributes, events and `--sf-*` tokens.
+  
+  `^0.34.0` does not take this version, so name it: `pnpm up @subfloor/core@1.0.0` with `@subfloor/react@1.0.0` or `@subfloor/astro@1.0.0`. From an older version, read the entries in between, as minor versions before 1.0 could contain breaking changes.
+
+### Patch Changes
+
+- Updated dependencies [131eac0]
+- Updated dependencies
+  - @subfloor/core@1.0.0
+
 ## 0.34.0
 
 ### Patch Changes

@@ -6,14 +6,14 @@ Updated: 2026-12-23 by Claude (agent)
 
 ## Goal
 
-Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/correctness.md) (SUB-111 to SUB-116), [architecture](audits/2026-12-22/architecture.md) (SUB-117 to SUB-120), [security](audits/2026-12-22/security.md) (SUB-121), [performance](audits/2026-12-22/performance.md) (SUB-122 to SUB-124) and [production](audits/2026-12-22/production.md) (SUB-126 to SUB-128).
+Release `1.0.0`. The findings of the audits of 2026-12-22 (`docs/audits/2026-12-22/`, SUB-111 to SUB-128) are fixed or accepted, and the Backlog is clear.
 
 ## State
 
 - SUB-116 (a moved file counts under its old name in CI's file list) and SUB-121 (every action pinned to a commit) are merged (#216, `31efff5`); CI and the Pages build passed. No release needed. All findings of the correctness, architecture and security audits are fixed.
 - SUB-128 is merged (#227, `ed686aa`) and done: the documentation site is published by a release, from its tag, and no longer by a merge to `main` (owner, 2026-12-23). Pages started by hand for `0.34.0` worked; the job `site` runs first with the next release.
 - `0.34.0` is the latest release (2026-12-23, from `a9deb8d`, #226): all three packages are on npm as `latest` with provenance and the SHASUMs from the log of `stage`, and the three tags point at that commit. It holds SUB-130 (R-215). The run passed on its first attempt.
-- 1.0 comes when everything in the Backlog is cleared (owner, 2026-12-23): SUB-132 is the last one. The production audit's own conditions are met.
+- 1.0 comes when everything in the Backlog is cleared (owner, 2026-12-23): SUB-132 (R-216, a reopened dialog starts at the top) was the last one: merged (#229, `131eac0`), for `1.0.0`. The production audit's own conditions are met.
 - SUB-130 is done: the owner checked the keyboard room on their iPhone and on their Android phone (2026-12-23). On Android it works, and the movement tears a little; the owner accepted that (SPEC, known limitations).
 - SUB-127 is merged (#221, `7d8eb00`): the runbook for a release stopped halfway or broken; the owner approved the parts about `latest` with the merge.
 - SUB-124 is accepted as it is (owner, 2026-12-23): an Astro page with a React component also loads other React components' styles (decision 0006, corrected).
@@ -27,10 +27,11 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## Next step
 
-SUB-132 (R-216) is in a PR from `fix/dialog-starts-at-top`: a dialog opened again starts at the top (owner, 2026-12-23: always). After the merge the Backlog is clear, and the next release is `1.0.0` (owner, 2026-12-23: straight to it, no `0.34.1`). Its release PR needs a `major` changeset, an upgrade note (nothing to change from `0.34.0` but workarounds), and the README and rules that say "before 1.0" brought up to date. The release is also the first run of the job `site`. Moneyverse removes the changing `key` in `ChangeOrder.tsx` when it upgrades.
+The release PR for `1.0.0` is open from `chore/release-1.0.0`; the owner merges it and releases it with the runbook's steps. No version 0.34.1 (owner, 2026-12-23). It is the first run of the job `site`: check that the documentation shows `1.0.0` afterwards. Then the projects upgrade with the version named; nothing public changed since `0.34.0`. Moneyverse removes the changing `key` in `ChangeOrder.tsx`.
 
 ## Blockers and open questions
 
+- WebKit on Linux (CI, #229 and #230) left part of a field marked `data-autofocus` out of view when a small sheet opened for the first time (28px short), not when it opened again, so not from SUB-132. Likely the page's font arriving after the opening: on a Mac, WebKit then moves the scroll by 1 or 2px. Not proven on Linux; not seen in Safari. The test waits for the font now.
 - SUB-130 on iOS: the script lifts the dialog for one undrawn frame while Safari reads the field's place, so that Safari does not move the page. It depends on how Safari works today: look at it again on a new iOS. The owner found the movement good on their iPhone (2026-12-23).
 - `calendar.spec.ts`, SUB-102, failed twice in the first `0.33.3` run (iPhone project, 76.25px) and passed in the PR, in the second attempt and 30 times here. Likely the test, which waits only two frames for the script to move the tags; not proven. It now waits up to about a second for the layout to settle, and still fails if a tag stays cut.
 - iOS 27.0 simulator: when Safari has just started, it gives a wrong visible height for the first keyboard (484 of 714px, when 384 are free), so the footer sits under Safari's bar until another field is tapped. The field itself is visible. Not seen once the keyboard is warm; to check on a real iPhone.
@@ -44,4 +45,4 @@ SUB-132 (R-216) is in a PR from `fix/dialog-starts-at-top`: a dialog opened agai
 
 ## Last verified
 
-2026-12-23, on `fix/dialog-starts-at-top` (from `cadf837`), with the code of its commit: `pnpm verify` 316 passed; the full browser suite 5245 passed, 335 skipped; `pnpm test:next` 146 passed. The new `dialog-starts-at-top.spec.ts` failed before the fix in Chromium, WebKit and Firefox. After these runs only the version number in the consumer rules and files under `docs/` changed. Not checked on a real phone.
+2026-12-23: CI passed all 13 checks on `8c9b8ec` (#229), whose files are those of `131eac0`. On `chore/release-1.0.0` (from `131eac0`) only versions, changelogs and Markdown differ; there the release check for `1.0.0` and `pnpm format:check` passed. The first CI run (#230) failed only on a test of SUB-132, which did not wait for the page's font; corrected, `dialog-starts-at-top.spec.ts` passed three times on all five projects. No other test suites were run again. Not checked: a project on `1.0.0`, and the lowest declared versions (Node 20, React 19.0, Astro 5).

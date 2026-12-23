@@ -1,5 +1,17 @@
 # @subfloor/core
 
+## 1.0.0
+
+### Major Changes
+
+- The first stable version. Nothing public is removed or renamed since 0.34.0, so upgrading from it needs no change to your code. From now on a breaking change comes only in a new major version, with how to upgrade in this changelog: it covers the exports, props, classes, data attributes, events and `--sf-*` tokens.
+  
+  `^0.34.0` does not take this version, so name it: `pnpm up @subfloor/core@1.0.0` with `@subfloor/react@1.0.0` or `@subfloor/astro@1.0.0`. From an older version, read the entries in between, as minor versions before 1.0 could contain breaking changes.
+
+### Patch Changes
+
+- 131eac0: A dialog that is opened again starts at the top (SUB-132). Browsers keep the scroll position of a closed dialog, so a modal, sidepanel or sheet scrolled down before it closed opened with its first rows cut off, also with `keepMounted={false}`. A field marked with `data-autofocus` is still scrolled to. If your project did this itself, with a changing `key` or a scroll after opening, remove it. An ejected dialog needs ejecting again.
+
 ## 0.34.0
 
 ### Minor Changes
