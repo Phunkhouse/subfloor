@@ -1,0 +1,69 @@
+---
+// Two test pages, not in the site's navigation (R-213): Astro's own overlays beside a React island
+// that stays on the page as Astro's client router goes from one to the other.
+import Dialog from '@subfloor/astro/Dialog.astro'
+import Menu from '@subfloor/astro/Menu.astro'
+import MobileNav from '@subfloor/astro/MobileNav.astro'
+import NumberField from '@subfloor/astro/NumberField.astro'
+import Popover from '@subfloor/astro/Popover.astro'
+import ThemeMenu from '@subfloor/astro/ThemeMenu.astro'
+import '@subfloor/core/base.css'
+import { ClientRouter } from 'astro:transitions'
+import ReactStayOverlaysDemo from '../../../components/ReactStayOverlaysDemo'
+import { url } from '../../../lib/url'
+
+export const getStaticPaths = () =>
+  ['one', 'two'].map((page) => ({ params: { page } }))
+const { page } = Astro.params
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Overlays that stay, {page} · Subfloor</title>
+    <ClientRouter />
+  </head>
+  <body>
+    <main>
+      <h1>Page {page}</h1>
+      <p>
+        <a id="to-one" href={url('/test/stay-overlays/one/')}>
+          One
+        </a>
+        <a id="to-two" href={url('/test/stay-overlays/two/')}>
+          Two
+        </a>
+      </p>
+      <button command="show-modal" commandfor="astro-dialog" id="astro-open">
+        Open the Astro dialog
+      </button>
+      <Dialog id="astro-dialog" title="Astro dialog">
+        <p>New.</p>
+      </Dialog>
+      <MobileNav id="astro-nav" links={[{ href: '#here', label: 'Here' }]} />
+      <Popover id="astro-popover" label="Astro popover">
+        <p>New.</p>
+      </Popover>
+      <Menu
+        id="astro-menu"
+        label="Astro actions"
+        items={[{ label: 'One' }, { label: 'Two' }, { label: 'Three' }]}
+      />
+      <ThemeMenu id="astro-theme" />
+      <NumberField id="astro-number" label="Astro number" value={2} step={1} />
+      <div transition:persist="kept">
+        <button command="show-modal" commandfor="kept-dialog" id="kept-open">
+          Open the kept Astro dialog
+        </button>
+        <Dialog id="kept-dialog" title="Kept dialog">
+          <p>Stays.</p>
+        </Dialog>
+      </div>
+      <ReactStayOverlaysDemo client:load transition:persist="react" />
+      <div style="height: 200vh"></div>
+    </main>
+  </body>
+</html>

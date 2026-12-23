@@ -127,9 +127,15 @@ const shapes = {
 </div>
 
 <script>
-  import { destroyThemeMenus, initThemeMenus } from '@subfloor/core'
+  import { initThemeMenus } from '@subfloor/core'
+  import { release } from './release'
 
   initThemeMenus()
-  document.addEventListener('astro:before-swap', () => destroyThemeMenus())
+  // With view transitions: release what leaves before a swap, pick up what is new after. What
+  // stays (`transition:persist`), also in a React island, keeps its behaviour (R-213).
+  document.addEventListener('astro:before-swap', (event) => {
+    for (const one of initThemeMenus())
+      release(one, one.menu.popover.element, event)
+  })
   document.addEventListener('astro:page-load', () => initThemeMenus())
 </script>

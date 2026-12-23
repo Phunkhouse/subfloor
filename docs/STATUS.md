@@ -11,9 +11,10 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 ## State
 
 - SUB-116 (a moved file counts under its old name in CI's file list) and SUB-121 (every action pinned to a commit) are merged (#216, `31efff5`); CI and the Pages build passed. No release needed. All findings of the correctness, architecture and security audits are fixed.
-- 1.0 comes when everything in the Backlog is cleared (owner, 2026-12-23): SUB-2, SUB-124, SUB-128, SUB-129 and SUB-130 are open besides SUB-125. The production audit's conditions are met once SUB-125 is merged.
-- On `fix/eject-beside`, PR open: SUB-125, an ejected copy beside the installed component (R-205). A patch for `@subfloor/core`.
-- In Backlog: SUB-129, a React Modal that stays through Astro's page change no longer closes on Escape beside an Astro Dialog; SUB-130, room for a phone's keyboard in a dialog; SUB-2 is the owner's review.
+- 1.0 comes when everything in the Backlog is cleared (owner, 2026-12-23): SUB-2, SUB-124, SUB-128 and SUB-130 are open besides the current work. The production audit's own conditions are met.
+- SUB-125 is merged (#222, `55e93f5`), not released: an ejected copy beside the installed component (R-205). A patch for `@subfloor/core`.
+- On `fix/dialogs-that-stay`, PR open: SUB-129, what stays through Astro's page change keeps its behaviour (R-213), and SUB-131, one scroll lock for all copies (R-214). Patches for `@subfloor/astro` and `@subfloor/core`.
+- In Backlog: SUB-130, room for a phone's keyboard in a dialog; SUB-2 is the owner's review.
 - SUB-123 is merged (#220, `847f200`), not released: the Calendar draws its days again only when they look different (R-212). A patch for `@subfloor/core`; the owner has not decided when to release.
 - SUB-127 is merged (#221, `7d8eb00`): the runbook for a release stopped halfway or broken; the owner approved the parts about `latest` with the merge.
 - In Backlog: SUB-124 styles in Astro and SUB-128 unreleased behaviour on the public site need the owner's decision.
@@ -28,12 +29,11 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## Next step
 
-The owner reviews and merges the PR for SUB-125. After it: SUB-129, then a release with SUB-123 and SUB-125, as the owner decides.
+The owner reviews and merges the PR for SUB-129 and SUB-131. After it a release, `0.33.3`, with SUB-123, SUB-125, SUB-129 and SUB-131, as the owner decides.
 
 ## Blockers and open questions
 
-- Found with SUB-125, not in the Backlog (the owner was asked): with an installed and an ejected dialog open together, the page stays locked when the one opened first closes first, as each copy of `scroll-lock.ts` saves and restores the page's styles. Confirmed in a quick unit test; there before SUB-125.
-- The consumer rules name `0.33.3` as the first version with SUB-125: check that when releasing.
+- The consumer rules name `0.33.3` as the first version with SUB-125 and SUB-131: check that when releasing.
 - VoiceOver in Safari on the badge button ("Notices 3 new, button") was asked of the owner in #134 and #135; not confirmed.
 - In Firefox, Playwright's own name check and axe on the same page crash the page; the R-157 axe test leaves name checks to the R-136 tests. Cause not known (looks like the tooling, not the kit).
 - SUB-2: the scope and the support floor are confirmed. Its review of decisions 0001 to 0003 is still the owner's.
@@ -44,4 +44,4 @@ The owner reviews and merges the PR for SUB-125. After it: SUB-129, then a relea
 
 ## Last verified
 
-SUB-125 on `7d8eb00` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-23: `pnpm verify` 308 passed; Playwright `eject-beside`, `date-field`, `time-field`, `text-field`, `popover`, `focus-scroll` and `no-js` on all five projects 1347 passed, 68 skipped; the Next.js tests 146 passed. The other browser tests are left to CI.
+SUB-129 and SUB-131 on `55e93f5` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-23: `pnpm verify` 312 passed; Playwright `stay`, `stay-overlays`, `eject-beside`, the dialog, mobile nav, popover, menu, number field, sidepanel, focus return, snackbar, swipe, early-open, `inline-spaces` and `site` specs on all five projects 1702 passed, 198 skipped; the Next.js tests 146 passed. The other browser tests are left to CI.
