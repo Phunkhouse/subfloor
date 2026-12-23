@@ -21,7 +21,21 @@ async function setKeyboard(page: Page, covered: number, pan = 0, scale = 1) {
     },
     [covered, pan, scale],
   )
+  await still(page)
 }
+
+/** Until the dialog has moved: it goes with the keyboard, in a transition. */
+const still = (page: Page) =>
+  page.evaluate(async () => {
+    const frame = () => new Promise(requestAnimationFrame)
+    await frame()
+    await frame()
+    const moving = [...document.querySelectorAll('dialog[open]')].flatMap((d) =>
+      d.getAnimations(),
+    )
+    await Promise.allSettled(moving.map((animation) => animation.finished))
+    await frame()
+  })
 
 async function open(page: Page, id: string) {
   await page.goto('/test/keyboard-room/')
@@ -209,4 +223,151 @@ test('R-215: a height Safari puts right without an event is noticed', async ({
     .poll(async () => (await box(field)).bottom)
     .toBeLessThanOrEqual(780 - KEYBOARD)
   await expect.poll(() => uncovered(field)).toBe(true)
+})
+
+/** iOS Safari, for the parts that are only for it. */
+const asIOS = (page: Page) =>
+  page.addInitScript(() => {
+    const supports = CSS.supports.bind(CSS) as (...a: string[]) => boolean
+    CSS.supports = (...query: string[]) =>
+      query[0] === '-webkit-touch-callout' || supports(...query)
+  })
+/** A finger on the field: the touch, then the focus. No keyboard is reported yet. */
+const tap = (field: Locator) =>
+  field.evaluate((e: HTMLElement) => {
+    e.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }),
+    )
+    e.focus({ preventScroll: true })
+  })
+const bottom = async (part: Locator) => Math.round((await box(part)).bottom)
+
+test('R-215: a tap makes room before the keyboard is reported, and leaving gives it back', async ({
+  page,
+}) => {
+  const dialog = await open(page, 'html-bottom')
+  const before = await dialog.boundingBox()
+  const save = dialog.getByRole('button', { name: 'Save' })
+  const field = dialog.locator('input').last()
+  const visible = 780 - KEYBOARD
+  // The first time, its height is not known yet.
+  await tap(field)
+  await page.waitForTimeout(400)
+  expect(await dialog.boundingBox()).toEqual(before)
+  await setKeyboard(page, KEYBOARD)
+  await expect.poll(() => bottom(save)).toBeLessThanOrEqual(visible)
+  // Left, while the browser still reports the keyboard, as Safari does for a second and more.
+  await field.evaluate((e: HTMLElement) => e.blur())
+  await expect
+    .poll(() => dialog.boundingBox(), { timeout: 2000 })
+    .toEqual(before)
+  await page.waitForTimeout(1300)
+  expect(await dialog.boundingBox()).toEqual(before)
+  await setKeyboard(page, 0)
+  // The second time it is known.
+  await tap(field)
+  await expect
+    .poll(() => bottom(save), { timeout: 2000 })
+    .toBeLessThanOrEqual(visible)
+  await expect.poll(() => uncovered(field)).toBe(true)
+})
+
+test('R-215: room for a keyboard that does not come is given back, once', async ({
+  page,
+}) => {
+  await asIOS(page)
+  const dialog = await open(page, 'html-bottom')
+  const before = await dialog.boundingBox()
+  const save = dialog.getByRole('button', { name: 'Save' })
+  const field = dialog.locator('input').last()
+  // An iPhone's first keyboard is guessed; here a real keyboard is connected.
+  await tap(field)
+  // Not by its place alone: until the next frame it is moved for Safari, which is no room yet.
+  await expect(dialog).toHaveAttribute('data-keyboard', 'open')
+  await still(page)
+  expect(await bottom(save)).toBeLessThan(500)
+  await expect(dialog).not.toHaveAttribute('data-keyboard', { timeout: 5000 })
+  expect(await dialog.boundingBox()).toEqual(before)
+  await field.evaluate((e: HTMLElement) => e.blur())
+  await tap(field)
+  await page.waitForTimeout(400)
+  expect(await dialog.boundingBox()).toEqual(before)
+})
+
+test('R-215: a field that opens no keyboard gets no room', async ({ page }) => {
+  await asIOS(page)
+  const dialog = await open(page, 'html-bottom')
+  const before = await dialog.boundingBox()
+  const field = dialog.locator('input').last()
+  for (const [name, value] of [
+    ['readonly', ''],
+    ['inputmode', 'none'],
+  ]) {
+    await field.evaluate((e, [n, v]) => e.setAttribute(n!, v!), [name, value])
+    await tap(field)
+    await page.waitForTimeout(400)
+    expect(await dialog.boundingBox()).toEqual(before)
+    await field.evaluate((e: HTMLElement, n) => {
+      e.removeAttribute(n!)
+      e.blur()
+    }, name)
+  }
+})
+
+test('R-215: on iOS the field is near the top as Safari looks, and the tap still reaches it', async ({
+  page,
+}) => {
+  await asIOS(page)
+  await page.addInitScript(() => {
+    // Holds the frame in which the dialog goes back, so that the test can look.
+    const next = window.requestAnimationFrame.bind(window)
+    const held: FrameRequestCallback[] = []
+    const w = window as unknown as { hold: boolean; release: () => void }
+    window.requestAnimationFrame = (then) =>
+      w.hold ? -held.push(then) : next(then)
+    w.release = () => {
+      w.hold = false
+      held.splice(0).forEach((then) => next(then))
+    }
+  })
+  const dialog = await open(page, 'html-bottom')
+  const field = dialog.locator('input:visible').nth(5)
+  const { x, top, height } = await box(field)
+  await field.evaluate((e) => {
+    const w = window as unknown as { hold: boolean; got: string[] }
+    w.hold = true
+    w.got = []
+    for (const type of ['mousedown', 'mouseup', 'click'])
+      document.addEventListener(type, (event) =>
+        w.got.push(`${type} ${event.target === e}`),
+      )
+    e.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }),
+    )
+  })
+  await page.mouse.click(x + 40, top + height / 2)
+  await expect(field).toBeFocused()
+  const lifted = await box(field)
+  expect(lifted.top + lifted.height / 2).toBeLessThan(100)
+  expect(await page.evaluate('got')).toEqual([
+    'mousedown true',
+    'mouseup true',
+    'click true',
+  ])
+  await page.evaluate('release()')
+  await expect.poll(() => dialog.evaluate((e) => e.style.translate)).toBe('')
+  expect(await dialog.evaluate((e) => e.style.transition)).toBe('')
+  await expect(dialog).toHaveAttribute('data-keyboard', 'open')
+  await expect(dialog).toHaveJSProperty('open', true)
+})
+
+test('R-215: reduced motion: the room comes without moving', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const dialog = await open(page, 'html-bottom')
+  await focus(dialog.locator('input').last())
+  await setKeyboard(page, KEYBOARD)
+  await expect(dialog).toHaveAttribute('data-keyboard', 'open')
+  await expect(dialog).toHaveCSS('transition-property', 'none')
 })

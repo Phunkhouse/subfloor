@@ -26,7 +26,7 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## Next step
 
-SUB-130 (R-215) is on `feat/dialog-keyboard-room`, for `0.34.0`: a modal dialog makes room for a phone's keyboard. Built in `packages/core/src/keyboard-room.ts` and `dialog.css`, with the Calendar test below made to wait. Checked in the iOS 27.0 simulator as a sheet, a centred dialog and a sidepanel. Next: the owner's check on a real iPhone and Android phone ([design/README.md](design/README.md#manual-check-on-a-phone)). After it: the owner's decisions on SUB-124 and SUB-128, and their review for SUB-2.
+SUB-130 (R-215) is on `feat/dialog-keyboard-room`, for `0.34.0`: a modal dialog makes room for a phone's keyboard. Built in `packages/core/src/keyboard-room.ts` and `dialog.css`, with the Calendar test below made to wait. On the owner's iPhone the dialog first followed the keyboard about a second late; the second version moves with it, and the owner found it good on the iPhone (2026-12-23). For iOS the script lifts the dialog for one undrawn frame while Safari reads the field's place, so that Safari does not move the page: it depends on how Safari works today, so look at it again on a new iOS. Next: the owner merges #225, then `0.34.0`. Their Android check comes later and holds neither up (owner); SUB-130 stays in Review until then ([design/README.md](design/README.md#manual-check-on-a-phone)). After it: the owner's decisions on SUB-124 and SUB-128, and their review for SUB-2.
 
 ## Blockers and open questions
 
@@ -42,4 +42,4 @@ SUB-130 (R-215) is on `feat/dialog-keyboard-room`, for `0.34.0`: a modal dialog 
 
 ## Last verified
 
-2026-12-23, on `feat/dialog-keyboard-room` (from `59e42a8`), with the files of its first commit: `pnpm verify` 312 passed; Playwright, the 34 spec files that touch a dialog or the Calendar, on all five projects, 3364 passed and 126 skipped; `next-fixture` 146 passed. iOS 27.0 simulator: a sheet (before the last fix for Safari), a centred dialog and a sidepanel. Not run: a real iPhone or Android phone, `pnpm test:install`.
+2026-12-23, on `feat/dialog-keyboard-room` (from `59e42a8`), with the files of its second commit: `pnpm verify` 312 passed; Playwright, the keyboard and dialog specs on all five projects, 750 passed and 30 skipped. Just before its last fix (`data-keyboard="closing"` stayed on the dialog) and with one test corrected since: the 34 spec files that touch a dialog or the Calendar, 3388 passed, 126 skipped and that one test failed; `next-fixture` 146 passed. iOS 27.0 simulator, plain HTML, before that fix: a sheet, a centred dialog and a sidepanel. Not run: a real Android phone, `pnpm test:install`.

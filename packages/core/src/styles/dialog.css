@@ -115,7 +115,7 @@
 
   /* A phone's keyboard is open (R-215): the script says how much of the page is out of view above
      and below. A modal and a sidepanel keep to the part in view. */
-  .sf-dialog[data-keyboard] {
+  .sf-dialog[data-keyboard='open'] {
     --_visible: calc(
       100dvh - var(--sf-keyboard-top, 0px) - var(--sf-keyboard-bottom, 0px)
     );
@@ -124,7 +124,7 @@
     max-height: calc(var(--_visible) - 2 * var(--sf-overlay-gutter));
   }
 
-  .sf-dialog[data-keyboard]:is(
+  .sf-dialog[data-keyboard='open']:is(
       [data-placement='start'],
       [data-placement='end']
     ) {
@@ -134,7 +134,7 @@
 
   /* A sheet stays on the bottom edge and grows by the keyboard's height, so its colour goes on
      behind the keyboard and the bar Safari floats above it. */
-  .sf-dialog[data-keyboard][data-placement='bottom'] {
+  .sf-dialog[data-keyboard='open'][data-placement='bottom'] {
     inset-block: 0;
     max-height: min(
       var(--sf-sheet-max-height) + var(--sf-keyboard-bottom, 0px),
@@ -148,8 +148,16 @@
   }
 
   /* A field scrolled into view keeps its label. */
-  .sf-dialog[data-keyboard] .sf-dialog__body {
+  .sf-dialog[data-keyboard='open'] .sf-dialog__body {
     scroll-padding-block: calc(2 * var(--sf-space-4)) var(--sf-space-4);
+  }
+
+  /* It moves with the keyboard, also while the keyboard goes (`closing`). */
+  .sf-dialog[data-keyboard]:not([data-state='closing']) {
+    transition-property:
+      opacity, transform, top, bottom, height, max-height, padding-bottom;
+    transition-duration: var(--sf-duration-enter);
+    transition-timing-function: var(--sf-ease-enter);
   }
 
   /* Beside the page's content (R-90): a non-modal dialog in its place in the layout, which gives
@@ -333,6 +341,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .sf-dialog,
+    .sf-dialog[data-keyboard]:not([data-state='closing']),
     .sf-dialog::backdrop {
       transition: none;
     }

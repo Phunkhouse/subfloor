@@ -42,7 +42,7 @@ Playwright WebKit is not iOS Safari. Before a release that changes the scroll lo
    - Scroll the list, also at its top: the sheet does not move.
    - Open "Open sheet (no swipe)": no bar, and it cannot be swiped.
    - With Reduce Motion on, it follows the finger and does not animate after it.
-   - Keyboard (R-215), on `/test/keyboard-room/`, in the sheet, the centred dialog and the sidepanel: tap a low field. It shows above the keyboard with its label, and so does Save. Scroll to the first and last field; go on with the keyboard's arrows. Close the keyboard: the dialog has its size again. Then close it with the keyboard open: the page is where it was.
+   - Keyboard (R-215), on `/test/keyboard-room/`, in the sheet, the centred dialog and the sidepanel: tap a low field. The dialog moves together with the keyboard, and the page behind stays put. The field shows above the keyboard with its label, and so does Save. Scroll to the first and last field; go on with the keyboard's arrows. Close the keyboard: the dialog has its size again. Then close it with the keyboard open: the page is where it was.
 7. On the Form fields page, under "Search and suffix" (R-60; dates are now in step 8, times in step 9):
    - Type in the first search field: one × appears, and it is easy to tap. Tap it: the text goes, the × too, and the keyboard stays or comes back, so that you can type again.
    - Type a long text: it never runs under the ×. The page does not zoom in.
