@@ -1,7 +1,7 @@
 # 0001. One native dialog for Modal, Drawer and Sheet
 
 Date: 2026-11-27  
-Status: accepted (agent; for the owner's review)
+Status: accepted (agent, 2026-11-27; confirmed by the owner, 2026-12-23, SUB-2)
 
 ## Context
 

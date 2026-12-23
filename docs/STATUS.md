@@ -11,11 +11,12 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 ## State
 
 - SUB-116 (a moved file counts under its old name in CI's file list) and SUB-121 (every action pinned to a commit) are merged (#216, `31efff5`); CI and the Pages build passed. No release needed. All findings of the correctness, architecture and security audits are fixed.
+- SUB-128 is merged (#227, `ed686aa`) and done: the documentation site is published by a release, from its tag, and no longer by a merge to `main` (owner, 2026-12-23). Pages started by hand for `0.34.0` worked; the job `site` runs first with the next release.
 - `0.34.0` is the latest release (2026-12-23, from `a9deb8d`, #226): all three packages are on npm as `latest` with provenance and the SHASUMs from the log of `stage`, and the three tags point at that commit. It holds SUB-130 (R-215). The run passed on its first attempt.
-- 1.0 comes when everything in the Backlog is cleared (owner, 2026-12-23): SUB-2, SUB-124, SUB-128 and SUB-130 are open. The production audit's own conditions are met.
-- In Backlog: SUB-2, the owner's review. In Review: SUB-130, for the Android check.
+- 1.0 comes when everything in the Backlog is cleared (owner, 2026-12-23): only SUB-130 is open. The production audit's own conditions are met.
+- In Review: SUB-130, for the Android check.
 - SUB-127 is merged (#221, `7d8eb00`): the runbook for a release stopped halfway or broken; the owner approved the parts about `latest` with the merge.
-- In Backlog: SUB-124, styles in Astro, needs the owner's decision.
+- SUB-124 is accepted as it is (owner, 2026-12-23): an Astro page with a React component also loads other React components' styles (decision 0006, corrected).
 - `domutils` is forced to 4.1.2 for six advisories (#218, `5c63757`). Only `astro` > `svgo` > `css-select` brings it here: remove the override when they allow it.
 - pnpm is 12.30.1 (#219, `0f79122`), for a critical advisory; `pnpm audit` finds nothing. The owner's other projects still pin 12.9.1 (told on 2026-12-23).
 - On upgrade from before `0.33.1`, check NumberFields with a limit in Santana, Moneyverse and Systerna: a number out of range now shows an error instead of being changed.
@@ -26,9 +27,7 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## Next step
 
-SUB-128 is on `feat/site-from-releases`: the documentation site is published by a release, from its tag, and no longer by a merge to `main` (owner, 2026-12-23). No package changes, so no release. After the merge the site keeps showing `0.34.0`, which `a9deb8d` deployed; running Pages by hand with `0.34.0` proves the new way (with the owner's word), and only then is SUB-128 done.
-
-Still the owner's: SUB-124 (accept it, or a new import path), decisions 0001 and 0003 (SUB-2) and SUB-130 on an Android phone ([design/README.md](design/README.md#manual-check-on-a-phone)). With these done the Backlog is clear for 1.0. Moneyverse removes its own `KeyboardRoom` when it upgrades to `0.34.0`.
+Still the owner's: SUB-130 on an Android phone ([design/README.md](design/README.md#manual-check-on-a-phone)). With it done the Backlog is clear for 1.0. Moneyverse removes its own `KeyboardRoom` when it upgrades to `0.34.0`.
 
 ## Blockers and open questions
 
@@ -37,7 +36,7 @@ Still the owner's: SUB-124 (accept it, or a new import path), decisions 0001 and
 - iOS 27.0 simulator: when Safari has just started, it gives a wrong visible height for the first keyboard (484 of 714px, when 384 are free), so the footer sits under Safari's bar until another field is tapped. The field itself is visible. Not seen once the keyboard is warm; to check on a real iPhone.
 - VoiceOver in Safari on the badge button ("Notices 3 new, button") was asked of the owner in #134 and #135; not confirmed.
 - In Firefox, Playwright's own name check and axe on the same page crash the page; the R-157 axe test leaves name checks to the R-136 tests. Cause not known (looks like the tooling, not the kit).
-- SUB-2: the scope and the support floor are confirmed. Its review of decisions 0001 to 0003 is still the owner's.
+- SUB-2: the scope and the support floor are confirmed, and the owner accepted decisions 0001 and 0003 (2026-12-23).
 - Before Safari 26, popovers are a sheet along the bottom edge (decision 0004); no automated test covers that.
 - The owner wants to be asked before any local test run, as another project may be testing on the same machine.
 - Resolved 2026-12-14: GitHub's rules for `main` require only `check` and `playwright` (`gh api …/rules/branches/main`), so the sharded browser jobs' new names block nothing.
@@ -45,4 +44,4 @@ Still the owner's: SUB-124 (accept it, or a new import path), decisions 0001 and
 
 ## Last verified
 
-2026-12-23, on `feat/site-from-releases` (from `a9deb8d`), with the files of its commit: `pnpm verify` 316 passed; `actionlint` accepts both workflows. Not run: the browser tests (no package or page changed) and the new workflows on GitHub, which need the merge first.
+2026-12-23, `main` at `ed686aa`: CI passed on its PR (#227), and `pnpm verify` passed there with 316 tests. Since then only files under `docs/` changed, on `docs/owner-decisions-before-1.0`; no tests were run for them.

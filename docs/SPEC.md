@@ -340,7 +340,7 @@ From Systerna (its PRs #458 and #459, 2026-12-22): its buttons and filters have 
 
 ### Audit of 2026-12-22: performance (SUB-122 to SUB-124)
 
-[The report](audits/2026-12-22/performance.md) confirms 4 findings, PERF-001 to PERF-004. The owner asked on 2026-12-22 to plan them: formatters made again for each day (SUB-122, PERF-001), days drawn again when nothing visible changed (SUB-123, PERF-002 and PERF-003), and styles of React components on other pages in Astro (SUB-124, PERF-004).
+[The report](audits/2026-12-22/performance.md) confirms 4 findings, PERF-001 to PERF-004. The owner asked on 2026-12-22 to plan them: formatters made again for each day (SUB-122, PERF-001), days drawn again when nothing visible changed (SUB-123, PERF-002 and PERF-003), and styles of React components on other pages in Astro (SUB-124, PERF-004). The owner accepted PERF-004 as it is on 2026-12-23 (**decided**; see decision 0006).
 
 ### Audit of 2026-12-22: production (SUB-126 to SUB-128)
 
@@ -684,7 +684,7 @@ No data is stored and nothing runs on a server. The packages run in the consumin
 - D-01 Profile MVP, Standard CI, recipes `ci-strategy`, `playwright-e2e`, `claude-pr-review`; legal and scalability planning declined. Owner, 2026-11-27.
 - D-02 Plan and research summary approved; prefix `sf`, MIT, Node 26 for the repo, drag-to-close for sheets deferred. Owner, 2026-11-27 (defaults stated in the plan, not objected to). On 2026-11-30 the owner asked for drag-to-close by touch, on by default on mobile (SUB-13), and approved its scope (D-13).
 - D-03 Dialog behaviour is tested in real browsers only; jsdom lacks `showModal`. Agent, 2026-11-27.
-- D-04 Records [0001](decisions/0001-one-native-dialog.md), [0002](decisions/0002-scroll-lock.md), [0003](decisions/0003-native-focus-containment.md). Agent, 2026-11-27; for the owner's review.
+- D-04 Records [0001](decisions/0001-one-native-dialog.md), [0002](decisions/0002-scroll-lock.md), [0003](decisions/0003-native-focus-containment.md). Agent, 2026-11-27. The owner accepted 0001 and 0003 on 2026-12-23 (SUB-2); 0002 is superseded by [0021](decisions/0021-pin-the-body-only-with-a-classic-scrollbar.md).
 - D-05 Record [0004](decisions/0004-native-popover-and-anchor-positioning.md): native popover and CSS anchor positioning for panels and menus. Scope approved by the owner, 2026-11-27.
 - D-06 Record [0005](decisions/0005-toast-in-the-top-layer-inside-the-open-modal.md): snackbar in the top layer, inside the open modal dialog. Scope approved by the owner, 2026-11-28.
 - D-07 Record [0006](decisions/0006-base-css-and-per-component-css.md): base CSS once, component CSS brought by each component. Agreed with the owner, 2026-11-28.
