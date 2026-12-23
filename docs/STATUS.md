@@ -31,7 +31,7 @@ The release PR for `1.0.0` is open from `chore/release-1.0.0`; the owner merges 
 
 ## Blockers and open questions
 
-- WebKit on Linux (CI, #229) left a quarter of a field marked `data-autofocus` out of view when a small sheet opened, the same on both openings, so not from SUB-132. Not reproduced in WebKit on a Mac; not seen in Safari. Cause not known.
+- WebKit on Linux (CI, #229 and #230) left part of a field marked `data-autofocus` out of view when a small sheet opened for the first time (28px short), not when it opened again, so not from SUB-132. Likely the page's font arriving after the opening: on a Mac, WebKit then moves the scroll by 1 or 2px. Not proven on Linux; not seen in Safari. The test waits for the font now.
 - SUB-130 on iOS: the script lifts the dialog for one undrawn frame while Safari reads the field's place, so that Safari does not move the page. It depends on how Safari works today: look at it again on a new iOS. The owner found the movement good on their iPhone (2026-12-23).
 - `calendar.spec.ts`, SUB-102, failed twice in the first `0.33.3` run (iPhone project, 76.25px) and passed in the PR, in the second attempt and 30 times here. Likely the test, which waits only two frames for the script to move the tags; not proven. It now waits up to about a second for the layout to settle, and still fails if a tag stays cut.
 - iOS 27.0 simulator: when Safari has just started, it gives a wrong visible height for the first keyboard (484 of 714px, when 384 are free), so the footer sits under Safari's bar until another field is tapped. The field itself is visible. Not seen once the keyboard is warm; to check on a real iPhone.
@@ -45,4 +45,4 @@ The release PR for `1.0.0` is open from `chore/release-1.0.0`; the owner merges 
 
 ## Last verified
 
-2026-12-23: CI passed all 13 checks on `8c9b8ec` (#229), whose files are those of `131eac0`. On `chore/release-1.0.0` (from `131eac0`) only versions, changelogs and Markdown differ; there the release check for `1.0.0` and `pnpm format:check` passed. No test suites were run again. Not checked: a project on `1.0.0`, and the lowest declared versions (Node 20, React 19.0, Astro 5).
+2026-12-23: CI passed all 13 checks on `8c9b8ec` (#229), whose files are those of `131eac0`. On `chore/release-1.0.0` (from `131eac0`) only versions, changelogs and Markdown differ; there the release check for `1.0.0` and `pnpm format:check` passed. The first CI run (#230) failed only on a test of SUB-132, which did not wait for the page's font; corrected, `dialog-starts-at-top.spec.ts` passed three times on all five projects. No other test suites were run again. Not checked: a project on `1.0.0`, and the lowest declared versions (Node 20, React 19.0, Astro 5).
