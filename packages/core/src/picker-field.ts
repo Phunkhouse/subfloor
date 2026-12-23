@@ -52,8 +52,10 @@ export interface Picker<Labels> {
 }
 
 export interface PickerFieldKind<Labels extends PickerFieldLabels> {
-  /** The native field's type. Also in the names: `data-sf-date`, `sf-date__text`. */
+  /** The native field's type. Also in the class names: `sf-date__text`. */
   type: 'date' | 'time'
+  /** The attribute that finds the fields. Whole, so that `subfloor eject` can give a copy its own. */
+  hook: string
   labels: Labels
   /** The paths of the button's icon. */
   icon: string
@@ -143,7 +145,7 @@ export function pickerFields<Labels extends PickerFieldLabels>(
   return {
     create,
     init: (root: ParentNode): PickerFieldController[] =>
-      [...root.querySelectorAll<HTMLElement>(`[data-sf-${kind.type}]`)].flatMap(
+      [...root.querySelectorAll<HTMLElement>(`[${kind.hook}]`)].flatMap(
         (element) => create(element) ?? [],
       ),
     destroyAll() {

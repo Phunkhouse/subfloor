@@ -15,6 +15,8 @@ function onClick(event: Event) {
     .closest('.sf-field__clear')
     ?.parentElement?.querySelector('input')
   if (!input || input.disabled || input.readOnly) return
+  // Done: the script of an ejected copy listens for the same press (R-205).
+  event.preventDefault()
   // The browser's own setter. React replaces the one on the input to remember its value, and would
   // then take the event below for no change, and put the old text back.
   Object.getOwnPropertyDescriptor(

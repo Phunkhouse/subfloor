@@ -5,6 +5,10 @@ import { afterEach, describe, expect, it } from 'vitest'
 // @ts-expect-error: plain JavaScript CLI module without types
 import { COMPONENTS, eject } from '../bin/eject.mjs'
 
+interface Parts {
+  hook?: string
+}
+
 const reactDir = join(import.meta.dirname, '../../react')
 let cwd = ''
 
@@ -165,6 +169,37 @@ describe('eject', () => {
         .map((file) => file.replace(/\.tsx?$/, '').toLowerCase())
       expect(names.length).toBeGreaterThan(0)
       expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([])
+    },
+  )
+
+  // R-205: beside the installed component, a copy's script finds only its own elements, and its
+  // numbered ids are its own. The browser tests (`eject-beside.spec.ts`) use them on one page.
+  it.each(Object.keys(COMPONENTS))(
+    'the ejected %s has attributes and ids of its own',
+    async (component) => {
+      cwd = await mkdtemp(join(tmpdir(), 'subfloor-eject-'))
+      const hooks = Object.values(COMPONENTS as Record<string, Parts>).flatMap(
+        ({ hook }) => hook ?? [],
+      )
+      expect(hooks.length).toBeGreaterThan(10)
+      const written: string[] = await eject({
+        component,
+        adapter: 'react',
+        cwd,
+        adapterDir: reactDir,
+      })
+      for (const file of written) {
+        const text = await readFile(join(cwd, file), 'utf8')
+        for (const hook of hooks) {
+          expect(text).not.toMatch(new RegExp(`${hook}(?![\\w-])`))
+          const name = hook
+            .replace('data-', '')
+            .replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase())
+          expect(text).not.toMatch(new RegExp(`dataset\\.${name}(?!\\w)`))
+        }
+        for (const [, before] of text.matchAll(/(\S*)-\$\{\+\+count\}/g))
+          expect(before).toMatch(new RegExp(`-ejected-${component}$`))
+      }
     },
   )
 
