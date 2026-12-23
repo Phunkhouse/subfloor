@@ -13,7 +13,7 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 - SUB-116 (a moved file counts under its old name in CI's file list) and SUB-121 (every action pinned to a commit) are merged (#216, `31efff5`); CI and the Pages build passed. No release needed. All findings of the correctness, architecture and security audits are fixed.
 - SUB-128 is merged (#227, `ed686aa`) and done: the documentation site is published by a release, from its tag, and no longer by a merge to `main` (owner, 2026-12-23). Pages started by hand for `0.34.0` worked; the job `site` runs first with the next release.
 - `0.34.0` is the latest release (2026-12-23, from `a9deb8d`, #226): all three packages are on npm as `latest` with provenance and the SHASUMs from the log of `stage`, and the three tags point at that commit. It holds SUB-130 (R-215). The run passed on its first attempt.
-- 1.0 comes when everything in the Backlog is cleared (owner, 2026-12-23): SUB-132 (a reopened dialog starts at the top) is open, added on 2026-12-23. The production audit's own conditions are met.
+- 1.0 comes when everything in the Backlog is cleared (owner, 2026-12-23): SUB-132 is the last one. The production audit's own conditions are met.
 - SUB-130 is done: the owner checked the keyboard room on their iPhone and on their Android phone (2026-12-23). On Android it works, and the movement tears a little; the owner accepted that (SPEC, known limitations).
 - SUB-127 is merged (#221, `7d8eb00`): the runbook for a release stopped halfway or broken; the owner approved the parts about `latest` with the merge.
 - SUB-124 is accepted as it is (owner, 2026-12-23): an Astro page with a React component also loads other React components' styles (decision 0006, corrected).
@@ -27,7 +27,7 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## Next step
 
-SUB-132, on the owner's word; then the Backlog is clear for 1.0. Moneyverse removes its own `KeyboardRoom` when it upgrades to `0.34.0`.
+SUB-132 (R-216) is in a PR from `fix/dialog-starts-at-top`: a dialog opened again starts at the top (owner, 2026-12-23: always). After the merge the Backlog is clear, and the next release is `1.0.0` (owner, 2026-12-23: straight to it, no `0.34.1`). Its release PR needs a `major` changeset, an upgrade note (nothing to change from `0.34.0` but workarounds), and the README and rules that say "before 1.0" brought up to date. The release is also the first run of the job `site`. Moneyverse removes the changing `key` in `ChangeOrder.tsx` when it upgrades.
 
 ## Blockers and open questions
 
@@ -44,4 +44,4 @@ SUB-132, on the owner's word; then the Backlog is clear for 1.0. Moneyverse remo
 
 ## Last verified
 
-2026-12-23, `main` at `ed686aa`: CI passed on its PR (#227), and `pnpm verify` passed there with 316 tests. Since then only files under `docs/` changed, on `docs/owner-decisions-before-1.0`; no tests were run for them.
+2026-12-23, on `fix/dialog-starts-at-top` (from `cadf837`), with the code of its commit: `pnpm verify` 316 passed; the full browser suite 5245 passed, 335 skipped; `pnpm test:next` 146 passed. The new `dialog-starts-at-top.spec.ts` failed before the fix in Chromium, WebKit and Firefox. After these runs only the version number in the consumer rules and files under `docs/` changed. Not checked on a real phone.
