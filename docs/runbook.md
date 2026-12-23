@@ -7,7 +7,7 @@ Subfloor has no servers. Releasing means publishing the packages to npm; GitHub 
 - Local: `pnpm dev` (playground on http://localhost:4321).
 - CI: GitHub Actions `ci.yml` and `e2e.yml` on pull requests. `e2e.yml` runs each Playwright project and the Next.js tests side by side. Its last job, `playwright`, passes only when all of them did. `main` requires it and `check`. `release.yml`, started by hand, runs both too.
 - GitHub Pages: the playground at https://phunkhouse.github.io/subfloor/, deployed by `pages.yml` on every push to `main` (enabled 2026-11-27).
-- npm: `@subfloor/core`, `@subfloor/react`, `@subfloor/astro`. `0.3.0` is `latest` (2026-12-01; `0.1.0` and `0.2.0` are from the same day), in the owner's `subfloor` organisation.
+- npm: `@subfloor/core`, `@subfloor/react`, `@subfloor/astro`, in the owner's `subfloor` organisation. The latest release is in [STATUS.md](STATUS.md). `npm view @subfloor/core dist-tags.latest` shows what npm gives by default; all three packages must agree.
 
 ## Release
 
@@ -37,10 +37,59 @@ Only the owner releases, and only with an explicit go-ahead for that release. It
 
 - **A job before `stage` fails:** nothing was staged. Fix it in a PR, then start a new run. `install` installs the test apps' dependencies afresh, so a package published upstream a day earlier can break it on a commit that passed before: compare the failure with a run that passed, and reproduce it with `pnpm test:install`.
 - **`stage` fails:** a `TLOG_CREATE_ENTRY_ERROR` (409) is Sigstore's log refusing npm's own retry; one with a 500 is Sigstore's log failing (check https://status.sigstore.dev and wait until it is fixed before a new run); the steps are the same. The packages are staged one at a time, so those after the failed one are not. Look under Staged Packages before doing anything else, as some may be there. Approve none. The owner rejects those that are. Only then run the job again or start a new run. If npm refuses the same version, release a new patch version. If signing in fails, compare npm's settings with those below; they may have expired.
-- **Only some are approved:** if they are fine, approve the others. If not, deprecate the public ones and release a fixed version. Until all three are public, `tag` makes no tags.
+- **A release stopped halfway, or a public one is broken:** see the next section.
 - **`tag` says that a package is not public:** approve it on npm, wait, and run the job again. Do not stage or publish it again.
-- **`tag` says that a package is different:** make no tags. Find out why before anyone installs it: the public file is not the one this run packed.
-- **`tag` cannot run any more:** compare each package's `dist.integrity` on npm with the run's summary, then tag the run's commit by hand, as below.
+- **`tag` says that a package is different:** make no tags: the public file is not the one this run packed. See "A public file is wrong" in the next section.
+- **`tag` cannot run any more:** on the run's commit, with a clean working tree, use step 4 of [By hand](#by-hand-a-backup). `CHECKSUMS` is then made from the run's summary: `{"@subfloor/core":"sha512-…","@subfloor/react":"sha512-…","@subfloor/astro":"sha512-…"}`.
+
+### Stopped halfway, or a broken version is public
+
+Only the owner approves, rejects, deprecates or moves `latest`: npm asks for their 2FA. An agent may read npm, compare and write the messages. A public version cannot be changed or used again, not even after unpublishing it (npm's unpublish policy).
+
+First see what is public. For each of the three packages:
+
+```bash
+npm view @subfloor/core@X.Y.Z version dist.integrity dist.shasum
+```
+
+```bash
+npm view @subfloor/core dist-tags.latest
+```
+
+Compare `dist.integrity` with the sha512 in the run's summary. A 404 means not public (yet).
+
+| State | What the owner does | Finished when |
+| --- | --- | --- |
+| **Nothing is public** | Approve nothing. Follow "`stage` fails" above: reject what is staged, then run the job again. If npm refuses the version, release a new patch version. | Each package is staged once, with the SHASUM from the log of `stage`. |
+| **Some are public, and they are right** | Announce nothing yet. Compare the SHASUMs of the rest under Staged Packages with the log of `stage`, then approve them, soon: until then a new install can mix two versions. If one cannot be approved, move `latest` back (below) and release a new patch version of all three. | All three are public, their checksums and `latest` agree, and then `tag` has passed. |
+| **A public file is wrong** (another checksum, or a serious defect) | Stop: approve no more, make no tags. Keep the run, its summary and the public file. Reject what is still staged. Move `latest` back, deprecate, tell the projects (below). Then release a fixed patch version of all three. | The fixed version is public and tagged, `latest` is that version for all three, and one consuming project has installed it and passed its checks. |
+| **All are public and right, but tags are missing** | Approve `tag`, or run that job again. If it cannot run any more, see above. | The three tags are on the release commit. |
+
+**Moving `latest` back.** For every package that has the bad version public, to the last version without a known serious defect, the same for all three. Check the changelogs first: the one before is not always good (those before `0.33.1` can freeze the page on a Calendar in December 9999). Sign in with `npm login`, in the owner's own terminal:
+
+```bash
+npm dist-tag add @subfloor/core@<good version> latest
+```
+
+```bash
+npm deprecate @subfloor/core@<bad version> "Broken: <reason>. Use <good version>."
+```
+
+Then read `latest` of all three again. The next release sets it to its own version by itself. An empty message (`""`) takes a deprecation away.
+
+Do both, as neither is enough alone. Tried on 2026-12-23 with npm 11.20.0 and pnpm 12.30.1 on a local copy of npm's data that had only core `0.33.2` public, in a project that installs core and React itself:
+
+| | New install, npm | New install, pnpm | `^0.33.0` without a lockfile, both |
+| --- | --- | --- | --- |
+| Nothing done | two cores (0.33.1 and 0.33.2) | two cores | two cores |
+| Only deprecated | 0.33.1 | **two cores** | 0.33.1 |
+| `latest` moved back | 0.33.1 | 0.33.1 | 0.33.1 |
+
+Neither helps a project whose lockfile has the bad version already, or whose range allows nothing older (`^1.0.0` when only `1.0.0` exists). Those need the message.
+
+**Telling the projects** (the owner's threads; Kultomat first, it is public): what is wrong and which versions; to restore the last good `package.json` and lockfile, or install all packages with the good version by name (step 7); to check ejected copies made with the bad version, as npm cannot reach those. Say so again when the fixed version is out.
+
+(The commands for moving `latest` and deprecating are from npm's docs; this project has not used them yet.)
 
 ### Setting it up (SUB-35, done 2026-12-01)
 
@@ -54,20 +103,44 @@ Kept for a new package, or if something has to be set up again. In this order. T
 4. **npm, by the owner, just before the first real release of a package.** Under its Settings > Trusted Publisher > GitHub Actions: organisation `Phunkhouse`, repository `subfloor`, workflow `release.yml`, environment `npm`. Staging is always allowed: leave "Allow `npm publish`" and "Allow `npm dist-tag`" off. Then "Set up connection", reload, and check that it is listed: for core, the first try was not saved (the cause is not known), and the second one was. `npm trust list @subfloor/<pkg>` (npm 11.15+, after `npm login`) shows what is saved; check it before adding one again. npm checks none of the values when saving. The owner reported all three as set up (2026-12-01), and all three were staged with them. The first successful publish must follow **within 2 days**. npm does not say whether staging counts, so approve the packages within that time too.
 5. **After the first release worked, by the owner:** for each package, under Settings > Publishing access, choose "Require two-factor authentication and disallow bypass 2fa tokens (recommended)", and save with "Update Package Settings". npm says that this does not affect trusted publishing, and `0.3.0` was staged that way after it. The owner reported it as done for all three (2026-12-01).
 
-### By hand (a backup; used for `0.1.0` on 2026-12-01)
+### By hand (a backup)
 
-Only if the workflow cannot be used, and nothing of that version is staged. Steps 1 to 3 and 7 above stay the same.
+Only if the workflow cannot be used, and nothing of that version is staged. Steps 1 to 3 and 7 of the release stay the same. The tags cannot be moved afterwards, so they come last, once npm has exactly the files that were packed.
 
-1. On the release commit on `main`, with a clean working tree and Node 26 (`nvm use`): `pnpm install --frozen-lockfile`, then `pnpm verify && pnpm test:e2e && pnpm test:next && pnpm test:install`. For `0.1.0` they were finished on Node 26 only after publishing. Run them before.
-2. The owner, in a terminal of their own (2FA needs one), from that checkout with Node 26. Check `git status -sb` and `git log --oneline -1` first: `changeset publish` skips pnpm's Git checks. Then `pnpm login` (Changesets publishes with pnpm), `pnpm whoami`, `pnpm build` (publishing does not build) and `pnpm changeset publish`, confirmed with 2FA.
-   - **If it stops partway,** some packages may be published. Do not run it again or change the version before checking npm.
-3. **Check that every package is public before pushing the tags:** `npm view @subfloor/<pkg>@<version> version`. Changesets makes the tags when pnpm reports success, which can be too early. For `0.1.0`, the tags were made at 08:39:19 (CET), but npm lists the three packages' `0.1.0` from 08:40:31 to 08:42:21, each after a `0.0.0-stage`, the placeholder npm makes when a new package is staged. Changesets' code does not stage. Why they were staged, and how they were approved, is not recorded. npm still answered 404 a few minutes after the tags, also for a package already listed as released by then. Wait and look at the packages' pages on npm (also under Staged Packages); do not publish again.
-4. Push only the new tags: `git push --atomic origin refs/tags/@subfloor/core@X.Y.Z refs/tags/@subfloor/react@X.Y.Z refs/tags/@subfloor/astro@X.Y.Z`.
-5. Compare each package's `dist.integrity` on npm with the sha512 of a package made with `pnpm pack` from that build.
+1. On the release commit on `main`, with a clean working tree (`git status -sb`, `git log --oneline -1`) and Node 26 (`nvm use`): `pnpm install --frozen-lockfile`, then `pnpm verify && pnpm test:e2e && pnpm test:next && pnpm test:install`.
+2. Pack them once, and keep the files and their checksums until the end. The folder is emptied first, so use a new one:
+
+   ```bash
+   GITHUB_OUTPUT=~/subfloor-X.Y.Z.txt node scripts/release/release.mjs pack ~/subfloor-X.Y.Z
+   ```
+
+3. The owner, in a terminal of their own (2FA needs one), after `npm login`: publish those files, **core first**. Check `npm view` after each one, and go on only when it shows the new version. If it stops partway, do not run it again or change the version before looking at npm (also under Staged Packages): npm can need a few minutes. Then see the section above.
+
+   ```bash
+   npm publish ~/subfloor-X.Y.Z/subfloor-core-X.Y.Z.tgz --access public
+   ```
+
+   ```bash
+   npm publish ~/subfloor-X.Y.Z/subfloor-react-X.Y.Z.tgz --access public
+   ```
+
+   ```bash
+   npm publish ~/subfloor-X.Y.Z/subfloor-astro-X.Y.Z.tgz --access public
+   ```
+
+4. Compare and tag, still on the release commit. This is the workflow's own step: it waits up to ten minutes for npm, compares all three checksums, and only then makes and pushes the three tags, all or none. If it reports another file, there are no tags; see the section above.
+
+   ```bash
+   VERSION=X.Y.Z CHECKSUMS="$(sed -n 's/^checksums=//p' ~/subfloor-X.Y.Z.txt)" node scripts/release/release.mjs tag
+   ```
+
+Steps 2 and 4 were rehearsed on 2026-12-23 in a copy of the repository with a local folder as its remote and a stand-in for npm: with nothing public, only core, Astro missing, or another file, no tag was made; with all three right, the three tags were on the commit, and a second run changed nothing. Step 3 was tried only with `--dry-run`. It has no provenance.
+
+`0.1.0` was published another way (2026-12-01, `pnpm changeset publish`), which makes the tags before npm lists the packages. Not used since; do not use it.
 
 ## Roll back
 
-`npm deprecate @subfloor/<pkg>@<version> "<reason>"` and publish a fixed patch. Unpublishing is limited by npm and breaks consumers; avoid it. (unverified)
+See [Stopped halfway, or a broken version is public](#stopped-halfway-or-a-broken-version-is-public). Do not unpublish: npm limits it, it cannot be undone, and it breaks the projects that use that version.
 
 ## Secrets
 
@@ -80,7 +153,7 @@ Not applicable: the repository and npm hold everything.
 
 ## Incidents
 
-A broken release: deprecate it (above), tell the consuming projects' threads, fix forward.
+A broken release: as under Roll back, then release a fixed version.
 
 ## Owner actions pending
 
