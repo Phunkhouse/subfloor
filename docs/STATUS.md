@@ -13,7 +13,7 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 - SUB-116 (a moved file counts under its old name in CI's file list) and SUB-121 (every action pinned to a commit) are merged (#216, `31efff5`); CI and the Pages build passed. No release needed. All findings of the correctness, architecture and security audits are fixed.
 - SUB-128 is merged (#227, `ed686aa`) and done: the documentation site is published by a release, from its tag, and no longer by a merge to `main` (owner, 2026-12-23). Pages started by hand for `0.34.0` worked; the job `site` runs first with the next release.
 - `0.34.0` is the latest release (2026-12-23, from `a9deb8d`, #226): all three packages are on npm as `latest` with provenance and the SHASUMs from the log of `stage`, and the three tags point at that commit. It holds SUB-130 (R-215). The run passed on its first attempt.
-- 1.0 comes when everything in the Backlog is cleared (owner, 2026-12-23): its last task, SUB-130, is done, so 1.0 can be prepared. The production audit's own conditions are met.
+- 1.0 comes when everything in the Backlog is cleared (owner, 2026-12-23): SUB-132 (a reopened dialog starts at the top) is open, added on 2026-12-23. The production audit's own conditions are met.
 - SUB-130 is done: the owner checked the keyboard room on their iPhone and on their Android phone (2026-12-23). On Android it works, and the movement tears a little; the owner accepted that (SPEC, known limitations).
 - SUB-127 is merged (#221, `7d8eb00`): the runbook for a release stopped halfway or broken; the owner approved the parts about `latest` with the merge.
 - SUB-124 is accepted as it is (owner, 2026-12-23): an Astro page with a React component also loads other React components' styles (decision 0006, corrected).
@@ -27,7 +27,7 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## Next step
 
-Prepare 1.0, on the owner's word. Moneyverse removes its own `KeyboardRoom` when it upgrades to `0.34.0`.
+SUB-132, on the owner's word; then the Backlog is clear for 1.0. Moneyverse removes its own `KeyboardRoom` when it upgrades to `0.34.0`.
 
 ## Blockers and open questions
 
