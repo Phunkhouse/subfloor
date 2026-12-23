@@ -25,6 +25,6 @@ All `@subfloor/*` packages share one version: update the ones you use together.
 pnpm up @subfloor/core@<version> @subfloor/astro@<version>
 ```
 
-Name the version: without it, `pnpm up` stays in the range of your `package.json`, and `^0.33.0` does not take 0.34.0. Before 1.0, a new minor version can contain breaking changes, so read the changelog first.
+Name the version: without it, `pnpm up` stays in the range of your `package.json`, and `^0.34.0` does not take 1.0.0. A new major version can contain breaking changes, so read the changelog first; before 1.0, a minor one could too.
 
 MIT
