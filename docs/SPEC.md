@@ -344,7 +344,7 @@ From Systerna (its PRs #458 and #459, 2026-12-22): its buttons and filters have 
 
 ### Audit of 2026-12-22: production (SUB-126 to SUB-128)
 
-[The report](audits/2026-12-22/production.md) confirms 4 findings, PRD-001 to PRD-004, and advises against a stable 1.0 for now. The owner asked on 2026-12-22 to plan them: the upgrade command (SUB-126, PRD-001), the runbook for a half-published release (SUB-127, PRD-002 and PRD-004), and unreleased behaviour on the public site (SUB-128, PRD-003).
+[The report](audits/2026-12-22/production.md) confirms 4 findings, PRD-001 to PRD-004, and advises against a stable 1.0 for now. The owner asked on 2026-12-22 to plan them: the upgrade command (SUB-126, PRD-001), the runbook for a half-published release (SUB-127, PRD-002 and PRD-004), and unreleased behaviour on the public site (SUB-128, PRD-003). For the last one the owner chose on 2026-12-23 to publish the site only from releases (**decided**).
 
 **1.0** comes when everything in the Backlog is cleared (**decided** by the owner, 2026-12-23).
 

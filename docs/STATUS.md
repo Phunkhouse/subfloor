@@ -11,12 +11,11 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 ## State
 
 - SUB-116 (a moved file counts under its old name in CI's file list) and SUB-121 (every action pinned to a commit) are merged (#216, `31efff5`); CI and the Pages build passed. No release needed. All findings of the correctness, architecture and security audits are fixed.
-- `0.34.0` is prepared on `chore/release-0.34.0`, not published: SUB-130 (R-215), #225, `11b641b`.
-- `0.33.3` is the latest release (2026-12-23, from `59e42a8`, #224): all three packages are on npm as `latest` with provenance and the SHASUMs from the log of `stage`, and the three tags point at that commit. It holds SUB-123, SUB-125, SUB-129 and SUB-131. The run's first attempt stopped before `stage` on one browser test (see Blockers); running the failed jobs again passed.
+- `0.34.0` is the latest release (2026-12-23, from `a9deb8d`, #226): all three packages are on npm as `latest` with provenance and the SHASUMs from the log of `stage`, and the three tags point at that commit. It holds SUB-130 (R-215). The run passed on its first attempt.
 - 1.0 comes when everything in the Backlog is cleared (owner, 2026-12-23): SUB-2, SUB-124, SUB-128 and SUB-130 are open. The production audit's own conditions are met.
 - In Backlog: SUB-2, the owner's review. In Review: SUB-130, for the Android check.
 - SUB-127 is merged (#221, `7d8eb00`): the runbook for a release stopped halfway or broken; the owner approved the parts about `latest` with the merge.
-- In Backlog: SUB-124 styles in Astro and SUB-128 unreleased behaviour on the public site need the owner's decision.
+- In Backlog: SUB-124, styles in Astro, needs the owner's decision.
 - `domutils` is forced to 4.1.2 for six advisories (#218, `5c63757`). Only `astro` > `svgo` > `css-select` brings it here: remove the override when they allow it.
 - pnpm is 12.30.1 (#219, `0f79122`), for a critical advisory; `pnpm audit` finds nothing. The owner's other projects still pin 12.9.1 (told on 2026-12-23).
 - On upgrade from before `0.33.1`, check NumberFields with a limit in Santana, Moneyverse and Systerna: a number out of range now shows an error instead of being changed.
@@ -27,7 +26,9 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## Next step
 
-The owner merges the release PR for `0.34.0`, does the Safari check and runs the release (steps in the PR). Still theirs after it: SUB-130 on an Android phone ([design/README.md](design/README.md#manual-check-on-a-phone)), the decisions on SUB-124 and SUB-128, and the review for SUB-2. Moneyverse removes its own `KeyboardRoom` when it upgrades.
+SUB-128 is on `feat/site-from-releases`: the documentation site is published by a release, from its tag, and no longer by a merge to `main` (owner, 2026-12-23). No package changes, so no release. After the merge the site keeps showing `0.34.0`, which `a9deb8d` deployed; running Pages by hand with `0.34.0` proves the new way (with the owner's word), and only then is SUB-128 done.
+
+Still the owner's: SUB-124 (accept it, or a new import path), decisions 0001 and 0003 (SUB-2) and SUB-130 on an Android phone ([design/README.md](design/README.md#manual-check-on-a-phone)). With these done the Backlog is clear for 1.0. Moneyverse removes its own `KeyboardRoom` when it upgrades to `0.34.0`.
 
 ## Blockers and open questions
 
@@ -44,4 +45,4 @@ The owner merges the release PR for `0.34.0`, does the Safari check and runs the
 
 ## Last verified
 
-The code of `0.34.0` is `11b641b` (#225), whose files are those of `2ed09d4`, where CI passed all 13 checks. The release branch changes only versions, changelogs, the changeset, `docs/SPEC.md` and this file; 2026-12-23: `pnpm format:check` passed and `scripts/release/release.mjs check` (a test run) accepted `0.34.0`. SUB-130 has not been tried on a real Android phone.
+2026-12-23, on `feat/site-from-releases` (from `a9deb8d`), with the files of its commit: `pnpm verify` 316 passed; `actionlint` accepts both workflows. Not run: the browser tests (no package or page changed) and the new workflows on GitHub, which need the merge first.

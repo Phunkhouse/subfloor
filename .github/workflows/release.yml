@@ -1,14 +1,15 @@
 name: Release
 
 # Tests, packs and stages a release; the owner approves it on npm with 2FA, then approves the last
-# job here, which makes the tags (decision 0016, docs/runbook.md). Started by hand, only on the
-# owner's word for that release.
+# waiting job here, which makes the tags (decision 0016, docs/runbook.md). Then the documentation
+# site shows this version. Started by hand, only on the owner's word for that release.
 #
 # npm trusts this file's name and the environment `npm`: renaming either breaks staging. Create
 # both environments before a real release; GitHub would create a missing one without its rules.
 #
 # From packing on, no job uses a cache, and actions are pinned to a commit. Only `stage` can sign in
-# to npm: it has no checkout and installs nothing. Only `tag` can write to the repository.
+# to npm: it has no checkout and installs nothing. Only `tag` can write to the repository. The site's
+# deployment signs in to GitHub Pages; npm refuses it, as its environment is not `npm`.
 
 run-name: Release ${{ inputs.version }}${{ inputs.test_run && ' (test run)' || '' }}
 
@@ -177,3 +178,15 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
           CHECKSUMS: ${{ needs.pack.outputs.checksums }}
+
+  # Last, so that the site never describes a version that npm does not have in full (SUB-128).
+  site:
+    if: ${{ !inputs.test_run }}
+    needs: tag
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    with:
+      version: ${{ inputs.version }}

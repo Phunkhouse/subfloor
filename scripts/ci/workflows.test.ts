@@ -141,3 +141,57 @@ describe('actions', () => {
     expect(several).toEqual([])
   })
 })
+
+// The site describes what npm has, also while a release is only partly public (SUB-128).
+describe('the documentation site', () => {
+  /** The lines of a block, such as a job, without its comments. */
+  const block = (text: string, name: string, indent: string) => {
+    const lines = text.split('\n')
+    const start = lines.indexOf(`${indent}${name}:`)
+    if (start < 0) throw new Error(`No ${name}`)
+    const inside = lines.slice(start + 1)
+    const end = inside.findIndex(
+      (line) => line.trim() !== '' && !line.startsWith(`${indent} `),
+    )
+    return inside
+      .slice(0, end < 0 ? undefined : end)
+      .filter((line) => !/^\s*#/.test(line))
+      .join('\n')
+  }
+
+  it('is published only by a release or by hand, for a version', () => {
+    const on = block(read('pages.yml'), 'on', '')
+    expect([...on.matchAll(/^ {2}(\w+):/gm)].map((match) => match[1])).toEqual([
+      'workflow_call',
+      'workflow_dispatch',
+    ])
+    expect(on.match(/^ {6}version:\n(?: {8}.*\n)*? {8}required: true$/gm))
+      // One for each way to start it.
+      .toHaveLength(2)
+  })
+
+  it('is built from the version’s tag', () => {
+    const build = block(read('pages.yml'), 'build', '  ')
+    expect(build.match(/uses: actions\/checkout@/g)).toHaveLength(1)
+    expect(build).toContain(
+      'ref: refs/tags/@subfloor/core@${{ inputs.version }}',
+    )
+  })
+
+  it('comes after the tags, and not in a test run', () => {
+    const site = block(read('release.yml'), 'site', '  ')
+    expect(site).toContain('uses: ./.github/workflows/pages.yml')
+    expect(site).toMatch(/^ {4}needs: tag$/m)
+    expect(site).toContain('if: ${{ !inputs.test_run }}')
+    expect(site).toContain('version: ${{ inputs.version }}')
+  })
+
+  it('is published by no other workflow', () => {
+    const others = readdirSync(workflows).filter(
+      (name) =>
+        name !== 'pages.yml' &&
+        /actions\/deploy-pages|workflows\/pages\.yml/.test(read(name)),
+    )
+    expect(others).toEqual(['release.yml'])
+  })
+})
