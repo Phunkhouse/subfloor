@@ -99,17 +99,25 @@ test('R-216: it does not move while it closes, and stays there if opened again m
   expect(await scrolled(dialog)).toBe(before)
 })
 
-test('R-216: a field marked to take focus is still scrolled to', async ({
+test('R-216: a field marked to take focus is scrolled to as it was the first time', async ({
   page,
 }) => {
   await start(page)
   const field = page.locator('#bottom-Note')
   await field.evaluate((element) => element.setAttribute('data-autofocus', ''))
+  const openings: number[] = []
   for (let i = 0; i < 2; i++) {
     const dialog = await open(page, 'html-bottom')
     await expect(field).toBeFocused()
-    await expect(field).toBeInViewport({ ratio: 1 })
+    await expect(field).toBeInViewport()
+    // Past the time in which WebKit puts an old position back.
+    await page.waitForTimeout(300)
+    openings.push(await scrolled(dialog))
     await page.keyboard.press('Escape')
     await expect(dialog).toHaveAttribute('data-state', 'closed')
   }
+  // How far the browser scrolls for focus is its own: WebKit on Linux left a quarter of
+  // the field out of view. Going back to the top must not change it.
+  expect(openings[0]).toBeGreaterThan(100)
+  expect(openings[1]).toBe(openings[0])
 })
