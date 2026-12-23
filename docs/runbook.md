@@ -23,6 +23,8 @@ Only the owner releases, and only with an explicit go-ahead for that release. It
 
 **`stage` failed for `0.33.0`, and running the job again worked** (2026-12-22, `45585ff`): in [the run's first attempt](https://github.com/Phunkhouse/subfloor/actions/runs/51044438927/attempts/1), core stopped with the same `TLOG_CREATE_ENTRY_ERROR` (409) as for `0.13.0`; Sigstore's log has the entry from 11:27:28 UTC, about three seconds after staging started. The owner found nothing under Staged Packages. "Re-run failed jobs" on that run then staged all three from the same packed files, with the same SHASUM for core, without repeating the tests. The three packages became public within 11 seconds, core first (11:33:27, 11:33:32 and 11:33:37 UTC), with the SHASUMs from the log of `stage` and with provenance.
 
+**A browser test failed for `0.33.3`, before `stage`, and running the failed jobs again worked** (2026-12-23, `59e42a8`): in [the run's first attempt](https://github.com/Phunkhouse/subfloor/actions/runs/51330603377/attempts/1), one Calendar test failed on the iPhone project, on a commit whose files had passed in the PR. Nothing was staged. "Re-run failed jobs" kept the packed files, and everything after it passed.
+
 **Still unverified:** `tag` waiting for a package that is not public yet, running it again on GitHub, rejecting a staged version and staging it again (staging `0.13.0` a second time worked; see above), and installing `0.2.0` or `0.3.0` from npm.
 
 1. Every PR that changes a package carries a changeset (`pnpm changeset`). Before 1.0, a breaking change is a `minor` one, and its changeset starts with **Breaking** and says how to upgrade. From 1.0 it is a `major` one. (Decided by the owner with the merge of #40, 2026-12-01.)

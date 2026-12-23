@@ -1345,10 +1345,7 @@ test.describe('R-188: a delivery-day picker that reads clearly', () => {
         new Promise((done) =>
           requestAnimationFrame(() => requestAnimationFrame(done)),
         )
-      const found: { size: number; above: boolean; over: number }[] = []
-      for (let size = 80; size >= 70; size -= 0.25) {
-        el.style.setProperty('--sf-calendar-words-day-size', `${size}px`)
-        await frame()
+      const measure = (size: number) => {
         const tag = el.querySelector<HTMLElement>(
           '[data-day="2026-12-14"] .sf-calendar__over',
         )!
@@ -1359,18 +1356,23 @@ test.describe('R-188: a delivery-day picker that reads clearly', () => {
           tag.getBoundingClientRect().width -
           parseFloat(style.paddingLeft) -
           parseFloat(style.paddingRight)
-        found.push({
-          size,
-          above: calendar.dataset.tags === 'above',
-          over: words.getBoundingClientRect().width - room,
-        })
+        const above = calendar.dataset.tags === 'above'
+        const over = words.getBoundingClientRect().width - room
+        return { size, above, over, cut: !above && over > 1 / 64 }
+      }
+      const found: ReturnType<typeof measure>[] = []
+      for (let size = 80; size >= 70; size -= 0.25) {
+        el.style.setProperty('--sf-calendar-words-day-size', `${size}px`)
+        await frame()
+        // The script moves the tags after the browser has laid out the new size, on a busy machine
+        // later than two frames. One that stays cut still counts.
+        for (let i = 0; i < 30 && measure(size).cut; i++) await frame()
+        found.push(measure(size))
       }
       el.style.removeProperty('--sf-calendar-words-day-size')
       return found
     })
-    expect(steps.filter((step) => !step.above && step.over > 1 / 64)).toEqual(
-      [],
-    )
+    expect(steps.filter((step) => step.cut)).toEqual([])
     // Both layouts were met on the way: beside with room, above without.
     expect(steps.some((step) => !step.above)).toBe(true)
     expect(steps.some((step) => step.above)).toBe(true)

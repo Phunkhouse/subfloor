@@ -1,0 +1,81 @@
+---
+// A test page, not in the site's navigation (R-215): forms in dialogs of every placement, long
+// enough for a phone's keyboard to cover, in plain HTML and in React.
+import '@subfloor/core/styles/button.css'
+import '@subfloor/core/styles/dialog.css'
+import '@subfloor/core/styles/field.css'
+import ReactKeyboardDemo from '../../components/ReactKeyboardDemo'
+import Docs from '../../layouts/Docs.astro'
+
+const placements = ['bottom', 'center', 'end']
+const fields = [
+  'Name',
+  'Street',
+  'Town',
+  'Postcode',
+  'Country',
+  'Phone',
+  'Email',
+  'Reference',
+  'Note',
+]
+---
+
+<Docs
+  title="Room for the keyboard"
+  description="A test page: forms in dialogs, with a phone's keyboard open."
+>
+  {placements.map((placement) => (
+    <>
+      <p>
+        <button
+          command="show-modal"
+          commandfor={`html-${placement}`}
+          id={`open-html-${placement}`}
+        >
+          HTML, {placement}
+        </button>
+      </p>
+      <dialog
+        class="sf-dialog"
+        id={`html-${placement}`}
+        data-sf-dialog
+        data-placement={placement}
+        aria-labelledby={`html-${placement}-title`}
+      >
+        <div class="sf-dialog__header">
+          <h2 class="sf-dialog__title" id={`html-${placement}-title`}>
+            HTML, {placement}
+          </h2>
+          <form method="dialog" class="sf-dialog__close-form">
+            <button class="sf-dialog__close" aria-label="Close">
+              ×
+            </button>
+          </form>
+        </div>
+        <div class="sf-dialog__body">
+          {fields.map((label) => (
+            <div class="sf-field">
+              <label class="sf-field__label" for={`${placement}-${label}`}>
+                {label}
+              </label>
+              <input class="sf-field__input" id={`${placement}-${label}`} />
+            </div>
+          ))}
+        </div>
+        <div class="sf-dialog__footer">
+          <button class="sf-button" type="button">
+            Save
+          </button>
+        </div>
+      </dialog>
+    </>
+  ))}
+  <ReactKeyboardDemo client:load />
+</Docs>
+
+<script>
+  import { initDialogs } from '@subfloor/core'
+
+  initDialogs()
+</script>

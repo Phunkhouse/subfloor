@@ -113,6 +113,45 @@
     padding-bottom: env(safe-area-inset-bottom, 0);
   }
 
+  /* A phone's keyboard is open (R-215): the script says how much of the page is out of view above
+     and below. A modal and a sidepanel keep to the part in view. */
+  .sf-dialog[data-keyboard] {
+    --_visible: calc(
+      100dvh - var(--sf-keyboard-top, 0px) - var(--sf-keyboard-bottom, 0px)
+    );
+
+    inset-block: var(--sf-keyboard-top, 0) var(--sf-keyboard-bottom, 0);
+    max-height: calc(var(--_visible) - 2 * var(--sf-overlay-gutter));
+  }
+
+  .sf-dialog[data-keyboard]:is(
+      [data-placement='start'],
+      [data-placement='end']
+    ) {
+    height: var(--_visible);
+    max-height: var(--_visible);
+  }
+
+  /* A sheet stays on the bottom edge and grows by the keyboard's height, so its colour goes on
+     behind the keyboard and the bar Safari floats above it. */
+  .sf-dialog[data-keyboard][data-placement='bottom'] {
+    inset-block: 0;
+    max-height: min(
+      var(--sf-sheet-max-height) + var(--sf-keyboard-bottom, 0px),
+      100dvh - var(--sf-keyboard-top, 0px) -
+        max(var(--sf-overlay-gutter), env(safe-area-inset-top, 0px))
+    );
+    padding-bottom: max(
+      var(--sf-keyboard-bottom, 0px),
+      env(safe-area-inset-bottom, 0px)
+    );
+  }
+
+  /* A field scrolled into view keeps its label. */
+  .sf-dialog[data-keyboard] .sf-dialog__body {
+    scroll-padding-block: calc(2 * var(--sf-space-4)) var(--sf-space-4);
+  }
+
   /* Beside the page's content (R-90): a non-modal dialog in its place in the layout, which gives
      it its width and height; the body scrolls. Whatever the placement says for the modal form.
      It fades in and out, without moving. More specific than the placements above. */
