@@ -11,10 +11,11 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 ## State
 
 - SUB-116 (a moved file counts under its old name in CI's file list) and SUB-121 (every action pinned to a commit) are merged (#216, `31efff5`); CI and the Pages build passed. No release needed. All findings of the correctness, architecture and security audits are fixed.
-- The production audit advises against a stable 1.0 until SUB-125 and SUB-127 are settled (SUB-113, SUB-119, SUB-120 and SUB-126 are done). No date is set for 1.0.
+- The production audit advises against a stable 1.0 until SUB-125 and SUB-127 are settled (its other conditions are done). No date is set for 1.0.
 - In Backlog since 2026-12-22: SUB-125, other ejected components that also act on the installed ones; SUB-129, a React Modal that stays through Astro's page change no longer closes on Escape beside an Astro Dialog.
-- On `fix/calendar-redraws`, PR open: SUB-123, the Calendar draws its days again only when they look different (R-212). A patch for `@subfloor/core`, not released.
-- In Backlog: SUB-127 (runbook) at any time; SUB-124 styles in Astro and SUB-128 unreleased behaviour on the public site need the owner's decision.
+- SUB-123 is merged (#220, `847f200`), not released: the Calendar draws its days again only when they look different (R-212). A patch for `@subfloor/core`; the owner has not decided when to release.
+- On `docs/release-recovery`, PR open: SUB-127, the runbook for a release stopped halfway or broken, and checksums before tags by hand. Docs only. The owner approves the parts about moving `latest`.
+- In Backlog: SUB-124 styles in Astro and SUB-128 unreleased behaviour on the public site need the owner's decision.
 - `domutils` is forced to 4.1.2 for six advisories (#218, `5c63757`). Only `astro` > `svgo` > `css-select` brings it here: remove the override when they allow it.
 - pnpm is 12.30.1 (#219, `0f79122`), for a critical advisory; `pnpm audit` finds nothing. The owner's other projects still pin 12.9.1 (told on 2026-12-23).
 - `0.33.2` is the latest release (2026-12-23, from `f1b95ca`, #215): all three packages are on npm as `latest` with provenance and the SHASUMs from the log of `stage`, and the three tags point at that commit. Every job of `release.yml` passed on the first attempt. It holds SUB-113, SUB-114, SUB-115, SUB-119 and SUB-120.
@@ -26,7 +27,7 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## Next step
 
-The owner reviews and merges the PR for SUB-123. After it: SUB-127, SUB-125 or SUB-129, as the owner decides.
+The owner reviews and merges the PR for SUB-127. After it: SUB-125 or SUB-129, as the owner decides, then a release with SUB-123.
 
 ## Blockers and open questions
 
@@ -40,4 +41,4 @@ The owner reviews and merges the PR for SUB-123. After it: SUB-127, SUB-125 or S
 
 ## Last verified
 
-SUB-123 on `0f79122` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-23: `pnpm verify` 284 passed; Playwright `calendar-redraws`, `calendar`, `date-field`, `stay`, `no-js`, `inline-spaces` and `site` on all five projects 937 passed, 168 skipped; the Next.js tests 146 passed. The other browser tests are left to CI. Not tried on a real phone.
+`847f200` (#220), 2026-12-23: all 13 CI checks passed on its branch, and the Pages build on `main`. On top of it only files under `docs/` changed (SUB-127); the runbook's new steps were rehearsed locally as it says, nothing was run against npm or GitHub.
