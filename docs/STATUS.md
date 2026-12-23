@@ -13,9 +13,10 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 - SUB-116 (a moved file counts under its old name in CI's file list) and SUB-121 (every action pinned to a commit) are merged (#216, `31efff5`); CI and the Pages build passed. No release needed. All findings of the correctness, architecture and security audits are fixed.
 - The production audit advises against a stable 1.0 until SUB-125 and SUB-127 are settled (SUB-113, SUB-119, SUB-120 and SUB-126 are done). No date is set for 1.0.
 - In Backlog since 2026-12-22: SUB-125, other ejected components that also act on the installed ones; SUB-129, a React Modal that stays through Astro's page change no longer closes on Escape beside an Astro Dialog.
-- In Backlog, in the order proposed: SUB-123 redraws; SUB-127 (runbook) at any time; SUB-124 styles in Astro and SUB-128 unreleased behaviour on the public site need the owner's decision.
+- On `fix/calendar-redraws`, PR open: SUB-123, the Calendar draws its days again only when they look different (R-212). A patch for `@subfloor/core`, not released.
+- In Backlog: SUB-127 (runbook) at any time; SUB-124 styles in Astro and SUB-128 unreleased behaviour on the public site need the owner's decision.
 - `domutils` is forced to 4.1.2 for six advisories (#218, `5c63757`). Only `astro` > `svgo` > `css-select` brings it here: remove the override when they allow it.
-- On `chore/pnpm-12.30.1`, PR open: pnpm 12.9.1 to 12.30.1, for a critical advisory (GHSA-jg5c-8mvg-5wph, fixed in 12.10.0). `pnpm audit` then finds nothing. No release needed.
+- pnpm is 12.30.1 (#219, `0f79122`), for a critical advisory; `pnpm audit` finds nothing. The owner's other projects still pin 12.9.1 (told on 2026-12-23).
 - `0.33.2` is the latest release (2026-12-23, from `f1b95ca`, #215): all three packages are on npm as `latest` with provenance and the SHASUMs from the log of `stage`, and the three tags point at that commit. Every job of `release.yml` passed on the first attempt. It holds SUB-113, SUB-114, SUB-115, SUB-119 and SUB-120.
 - On upgrade from before `0.33.1`, check NumberFields with a limit in Santana, Moneyverse and Systerna: a number out of range now shows an error instead of being changed.
 - On upgrade, Santana makes `.sf-button__label` a flex box: it must set `--sf-button-icon-shift: 0px` there (or drop its flex). Any project writes its page line height as a number.
@@ -25,7 +26,7 @@ Clear the findings of the audits of 2026-12-22: [correctness](audits/2026-12-22/
 
 ## Next step
 
-The owner reviews and merges the PR for pnpm. Then SUB-123: measure the Calendar's redraws again first.
+The owner reviews and merges the PR for SUB-123. After it: SUB-127, SUB-125 or SUB-129, as the owner decides.
 
 ## Blockers and open questions
 
@@ -39,4 +40,4 @@ The owner reviews and merges the PR for pnpm. Then SUB-123: measure the Calendar
 
 ## Last verified
 
-`bbc23d4`, whose files are those of `5c63757` (#218), with the pnpm upgrade uncommitted (the commit holds exactly that, plus this file), 2026-12-23: `pnpm verify` 259 passed; `pnpm test:install` passed; the built playground and the contents of the three packed packages are identical to those from pnpm 12.9.1. The browser tests are left to CI, which runs them all as the lockfile changed.
+SUB-123 on `0f79122` with the branch's changes uncommitted (the commit holds exactly these, plus this file), 2026-12-23: `pnpm verify` 284 passed; Playwright `calendar-redraws`, `calendar`, `date-field`, `stay`, `no-js`, `inline-spaces` and `site` on all five projects 937 passed, 168 skipped; the Next.js tests 146 passed. The other browser tests are left to CI. Not tried on a real phone.

@@ -1,0 +1,13 @@
+---
+// A test page, not in the site's navigation (R-212, SUB-123): a Calendar whose parent renders for
+// other reasons.
+import ReactCalendarRedrawsDemo from '../../components/ReactCalendarRedrawsDemo'
+import Docs from '../../layouts/Docs.astro'
+---
+
+<Docs
+  title="Calendar redraws"
+  description="A test page: a Calendar in a parent that renders for other reasons."
+>
+  <ReactCalendarRedrawsDemo client:load />
+</Docs>

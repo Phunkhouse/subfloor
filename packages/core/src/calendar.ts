@@ -231,6 +231,8 @@ export function createMonth(choose: (day: string) => void): Month {
   let start = ''
   /** Today as it was drawn. */
   let drawnToday = ''
+  /** All that the days were last drawn from, as text (R-212). */
+  let drawn = ''
 
   const allowed = (day: string) => clampDay(day, view.min, view.max) === day
   const closed = (day: string) => view.days?.[day]?.closed === true
@@ -349,6 +351,21 @@ export function createMonth(choose: (day: string) => void): Month {
   }
   watchSize(root, measure)
 
+  /** Tab reaches the current day only. Nor does a day take the focus by itself any more (`show`). */
+  const markCurrent = () => {
+    for (const cell of root.querySelectorAll<HTMLElement>(
+      '.sf-calendar__day',
+    )) {
+      const tabIndex = cell.dataset.day === current ? 0 : -1
+      if (cell.tabIndex !== tabIndex) cell.tabIndex = tabIndex
+      cell.removeAttribute('autofocus')
+    }
+  }
+
+  /**
+   * Draws the days, but only when they would look different (R-212): a parent's render in React, a
+   * second `sync` or an arrow key to a day in view keep the elements, and with them the focus.
+   */
   const render = () => {
     const { language, weekStart, selected, labels, range } = view
     const now = today()
@@ -357,8 +374,12 @@ export function createMonth(choose: (day: string) => void): Month {
     // Never months after the last one there can be, December 9999: they would show it again (R-202).
     const latest = addMonths('9999-12-01', 1 - months())
     if (!inWeeks && start > latest) start = latest
-    layout(months())
     const shownSpans = spans()
+    // Everything below is made from these, but for the day that Tab reaches.
+    const wanted = JSON.stringify([view, now, shownSpans])
+    if (wanted === drawn) return markCurrent()
+    drawn = wanted
+    layout(months())
     const first = shownSpans[0]!.first
     const last = shownSpans[shownSpans.length - 1]!.last
 
@@ -560,8 +581,11 @@ export function createMonth(choose: (day: string) => void): Month {
     measure()
   }
 
+  // `:not(:disabled)`, not `:enabled`, which happy-dom does not know in a project's own tests.
   const focusDay = () =>
-    root.querySelector<HTMLElement>('.sf-calendar__day[tabindex="0"]:enabled')
+    root.querySelector<HTMLElement>(
+      '.sf-calendar__day[tabindex="0"]:not(:disabled)',
+    )
 
   /** The nearest shown day in that direction, this one if it is shown (R-183). */
   const nearestShown = (day: string, direction: 1 | -1) => {
@@ -636,8 +660,7 @@ export function createMonth(choose: (day: string) => void): Month {
         : undefined
     if (!focused || focused.dataset.day === current) return
     current = focused.dataset.day!
-    for (const cell of root.querySelectorAll<HTMLElement>('.sf-calendar__day'))
-      cell.tabIndex = cell === focused ? 0 : -1
+    markCurrent()
   })
 
   root.addEventListener('keydown', (event) => {
