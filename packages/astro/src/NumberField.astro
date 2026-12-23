@@ -164,9 +164,14 @@ const withButtons = buttons && step !== undefined
 </Field>
 
 <script>
-  import { destroyNumberFields, initNumberFields } from '@subfloor/core'
+  import { initNumberFields } from '@subfloor/core'
+  import { release } from './release'
 
   initNumberFields()
-  document.addEventListener('astro:before-swap', () => destroyNumberFields())
+  // With view transitions: release what leaves before a swap, pick up what is new after. What
+  // stays (`transition:persist`), also in a React island, keeps its behaviour (R-213).
+  document.addEventListener('astro:before-swap', (event) => {
+    for (const one of initNumberFields()) release(one, one.input, event)
+  })
   document.addEventListener('astro:page-load', () => initNumberFields())
 </script>

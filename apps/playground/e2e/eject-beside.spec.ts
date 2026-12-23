@@ -235,7 +235,12 @@ async function open(
         body: `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Beside</title><body><main>${elements}</main></body></html>`,
       })
     const [, who, module] = path.split('/') as [string, Who, string]
-    const folder = who === 'installed' ? core : join(cwd, 'ui', one.component)
+    const folder =
+      who === 'ejected'
+        ? join(cwd, 'ui', one.component)
+        : module === 'release'
+          ? join(astroDir, 'src')
+          : core
     const source =
       module === 'page'
         ? sources[who].script.replace("'@subfloor/core'", "'./ui'")

@@ -148,9 +148,14 @@ const anchor = `--sf-anchor-${id}`
 </div>
 
 <script>
-  import { destroyMenus, initMenus } from '@subfloor/core'
+  import { initMenus } from '@subfloor/core'
+  import { release } from './release'
 
   initMenus()
-  document.addEventListener('astro:before-swap', () => destroyMenus())
+  // With view transitions: release what leaves before a swap, pick up what is new after. What
+  // stays (`transition:persist`), also in a React island, keeps its behaviour (R-213).
+  document.addEventListener('astro:before-swap', (event) => {
+    for (const one of initMenus()) release(one, one.popover.element, event)
+  })
   document.addEventListener('astro:page-load', () => initMenus())
 </script>

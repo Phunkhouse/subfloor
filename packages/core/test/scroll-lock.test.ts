@@ -142,4 +142,34 @@ describe('lockScroll', () => {
       expect(html.style.overflowY).toBe('auto')
     })
   })
+
+  // SUB-131: an ejected copy, or a second version, is another module on the same page.
+  describe.each([
+    [15, 'a classic scrollbar'],
+    [0, 'an overlay scrollbar'],
+  ])('two copies of the script (%i: %s)', (bar) => {
+    it.each(['first', 'last'])(
+      'frees the page, where it was, when the one opened %s closes first',
+      async (order) => {
+        setScrollbar(bar)
+        vi.resetModules()
+        const copy = await import('../src/scroll-lock')
+        expect(copy.lockScroll).not.toBe(lockScroll)
+        html.style.overflowY = 'auto'
+        const releases = [lockScroll(), copy.lockScroll()]
+        if (order === 'last') releases.reverse()
+        releases[0]!()
+        expect(html.dataset.sfScrollLock).toBe('')
+        expect(isScrollLocked()).toBe(true)
+        expect(copy.isScrollLocked()).toBe(true)
+        releases[1]!()
+        expect(html.dataset.sfScrollLock).toBeUndefined()
+        expect(html.style.overflowY).toBe('auto')
+        expect(body.style.position).toBe('')
+        expect(isScrollLocked()).toBe(false)
+        if (bar) expect(window.scrollTo).toHaveBeenCalledWith(0, 320)
+        else expect(window.scrollTo).not.toHaveBeenCalled()
+      },
+    )
+  })
 })

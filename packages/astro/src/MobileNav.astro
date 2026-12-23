@@ -115,9 +115,14 @@ const isGroup = (item: MobileNavItem): item is MobileNavGroup => 'links' in item
 </Dialog>
 
 <script>
-  import { destroyMobileNavs, initMobileNavs } from '@subfloor/core'
+  import { initMobileNavs } from '@subfloor/core'
+  import { release } from './release'
 
   initMobileNavs()
-  document.addEventListener('astro:before-swap', () => destroyMobileNavs())
+  // With view transitions: release what leaves before a swap, pick up what is new after. What
+  // stays (`transition:persist`), also in a React island, keeps its behaviour (R-213).
+  document.addEventListener('astro:before-swap', (event) => {
+    for (const one of initMobileNavs()) release(one, one.dialog.element, event)
+  })
   document.addEventListener('astro:page-load', () => initMobileNavs())
 </script>

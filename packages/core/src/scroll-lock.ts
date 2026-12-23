@@ -19,8 +19,7 @@
  * router has moved to another page while it was locked (mobile nav, R-11).
  */
 
-let locks = 0
-let saved: {
+interface Lock {
   x: number
   y: number
   /** The body is pinned (a classic scrollbar), or only the root's overflow holds the page. */
@@ -28,7 +27,20 @@ let saved: {
   html: Partial<Record<HtmlProp, string>>
   body: Partial<Record<BodyProp, string>>
   stopHolding: () => void
-} | null = null
+}
+
+/**
+ * On the page, not in this module: an ejected copy is a second module that locks the same page.
+ * With a count of its own, each would save the other's locked styles and give them back last, and
+ * the page would stay locked (R-214). Copies of other versions read it too: a change of its shape
+ * needs a new name.
+ */
+const KEY = Symbol.for('subfloor.scroll-lock.1')
+
+function shared(): { locks: number; saved: Lock | null } {
+  const page = globalThis as { [KEY]?: { locks: number; saved: Lock | null } }
+  return (page[KEY] ??= { locks: 0, saved: null })
+}
 
 // `overflow` before `overflowY`: giving back the shorthand clears both, then `overflowY` follows.
 type HtmlProp = 'overflow' | 'overflowY' | 'scrollBehavior'
@@ -58,11 +70,12 @@ export interface ReleaseOptions {
 
 /** Locks page scrolling and returns the function that releases this lock. */
 export function lockScroll(): (options?: ReleaseOptions) => void {
-  if (locks++ === 0) {
+  const page = shared()
+  if (page.locks++ === 0) {
     const html = document.documentElement
     const body = document.body
     const pinned = hasClassicScrollbar()
-    const lock = {
+    const lock: Lock = {
       x: window.scrollX,
       y: window.scrollY,
       pinned,
@@ -70,7 +83,7 @@ export function lockScroll(): (options?: ReleaseOptions) => void {
       body: Object.fromEntries(BODY_PROPS.map((p) => [p, body.style[p]])),
       stopHolding: () => {},
     }
-    saved = lock
+    page.saved = lock
     html.dataset.sfScrollLock = ''
     if (pinned) {
       html.style.overflowY = 'scroll'
@@ -97,9 +110,9 @@ export function lockScroll(): (options?: ReleaseOptions) => void {
   return ({ restore = true } = {}) => {
     if (released) return
     released = true
-    if (--locks > 0 || !saved) return
-    const lock = saved
-    saved = null
+    if (--page.locks > 0 || !page.saved) return
+    const lock = page.saved
+    page.saved = null
     const html = document.documentElement
     const body = document.body
     lock.stopHolding()
@@ -117,7 +130,7 @@ export function lockScroll(): (options?: ReleaseOptions) => void {
   }
 }
 
-/** Whether any lock is held. */
+/** Whether any lock is held, also by an ejected copy. */
 export function isScrollLocked(): boolean {
-  return locks > 0
+  return shared().locks > 0
 }

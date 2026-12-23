@@ -30,7 +30,12 @@ export const COMPONENTS = {
       'src/styles/dialog.css',
     ],
     react: ['src/Dialog.tsx', 'src/given.ts'],
-    astro: ['src/Dialog.astro', 'src/Modal.astro', 'src/Sidepanel.astro'],
+    astro: [
+      'src/Dialog.astro',
+      'src/Modal.astro',
+      'src/Sidepanel.astro',
+      'src/release.ts',
+    ],
   },
   'mobile-nav': {
     entry: './mobile-nav',
@@ -51,7 +56,7 @@ export const COMPONENTS = {
       'src/styles/page.css',
     ],
     react: ['src/Dialog.tsx', 'src/MobileNav.tsx', 'src/given.ts'],
-    astro: ['src/Dialog.astro', 'src/MobileNav.astro'],
+    astro: ['src/Dialog.astro', 'src/MobileNav.astro', 'src/release.ts'],
   },
   popover: {
     entry: './popover',
@@ -71,7 +76,7 @@ export const COMPONENTS = {
       'src/styles/trigger.css',
     ],
     react: ['src/Popover.tsx', 'src/placement.ts', 'src/ButtonContent.tsx'],
-    astro: ['src/Popover.astro'],
+    astro: ['src/Popover.astro', 'src/release.ts'],
   },
   menu: {
     entry: './menu',
@@ -98,7 +103,7 @@ export const COMPONENTS = {
       'src/placement.ts',
       'src/ButtonContent.tsx',
     ],
-    astro: ['src/Menu.astro'],
+    astro: ['src/Menu.astro', 'src/release.ts'],
   },
   'theme-menu': {
     entry: './theme-menu',
@@ -121,7 +126,7 @@ export const COMPONENTS = {
       'src/styles/theme-menu.css',
     ],
     react: ['src/ThemeMenu.tsx', 'src/placement.ts'],
-    astro: ['src/ThemeMenu.astro'],
+    astro: ['src/ThemeMenu.astro', 'src/release.ts'],
   },
   snackbar: {
     entry: './snackbar',
@@ -385,7 +390,7 @@ export const COMPONENTS = {
       'src/styles/number.css',
     ],
     react: ['src/useEarlyChange.ts', 'src/Field.tsx', 'src/NumberField.tsx'],
-    astro: ['src/Field.astro', 'src/NumberField.astro'],
+    astro: ['src/Field.astro', 'src/NumberField.astro', 'src/release.ts'],
   },
   'text-area': {
     core: ['src/styles/field.css'],
