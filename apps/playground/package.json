@@ -10,7 +10,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@astrojs/react": "7.1.10",
+    "@astrojs/react": "7.1.11",
     "@subfloor/astro": "workspace:*",
     "@subfloor/core": "workspace:*",
     "@subfloor/react": "workspace:*",
