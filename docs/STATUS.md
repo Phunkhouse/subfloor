@@ -6,11 +6,14 @@ Updated: 2026-12-26 by Claude (agent)
 
 ## Goal
 
-SUB-133: Safari must not take a NumberField for a verification code field (R-217). No release yet (owner, 2026-12-26).
+Release `1.0.1`, with SUB-133: Safari no longer takes a NumberField for a verification code field.
 
 ## State
 
-- SUB-133 is written on `fix/number-field-code-pattern` (from `65a5a6b`), with its PR open: `createNumberField` takes the kit's `pattern` off when it starts and puts it back in `destroy()`; React's input has `suppressHydrationWarning`, for a page whose core script runs before React. With tests, docs and a changeset (patch, core and React). Changes from 2026-12-23 to `docs/runbook.md` and the production audit are still uncommitted, and so is `apps/next-fixture/AGENTS.md`, which `next` seems to have generated; they are not part of SUB-133.
+- SUB-133 (R-217) is merged (#235, `453e0f0`): `createNumberField` takes the kit's `pattern` off when it starts. The task stays in Review until Moneyverse has dropped its workaround. Also merged: Dependabot's #231 to #234 (`typescript-eslint`, Next.js, Astro, `@astrojs/react`), which change nothing in the packages.
+- Merged one after another, #231 to #234 left `pnpm-lock.yaml` on `main` broken (an entry for `astro@7.5.1` was missing), so a frozen install failed there. The release PR repairs it, without other versions.
+- The release PR for `1.0.1` is on `chore/release-1.0.1` (owner, 2026-12-26: release now). SUB-133 is its only change to the packages.
+- Changes from 2026-12-23 to `docs/runbook.md` and the production audit are uncommitted, and so is `apps/next-fixture/AGENTS.md`, which `next` seems to have generated; they are not part of the release.
 - SUB-116 (a moved file counts under its old name in CI's file list) and SUB-121 (every action pinned to a commit) are merged (#216, `31efff5`); CI and the Pages build passed. No release needed. All findings of the correctness, architecture and security audits are fixed.
 - SUB-128 is merged (#227, `ed686aa`) and done: the documentation site is published by a release, from its tag, and no longer by a merge to `main` (owner, 2026-12-23). Pages started by hand for `0.34.0` worked.
 - `1.0.0` is the latest release (2026-12-23, from `65a5a6b`, #230): all three packages are on npm as `latest` with provenance and the SHASUMs from the log of `stage`, and the three tags point at that commit. It holds SUB-132 (R-216). [The run](https://github.com/Phunkhouse/subfloor/actions/runs/51396429792) passed on its first attempt, also the new job `site`: the documentation shows `1.0.0`.
@@ -29,9 +32,9 @@ SUB-133: Safari must not take a NumberField for a verification code field (R-217
 
 ## Next step
 
-The owner reviews and merges the PR of SUB-133, with CI green on it. After a release, Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
+The owner merges the release PR with CI green, and releases it with the runbook's steps. Then Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
 
-The projects upgrade to `1.0.0`, with the version named; nothing public changed since `0.34.0`. Moneyverse removes the changing `key` in `ChangeOrder.tsx`.
+The projects upgrade to `1.0.1`, with the version named (Kultomat and Moneyverse have `1.0.0`); nothing public was removed or renamed since `0.34.0`. Moneyverse removes the changing `key` in `ChangeOrder.tsx`.
 
 ## Blockers and open questions
 
@@ -49,6 +52,8 @@ The projects upgrade to `1.0.0`, with the version named; nothing public changed 
 
 ## Last verified
 
-2026-12-26, `fix/number-field-code-pattern`, the files of its first commit on `65a5a6b`: `format:check`, `lint`, `typecheck` and `build` passed, all 320 unit tests, and `number-field`, `stay-overlays` and `eject-beside` on all five browser projects (371 passed, 4 skipped). Not run: the other browser specs, `test:next`, `test:install`, a real iPhone with a saved code.
+2026-12-26, `chore/release-1.0.1`: the frozen install, the release check for `1.0.1`, `format:check`, `lint`, `typecheck`, `build` and `pnpm audit` passed. No tests run locally on it; CI runs them on its PR.
+
+Before that: 2026-12-26, #235, where CI passed; locally, on its first commit: `format:check`, `lint`, `typecheck` and `build` passed, all 320 unit tests, and `number-field`, `stay-overlays` and `eject-beside` on all five browser projects (371 passed, 4 skipped). Not run: the other browser specs, `test:next`, `test:install`, a real iPhone with a saved code.
 
 Before that: 2026-12-23, `65a5a6b` (`1.0.0`): the release run passed all its jobs (checks, all browser projects, Next.js, install, stage, tag, site). Not checked: a project on `1.0.0`, and the lowest declared versions (Node 20, React 19.0, Astro 5).
