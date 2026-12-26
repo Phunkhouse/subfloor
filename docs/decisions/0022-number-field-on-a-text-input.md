@@ -18,7 +18,7 @@ The owner's projects keep building number fields of their own (SUB-52): Santana'
 `NumberField` is a text input (`type="text"`) with `inputmode="decimal"`, or `"numeric"` for whole numbers that cannot be below zero, and a small core script:
 
 - It reads `,` or `.` as the decimal mark, spaces as thousands separators, `-` or `−` as a minus, a leading `+` and a trailing `%`. When the field is left, it rounds to `decimals` and shows the number in the field's `locale` (`Intl.NumberFormat`, with a real minus sign, grouped only where the locale groups with a space).
-- A number that cannot be read, or one outside `min` and `max`, stays as typed and is invalid: `setCustomValidity`, so a form does not submit, and `aria-invalid`. Without the script a `pattern` stops text that is not a number.
+- A number that cannot be read, or one outside `min` and `max`, stays as typed and is invalid: `setCustomValidity`, so a form does not submit, and `aria-invalid`. Without the script a `pattern` stops text that is not a number; the script takes it off when it starts, as Safari would offer saved verification codes in the field (R-217, SUB-133, 2026-12-26).
 - With `step`, ↑ and ↓ (and Page Up and Page Down by ten steps) change it and it is a `spinbutton`; − and + buttons are optional. The buttons are out of the Tab order, do not take focus when pressed, and are `aria-disabled` at `min` or `max`, never `disabled`.
 - The form sends the text as shown. `parseNumber()` from `@subfloor/core` reads it on a server.
 

@@ -3,7 +3,8 @@
  * A number, typed or stepped (decision 0022): a text input with a decimal keyboard in the kit's
  * field. The core's `initNumberFields`, loaded below, rounds and writes it in its locale when it is
  * left, checks it and steps it. Native attributes go to the `<input>`. Without the script it is a
- * text field whose `pattern` stops text that is not a number; the buttons are hidden.
+ * text field whose `pattern` stops text that is not a number; the buttons are hidden. The script
+ * takes the `pattern` off (R-217).
  */
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/number.css'

@@ -198,6 +198,9 @@ export function NumberField({
               autoComplete="off"
               {...input}
               {...attributes}
+              // The core's script may start before React hydrates, beside an Astro NumberField. It
+              // takes the pattern off (R-217): React would warn of that.
+              suppressHydrationWarning
               type="text"
               inputMode={inputModeOf(places, min)}
               pattern={NUMBER_PATTERN}
