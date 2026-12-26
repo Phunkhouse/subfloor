@@ -194,7 +194,9 @@ const amount = parseNumber(form.get('amount') ?? '')
   <p>
     A text field with the right keyboard. Its <code>pattern</code> stops text
     that is not a number; rounding, range checks, the arrow keys and the buttons
-    need the script, and the buttons are hidden.
+    need the script, and the buttons are hidden. The script takes the{' '}
+    <code>pattern</code> off when it starts and checks the text itself: Safari
+    would take the field for a verification code field and offer a saved code.
   </p>
 
   <h2>Customisation</h2>

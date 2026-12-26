@@ -2,17 +2,19 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page; history lives in Git.
 
-Updated: 2026-12-23 by Claude (agent)
+Updated: 2026-12-26 by Claude (agent)
 
 ## Goal
 
-Release `1.0.0`. The findings of the audits of 2026-12-22 (`docs/audits/2026-12-22/`, SUB-111 to SUB-128) are fixed or accepted, and the Backlog is clear.
+SUB-133: Safari must not take a NumberField for a verification code field (R-217). No release yet (owner, 2026-12-26).
 
 ## State
 
+- SUB-133 is written on `fix/number-field-code-pattern` (from `65a5a6b`), with its PR open: `createNumberField` takes the kit's `pattern` off when it starts and puts it back in `destroy()`; React's input has `suppressHydrationWarning`, for a page whose core script runs before React. With tests, docs and a changeset (patch, core and React). Changes from 2026-12-23 to `docs/runbook.md` and the production audit are still uncommitted, and so is `apps/next-fixture/AGENTS.md`, which `next` seems to have generated; they are not part of SUB-133.
 - SUB-116 (a moved file counts under its old name in CI's file list) and SUB-121 (every action pinned to a commit) are merged (#216, `31efff5`); CI and the Pages build passed. No release needed. All findings of the correctness, architecture and security audits are fixed.
-- SUB-128 is merged (#227, `ed686aa`) and done: the documentation site is published by a release, from its tag, and no longer by a merge to `main` (owner, 2026-12-23). Pages started by hand for `0.34.0` worked; the job `site` runs first with the next release.
-- `0.34.0` is the latest release (2026-12-23, from `a9deb8d`, #226): all three packages are on npm as `latest` with provenance and the SHASUMs from the log of `stage`, and the three tags point at that commit. It holds SUB-130 (R-215). The run passed on its first attempt.
+- SUB-128 is merged (#227, `ed686aa`) and done: the documentation site is published by a release, from its tag, and no longer by a merge to `main` (owner, 2026-12-23). Pages started by hand for `0.34.0` worked.
+- `1.0.0` is the latest release (2026-12-23, from `65a5a6b`, #230): all three packages are on npm as `latest` with provenance and the SHASUMs from the log of `stage`, and the three tags point at that commit. It holds SUB-132 (R-216). [The run](https://github.com/Phunkhouse/subfloor/actions/runs/51396429792) passed on its first attempt, also the new job `site`: the documentation shows `1.0.0`.
+- Branches of merged PRs were deleted here and on GitHub (owner, 2026-12-23); `main` is the only one on GitHub.
 - 1.0 comes when everything in the Backlog is cleared (owner, 2026-12-23): SUB-132 (R-216, a reopened dialog starts at the top) was the last one: merged (#229, `131eac0`), for `1.0.0`. The production audit's own conditions are met.
 - SUB-130 is done: the owner checked the keyboard room on their iPhone and on their Android phone (2026-12-23). On Android it works, and the movement tears a little; the owner accepted that (SPEC, known limitations).
 - SUB-127 is merged (#221, `7d8eb00`): the runbook for a release stopped halfway or broken; the owner approved the parts about `latest` with the merge.
@@ -27,7 +29,9 @@ Release `1.0.0`. The findings of the audits of 2026-12-22 (`docs/audits/2026-12-
 
 ## Next step
 
-The release PR for `1.0.0` is open from `chore/release-1.0.0`; the owner merges it and releases it with the runbook's steps. No version 0.34.1 (owner, 2026-12-23). It is the first run of the job `site`: check that the documentation shows `1.0.0` afterwards. Then the projects upgrade with the version named; nothing public changed since `0.34.0`. Moneyverse removes the changing `key` in `ChangeOrder.tsx`.
+The owner reviews and merges the PR of SUB-133, with CI green on it. After a release, Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
+
+The projects upgrade to `1.0.0`, with the version named; nothing public changed since `0.34.0`. Moneyverse removes the changing `key` in `ChangeOrder.tsx`.
 
 ## Blockers and open questions
 
@@ -45,4 +49,6 @@ The release PR for `1.0.0` is open from `chore/release-1.0.0`; the owner merges 
 
 ## Last verified
 
-2026-12-23: CI passed all 13 checks on `8c9b8ec` (#229), whose files are those of `131eac0`. On `chore/release-1.0.0` (from `131eac0`) only versions, changelogs and Markdown differ; there the release check for `1.0.0` and `pnpm format:check` passed. The first CI run (#230) failed only on a test of SUB-132, which did not wait for the page's font; corrected, `dialog-starts-at-top.spec.ts` passed three times on all five projects. No other test suites were run again. Not checked: a project on `1.0.0`, and the lowest declared versions (Node 20, React 19.0, Astro 5).
+2026-12-26, `fix/number-field-code-pattern`, the files of its first commit on `65a5a6b`: `format:check`, `lint`, `typecheck` and `build` passed, all 320 unit tests, and `number-field`, `stay-overlays` and `eject-beside` on all five browser projects (371 passed, 4 skipped). Not run: the other browser specs, `test:next`, `test:install`, a real iPhone with a saved code.
+
+Before that: 2026-12-23, `65a5a6b` (`1.0.0`): the release run passed all its jobs (checks, all browser projects, Next.js, install, stage, tag, site). Not checked: a project on `1.0.0`, and the lowest declared versions (Node 20, React 19.0, Astro 5).

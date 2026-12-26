@@ -1,6 +1,7 @@
 import {
   decimalsOf,
   formatNumber,
+  NUMBER_PATTERN,
   parseNumber,
   stepNumber,
   type NumberRange,
@@ -29,7 +30,9 @@ export {
  *   optional − and + buttons (`[data-step="down"]`, `[data-step="up"]`), which take no focus and
  *   are `aria-disabled` at the ends;
  * - a change of these attributes, or of `disabled` and `readonly`, applies at once, and a form reset
- *   checks the number again (R-204).
+ *   checks the number again (R-204);
+ * - the kit's `pattern` is there only while the script is not: Safari takes a field whose pattern
+ *   allows "1234" but no letters for a verification code field, and offers a saved code (R-217).
  *
  * `data-sf-numbers` on the root element, set here, shows the buttons: without the script they would
  * do nothing. It is not on the fields themselves, as React would find an attribute it did not render
@@ -120,6 +123,10 @@ export function createNumberField(
   }
   const abort = new AbortController()
   const on = { signal: abort.signal }
+
+  // From here `update` checks the text (R-217). A pattern of the page's own stays.
+  const patterned = input.getAttribute('pattern') === NUMBER_PATTERN
+  if (patterned) input.removeAttribute('pattern')
 
   const read = () => parseNumber(input.value)
 
@@ -320,6 +327,7 @@ export function createNumberField(
     destroy() {
       abort.abort()
       observer.disconnect()
+      if (patterned) input.setAttribute('pattern', NUMBER_PATTERN)
       fields.delete(root)
       live.delete(controller)
     },

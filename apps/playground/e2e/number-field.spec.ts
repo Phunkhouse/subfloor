@@ -474,6 +474,38 @@ test('R-204: React: a reset is not reported, and the same number typed after it 
   await expect(log).toHaveText('25, 25')
 })
 
+/** Safari's rule (R-217): a pattern that allows "1234" but no letters means a verification code. */
+const codeLike = (page: Page) =>
+  page.locator('.sf-number input').evaluateAll((inputs) =>
+    (inputs as HTMLInputElement[])
+      .filter(({ pattern }) => {
+        const whole = new RegExp(`^(?:${pattern})$`, 'v')
+        return pattern !== '' && whole.test('1234') && !whole.test('a')
+      })
+      .map(({ id }) => id),
+  )
+
+test('R-217: no running field looks like a verification code field, and each still checks its text', async ({
+  page,
+}) => {
+  await load(page)
+  expect(await codeLike(page)).toEqual([])
+  for (const id of ['quantity', 'react-quantity']) {
+    const input = field(page, id)
+    const message = () =>
+      input.evaluate((el) => (el as HTMLInputElement).validationMessage)
+    for (const text of ['abc', '-', ',', '%']) {
+      await input.fill(text)
+      expect(await message(), `${id}: ${text}`).toBe('Enter a number.')
+      await expect(input).toHaveAttribute('aria-invalid', 'true')
+    }
+    await input.fill('51')
+    expect(await message(), id).toBe('Enter a number from 0 to 50.')
+    await input.fill('8,5')
+    expect(await valid(input), id).toBe(true)
+  }
+})
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
@@ -485,6 +517,8 @@ test.describe('without JavaScript', () => {
     await expect(quantity).toBeVisible()
     await expect(button(page, 'quantity', 'up')).toBeHidden()
     await expect(button(page, 'quantity', 'down')).toBeHidden()
+    // The rule above does find the pattern, so its test is not empty.
+    expect(await codeLike(page)).toContain('quantity')
     for (const text of ['abc', '-', ',', '%']) {
       await quantity.fill(text)
       expect(await valid(quantity), text).toBe(false)

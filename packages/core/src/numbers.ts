@@ -7,7 +7,7 @@
 /**
  * The field's `pattern`: what `parseNumber` reads, with at least one digit, so without the script
  * text that is not a number (also a lone `-` or `,`) is invalid too (R-103). For the `v` flag that
- * browsers use for `pattern`.
+ * browsers use for `pattern`. `createNumberField` takes it off while it runs (R-217).
  */
 export const NUMBER_PATTERN =
   '(?=.*\\d)\\s*[+\\-−]?[\\d\\s]*(?:[.,][\\d\\s]*)?%?\\s*'
