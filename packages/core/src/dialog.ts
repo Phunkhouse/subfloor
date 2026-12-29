@@ -19,7 +19,8 @@ import { transitionsDone } from './transitions'
  * - `data-state="open|closing|closed"`, waiting for the closing transition before the dialog
  *   leaves the top layer (R-06);
  * - focus back on the opener, also in Safari, where a clicked button does not take focus (R-07),
- *   unless a listener of `sf:closed` cancels it to put focus elsewhere (R-85);
+ *   unless a listener of `sf:closed` cancels it to put focus elsewhere (R-85), also in WebKit
+ *   while the page is still loading a stylesheet (R-218);
  * - a sheet closes when swiped down by touch, unless it has `data-swipe="off"` (R-49);
  * - `data-dismiss="off"` (while work runs) keeps the user from closing it: Escape, the backdrop,
  *   the close button, `command="close"` buttons, a dialog form and a swipe do nothing, and a
@@ -188,6 +189,16 @@ function backToTop(dialog: HTMLDialogElement) {
   // At once, also where the project scrolls smoothly.
   if (body.scrollTop !== 0) body.scrollTo({ top: 0, behavior: 'instant' })
   if (!dialog.open) dialog.style.display = display
+}
+
+/**
+ * R-218: makes the page able to take focus right after a modal dialog has closed. The gap: while a
+ * stylesheet is loading, WebKit's `focus()` does not bring styles up to date first, so it still sees
+ * the page as inert and does nothing. Reading a style does bring them up to date, for the whole
+ * page: closing marks the root's as old. So it also covers focus that a `sf:closed` listener moves.
+ */
+function endInertness() {
+  void getComputedStyle(document.documentElement).visibility
 }
 
 /** Adds the behaviour to a `<dialog>`, or returns the controller it already has. */
@@ -365,6 +376,7 @@ export function createDialog(dialog: HTMLDialogElement): DialogController {
     besidePage = null
     backToTop(dialog)
     if (dialog.open) dialog.close()
+    endInertness()
     delete dialog.dataset.mode
     mode = 'modal'
     const target = returnFocus
