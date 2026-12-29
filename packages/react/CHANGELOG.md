@@ -1,5 +1,12 @@
 # @subfloor/react
 
+## 1.0.2
+
+### Patch Changes
+
+- Updated dependencies [af142b2]
+  - @subfloor/core@1.0.2
+
 ## 1.0.1
 
 ### Patch Changes
