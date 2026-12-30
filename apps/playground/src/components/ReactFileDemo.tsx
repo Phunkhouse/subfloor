@@ -31,6 +31,18 @@ export default function ReactFileDemo() {
             chooseLabel="Choose a picture"
             changeLabel="Change the picture"
             emptyLabel="No picture yet"
+            icon={
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path d="M12 16V4M6 10l6-6 6 6M4 20h16" />
+              </svg>
+            }
             lead={
               <img
                 className="file-picture"

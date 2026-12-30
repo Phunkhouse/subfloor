@@ -86,6 +86,16 @@
     max-width: 100%;
   }
 
+  /* The project's own drawing before the button's words (R-228), centred on them as an icon in a
+     Button is (R-197). One for both wordings, so it stays when they change. */
+  .sf-file__icon {
+    position: relative;
+    inset-block-start: var(--sf-button-icon-shift);
+    display: inline-flex;
+    margin-inline-end: var(--sf-button-gap);
+    vertical-align: middle;
+  }
+
   /* The button's words: to choose a file, or to change it once there is one. */
   .sf-file__shown:has(.sf-file__name:not(:empty)) .sf-file__choose,
   .sf-file__shown:not(:has(.sf-file__name:not(:empty))) .sf-file__change {

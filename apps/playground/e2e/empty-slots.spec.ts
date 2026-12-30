@@ -50,3 +50,13 @@ test('the forwarded action is a working link', async ({ page }) => {
     page.locator('#full-empty').getByRole('link', { name: 'Clear the search' }),
   ).toBeVisible()
 })
+
+test('sf-file: a forwarded icon is drawn only with something in it (R-228)', async ({
+  page,
+}) => {
+  const icon = (id: string) =>
+    page.locator(`.sf-file:has(> #${id}) .sf-file__icon`)
+  await expect(page.locator('#empty-file')).toBeAttached()
+  await expect(icon('empty-file')).toHaveCount(0)
+  await expect(icon('full-file').locator('svg')).toHaveCount(1)
+})

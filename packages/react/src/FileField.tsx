@@ -30,6 +30,8 @@ export interface FileFieldProps
   changeLabel?: ReactNode
   /** Beside the button while there is no file. Default "No file chosen". */
   emptyLabel?: ReactNode
+  /** Your own drawing before the button's words, also once they change. Decorative: not read out. */
+  icon?: ReactNode
   /** Before the button, such as the picture now chosen. Only shown: a press on it is the field's. */
   lead?: ReactNode
   /**
@@ -52,6 +54,7 @@ export function FileField({
   chooseLabel = 'Choose a file',
   changeLabel = 'Change the file',
   emptyLabel = 'No file chosen',
+  icon,
   lead,
   onFileChange,
   ...input
@@ -106,11 +109,14 @@ export function FileField({
           <div className="sf-file__shown">
             {lead ? <span className="sf-file__lead">{lead}</span> : null}
             <label className="sf-button" htmlFor={attributes.id}>
-              <span className="sf-button__label sf-file__choose">
-                {chooseLabel}
-              </span>
-              <span className="sf-button__label sf-file__change">
-                {changeLabel}
+              <span className="sf-button__label">
+                {icon ? (
+                  <span className="sf-file__icon" aria-hidden="true">
+                    {icon}
+                  </span>
+                ) : null}
+                <span className="sf-file__choose">{chooseLabel}</span>
+                <span className="sf-file__change">{changeLabel}</span>
               </span>
             </label>
             <span className="sf-file__words">
