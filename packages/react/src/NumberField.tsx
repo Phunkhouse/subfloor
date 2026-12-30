@@ -53,8 +53,8 @@ export interface NumberFieldProps
   max?: number | undefined
   /** Turns on ↑ ↓ and Page Up and Page Down, and the buttons. */
   step?: number | undefined
-  /** − and + beside the text (with `step`). */
-  buttons?: boolean | undefined
+  /** − and + (with `step`): inside the box, or `beside` it, one on each side. */
+  buttons?: boolean | 'beside' | undefined
   /** The − button's name before the label. Default "Decrease". */
   decreaseLabel?: string | undefined
   /** The + button's name before the label. Default "Increase". */
@@ -182,7 +182,12 @@ export function NumberField({
       {(attributes) => {
         const name = typeof label === 'string' ? `: ${label}` : ''
         return (
-          <div ref={root} className="sf-number" data-sf-number="">
+          <div
+            ref={root}
+            className="sf-number"
+            data-sf-number=""
+            data-buttons={step && buttons === 'beside' ? 'beside' : undefined}
+          >
             {buttons && step ? (
               <button
                 type="button"

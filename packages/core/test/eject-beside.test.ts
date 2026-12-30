@@ -25,7 +25,7 @@ let hooks: Record<'installed' | 'ejected', string>
 
 const parts = (astro: string) => ({
   script: /<script>([\s\S]*)<\/script>/.exec(astro)![1]!,
-  hook: /class="sf-number" (data-[\w-]+)=""/.exec(astro)![1]!,
+  hook: /class="sf-number"\s+(data-[\w-]+)=""/.exec(astro)![1]!,
 })
 
 beforeAll(async () => {

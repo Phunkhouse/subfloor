@@ -29,6 +29,17 @@ export default function ReactNumberDemo() {
             setLog((lines) => [...lines, String(next)])
           }}
         />
+        <NumberField
+          id="react-beside"
+          label="React pieces"
+          locale="en"
+          decimals={0}
+          step={1}
+          min={0}
+          max={99}
+          short
+          buttons="beside"
+        />
         <button
           id="react-number-set"
           type="button"

@@ -94,6 +94,10 @@
     --sf-field-padding: var(--sf-space-3);
     --sf-field-short-width: 6rem;
     --sf-field-suffix-gap: var(--sf-space-2);
+    /* Number field, − and + beside the box (R-223): the gap to the number. Their size,
+       `--sf-number-button-size`, is unset (`--sf-touch-target`); smaller ones keep that press area
+       where there is room. */
+    --sf-number-gap: var(--sf-space-2);
     --sf-caret-size: 1rem;
     --sf-caret-gap: var(--sf-space-2);
     --sf-caret-color: currentcolor;

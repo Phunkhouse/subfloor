@@ -23,7 +23,7 @@ test('the clear button and suffix work in a server component', async ({
   expect((await page.locator('#budget').boundingBox())!.width).toBe(96)
 })
 
-test("a project's own sizes survive the CSS build (R-222)", async ({
+test("a project's own sizes survive the CSS build (R-222, R-223)", async ({
   page,
 }) => {
   await page.goto('/sizes')
@@ -38,6 +38,17 @@ test("a project's own sizes survive the CSS build (R-222)", async ({
   await expect(label).toHaveCSS('font-weight', '400')
   await expect(label).toHaveCSS('color', 'rgb(82, 82, 91)')
   expect(await height('label[for="sized"]')).toBe(30)
+  // − and + beside the number (R-223).
+  const boxes = []
+  for (const part of ['[data-step="down"]', 'input', '[data-step="up"]'])
+    boxes.push(
+      (await page
+        .locator(`.sf-number[data-buttons="beside"] > ${part}`)
+        .boundingBox())!,
+    )
+  expect(boxes.map(({ width }) => width)).toEqual([30, 80, 30])
+  expect(boxes[1]!.x - boxes[0]!.x).toBe(40)
+  expect(boxes[2]!.x - boxes[1]!.x).toBe(90)
   // Unset: as before.
   expect(await height('#unsized')).toBe(44)
 })
