@@ -6,10 +6,12 @@ Updated: 2026-12-30 by Claude (agent)
 
 ## Goal
 
-None in progress: SUB-134 is released in `1.0.2` and done. The owner decides what comes next.
+SUB-137: a decorative picture on an item of Astro's Menu (owner, 2026-12-30: this task only, no other yet).
 
 ## State
 
+- SUB-137 (R-219) is on `feat/menu-item-image`, with its PR open: `image` and `imageAt` on Astro's Menu items, `.sf-menu__image` and `--sf-menu-image-size` in the core, a minor changeset.
+- Seven tasks from Eucal are in the Backlog (SUB-135 to SUB-141). Proposed batches, not decided: SUB-137, SUB-138, SUB-136; then SUB-139, SUB-135, SUB-141; then SUB-140 (SPEC, "Eucal's look").
 - SUB-134 (R-218) is merged (#237, `af142b2`): once a dialog has closed, `finish()` in `dialog.ts` reads the page's style once, so focus goes back in WebKit also while a stylesheet loads. Done: Kultomat's test passed 500 repeats twice on `1.0.2` (owner, 2026-12-30).
 - `1.0.2` is the latest release (2026-12-30, from `5fc4c8a`, #238), with SUB-134 as its only change to the packages: [the run](https://github.com/Phunkhouse/subfloor/actions/runs/52693777182) passed on its first attempt, npm has all three packages as `latest` with provenance and the checksums from the log of `stage`, and the three tags point at that commit.
 - `1.0.1` is released (2026-12-26, from `8d7b78a`, #236), with SUB-133 (R-217): the run passed, npm has all three packages and the three tags exist. SUB-133 stays in Review until Moneyverse has dropped its workaround. The release PR also repaired `pnpm-lock.yaml`, which merging #231 to #234 one after another had broken.
@@ -32,7 +34,7 @@ None in progress: SUB-134 is released in `1.0.2` and done. The owner decides wha
 
 ## Next step
 
-For SUB-133, Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
+The owner reviews and merges the PR for SUB-137, and decides what comes next of Eucal's tasks. For SUB-133, Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
 
 The projects upgrade to `1.0.2`, with the version named (Kultomat has it; Moneyverse had `1.0.0` on 2026-12-26); nothing public was removed or renamed since `0.34.0`. Moneyverse removes the changing `key` in `ChangeOrder.tsx`.
 
@@ -52,7 +54,9 @@ The projects upgrade to `1.0.2`, with the version named (Kultomat has it; Moneyv
 
 ## Last verified
 
-2026-12-30, `5fc4c8a` (`1.0.2`): the release run passed all its jobs (checks, all browser projects, Next.js, install, stage, tag, site). Kultomat's date picker test passed 500 repeats twice on it (reported by the owner).
+2026-12-30, `feat/menu-item-image`, its first commit (on `4f85bee`): `format:check`, `lint`, `typecheck`, `build` and all 320 unit tests passed. `menu-description`, `popover`, `theme-menu` and `eject-beside` passed on all five browser projects; `menu-image` failed 6 times there through two faults in the test itself, and passed all 35 once those were fixed. Not run: the other browser specs, `test:next`, `test:install`.
+
+Before that: 2026-12-30, `5fc4c8a` (`1.0.2`): the release run passed all its jobs (checks, all browser projects, Next.js, install, stage, tag, site). Kultomat's date picker test passed 500 repeats twice on it (reported by the owner).
 
 Before that: 2026-12-29, `chore/release-1.0.2`: the frozen install, the release check for `1.0.2`, `format:check`, `lint`, `typecheck`, `build` and `pnpm audit` passed. No tests run locally on it; CI runs them on its PR.
 

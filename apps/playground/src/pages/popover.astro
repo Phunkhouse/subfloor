@@ -24,6 +24,41 @@ const visibility = [
   { label: 'Public', description: 'Anyone with the link' },
 ]
 
+/** Two small flags, drawn here so the page needs no picture files. */
+const flag = (shapes: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3">${shapes}</svg>`,
+  )}`
+const flags = {
+  cs: flag(
+    '<path fill="#fff" d="M0 0h4v3H0z"/><path fill="#d7141a" d="M0 1.5h4V3H0z"/><path fill="#11457e" d="M0 0l2 1.5L0 3z"/>',
+  ),
+  de: flag(
+    '<path d="M0 0h4v1H0z"/><path fill="#d00" d="M0 1h4v1H0z"/><path fill="#ffce00" d="M0 2h4v1H0z"/>',
+  ),
+}
+
+const countries = [
+  { label: 'Czechia', image: flags.cs },
+  { label: 'Germany', image: flags.de },
+  { label: 'Elsewhere' },
+]
+
+const languages = [
+  {
+    label: 'CS',
+    description: 'Čeština',
+    image: flags.cs,
+    imageAt: 'end' as const,
+  },
+  {
+    label: 'DE',
+    description: 'Deutsch',
+    image: flags.de,
+    imageAt: 'end' as const,
+  },
+]
+
 const usage = `---
 import Menu from '@subfloor/astro/Menu.astro'
 import Popover from '@subfloor/astro/Popover.astro'
@@ -35,6 +70,12 @@ import Popover from '@subfloor/astro/Popover.astro'
   { label: 'Settings', href: '/settings/' },
   'separator',
   { label: 'Delete', value: 'delete', danger: true },
+]} />
+
+<!-- image: an address; imageAt: "start" (default) | "end" -->
+<Menu id="language" label="Language" items={[
+  { label: 'Čeština', href: '/cs/', image: '/flags/cs.svg', imageAt: 'end' },
+  { label: 'Deutsch', href: '/de/', image: '/flags/de.svg', imageAt: 'end' },
 ]} />
 
 <!-- placement: "bottom-start" (default) | "bottom-end" | "top-start" | "top-end" -->
@@ -86,6 +127,11 @@ const markup = `<button type="button" popovertarget="actions" aria-haspopup="men
       aria-hidden="true">Anyone with the link</span>
   </button>
   <a class="sf-menu__item" role="menuitem" tabindex="-1" href="/settings/">Settings</a>
+  <!-- A picture: before the words, or after them with data-at="end" -->
+  <a class="sf-menu__item" role="menuitem" tabindex="-1" href="/cs/">
+    <span class="sf-menu__label">Čeština</span>
+    <img class="sf-menu__image" src="/flags/cs.svg" alt="" data-at="end">
+  </a>
   <hr class="sf-menu__separator" role="separator">
   <button type="button" class="sf-menu__item" role="menuitem" tabindex="-1"
     data-danger>Delete</button>
@@ -152,6 +198,31 @@ const custom = `.compact-menu {
   </section>
   <p>
     Chosen: <output id="visibility-log">none</output>
+  </p>
+
+  <h2 id="pictures">Pictures on the items</h2>
+  <p>
+    <code>image</code> puts a decorative picture before an item's words, or at
+    the row's end with <code>imageAt="end"</code>, also beside a description.
+  </p>
+  <section class="demo" aria-label="Menus with pictures">
+    <Menu
+      id="country-menu"
+      label="Country"
+      menuLabel="Deliver to"
+      items={countries}
+      caret
+    />
+    <Menu
+      id="language-menu"
+      label="Language"
+      menuLabel="Page language"
+      items={languages}
+      caret
+    />
+  </section>
+  <p>
+    Chosen: <output id="country-log">none</output>
   </p>
 
   <h2 id="button-look">The button as a Button</h2>
@@ -262,6 +333,12 @@ const custom = `.compact-menu {
       <code>&lt;span&gt;</code>), not bare text, so it stands beside both lines.
     </li>
     <li>
+      In Astro, an item's <code>image</code> is the address of a picture, in{' '}
+      <code>.sf-menu__image</code>. Screen readers skip it, so the words must
+      say it too. It keeps its proportions in a square of{' '}
+      <code>--sf-menu-image-size</code>, whose room is there before it loads.
+    </li>
+    <li>
       <code>sf:open-change</code> reports each change with a reason:{' '}
       <code>escape</code>, <code>outside</code>, <code>toggle</code>,{' '}
       <code>select</code>, <code>tab</code> or <code>api</code>.
@@ -284,7 +361,13 @@ const custom = `.compact-menu {
   <h2>Customisation</h2>
   <Code code={custom} lang="css" />
   <TokenTable
-    only={['popover', 'menu-description', 'danger', 'overlay-gutter']}
+    only={[
+      'popover',
+      'menu-description',
+      'menu-image',
+      'danger',
+      'overlay-gutter',
+    ]}
   />
 
   <h2>Background</h2>
@@ -304,6 +387,12 @@ const custom = `.compact-menu {
     .getElementById('visibility-menu')
     ?.addEventListener('sf:select', (e) => {
       const out = document.getElementById('visibility-log')
+      if (out) out.textContent = e.detail.value
+    })
+  document
+    .getElementById('country-menu')
+    ?.addEventListener('sf:select', (e) => {
+      const out = document.getElementById('country-log')
       if (out) out.textContent = e.detail.value
     })
 </script>
