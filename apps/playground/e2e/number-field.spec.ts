@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Number field: R-102 to R-104 in docs/SPEC.md (decision 0022). Parsing, formatting and the step
+// Number field: R-102 to R-104 and R-223 in docs/SPEC.md (decision 0022). Parsing, formatting and the step
 // grid are in packages/core/test/numbers.test.ts; this proves the field in each browser.
 
 async function load(page: Page) {
@@ -506,6 +506,161 @@ test('R-217: no running field looks like a verification code field, and each sti
   }
 })
 
+/** The boxes of −, the number and +, from the field's id. */
+const parts = (page: Page, id: string) =>
+  page.locator(`#${id}`).evaluate((input) =>
+    ['[data-step="down"]', 'input', '[data-step="up"]'].map((part) => {
+      const box = input
+        .parentElement!.querySelector(part)!
+        .getBoundingClientRect()
+      return {
+        left: box.left,
+        right: box.right,
+        width: box.width,
+        height: box.height,
+        middle: (box.top + box.bottom) / 2,
+      }
+    }),
+  )
+
+test('R-223: − and + stand beside the number, on one line, in the sizes of the tokens', async ({
+  page,
+}) => {
+  await load(page)
+  for (const [id, button, number, gap] of [
+    ['beside', 44, 96, 8],
+    ['react-beside', 44, 96, 8],
+    ['beside-own', 30, 80, 10],
+  ] as const) {
+    const [down, input, up] = await parts(page, id)
+    for (const one of [down!, up!]) {
+      expect(one.width, id).toBeCloseTo(button, 1)
+      expect(one.height, id).toBeCloseTo(button, 1)
+      expect(Math.abs(one.middle - input!.middle), id).toBeLessThan(0.6)
+    }
+    expect(input!.width, id).toBeCloseTo(number, 1)
+    expect(input!.left - down!.right, id).toBeCloseTo(gap, 1)
+    expect(up!.left - input!.right, id).toBeCloseTo(gap, 1)
+  }
+  // Without `short`, the number takes the room that is left.
+  const [down, input, up] = await parts(page, 'beside-wide')
+  expect(input!.width).toBeGreaterThan(96)
+  expect(input!.left).toBeGreaterThan(down!.right)
+  expect(up!.left).toBeGreaterThan(input!.right)
+  // Inside the box, as before.
+  const [inside, box] = await parts(page, 'count')
+  expect(inside!.left).toBeCloseTo(box!.left, 1)
+  expect(inside!.width).toBeCloseTo(44, 1)
+  expect(box!.width).toBeCloseTo(96 + 88, 1)
+})
+
+test('R-223: beside the number they step it, and stop at the ends', async ({
+  page,
+}) => {
+  await load(page)
+  for (const id of ['beside', 'react-beside']) {
+    const down = button(page, id, 'down')
+    await field(page, id).fill('1')
+    await button(page, id, 'up').click()
+    await expect(field(page, id)).toHaveValue('2')
+    await down.click()
+    await down.click()
+    await expect(field(page, id)).toHaveValue('0')
+    await expect(down).toHaveAttribute('aria-disabled', 'true')
+    await expect(down).toHaveCSS('border-top-style', 'dashed')
+  }
+})
+
+test('R-223: a smaller button has a press area of 44px, never over the number', async ({
+  page,
+}) => {
+  await load(page)
+  await field(page, 'beside-own').scrollIntoViewIfNeeded()
+  const hits = () =>
+    page.locator('#beside-own').evaluate((input) => {
+      const root = input.parentElement!
+      const at = (x: number, y: number) => {
+        const hit = document.elementFromPoint(x, y)
+        return hit === input
+          ? 'number'
+          : (hit?.closest('[data-step]')?.getAttribute('data-step') ?? 'none')
+      }
+      const box = (part: string) =>
+        root.querySelector(part)!.getBoundingClientRect()
+      const number = input.getBoundingClientRect()
+      return (['down', 'up'] as const).map((step) => {
+        const one = box(`[data-step="${step}"]`)
+        const x = (one.left + one.right) / 2
+        const y = (one.top + one.bottom) / 2
+        return {
+          around: [at(x - 21, y), at(x + 21, y), at(x, y - 21), at(x, y + 21)],
+          beyond: at(x, y - 24),
+          number: at(step === 'down' ? number.left + 2 : number.right - 2, y),
+        }
+      })
+    })
+  const [down, up] = await hits()
+  expect(down!.around).toEqual(['down', 'down', 'down', 'down'])
+  expect(up!.around).toEqual(['up', 'up', 'up', 'up'])
+  expect([down!.beyond, up!.beyond]).not.toContain('down')
+  expect([down!.number, up!.number]).toEqual(['number', 'number'])
+
+  // A gap too narrow for all of it: the number keeps its edge.
+  await page
+    .locator('.own-quantity')
+    .evaluate((el) =>
+      (el as HTMLElement).style.setProperty('--sf-number-gap', '2px'),
+    )
+  for (const { number } of await hits()) expect(number).toBe('number')
+})
+
+test("R-223: the buttons beside it take the kit's button tokens", async ({
+  page,
+}) => {
+  await load(page)
+  await page.locator('#beside').evaluate((input) => {
+    const field = input.closest<HTMLElement>('.sf-field')!
+    field.style.setProperty('--sf-button-bg', 'rgb(1, 2, 3)')
+    field.style.setProperty('--sf-button-color', 'rgb(250, 251, 252)')
+    field.style.setProperty('--sf-button-border-color', 'rgb(4, 5, 6)')
+    field.style.setProperty('--sf-button-hover-bg', 'rgb(7, 8, 9)')
+    field.style.setProperty('--sf-radius-button', '22px')
+  })
+  const up = button(page, 'beside', 'up')
+  await expect(up).toHaveCSS('background-color', 'rgb(1, 2, 3)')
+  await expect(up).toHaveCSS('color', 'rgb(250, 251, 252)')
+  await expect(up).toHaveCSS('border-top-color', 'rgb(4, 5, 6)')
+  await expect(up).toHaveCSS('border-top-left-radius', '22px')
+  await up.hover()
+  await expect(up).toHaveCSS('background-color', 'rgb(7, 8, 9)')
+})
+
+test('R-223: right to left, − is on the right, and nothing is wider than a 320px screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await load(page)
+  const widest = await page.evaluate(() =>
+    Math.max(
+      ...['beside', 'beside-wide', 'beside-own', 'react-beside'].map(
+        (id) =>
+          document
+            .getElementById(id)!
+            .closest('.sf-field')!
+            .querySelector('[data-step="up"]')!
+            .getBoundingClientRect().right,
+      ),
+    ),
+  )
+  expect(widest).toBeLessThanOrEqual(320)
+  await page
+    .locator('#beside')
+    .evaluate((input) => input.closest('.sf-field')!.setAttribute('dir', 'rtl'))
+  const [down, input, up] = await parts(page, 'beside')
+  expect(down!.left).toBeGreaterThan(input!.right)
+  expect(up!.right).toBeLessThan(input!.left)
+})
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
@@ -527,5 +682,14 @@ test.describe('without JavaScript', () => {
       await quantity.fill(text)
       expect(await valid(quantity), text).toBe(true)
     }
+  })
+
+  test('R-223: without the buttons, the number is the kit’s field alone', async ({
+    page,
+  }) => {
+    await page.goto('/number-field/')
+    await expect(button(page, 'beside', 'up')).toBeHidden()
+    const { width } = (await field(page, 'beside').boundingBox())!
+    expect(width).toBeCloseTo(96, 1)
   })
 })

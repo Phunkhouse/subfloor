@@ -41,8 +41,8 @@ export type Props = FieldProps &
     max?: number | undefined
     /** Turns on ↑ ↓ and Page Up and Page Down, and the buttons. */
     step?: number | undefined
-    /** − and + beside the text (with `step`). */
-    buttons?: boolean | undefined
+    /** − and + (with `step`): inside the box, or `beside` it, one on each side. */
+    buttons?: boolean | 'beside' | undefined
     /** The − button's name before the label. Default "Decrease". */
     decreaseLabel?: string | undefined
     /** The + button's name before the label. Default "Increase". */
@@ -88,7 +88,7 @@ const described = [
 ]
   .filter(Boolean)
   .join(' ')
-const withButtons = buttons && step !== undefined
+const withButtons = Boolean(buttons) && step !== undefined
 ---
 
 <Field
@@ -101,7 +101,11 @@ const withButtons = buttons && step !== undefined
   suffix={suffix}
   short={short}
 >
-  <div class="sf-number" data-sf-number="">
+  <div
+    class="sf-number"
+    data-sf-number=""
+    data-buttons={withButtons && buttons === 'beside' ? 'beside' : undefined}
+  >
     {withButtons && (
       <button
         type="button"

@@ -169,7 +169,9 @@ test('R-222: every kind of field takes the height', async ({ page }) => {
       const about = `${path} ${JSON.stringify(field)}`
       expect(field.height, about).toBeCloseTo(60, 1)
       for (const button of field.buttons) {
-        expect(button.height, about).toBeCloseTo(44, 1)
+        // One demo sets its own size beside the number (R-223).
+        const size = field.id === 'beside-own' ? 30 : 44
+        expect(button.height, about).toBeCloseTo(size, 1)
         expect(Math.abs(button.off), about).toBeLessThanOrEqual(1)
       }
     }

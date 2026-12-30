@@ -14,6 +14,11 @@ import NumberField from '@subfloor/astro/NumberField.astro'
   decreaseLabel="Ubrat" increaseLabel="Přidat"
   invalidMessage="Zadejte číslo." rangeMessage="Zadejte {min} až {max}." />
 
+<!-- − and + beside a narrow number, not inside its box. -->
+<NumberField id="pieces" name="pieces" label="Kusy" locale="cs"
+  decimals={0} step={1} min={0} max={99} short buttons="beside"
+  decreaseLabel="Ubrat" increaseLabel="Přidat" />
+
 <!-- No buttons, no step: a number to type, such as an amount. -->
 <NumberField id="amount" name="amount" label="Částka" suffix="Kč"
   locale="cs" max={100000} required />`
@@ -23,11 +28,14 @@ const react = `import { NumberField } from '@subfloor/react'
 // A number, or null for an empty field. Never the text.
 <NumberField label="Množství" suffix="kg" locale="cs" decimals={1}
   step={0.5} min={0} max={50} buttons value={qty} onValueChange={setQty}
-  decreaseLabel="Ubrat" increaseLabel="Přidat" />`
+  decreaseLabel="Ubrat" increaseLabel="Přidat" />
+
+// − and + beside the box: buttons="beside".`
 
 const markup = `<div class="sf-field">
   <label class="sf-field__label" for="quantity">Quantity</label>
   <div class="sf-field__row">
+    <!-- − and + beside the box: data-buttons="beside" here. -->
     <div class="sf-number" data-sf-number>
       <button type="button" class="sf-number__button" data-step="down"
         tabindex="-1" aria-label="Decrease: Quantity">…</button>
@@ -47,6 +55,24 @@ const markup = `<div class="sf-field">
   import { initNumberFields } from '@subfloor/core'
   initNumberFields()
 </script>`
+
+const custom = `/* Round, filled buttons beside a narrow number, smaller on a phone. */
+.quantity {
+  --sf-field-short-width: 80px;
+  --sf-number-gap: 20px;
+  --sf-radius-button: 50%;
+  --sf-button-bg: var(--navy);
+  --sf-button-color: white;
+  --sf-button-border-color: transparent;
+}
+
+@media (width <= 600px) {
+  .quantity {
+    --sf-field-short-width: 65px;
+    --sf-number-button-size: 30px;
+    --sf-number-gap: 10px;
+  }
+}`
 
 const server = `import { parseNumber } from '@subfloor/core'
 
@@ -105,6 +131,50 @@ const amount = parseNumber(form.get('amount') ?? '')
         A button on the page
       </button>
     </div>
+  </section>
+
+  <h2 id="beside-title">Buttons beside the number</h2>
+  <p>
+    With <code>buttons="beside"</code>, − and + stand left and right of the box
+    and look like the kit's buttons. With <code>short</code>, the number is{' '}
+    <code>--sf-field-short-width</code> wide. Everything else is the same.
+  </p>
+  <section class="demo fields" aria-label="Buttons beside the number">
+    <NumberField
+      id="beside"
+      label="Pieces"
+      locale="en"
+      decimals={0}
+      step={1}
+      min={0}
+      max={99}
+      value={1}
+      short
+      buttons="beside"
+    />
+    <NumberField
+      id="beside-wide"
+      label="Weight"
+      suffix="kg"
+      locale="en"
+      step={1}
+      min={0}
+      max={50}
+      buttons="beside"
+    />
+    <NumberField
+      id="beside-own"
+      fieldClass="own-quantity"
+      label="Pipettes"
+      suffix="pcs"
+      locale="en"
+      decimals={0}
+      step={1}
+      min={0}
+      max={99}
+      short
+      buttons="beside"
+    />
   </section>
 
   <h2>In a form</h2>
@@ -204,7 +274,17 @@ const amount = parseNumber(form.get('amount') ?? '')
     It is the kit's field: the field tokens set its look, and the buttons are{' '}
     <code>--sf-touch-target</code> square.
   </p>
-  <TokenTable only={['field', 'touch-target']} />
+  <p>
+    Beside the number, the buttons take the button tokens (
+    <code>--sf-button-bg</code>, <code>--sf-radius-button</code> and so on),{' '}
+    <code>--sf-number-gap</code> and <code>--sf-number-button-size</code>, which
+    is <code>--sf-touch-target</code> when unset. A smaller button can still be
+    pressed around its edge, up to a touch target, but not over the number: a
+    gap of half the difference gives it all of that. For no gap, write{' '}
+    <code>0px</code>: a plain <code>0</code> breaks the layout.
+  </p>
+  <Code code={custom} lang="css" />
+  <TokenTable only={['number', 'field', 'touch-target']} />
 
   <h2>Background</h2>
   <Filler />
@@ -220,3 +300,16 @@ const amount = parseNumber(form.get('amount') ?? '')
     document.getElementById('number-sent')!.textContent = sent
   })
 </script>
+
+<style is:global>
+  /* A project's own round buttons (R-223), 30px with a press area of 44px. */
+  .own-quantity {
+    --sf-field-short-width: 80px;
+    --sf-number-button-size: 30px;
+    --sf-number-gap: 10px;
+    --sf-radius-button: 50%;
+    --sf-button-bg: light-dark(#1e3a5f, #bfdbfe);
+    --sf-button-color: light-dark(#ffffff, #172554);
+    --sf-button-border-color: transparent;
+  }
+</style>
