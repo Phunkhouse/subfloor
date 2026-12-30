@@ -46,9 +46,10 @@ export interface SegmentedLinksProps extends Omit<
   kind?: 'page' | 'view' | undefined
   /**
    * Equal columns that wrap into rows instead of one row that scrolls (R-153). Set the columns with
-   * `--sf-segmented-columns` or their least width with `--sf-segmented-wrap-min-width`.
+   * `--sf-segmented-columns` or their least width with `--sf-segmented-wrap-min-width`. `words`:
+   * each choice as wide as its words, wrapping when they do not fit (R-221).
    */
-  wrap?: boolean | undefined
+  wrap?: boolean | 'words' | undefined
   /** Renders each link, e.g. `(props) => <Link {...props} />` for the Next.js router. */
   renderLink?: ((props: SegmentedLinkProps) => ReactNode) | undefined
 }
@@ -94,7 +95,7 @@ export function SegmentedLinks({
       aria-label={label}
       className={className ? `sf-segmented ${className}` : 'sf-segmented'}
       data-sf-segmented=""
-      data-wrap={wrap ? '' : undefined}
+      data-wrap={wrap === 'words' ? 'words' : wrap ? '' : undefined}
     >
       {/* Not a Tab stop of its own: Firefox makes a row that scrolls one. */}
       <div className="sf-segmented__row" tabIndex={-1}>

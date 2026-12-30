@@ -1,7 +1,7 @@
 /*
  * Segmented: a short row of choices, as native radio buttons (Segmented) or links (SegmentedLinks).
  * Markup: see the playground's Segmented page. Requirements: docs/SPEC.md (R-35 to R-40, R-150 to
- * R-156), decisions 0008, D-40 and D-41.
+ * R-156, R-221), decisions 0008, D-40 and D-41.
  */
 @layer subfloor {
   /* How far each end of the row fades (R-40); registered, so a scroll timeline can animate them. */
@@ -361,6 +361,32 @@
     text-align: center;
     white-space: normal;
     scroll-initial-target: none;
+  }
+
+  /* `wrap="words"` (R-221): each choice as wide as its words, in a well that ends with them; what
+     does not fit goes on the next line, and the well then takes its place's width. */
+  .sf-segmented[data-wrap='words'] {
+    grid-template-columns: minmax(0, max-content);
+    width: fit-content;
+  }
+
+  .sf-segmented[data-wrap='words'] > .sf-segmented__row {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .sf-segmented[data-wrap='words'] .sf-segmented__item {
+    flex: 0 1 auto;
+    /* Where a project sets the columns, such as one on a phone, that share of the row. Without the
+       token this is not valid, so it is `auto`: the words' width. */
+    flex-basis: calc(
+      (100% - (var(--sf-segmented-columns) - 1) * var(--sf-segmented-gap)) /
+        var(--sf-segmented-columns)
+    );
+    min-width: var(--sf-touch-target);
+    max-width: 100%;
+    /* A word longer than the row breaks, instead of leaving its choice. */
+    overflow-wrap: anywhere;
   }
 
   /* R-134: `hidden` hides it, although its display beats the browser's own [hidden] rule. */
