@@ -70,6 +70,7 @@
     --sf-shadow-popover: 0 8px 24px rgb(0 0 0 / 16%);
     --sf-menu-description-color: var(--sf-color-muted);
     --sf-menu-description-size: 0.875em;
+    --sf-menu-image-size: 1.25rem;
     --sf-color-danger: #b91c1c;
     --sf-color-success: #15803d;
     --sf-color-attention: #b45309;

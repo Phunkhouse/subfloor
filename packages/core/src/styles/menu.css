@@ -1,7 +1,7 @@
 /*
  * Menu: a popover (`.sf-popover.sf-menu`, `role="menu"`) of `role="menuitem"` buttons or links, or
  * `role="menuitemradio"` buttons with `aria-checked`.
- * Markup: see the playground's Popover and Menu page. Requirements: docs/SPEC.md (R-19, R-100).
+ * Markup: see the playground's Popover and Menu page. Requirements: docs/SPEC.md (R-19, R-100, R-219).
  */
 @layer subfloor {
   .sf-menu {
@@ -91,7 +91,9 @@
      margin, not the gap, so an item without an icon has no empty column before its words. */
   .sf-menu__item:has(> .sf-menu__description) {
     display: grid;
-    grid-template-columns: [lead] auto [text] minmax(0, 1fr) [end] auto;
+    grid-template-columns:
+      [lead] auto [text] minmax(0, 1fr)
+      [picture] auto [end] auto;
     /* A whole line for the words, whose trimmed margins lose a few hundredths (R-198). */
     grid-template-rows: minmax(1lh, auto);
     align-content: center;
@@ -111,6 +113,34 @@
     grid-column: end;
     align-self: center;
     margin-inline-start: calc(0.3125em + var(--sf-space-2));
+  }
+
+  /* A picture given by its address (R-219), such as a flag: always the same room, so nothing moves
+     as it loads, and its own proportions inside it. */
+  .sf-menu__image {
+    display: block;
+    flex: none;
+    width: var(--sf-menu-image-size);
+    height: var(--sf-menu-image-size);
+    object-fit: contain;
+  }
+
+  /* At the row's end, so the pictures line up under each other beside words of any length. */
+  .sf-menu__image[data-at='end'] {
+    margin-inline-start: auto;
+  }
+
+  .sf-menu__item:has(> .sf-menu__description) > .sf-menu__image[data-at='end'] {
+    grid-column: picture;
+    margin-inline: var(--sf-space-2) 0;
+  }
+
+  /* On a radio item the picture takes the free room, so the check mark follows it at the very end
+     instead of sharing that room. With a description between them, the grid's columns do that. */
+  .sf-menu__item[role='menuitemradio']:has(
+      > .sf-menu__label + .sf-menu__image[data-at='end']
+    )::before {
+    margin-inline-start: 0.3125em;
   }
 
   .sf-menu__label,
