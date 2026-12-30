@@ -6,13 +6,12 @@ Updated: 2026-12-30 by Claude (agent)
 
 ## Goal
 
-SUB-144: an icon in the file field's button, before the next release (the owner started it on 2026-12-30). With it, that release is `1.4.0`, not `1.3.1`.
+The `1.4.0` release: an icon in the file field's button (SUB-144) and its width where it shrinks to fit (SUB-145). The owner asked for its PR on 2026-12-30.
 
 ## State
 
 - `1.3.0` is the latest release (2026-12-30, from `d29da0d`, #251): [the run](https://github.com/Phunkhouse/subfloor/actions/runs/52809079383) passed on its first attempt, npm has all three packages as `latest` with provenance and the checksums from the log of `stage`, the three tags exist and the site shows the new parts. It holds SUB-140 (#248, R-225, `FileField`) and SUB-143 (#249, R-226, done). Nothing public was removed or renamed.
-- SUB-145 (R-227) is merged (#252, `04b1128`) and done, for the next release: a file field that shrinks to fit is as wide as its parts.
-- SUB-144 (R-228) is written on `feat/file-field-icon`, with its PR open: `icon` on `FileField` (a slot in Astro, `.sf-file__icon` in plain HTML). Both wordings of the button now stand in one `.sf-button__label`; the plain HTML of `1.3.0` still works. Tests and a minor changeset are with it.
+- `1.4.0` is prepared on `chore/release-1.4.0`, with its PR open: SUB-144 (#253, R-228, `icon` on `FileField`) and SUB-145 (#252, R-227), both done. Nothing public is removed or renamed, but both wordings of the file field's button now stand in one `.sf-button__label`; the plain HTML of `1.3.0` still works.
 - SUB-140 stays in Review for the owner's checks: a real file dropped on the field in Safari, and VoiceOver (the field's name, then the file's name; also after a reload with a file chosen).
 - `1.2.0` is released (2026-12-30, from `cabbe22`, #247): [the run](https://github.com/Phunkhouse/subfloor/actions/runs/52745587139) passed on its first attempt, npm has all three packages as `latest` with provenance and the checksums from the log of `stage`, the three tags exist and the site shows the new parts. It holds SUB-139 (#244, R-222: six size tokens for buttons, fields and labels), SUB-135 (#245, R-223: `buttons="beside"` on `NumberField`) and SUB-141 (#246, R-224: `indicator="end"` on `Checkbox` and `Switch`), all done. Everything is opt-in; nothing public was removed or renamed.
 - SUB-142 is merged (#250, `7800081`) and done: the token tables also list the 49 tokens without a default (`apps/playground/src/lib/unset-tokens.ts`), and `scripts/token-tables.test.ts` fails when one is missing.
@@ -39,9 +38,9 @@ SUB-144: an icon in the file field's button, before the next release (the owner 
 
 ## Next step
 
-The owner reviews SUB-144's PR; then the `1.4.0` release PR. The owner's checks of the file field (SUB-140). Eucal is moving to `1.3.0` (its PR #20) and can drop the width of its file input and its CSS icon after the next release; Kultomat can drop most of its `controlAt` rules. For SUB-133, Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
+The owner does the file field's checks (SUB-140), merges the release PR, does the Safari check, starts the release run and approves on npm (runbook). Eucal is moving to `1.3.0` (its PR #20) and can drop the width of its file input and its CSS icon with `1.4.0`; Kultomat can drop most of its `controlAt` rules. For SUB-133, Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
 
-The projects upgrade to `1.3.0`, with the version named (Kultomat had `1.0.2` on 2026-12-30; Moneyverse had `1.0.0` on 2026-12-26); nothing public was removed or renamed since `0.34.0`. Moneyverse removes the changing `key` in `ChangeOrder.tsx`.
+The projects upgrade to `1.4.0`, with the version named (Kultomat had `1.0.2` on 2026-12-30; Moneyverse had `1.0.0` on 2026-12-26); nothing public was removed or renamed since `0.34.0`. Moneyverse removes the changing `key` in `ChangeOrder.tsx`.
 
 ## Blockers and open questions
 
@@ -60,7 +59,11 @@ The projects upgrade to `1.3.0`, with the version named (Kultomat had `1.0.2` on
 
 ## Last verified
 
-2026-12-30, `feat/file-field-icon` (on `04b1128`, the PR's first commit): `format:check`, `lint`, `typecheck` and `build` passed; the icon was measured in Chromium, WebKit and Firefox. Tests: 328 unit tests; eight specs (file field, empty slots, whole pixels, focus rings, hidden, eject beside, inline spaces, site) on all five projects, 702 passed and 158 skipped (inline spaces runs only in Chromium); the Next.js fixture, 153 passed. Not run: the other specs (CI runs them) and `test:install` (the release runs it).
+2026-12-30, `chore/release-1.4.0` (on `69b8e3b`): the frozen install, the release check for `1.4.0`, `format:check`, `lint`, `typecheck` and `build` passed. `pnpm audit --prod` finds nothing; `pnpm audit` finds one moderate advisory in ESLint's `minimatch` 11.0.10 (see the open points). No tests run locally on it; CI runs them on its PR.
+
+Before that: 2026-12-30, #253 merged with CI passed on `3a97c75`.
+
+Before that: 2026-12-30, `feat/file-field-icon` (on `04b1128`, the PR's first commit): `format:check`, `lint`, `typecheck` and `build` passed; the icon was measured in Chromium, WebKit and Firefox. Tests: 328 unit tests; eight specs (file field, empty slots, whole pixels, focus rings, hidden, eject beside, inline spaces, site) on all five projects, 702 passed and 158 skipped (inline spaces runs only in Chromium); the Next.js fixture, 153 passed. Not run: the other specs (CI runs them) and `test:install` (the release runs it).
 
 Before that: 2026-12-30, #252 merged with CI passed on `114fe01`.
 
@@ -71,15 +74,3 @@ Before that: 2026-12-30, `d29da0d` (`1.3.0`): the release run passed all its job
 Before that: 2026-12-30, `chore/release-1.3.0` (on `7800081`): the frozen install, the release check for `1.3.0`, `format:check`, `lint`, `typecheck` and `build` passed. `pnpm audit --prod` finds nothing; `pnpm audit` finds one moderate advisory in ESLint's `minimatch` 11.0.10 (see the open points). No tests run locally on it; CI runs them on its PR.
 
 Before that: 2026-12-30, #250 merged with CI passed on `6ca9561`.
-
-Before that: 2026-12-30, `docs/unset-tokens` (on `e030201`, the PR's first commit): `format:check`, `lint`, `typecheck` and `build` passed, and the built pages show every token of the list. Tests: 328 unit tests; the new one fails with a token taken out of the list and with an unused one added; the site spec on all five projects, 167 passed and 3 skipped. Not run: the other specs (CI runs them).
-
-Before that: 2026-12-30, #249 merged with CI passed on `e9d7fdb`.
-
-Before that: 2026-12-30, `fix/short-field-width` (on `e45291c`, the PR's first commit): `format:check`, `lint`, `typecheck` and `build` passed; the widths were measured in Chromium, WebKit and Firefox. Tests: 325 unit tests; seven specs (number field, text field, form fields, size tokens, whole pixels, no-JavaScript, file field) on all five projects, 735 passed and 20 skipped; the Next.js fixture, 153 passed. Not run: the other specs (CI runs them) and `test:install` (the release runs it).
-
-Before that: 2026-12-30, #248 merged with CI passed on `189d07b`.
-
-Before that: 2026-12-30, `feat/file-field` (on `cabbe22`, the PR's first commit): `format:check`, `lint`, `typecheck` and `build` passed; the demo was measured in Chromium, WebKit and Firefox at 900 and 320px, with and without JavaScript. Tests: 325 unit tests; eight specs (file field, form fields, whole pixels, focus rings, hidden, eject beside, site, gallery) on all five projects, 811 passed and 19 skipped; the Next.js fixture, 153 passed. Not run: the other specs (CI runs them), `test:install` (the release runs it), and a real screen reader.
-
-Before that: 2026-12-30, `cabbe22` (`1.2.0`): the release run passed all its jobs (checks, all browser projects, Next.js, install, stage, tag, site).
