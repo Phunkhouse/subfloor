@@ -32,6 +32,14 @@ export default function ReactNavDemo() {
         >
           Open React menu
         </button>
+        <button
+          id="react-open-logo-nav"
+          command="show-modal"
+          commandfor="react-logo-nav"
+          aria-haspopup="dialog"
+        >
+          Open React menu with a logo
+        </button>
       </section>
       <p>
         View: <output id="react-view">{view}</output>. onOpenChange calls:{' '}
@@ -59,6 +67,17 @@ export default function ReactNavDemo() {
           />
         )}
         onOpenChange={record}
+      />
+      <MobileNav
+        id="react-logo-nav"
+        title="React site menu"
+        logo={
+          <svg width="112" height="28" viewBox="0 0 112 28" fill="currentColor">
+            <path d="M0 4h20v6H0zM4 12h20v6H4zM0 20h20v6H0z" />
+            <path d="M34 9h78v10H34z" />
+          </svg>
+        }
+        links={[{ href: '#nav-target', label: 'The end of this page' }]}
       />
     </>
   )

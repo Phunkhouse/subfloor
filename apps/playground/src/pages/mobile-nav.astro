@@ -29,6 +29,11 @@ const links = [
 <!-- placement: "end" (default) | "start" | "top" -->
 <MobileNav id="site-nav" links={links} closeAt="(min-width: 768px)">
   <!-- optional: more content below the links -->
+</MobileNav>
+
+<!-- a logo in place of the title, which still names the menu -->
+<MobileNav id="site-nav" title="Menu" links={links}>
+  <img slot="logo" src="/logo.svg" alt="" width="112" height="28" />
 </MobileNav>`
 
 const react = `'use client'
@@ -50,6 +55,11 @@ export function SiteNav() {
     />
   )
 }`
+
+const logoMarkup = `<h2 id="site-nav-title" class="sf-dialog__title">
+  <span class="sf-mobile-nav__logo" aria-hidden="true"><img src="/logo.svg" alt="" width="112" height="28"></span>
+  <span class="sf-mobile-nav__name">Menu</span>
+</h2>`
 
 const markup = `<dialog id="site-nav" class="sf-dialog sf-mobile-nav" data-sf-dialog
   data-sf-mobile-nav data-placement="end" data-sf-close-at="(min-width: 768px)"
@@ -137,6 +147,65 @@ const links = [
     <p class="nav-note">Anything else goes below the links.</p>
   </MobileNav>
 
+  <h2 id="logo">A logo in the header</h2>
+  <p>
+    The <code>logo</code> slot (React: the <code>logo</code> prop) puts your
+    logo in place of the title, which still names the menu for screen readers.
+    They skip the logo itself, so put no link in it. You set its size. This menu
+    covers the window, with <code>--sf-mobile-nav-width: 100%</code>.
+  </p>
+  <section class="demo" aria-label="Menu with a logo">
+    <button
+      id="open-logo-nav"
+      command="show-modal"
+      commandfor="logo-nav"
+      aria-haspopup="dialog"
+    >
+      Open the menu with a logo
+    </button>
+    <button
+      id="open-icon-nav"
+      command="show-modal"
+      commandfor="icon-nav"
+      aria-haspopup="dialog"
+    >
+      Open the menu with an icon
+    </button>
+  </section>
+  <MobileNav
+    id="logo-nav"
+    title="Site menu"
+    links={links}
+    style="--sf-mobile-nav-width: 100%"
+  >
+    <svg
+      slot="logo"
+      width="112"
+      height="28"
+      viewBox="0 0 112 28"
+      fill="currentColor"
+    >
+      <path d="M0 4h20v6H0zM4 12h20v6H4zM0 20h20v6H0z"></path>
+      <path d="M34 9h78v10H34z"></path>
+    </svg>
+  </MobileNav>
+
+  <p>
+    The <code>icon</code> slot (React: <code>icon</code>) puts a drawing before
+    the title instead, as in a <a href={url('/modal/')}>Modal</a>.
+  </p>
+  <MobileNav id="icon-nav" title="Sections" links={links}>
+    <svg
+      slot="icon"
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="currentColor"
+    >
+      <path d="M2 2h7v7H2zM11 2h7v7h-7zM2 11h7v7H2zM11 11h7v7h-7z"></path>
+    </svg>
+  </MobileNav>
+
   <h2>Top sheet and submenus</h2>
   <p>
     With <code>placement="top"</code> the menu is as wide as the screen and
@@ -179,6 +248,8 @@ const links = [
 
   <h2>Markup</h2>
   <Code code={markup} lang="html" />
+  <p>With a logo, the heading holds both:</p>
+  <Code code={logoMarkup} lang="html" />
 
   <h2>Behaviour</h2>
   <ul>

@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from 'react'
 import { Dialog, type DialogPlacement, type DialogProps } from './Dialog'
+import { given } from './given'
 
 export interface MobileNavLink {
   href: string
@@ -43,6 +44,11 @@ export interface MobileNavProps extends Omit<
 > {
   /** The heading; it also names the dialog and the `<nav>`. Default "Menu". */
   title?: ReactNode
+  /**
+   * Your logo, drawn in the header in place of the title, which still names the menu (R-220). At the
+   * size you draw it; hidden from screen readers, so put no link in it.
+   */
+  logo?: ReactNode
   /** `end` (default) or `start`, or `top`: full width under the `<header>` around its toggle. */
   placement?: 'start' | 'end' | 'top'
   /** Links, and groups of links (submenus, one level). */
@@ -60,6 +66,7 @@ export interface MobileNavProps extends Omit<
 export function MobileNav({
   id,
   title = 'Menu',
+  logo,
   placement = 'end',
   links = [],
   renderLink = (props) => <a {...props} />,
@@ -100,7 +107,18 @@ export function MobileNav({
     <Dialog
       {...rest}
       id={dialogId}
-      title={title}
+      title={
+        given(logo) ? (
+          <>
+            <span className="sf-mobile-nav__logo" aria-hidden="true">
+              {logo}
+            </span>
+            <span className="sf-mobile-nav__name">{title}</span>
+          </>
+        ) : (
+          title
+        )
+      }
       // `top` is the mobile nav's own placement, styled by mobile-nav.css.
       placement={placement as DialogPlacement}
       closeLabel={closeLabel}

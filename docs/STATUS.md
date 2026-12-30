@@ -6,11 +6,12 @@ Updated: 2026-12-30 by Claude (agent)
 
 ## Goal
 
-SUB-137: a decorative picture on an item of Astro's Menu (owner, 2026-12-30: this task only, no other yet).
+SUB-138: a logo in MobileNav's header in place of the title (owner, 2026-12-30: this task only, no other yet).
 
 ## State
 
-- SUB-137 (R-219) is on `feat/menu-item-image`, with its PR open: `image` and `imageAt` on Astro's Menu items, `.sf-menu__image` and `--sf-menu-image-size` in the core, a minor changeset.
+- SUB-138 (R-220) is on `feat/mobile-nav-logo`, with its PR open: `logo` on `MobileNav` (React prop, Astro slot), Astro's `icon` slot passed on, a minor changeset.
+- SUB-137 (R-219) is merged (`fd6852a`) and not released: `image` and `imageAt` on Astro's Menu items, `.sf-menu__image` and `--sf-menu-image-size` in the core, a minor changeset.
 - Seven tasks from Eucal are in the Backlog (SUB-135 to SUB-141). Proposed batches, not decided: SUB-137, SUB-138, SUB-136; then SUB-139, SUB-135, SUB-141; then SUB-140 (SPEC, "Eucal's look").
 - SUB-134 (R-218) is merged (#237, `af142b2`): once a dialog has closed, `finish()` in `dialog.ts` reads the page's style once, so focus goes back in WebKit also while a stylesheet loads. Done: Kultomat's test passed 500 repeats twice on `1.0.2` (owner, 2026-12-30).
 - `1.0.2` is the latest release (2026-12-30, from `5fc4c8a`, #238), with SUB-134 as its only change to the packages: [the run](https://github.com/Phunkhouse/subfloor/actions/runs/52693777182) passed on its first attempt, npm has all three packages as `latest` with provenance and the checksums from the log of `stage`, and the three tags point at that commit.
@@ -34,7 +35,7 @@ SUB-137: a decorative picture on an item of Astro's Menu (owner, 2026-12-30: thi
 
 ## Next step
 
-The owner reviews and merges the PR for SUB-137, and decides what comes next of Eucal's tasks. For SUB-133, Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
+The owner reviews and merges the PR for SUB-138. The owner decides which of Eucal's tasks comes next, and when `1.1.0` is released. For SUB-133, Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
 
 The projects upgrade to `1.0.2`, with the version named (Kultomat has it; Moneyverse had `1.0.0` on 2026-12-26); nothing public was removed or renamed since `0.34.0`. Moneyverse removes the changing `key` in `ChangeOrder.tsx`.
 
@@ -54,7 +55,11 @@ The projects upgrade to `1.0.2`, with the version named (Kultomat has it; Moneyv
 
 ## Last verified
 
-2026-12-30, `feat/menu-item-image`, its second commit (the check mark on a radio item with a picture at the end, from Claude's review): `format:check`, `lint` and `build` passed; `menu-image` passed all 45 on the five browser projects. `theme-menu` passed except for single 30-second timeouts on mobile Chromium, in a different test each time, on a busy machine; the same spec timed out once in 48 with the CSS from before the fix too, and passed 48 of 48 with it. The first commit passed CI, all 320 unit tests and the `menu-description`, `popover` and `eject-beside` specs. Not run on the second commit: the other browser specs, `test:next` (CI runs both), `test:install`.
+2026-12-30, `feat/mobile-nav-logo`, its first commit (on `fd6852a`): `format:check`, `lint`, `typecheck`, `build` and all 320 unit tests passed. `mobile-nav-logo`, `mobile-nav`, `mobile-nav-top`, `title-icon`, `dialog-header-actions`, `dialog`, `no-js` and `eject-beside` on the five browser projects: 716 passed, 24 skipped. Not run: the other browser specs, `test:next`, `test:install`.
+
+Before that: 2026-12-30, `f7a16c1` (merged as `fd6852a`, the same content): CI passed all its jobs (checks, all browser projects, Next.js), with no timeouts. Not run: `test:install`.
+
+Before that: 2026-12-30, `feat/menu-item-image`, its second commit (the check mark on a radio item with a picture at the end, from Claude's review): `format:check`, `lint` and `build` passed; `menu-image` passed all 45 on the five browser projects. `theme-menu` passed except for single 30-second timeouts on mobile Chromium, in a different test each time, on a busy machine; the same spec timed out once in 48 with the CSS from before the fix too, and passed 48 of 48 with it. The first commit passed CI, all 320 unit tests and the `menu-description`, `popover` and `eject-beside` specs. Not run on the second commit: the other browser specs, `test:next` (CI runs both), `test:install`.
 
 Before that: 2026-12-30, `5fc4c8a` (`1.0.2`): the release run passed all its jobs (checks, all browser projects, Next.js, install, stage, tag, site). Kultomat's date picker test passed 500 repeats twice on it (reported by the owner).
 

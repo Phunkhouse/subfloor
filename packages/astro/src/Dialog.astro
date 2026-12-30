@@ -52,6 +52,11 @@ const footer = Astro.slots.has('footer')
 const icon = Astro.slots.has('icon')
   ? (await Astro.slots.render('icon')).trim()
   : ''
+// The same for what is drawn in the heading instead of the title's text: MobileNav's logo, which
+// has the title in it too, for the name (R-220).
+const heading = Astro.slots.has('title')
+  ? (await Astro.slots.render('title')).trim()
+  : ''
 // The same for the header's actions (R-94), between the title and the close button.
 const actions = Astro.slots.has('header-actions')
   ? (await Astro.slots.render('header-actions')).trim()
@@ -76,7 +81,7 @@ const actions = Astro.slots.has('header-actions')
           <Fragment set:html={icon} />
         </span>
       )}
-      {title}
+      {heading ? <Fragment set:html={heading} /> : title}
     </h2>
     {actions && <div class="sf-dialog__actions" set:html={actions} />}
     {closeButton && (
