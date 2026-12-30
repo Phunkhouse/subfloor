@@ -124,3 +124,26 @@ test("wrapped columns and the saved bar survive Next.js's CSS build", async ({
     await saved.evaluate((el) => getComputedStyle(el, '::after').height),
   ).toBe('3px')
 })
+
+test("choices as wide as their words, and their one column, survive Next.js's CSS build", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 700 })
+  await page.goto('/segmented')
+  const boxes = (id: string) =>
+    page.locator(`#${id} .sf-segmented__item`).evaluateAll((items) =>
+      items.map((el) => {
+        const { top, width } = el.getBoundingClientRect()
+        return { top: Math.round(top), width }
+      }),
+    )
+  // One line, each choice its own width.
+  const words = await boxes('words')
+  expect(new Set(words.map(({ top }) => top)).size).toBe(1)
+  expect(words[1]!.width).toBeGreaterThan(words[2]!.width + 50)
+  // One column: a line for each, all as wide.
+  const column = await boxes('words-column')
+  expect(new Set(column.map(({ top }) => top)).size).toBe(3)
+  for (const { width } of column)
+    expect(Math.abs(width - column[0]!.width)).toBeLessThan(1)
+})

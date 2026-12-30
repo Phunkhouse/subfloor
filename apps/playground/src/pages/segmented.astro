@@ -46,6 +46,14 @@ const orders = [
       : order,
 )
 
+// SUB-136: long and short names, each as wide as its words.
+const programme = [
+  { value: 'all', label: 'All' },
+  { value: 'tours', label: 'Exhibitions and guided tours' },
+  { value: 'talks', label: 'Talks' },
+  { value: 'children', label: 'Workshops for children' },
+]
+
 // SUB-70: six phases that wrap, with the saved one marked.
 const stages = [
   { value: 'applied', label: 'Applied' },
@@ -73,6 +81,12 @@ import SegmentedLinks from '@subfloor/astro/SegmentedLinks.astro'
 <!-- Six choices that wrap into equal columns; the saved one marked apart. -->
 <Segmented label="Phase" name="phase" value="interview" current="interview"
   currentLabel="(saved)" wrap options={phases} />
+
+<!-- Each choice as wide as its words; they wrap when they do not fit. -->
+<SegmentedLinks label="Sections" wrap="words" links={[
+  { href: '/', label: 'All', current: true },
+  { href: '/exhibitions/', label: 'Exhibitions and guided tours' },
+]} />
 
 <!-- A count after the label, a dot before it. -->
 <SegmentedLinks label="Phase" kind="view" links={[
@@ -120,7 +134,7 @@ const markup = `<div class="sf-segmented" role="radiogroup" aria-label="Period" 
   </div>
 </nav>
 
-<!-- Wrapped: data-wrap on the root. The saved choice: data-current on its item, and words for
+<!-- Wrapped: data-wrap on the root (data-wrap="words": as wide as their words). The saved choice: data-current on its item, and words for
      screen readers after its label. -->
 <div class="sf-segmented" role="radiogroup" aria-label="Phase" data-sf-segmented data-wrap>
   <div class="sf-segmented__row" tabindex="-1">
@@ -398,6 +412,41 @@ form:has(.sf-segmented__item[data-current]:not(:has(:checked))) .confirm {
     />
   </section>
 
+  <section class="demo stack" aria-label="Choices as wide as their words">
+    <p>
+      With <code>wrap="words"</code>, long and short names keep their own width
+      and wrap when they do not fit.
+    </p>
+    <Segmented
+      id="words"
+      label="Programme by kind"
+      name="words"
+      value="all"
+      wrap="words"
+      options={programme.map(({ value, label }) => ({ value, label }))}
+    />
+    <SegmentedLinks
+      id="links-words"
+      label="Programme"
+      kind="view"
+      wrap="words"
+      links={programme.map(({ value, label }) => ({
+        href: `#${value}`,
+        label,
+        current: value === 'all',
+      }))}
+    />
+    <Segmented
+      id="words-column"
+      label="Programme in one column"
+      name="words-column"
+      value="all"
+      wrap="words"
+      style="--sf-segmented-columns: 1"
+      options={programme.map(({ value, label }) => ({ value, label }))}
+    />
+  </section>
+
   <h2>React</h2>
   <ReactSegmentedDemo client:load />
 
@@ -471,6 +520,12 @@ form:has(.sf-segmented__item[data-current]:not(:has(:checked))) .confirm {
       <code>--sf-segmented-wrap-min-width</code>, or exactly{' '}
       <code>--sf-segmented-columns</code>, which you may change in a media
       query. A long label wraps inside its choice.
+    </li>
+    <li>
+      With <code>wrap="words"</code>, each choice is as wide as its words and
+      the row ends with them. Those that do not fit go on the next line, and the
+      row then takes the whole width. <code>--sf-segmented-columns</code> still
+      makes equal columns, such as one on a phone.
     </li>
     <li>
       <code>current</code> (Segmented) marks the value the page loaded with,

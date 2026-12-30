@@ -61,6 +61,22 @@ export default async function SegmentedPage({
           (label) => ({ value: label.toLowerCase(), label }),
         )}
       />
+      {/* SUB-136: each choice as wide as its words, and one column by the token. */}
+      {[undefined, 1].map((columns) => (
+        <Segmented
+          key={columns ?? 'words'}
+          id={columns ? 'words-column' : 'words'}
+          label={columns ? 'Programme in one column' : 'Programme'}
+          defaultValue="all"
+          wrap="words"
+          style={{ '--sf-segmented-columns': columns } as CSSProperties}
+          options={[
+            { value: 'all', label: 'All' },
+            { value: 'tours', label: 'Exhibitions and guided tours' },
+            { value: 'talks', label: 'Talks' },
+          ]}
+        />
+      ))}
       <ViewLinks view={view} />
       <p id="view">{view}</p>
       <ComingLinks />

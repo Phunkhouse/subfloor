@@ -210,6 +210,32 @@ export default function ReactSegmentedDemo() {
         ].map((label) => ({ value: label.toLowerCase(), label }))}
       />
 
+      {/* R-221: each choice as wide as its words, from React. */}
+      <Segmented
+        id="react-words"
+        label="Programme by kind in React"
+        defaultValue="all"
+        wrap="words"
+        options={[
+          { value: 'all', label: 'All' },
+          { value: 'tours', label: 'Exhibitions and guided tours' },
+          { value: 'talks', label: 'Talks' },
+          { value: 'children', label: 'Workshops for children' },
+        ]}
+      />
+      <SegmentedLinks
+        id="react-links-words"
+        label="Programme in React"
+        kind="view"
+        wrap="words"
+        links={[
+          { href: '#all', label: 'All', current: true },
+          { href: '#tours', label: 'Exhibitions and guided tours' },
+          { href: '#talks', label: 'Talks' },
+          { href: '#children', label: 'Workshops for children' },
+        ]}
+      />
+
       {/* R-131: a link in the middle comes and goes; the ones after it keep their elements. */}
       <SegmentedLinks
         id="react-coming"

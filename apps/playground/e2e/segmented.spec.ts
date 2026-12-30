@@ -954,6 +954,112 @@ test('R-154: wrapped choices start on the right, right to left', async ({
   ).toBeLessThan(12)
 })
 
+const WORDS = ['words', 'links-words', 'react-words', 'react-links-words']
+
+/** The width each choice's words ask for, with the choice's own padding and edge. */
+const wanted = (page: Page, id: string) =>
+  page.locator(`#${id} .sf-segmented__item`).evaluateAll((items) =>
+    items.map((el) => {
+      const copy = el.cloneNode(true) as HTMLElement
+      // No second radio button in the group.
+      copy.querySelector('input')?.remove()
+      copy.style.cssText =
+        'position: absolute; width: max-content; max-width: none; white-space: nowrap'
+      el.parentElement!.append(copy)
+      const { width } = copy.getBoundingClientRect()
+      copy.remove()
+      return width
+    }),
+  )
+
+test('R-221: with wrap="words" each choice is as wide as its words, in a well that ends with them', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1000, height: 800 })
+  await load(page)
+  for (const id of WORDS) {
+    const box = await layout(page, id)
+    expect(box.items, id).toHaveLength(4)
+    expect(perRow(box.items), id).toBe(4)
+    expect(box.overflow, id).toBeLessThanOrEqual(0)
+    expect(box.mask, id).toBe('none')
+    const widths = await wanted(page, id)
+    box.items.forEach((item, index) =>
+      expect(Math.abs(item.width - widths[index]!), id).toBeLessThan(1),
+    )
+    // The well ends with its last choice: its gap and edge, no empty room.
+    expect(box.root.width, id).toBeLessThan(box.place - 100)
+    expect(box.root.right - box.items[3]!.right, id).toBeLessThan(10)
+    // A short name is still a touch target.
+    expect(box.items[0]!.width, id).toBeGreaterThanOrEqual(43.9)
+  }
+})
+
+test('R-221: at 320px they wrap into rows, keep their widths and stay on the screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await load(page)
+  for (const id of WORDS) {
+    const box = await layout(page, id)
+    const lines = new Set(box.items.map((item) => item.top)).size
+    expect(lines, id).toBeGreaterThan(1)
+    expect(box.overflow, id).toBeLessThanOrEqual(0)
+    expect(box.root.right, id).toBeLessThanOrEqual(320)
+    const widths = await wanted(page, id)
+    box.items.forEach((item, index) => {
+      expect(item.height, id).toBeGreaterThanOrEqual(43.9)
+      expect(item.right, id).toBeLessThanOrEqual(Math.round(box.root.right))
+      // Its words' width, or the whole line where they need more.
+      if (widths[index]! < box.root.width - 20)
+        expect(Math.abs(item.width - widths[index]!), id).toBeLessThan(1)
+    })
+  }
+  // Nothing to scroll to: the page stays at the top.
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+})
+
+test('R-221: a name longer than the row wraps inside its choice, also one long word', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await load(page)
+  const item = page.locator('#words .sf-segmented__item').nth(1)
+  const words = item.locator('span')
+  for (const text of [
+    'Exhibitions, guided tours and evenings with the artists',
+    'Donaudampfschifffahrtsgesellschaftskapitänsmütze',
+  ]) {
+    await words.evaluate((el, text) => {
+      el.textContent = text
+    }, text)
+    const box = await layout(page, 'words')
+    expect(box.overflow, text).toBeLessThanOrEqual(0)
+    expect(box.root.right, text).toBeLessThanOrEqual(320)
+    const inside = await item.evaluate((el) => {
+      const outer = el.getBoundingClientRect()
+      const range = document.createRange()
+      range.selectNodeContents(el.querySelector('span')!)
+      const inner = range.getBoundingClientRect()
+      return [inner.left - outer.left, outer.right - inner.right]
+    })
+    for (const room of inside) expect(room, text).toBeGreaterThanOrEqual(0)
+  }
+})
+
+test('R-221: --sf-segmented-columns still makes equal columns, such as one on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await load(page)
+  const box = await layout(page, 'words-column')
+  expect(new Set(box.items.map((item) => item.top)).size).toBe(4)
+  for (const item of box.items)
+    expect(Math.abs(item.width - box.items[0]!.width)).toBeLessThan(1)
+  expect(Math.abs(box.root.width - box.place)).toBeLessThan(1)
+  expect(box.overflow).toBeLessThanOrEqual(0)
+})
+
 /** The bar of a saved choice: its height and colour, or nothing. */
 const bar = (item: Locator) =>
   item.evaluate((el) => {

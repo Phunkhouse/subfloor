@@ -6,11 +6,12 @@ Updated: 2026-12-30 by Claude (agent)
 
 ## Goal
 
-SUB-138: a logo in MobileNav's header in place of the title (owner, 2026-12-30: this task only, no other yet).
+SUB-136: Segmented choices that wrap but stay as wide as their words (owner, 2026-12-30), the last task proposed for `1.1.0`.
 
 ## State
 
-- SUB-138 (R-220) is on `feat/mobile-nav-logo`, with its PR open: `logo` on `MobileNav` (React prop, Astro slot), Astro's `icon` slot passed on, a minor changeset.
+- SUB-136 (R-221) is on `feat/segmented-wrap-words`, with its PR open: `wrap="words"` on `Segmented` and `SegmentedLinks`, a minor changeset.
+- SUB-138 (R-220) is merged (#241, `6c143d3`; CI passed) and not released: `logo` on `MobileNav` (React prop, Astro slot), Astro's `icon` slot passed on, a minor changeset.
 - SUB-137 (R-219) is merged (`fd6852a`) and not released: `image` and `imageAt` on Astro's Menu items, `.sf-menu__image` and `--sf-menu-image-size` in the core, a minor changeset.
 - Seven tasks from Eucal are in the Backlog (SUB-135 to SUB-141). Proposed batches, not decided: SUB-137, SUB-138, SUB-136; then SUB-139, SUB-135, SUB-141; then SUB-140 (SPEC, "Eucal's look").
 - SUB-134 (R-218) is merged (#237, `af142b2`): once a dialog has closed, `finish()` in `dialog.ts` reads the page's style once, so focus goes back in WebKit also while a stylesheet loads. Done: Kultomat's test passed 500 repeats twice on `1.0.2` (owner, 2026-12-30).
@@ -35,7 +36,7 @@ SUB-138: a logo in MobileNav's header in place of the title (owner, 2026-12-30: 
 
 ## Next step
 
-The owner reviews and merges the PR for SUB-138. The owner decides which of Eucal's tasks comes next, and when `1.1.0` is released. For SUB-133, Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
+The owner reviews and merges the PR for SUB-136. Then `1.1.0`, on the owner's word. The owner decides which of Eucal's tasks comes next, and when `1.1.0` is released. For SUB-133, Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
 
 The projects upgrade to `1.0.2`, with the version named (Kultomat has it; Moneyverse had `1.0.0` on 2026-12-26); nothing public was removed or renamed since `0.34.0`. Moneyverse removes the changing `key` in `ChangeOrder.tsx`.
 
@@ -55,7 +56,9 @@ The projects upgrade to `1.0.2`, with the version named (Kultomat has it; Moneyv
 
 ## Last verified
 
-2026-12-30, `feat/mobile-nav-logo`, its second commit (from Claude's review: a CSS rule that did nothing is gone, a logo beside an icon has a test): `format:check`, `lint`, `astro check`, `build` and `mobile-nav-logo` (30 passed on the five browser projects). CI then failed one test on Linux Chromium: it expected 390px where a visible scrollbar keeps its 15px (R-02). The third commit fixes that test alone; it passes here with a visible scrollbar and on the five projects. CI runs the rest.
+2026-12-30, `feat/segmented-wrap-words`, its first commit (on `6c143d3`): `format:check`, `lint`, `typecheck`, `build` and all 320 unit tests passed. `segmented` and `eject-beside` on the five browser projects: 536 passed, 4 skipped. `test:next`: 147 passed. Not run: the other browser specs, `test:install`.
+
+Before that: 2026-12-30, `feat/mobile-nav-logo`, its second commit (from Claude's review: a CSS rule that did nothing is gone, a logo beside an icon has a test): `format:check`, `lint`, `astro check`, `build` and `mobile-nav-logo` (30 passed on the five browser projects). CI then failed one test on Linux Chromium: it expected 390px where a visible scrollbar keeps its 15px (R-02). The third commit fixes that test alone; it passes here with a visible scrollbar and on the five projects. CI runs the rest.
 
 Before that: 2026-12-30, `feat/mobile-nav-logo`, its first commit (on `fd6852a`): `format:check`, `lint`, `typecheck`, `build` and all 320 unit tests passed. `mobile-nav-logo`, `mobile-nav`, `mobile-nav-top`, `title-icon`, `dialog-header-actions`, `dialog`, `no-js` and `eject-beside` on the five browser projects: 716 passed, 24 skipped. Not run: the other browser specs, `test:next`, `test:install`.
 
