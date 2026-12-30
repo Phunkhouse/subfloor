@@ -6,13 +6,14 @@ Updated: 2026-12-29 by Claude (agent)
 
 ## Goal
 
-SUB-134: in WebKit, focus goes back to a dialog's opener also while the page still loads a stylesheet.
+Release `1.0.2`, with SUB-134: in WebKit, focus goes back to a dialog's opener also while the page still loads a stylesheet.
 
 ## State
 
-- SUB-134 (R-218) is on `fix/dialog-focus-back-webkit`, with its PR open: `finish()` in `dialog.ts` reads the page's style once after closing. The cause comes from WebKit's source; `focus-while-loading.spec.ts` holds a stylesheet back to show it. The task also asks for a release and Kultomat's test, 500 repeats twice, on that version.
+- SUB-134 (R-218) is merged (#237, `af142b2`): once a dialog has closed, `finish()` in `dialog.ts` reads the page's style once, so focus goes back in WebKit also while a stylesheet loads. The task stays in Review until Kultomat's test passes 500 repeats twice on `1.0.2`.
+- The release PR for `1.0.2` is on `chore/release-1.0.2` (owner, 2026-12-29: prepare the release). SUB-134 is its only change to the packages.
 - `1.0.1` is released (2026-12-26, from `8d7b78a`, #236), with SUB-133 (R-217): the run passed, npm has all three packages and the three tags exist. SUB-133 stays in Review until Moneyverse has dropped its workaround. The release PR also repaired `pnpm-lock.yaml`, which merging #231 to #234 one after another had broken.
-- Changes from 2026-12-23 to `docs/runbook.md` and the production audit are uncommitted, and so is `apps/next-fixture/AGENTS.md`, which `next` seems to have generated; they are not part of SUB-134.
+- Changes from 2026-12-23 to `docs/runbook.md` and the production audit are uncommitted, and so is `apps/next-fixture/AGENTS.md`, which `next` seems to have generated; they are not part of the release.
 - SUB-116 (a moved file counts under its old name in CI's file list) and SUB-121 (every action pinned to a commit) are merged (#216, `31efff5`); CI and the Pages build passed. No release needed. All findings of the correctness, architecture and security audits are fixed.
 - SUB-128 is merged (#227, `ed686aa`) and done: the documentation site is published by a release, from its tag, and no longer by a merge to `main` (owner, 2026-12-23). Pages started by hand for `0.34.0` worked.
 - `1.0.0` was released before it (2026-12-23, from `65a5a6b`, #230): all three packages are on npm as `latest` with provenance and the SHASUMs from the log of `stage`, and the three tags point at that commit. It holds SUB-132 (R-216). [The run](https://github.com/Phunkhouse/subfloor/actions/runs/51396429792) passed on its first attempt, also the new job `site`: the documentation shows `1.0.0`.
@@ -31,9 +32,9 @@ SUB-134: in WebKit, focus goes back to a dialog's opener also while the page sti
 
 ## Next step
 
-The owner reviews and merges the PR for SUB-134; then a release, and Kultomat's test 500 repeats twice on it. For SUB-133, Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
+The owner merges the release PR with CI green, and releases it with the runbook's steps. Then Kultomat upgrades and runs its date picker test, 500 repeats twice. For SUB-133, Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
 
-The projects upgrade to `1.0.1`, with the version named (Kultomat and Moneyverse have `1.0.0`); nothing public was removed or renamed since `0.34.0`. Moneyverse removes the changing `key` in `ChangeOrder.tsx`.
+The projects upgrade to `1.0.2`, with the version named (Kultomat and Moneyverse have `1.0.0`); nothing public was removed or renamed since `0.34.0`. Moneyverse removes the changing `key` in `ChangeOrder.tsx`.
 
 ## Blockers and open questions
 
@@ -51,7 +52,9 @@ The projects upgrade to `1.0.1`, with the version named (Kultomat and Moneyverse
 
 ## Last verified
 
-2026-12-29, `fix/dialog-focus-back-webkit`, its first commit (on `8d7b78a`): `format:check`, `lint`, `typecheck`, `build` and all 320 unit tests passed. Without the fix, `focus-while-loading.spec.ts` failed all 8 of its WebKit tests (desktop and iPhone) and passed the other 12; with it, all 20 passed. With it, the `focus-*`, `dialog*`, `return-focus`, `sidepanel-inline`, `mobile-nav*` and `eject-beside` specs passed on all five projects (898 passed, 27 skipped). Not run: the other browser specs, `test:next`, `test:install`, real Safari, Kultomat's test.
+2026-12-29, `chore/release-1.0.2`: the frozen install, the release check for `1.0.2`, `format:check`, `lint`, `typecheck`, `build` and `pnpm audit` passed. No tests run locally on it; CI runs them on its PR.
+
+Before that: 2026-12-29, #237, where CI passed; locally, `fix/dialog-focus-back-webkit`, its first commit (on `8d7b78a`): `format:check`, `lint`, `typecheck`, `build` and all 320 unit tests passed. Without the fix, `focus-while-loading.spec.ts` failed all 8 of its WebKit tests (desktop and iPhone) and passed the other 12; with it, all 20 passed. With it, the `focus-*`, `dialog*`, `return-focus`, `sidepanel-inline`, `mobile-nav*` and `eject-beside` specs passed on all five projects (898 passed, 27 skipped). Not run: the other browser specs, `test:next`, `test:install`, real Safari, Kultomat's test.
 
 Before that: 2026-12-26, `chore/release-1.0.1`: the frozen install, the release check for `1.0.1`, `format:check`, `lint`, `typecheck`, `build` and `pnpm audit` passed. No tests run locally on it; CI runs them on its PR.
 
