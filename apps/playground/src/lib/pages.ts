@@ -74,6 +74,12 @@ export const pages: {
     group: 'controls',
   },
   {
+    href: '/file-field/',
+    label: 'File field',
+    kind: 'in flow',
+    group: 'controls',
+  },
+  {
     href: '/choices/',
     label: 'Checkbox, radio and switch',
     kind: 'in flow',

@@ -76,6 +76,12 @@ export {
   type NumberFieldController,
 } from './number-field'
 export {
+  createFileField,
+  initFileFields,
+  destroyFileFields,
+  type FileFieldController,
+} from './file-field'
+export {
   parseNumber,
   formatNumber,
   decimalsOf,

@@ -36,6 +36,7 @@ const components = [
   'date.css',
   'time.css',
   'number.css',
+  'file.css',
   'theme-menu.css',
 ]
 

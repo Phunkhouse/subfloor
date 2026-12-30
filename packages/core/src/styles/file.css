@@ -1,0 +1,196 @@
+/*
+ * File field: an `<input type="file">` in `.sf-file`, unseen over the kit's own button and words.
+ * Markup: see the playground's File field page. Requirements: docs/SPEC.md (R-225).
+ */
+@layer subfloor {
+  .sf-file {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .sf-file > * {
+    grid-area: 1 / 1;
+  }
+
+  /* Without the script: the browser's own field, which names the file itself, in the kit's box and
+     as tall as with the script, so nothing moves when that starts. */
+  .sf-file > .sf-field__control {
+    min-height: calc(
+      max(var(--sf-button-height, 0px), var(--sf-touch-target)) + 2 *
+        var(--sf-file-padding) + 2 * var(--sf-border-width)
+    );
+    /* Above and below the 34px of its button, which not every browser puts in the middle. */
+    padding: 9px var(--sf-file-padding);
+    cursor: pointer;
+  }
+
+  .sf-file > .sf-field__control::file-selector-button {
+    margin: 0;
+    margin-inline-end: var(--sf-file-gap);
+    padding: var(--sf-space-1) var(--sf-space-3);
+    border: var(--sf-border-width) solid var(--sf-button-border-color);
+    border-radius: var(--sf-radius-button);
+    background-color: var(--sf-button-bg);
+    color: var(--sf-button-color);
+    cursor: inherit;
+    font: inherit;
+    font-weight: var(--sf-button-weight);
+  }
+
+  .sf-file__shown {
+    display: none;
+  }
+
+  /* Once the script runs (file-field.ts): the input covers the whole box, unseen, so a press or a
+     dropped file anywhere on it is the browser's own. */
+  :root[data-sf-files] .sf-file > .sf-field__control {
+    z-index: 1;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+  }
+
+  :root[data-sf-files] .sf-file__shown {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sf-space-1) var(--sf-file-gap);
+    min-width: 0;
+    padding: var(--sf-file-padding);
+    border: var(--sf-border-width) var(--sf-file-border-style)
+      var(--sf-file-border-color);
+    border-radius: var(--sf-radius-control);
+    background: var(--sf-file-background);
+    color: var(--sf-color-text);
+    /* The input is what is pressed. */
+    pointer-events: none;
+  }
+
+  /* The page's own picture, such as the one now chosen. */
+  .sf-file__lead {
+    display: flex;
+    flex: none;
+  }
+
+  .sf-file__shown > .sf-button {
+    flex: none;
+    max-width: 100%;
+  }
+
+  /* The button's words: to choose a file, or to change it once there is one. */
+  .sf-file__shown:has(.sf-file__name:not(:empty)) .sf-file__choose,
+  .sf-file__shown:not(:has(.sf-file__name:not(:empty))) .sf-file__change {
+    display: none;
+  }
+
+  .sf-file__words {
+    flex: 1 1 8rem;
+    min-width: 0;
+    line-height: var(--sf-line-height-whole);
+    overflow-wrap: anywhere;
+  }
+
+  /* The name itself is never hidden, also while empty: a status that appears with its words is not
+     announced everywhere. */
+  .sf-file__empty {
+    color: var(--sf-color-muted);
+  }
+
+  .sf-file__name:not(:empty) + .sf-file__empty {
+    display: none;
+  }
+
+  /* Hover and pressed: the button's own (R-47, R-159), wherever on the box the pointer is. */
+  @media (hover: hover) {
+    :root[data-sf-files]
+      .sf-file
+      > .sf-field__control:not(:disabled):hover
+      + .sf-file__shown
+      > .sf-button {
+      border-color: var(--_hover-border);
+      background-color: var(--_hover-bg);
+      color: var(--_hover-color);
+    }
+  }
+
+  :root[data-sf-files]
+    .sf-file
+    > .sf-field__control:not(:disabled):active
+    + .sf-file__shown
+    > .sf-button {
+    border-color: var(--_pressed-border);
+    background-color: var(--_pressed-bg);
+    color: var(--_pressed-color);
+  }
+
+  :root[data-sf-files]
+    .sf-file
+    > .sf-field__control[aria-invalid='true']
+    + .sf-file__shown {
+    border-color: var(--sf-color-danger);
+    box-shadow: inset 0 0 0 1px var(--sf-color-danger);
+  }
+
+  :root[data-sf-files]
+    .sf-file
+    > .sf-field__control:focus-visible
+    + .sf-file__shown {
+    outline: 2px solid var(--sf-color-focus);
+    outline-offset: 1px;
+  }
+
+  /* A file is over it: let go here. Inside its edge, so not the focus ring. */
+  :root[data-sf-files] .sf-file[data-dragging] > .sf-file__shown {
+    outline: 2px dashed var(--sf-color-focus);
+    outline-offset: -4px;
+    background: var(--sf-color-hover);
+  }
+
+  .sf-file > .sf-field__control:disabled {
+    cursor: not-allowed;
+  }
+
+  :root[data-sf-files]
+    .sf-file
+    > .sf-field__control:disabled
+    + .sf-file__shown {
+    border-style: dashed;
+    opacity: 0.6;
+  }
+
+  @media (forced-colors: active) {
+    :root[data-sf-files]
+      .sf-file
+      > .sf-field__control[aria-invalid='true']
+      + .sf-file__shown {
+      border-width: 3px;
+    }
+
+    :root[data-sf-files]
+      .sf-file
+      > .sf-field__control:disabled
+      + .sf-file__shown {
+      border-color: GrayText;
+      color: GrayText;
+      opacity: 1;
+    }
+
+    :root[data-sf-files]
+      .sf-file
+      > .sf-field__control:disabled
+      + .sf-file__shown
+      > .sf-button {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+
+  /* R-134: `hidden` hides it, although its display beats the browser's own [hidden] rule. */
+  .sf-file[hidden]:not([hidden='until-found']) {
+    display: none;
+  }
+}

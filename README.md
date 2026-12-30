@@ -25,7 +25,7 @@ Like a subfloor, it is the layer under the visible design. The components alread
 ## Components
 
 - **Overlays:** Modal, Sidepanel, Sheet, Mobile nav, Popover, Menu, Theme menu, Snackbar
-- **Form fields:** TextField, TextArea, Select, NumberField, DateField, Calendar (one day or a range; a month, two months or a few weeks; closed days and short words on days, as a delivery-day picker needs), TimeField
+- **Form fields:** TextField, TextArea, Select, NumberField, FileField, DateField, Calendar (one day or a range; a month, two months or a few weeks; closed days and short words on days, as a delivery-day picker needs), TimeField
 - **Choices:** Checkbox, CheckboxGroup, RadioGroup, Switch, Segmented, SegmentedLinks
 - **Content:** ScrollRow, Skeleton, Banner, Note, Tag, Count, EmptyState, Disclosure
 - **Actions:** Button, ButtonLink, ButtonLook

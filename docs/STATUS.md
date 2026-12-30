@@ -6,14 +6,15 @@ Updated: 2026-12-30 by Claude (agent)
 
 ## Goal
 
-Release `1.2.0` (owner, 2026-12-30), with SUB-139, SUB-135 and SUB-141, all merged and done.
+SUB-140: a file field, for `1.3.0` (the owner started it on 2026-12-30; no release yet).
 
 ## State
 
-- `1.2.0` is prepared on `chore/release-1.2.0`, with its PR open. It holds SUB-139 (#244, `b134057`, R-222: six size tokens for buttons, fields and labels), SUB-135 (#245, `222660e`, R-223: `buttons="beside"` on `NumberField`) and SUB-141 (#246, `2c8f2ee`, R-224: `indicator="end"` on `Checkbox` and `Switch`). Everything is opt-in; nothing public is removed or renamed.
+- SUB-140 (R-225) is written on `feat/file-field`, with its PR open: `FileField` in React, Astro and plain HTML (`file-field.ts`, `file.css`), a demo page, tests, a Next.js page and a minor changeset. One file; no upload, progress or checks of the file. The names (`chooseLabel`, `changeLabel`, `emptyLabel`, `lead`, `onFileChange`, `--sf-file-*`) are the agent's, to check in the review.
+- `1.2.0` is the latest release (2026-12-30, from `cabbe22`, #247): [the run](https://github.com/Phunkhouse/subfloor/actions/runs/52745587139) passed on its first attempt, npm has all three packages as `latest` with provenance and the checksums from the log of `stage`, the three tags exist and the site shows the new parts. It holds SUB-139 (#244, R-222: six size tokens for buttons, fields and labels), SUB-135 (#245, R-223: `buttons="beside"` on `NumberField`) and SUB-141 (#246, R-224: `indicator="end"` on `Checkbox` and `Switch`), all done. Everything is opt-in; nothing public was removed or renamed.
+- SUB-143 (Backlog, from Eucal): a short number field with `buttons="beside"` takes too much room in a flex row in `1.2.0`; proposed before `1.3.0`.
 - SUB-142 (Backlog): list unset tokens in the playground's tables.
-- `1.1.0` is the latest release (2026-12-30, from `76c7b6c`, #243), with SUB-137 (R-219), SUB-138 (R-220) and SUB-136 (R-221), all done: [the run](https://github.com/Phunkhouse/subfloor/actions/runs/52729206315) passed on its first attempt, npm has all three packages as `latest` with provenance and the checksums from the log of `stage`, the three tags exist and the site shows the new parts. Nothing public was removed or renamed.
-- Of Eucal's seven tasks, SUB-140 is left in the Backlog. Proposed, not decided: SUB-140 (a file field) as `1.3.0` (SPEC, "Eucal's look").
+- `1.1.0` is released (2026-12-30, from `76c7b6c`, #243), with SUB-137 (R-219), SUB-138 (R-220) and SUB-136 (R-221), all done: [the run](https://github.com/Phunkhouse/subfloor/actions/runs/52729206315) passed on its first attempt, npm has all three packages as `latest` with provenance and the checksums from the log of `stage`, the three tags exist and the site shows the new parts. Nothing public was removed or renamed.
 - SUB-134 (R-218) is merged (#237, `af142b2`): once a dialog has closed, `finish()` in `dialog.ts` reads the page's style once, so focus goes back in WebKit also while a stylesheet loads. Done: Kultomat's test passed 500 repeats twice on `1.0.2` (owner, 2026-12-30).
 - `1.0.2` is released (2026-12-30, from `5fc4c8a`, #238), with SUB-134 as its only change to the packages: [the run](https://github.com/Phunkhouse/subfloor/actions/runs/52693777182) passed on its first attempt, npm has all three packages as `latest` with provenance and the checksums from the log of `stage`, and the three tags point at that commit.
 - `1.0.1` is released (2026-12-26, from `8d7b78a`, #236), with SUB-133 (R-217): the run passed, npm has all three packages and the three tags exist. SUB-133 stays in Review until Moneyverse has dropped its workaround. The release PR also repaired `pnpm-lock.yaml`, which merging #231 to #234 one after another had broken.
@@ -36,13 +37,13 @@ Release `1.2.0` (owner, 2026-12-30), with SUB-139, SUB-135 and SUB-141, all merg
 
 ## Next step
 
-The owner merges the release PR, does the Safari check, runs `release.yml` for `1.2.0`, approves the packages on npm and then the `tag` job (runbook). Then Eucal drops its workarounds for SUB-139, SUB-135 and SUB-141, and Kultomat most of its `controlAt` rules. Eucal upgrades to `1.1.0` and drops its workarounds for SUB-136, SUB-137 and SUB-138. For SUB-133, Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
+The owner reviews SUB-140's PR, drops a file on the field in Safari and listens to it with VoiceOver. Eucal upgrades to `1.2.0` and drops its workarounds for SUB-135 to SUB-139 and its phone layout for SUB-141; Kultomat can drop most of its `controlAt` rules. For SUB-133, Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
 
-Until then the projects upgrade to `1.1.0`, with the version named (Kultomat had `1.0.2` on 2026-12-30; Moneyverse had `1.0.0` on 2026-12-26); nothing public was removed or renamed since `0.34.0`. Moneyverse removes the changing `key` in `ChangeOrder.tsx`.
+The projects upgrade to `1.2.0`, with the version named (Kultomat had `1.0.2` on 2026-12-30; Moneyverse had `1.0.0` on 2026-12-26); nothing public was removed or renamed since `0.34.0`. Moneyverse removes the changing `key` in `ChangeOrder.tsx`.
 
 ## Blockers and open questions
 
-- `minimatch` 11.0.10 has a moderate advisory (GHSA-p9q2-3w37-w9wr, 2026-12-30, fixed in 11.0.25; Dependabot alert 12). Only ESLint brings it, so no published package has it and `1.2.0` does not wait for it.
+- `minimatch` 11.0.10 has a moderate advisory (GHSA-p9q2-3w37-w9wr, 2026-12-30, fixed in 11.0.25; Dependabot alert 12). Only ESLint brings it, so no published package has it and no release waits for it.
 - WebKit on Linux (CI, #229 and #230) left part of a field marked `data-autofocus` out of view when a small sheet opened for the first time (28px short), not when it opened again, so not from SUB-132. Likely the page's font arriving after the opening: on a Mac, WebKit then moves the scroll by 1 or 2px. Not proven on Linux; not seen in Safari. The test waits for the font now.
 - SUB-130 on iOS: the script lifts the dialog for one undrawn frame while Safari reads the field's place, so that Safari does not move the page. It depends on how Safari works today: look at it again on a new iOS. The owner found the movement good on their iPhone (2026-12-23).
 - `calendar.spec.ts`, SUB-102, failed twice in the first `0.33.3` run (iPhone project, 76.25px) and passed in the PR, in the second attempt and 30 times here. Likely the test, which waits only two frames for the script to move the tags; not proven. It now waits up to about a second for the layout to settle, and still fails if a tag stays cut.
@@ -57,7 +58,11 @@ Until then the projects upgrade to `1.1.0`, with the version named (Kultomat had
 
 ## Last verified
 
-2026-12-30, `chore/release-1.2.0` (on `2c8f2ee`): the frozen install, the release check for `1.2.0`, `format:check`, `lint`, `typecheck` and `build` passed. `pnpm audit --prod` finds nothing; `pnpm audit` finds one moderate advisory in ESLint's `minimatch` 11.0.10 (see the open points). No tests run locally on it; CI runs them on its PR.
+2026-12-30, `feat/file-field` (on `cabbe22`, the PR's first commit): `format:check`, `lint`, `typecheck` and `build` passed; the demo was measured in Chromium, WebKit and Firefox at 900 and 320px, with and without JavaScript. Tests: 325 unit tests; eight specs (file field, form fields, whole pixels, focus rings, hidden, eject beside, site, gallery) on all five projects, 811 passed and 19 skipped; the Next.js fixture, 153 passed. Not run: the other specs (CI runs them), `test:install` (the release runs it), and a real screen reader.
+
+Before that: 2026-12-30, `cabbe22` (`1.2.0`): the release run passed all its jobs (checks, all browser projects, Next.js, install, stage, tag, site).
+
+Before that: 2026-12-30, `chore/release-1.2.0` (on `2c8f2ee`): the frozen install, the release check for `1.2.0`, `format:check`, `lint`, `typecheck` and `build` passed. `pnpm audit --prod` finds nothing; `pnpm audit` finds one moderate advisory in ESLint's `minimatch` 11.0.10 (see the open points). No tests run locally on it; CI runs them on its PR.
 
 Before that: 2026-12-30, #244, #245 and #246, each merged with CI passed on its last commit (checks, all browser projects, Next.js). Not run: `test:install`, which the release runs.
 

@@ -8,6 +8,7 @@ import Button from '@subfloor/astro/Button.astro'
 import Checkbox from '@subfloor/astro/Checkbox.astro'
 import DateField from '@subfloor/astro/DateField.astro'
 import NumberField from '@subfloor/astro/NumberField.astro'
+import FileField from '@subfloor/astro/FileField.astro'
 import TimeField from '@subfloor/astro/TimeField.astro'
 import Menu from '@subfloor/astro/Menu.astro'
 import MobileNav from '@subfloor/astro/MobileNav.astro'
@@ -96,6 +97,12 @@ const built = [
     name: 'Number field',
     text: 'A number with a decimal comma or dot, typed or stepped with − and +.',
     page: '/number-field/',
+  },
+  {
+    id: 'file-field',
+    name: 'File field',
+    text: 'One file, pressed for or dropped, with your own words and its name.',
+    page: '/file-field/',
   },
   {
     id: 'checkbox',
@@ -234,6 +241,10 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
               min={0}
               buttons
             />
+          </div>
+        ) : c.id === 'file-field' ? (
+          <div class="preview live">
+            <FileField id="gallery-file" label="Document" />
           </div>
         ) : c.id === 'checkbox' ? (
           <div class="preview live">
@@ -380,6 +391,7 @@ const count = (kind: string) => built.filter((c) => c.kind === kind).length
             'calendar',
             'time-field',
             'number-field',
+            'file-field',
             'checkbox',
             'radio',
             'switch',

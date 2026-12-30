@@ -35,6 +35,7 @@ export {
 export { DateField, type DateFieldProps } from './DateField'
 export { TimeField, type TimeFieldProps } from './TimeField'
 export { NumberField, type NumberFieldProps } from './NumberField'
+export { FileField, type FileFieldProps } from './FileField'
 export { TextField, type TextFieldProps } from './TextField'
 export { TextArea, type TextAreaProps } from './TextArea'
 export { Checkbox, type CheckboxProps } from './Checkbox'

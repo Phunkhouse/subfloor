@@ -62,6 +62,7 @@ const all = [
   'sf-snackbar',
   'sf-caret',
   'sf-field',
+  'sf-file',
   'sf-select',
   'sf-segmented',
   'sf-scroll-row',
@@ -155,6 +156,11 @@ const pages = [
     path: '/fields',
     what: 'a server component',
     styles: ['sf-field'],
+  },
+  {
+    path: '/file',
+    what: 'a server component, with a button drawn as a Button',
+    styles: ['sf-field', 'sf-file', 'sf-button'],
   },
 ]
 for (const { path, what, styles } of pages) {

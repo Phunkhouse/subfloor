@@ -240,6 +240,20 @@ for (const [id, line, shown] of [
   })
 }
 
+test('R-225: a file chosen before React is named and reported once', async ({
+  page,
+}) => {
+  const hydrate = await holdScripts(page)
+  await page.locator('#file').setInputFiles({
+    name: 'report.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('contents'),
+  })
+  await hydrate()
+  await expect(page.locator('#log')).toHaveText('file report.pdf')
+  await expect(page.locator('.sf-file__name')).toHaveText('report.pdf')
+})
+
 test('R-127: a modal with keepMounted={false} opened before React gets its contents when React hydrates', async ({
   page,
 }) => {
