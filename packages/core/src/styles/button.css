@@ -1,7 +1,7 @@
 /*
  * Button: a native `<button>`, or a link that looks like one (`<a>`, ButtonLink), or only the look
  * inside a bigger link or button (`<span data-look>`, ButtonLook, R-99).
- * Markup: see the playground's Button page. Requirements: docs/SPEC.md (R-42 to R-47, R-159, R-164 to R-166),
+ * Markup: see the playground's Button page. Requirements: docs/SPEC.md (R-42 to R-47, R-159, R-164 to R-166, R-222),
  * decisions 0011, D-46 to D-48.
  */
 @layer subfloor {
@@ -24,6 +24,10 @@
        pressed button is hovered too. */
     --_hover-color: var(--sf-button-hover-color, var(--_color));
     --_pressed-color: var(--sf-button-pressed-color, var(--_hover-color));
+    /* One size for a project's buttons (R-222), never under a touch target. Read here, not given a
+       default in tokens.css: there it would take the touch target of the page's root, not one a
+       project sets on a part of the page. */
+    --_height: max(var(--sf-button-height, 0px), var(--sf-touch-target));
 
     box-sizing: border-box;
     display: inline-grid;
@@ -31,7 +35,7 @@
     grid-template-columns: 100%;
     place-items: center;
     max-width: 100%;
-    min-height: var(--sf-touch-target);
+    min-height: var(--_height);
     margin: 0;
     padding: var(--sf-space-2) var(--sf-button-padding);
     border: var(--sf-border-width) solid var(--_border);
@@ -40,6 +44,7 @@
     color: var(--_color);
     cursor: pointer;
     font: inherit;
+    font-size: var(--sf-button-font-size, inherit);
     font-weight: var(--sf-button-weight);
     line-height: 1.25;
     text-align: center;
@@ -140,6 +145,8 @@
     padding: 0;
     border-width: 0;
     border-radius: var(--sf-radius-control);
+    /* The sentence's size, not the other buttons' (R-222). */
+    font-size: inherit;
     line-height: inherit;
     vertical-align: baseline;
   }
@@ -236,7 +243,7 @@
 
   .sf-button[data-icon-only] {
     flex: none;
-    width: var(--sf-touch-target);
+    width: var(--_height);
     padding: 0;
   }
 

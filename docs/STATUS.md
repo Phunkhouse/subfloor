@@ -6,14 +6,15 @@ Updated: 2026-12-30 by Claude (agent)
 
 ## Goal
 
-Release `1.1.0` (owner, 2026-12-30), with SUB-137, SUB-138 and SUB-136, all merged and done.
+SUB-139, tokens for the size of buttons and fields (owner, 2026-12-30: six tokens, no icon size, line height or indent). `1.1.0` is released.
 
 ## State
 
-- `1.1.0` is prepared on `chore/release-1.1.0`, with its PR open. It holds SUB-137 (#240, `fd6852a`, R-219: `image` and `imageAt` on Astro's Menu items), SUB-138 (#241, `6c143d3`, R-220: `logo` on `MobileNav`, Astro's `icon` slot passed on) and SUB-136 (#242, `f1a9088`, R-221: `wrap="words"` on `Segmented` and `SegmentedLinks`). Everything is opt-in; nothing public is removed or renamed.
-- Of Eucal's seven tasks, SUB-139, SUB-135, SUB-141 and SUB-140 are left in the Backlog. Proposed, not decided: the first three as `1.2.0`, SUB-140 (a file field) as `1.3.0` (SPEC, "Eucal's look").
+- SUB-139 (R-222) is on `feat/button-field-size-tokens`, with its PR open: `--sf-button-height`, `--sf-button-font-size`, `--sf-field-height`, `--sf-field-label-font-size`, `--sf-field-label-weight` and `--sf-field-label-color`, CSS only and unset by default, with demos, `size-tokens.spec.ts`, a Next.js check, a consumer rule and a changeset for `1.2.0`.
+- `1.1.0` is the latest release (2026-12-30, from `76c7b6c`, #243), with SUB-137 (R-219), SUB-138 (R-220) and SUB-136 (R-221), all done: [the run](https://github.com/Phunkhouse/subfloor/actions/runs/52729206315) passed on its first attempt, npm has all three packages as `latest` with provenance and the checksums from the log of `stage`, the three tags exist and the site shows the new parts. Nothing public was removed or renamed.
+- Of Eucal's seven tasks, SUB-135, SUB-141 and SUB-140 are left in the Backlog. Proposed, not decided: the first two with SUB-139 as `1.2.0`, SUB-140 (a file field) as `1.3.0` (SPEC, "Eucal's look").
 - SUB-134 (R-218) is merged (#237, `af142b2`): once a dialog has closed, `finish()` in `dialog.ts` reads the page's style once, so focus goes back in WebKit also while a stylesheet loads. Done: Kultomat's test passed 500 repeats twice on `1.0.2` (owner, 2026-12-30).
-- `1.0.2` is the latest release (2026-12-30, from `5fc4c8a`, #238), with SUB-134 as its only change to the packages: [the run](https://github.com/Phunkhouse/subfloor/actions/runs/52693777182) passed on its first attempt, npm has all three packages as `latest` with provenance and the checksums from the log of `stage`, and the three tags point at that commit.
+- `1.0.2` is released (2026-12-30, from `5fc4c8a`, #238), with SUB-134 as its only change to the packages: [the run](https://github.com/Phunkhouse/subfloor/actions/runs/52693777182) passed on its first attempt, npm has all three packages as `latest` with provenance and the checksums from the log of `stage`, and the three tags point at that commit.
 - `1.0.1` is released (2026-12-26, from `8d7b78a`, #236), with SUB-133 (R-217): the run passed, npm has all three packages and the three tags exist. SUB-133 stays in Review until Moneyverse has dropped its workaround. The release PR also repaired `pnpm-lock.yaml`, which merging #231 to #234 one after another had broken.
 - `apps/next-fixture/AGENTS.md` is not in Git: `next` seems to have generated it.
 - SUB-116 (a moved file counts under its old name in CI's file list) and SUB-121 (every action pinned to a commit) are merged (#216, `31efff5`); CI and the Pages build passed. No release needed. All findings of the correctness, architecture and security audits are fixed.
@@ -34,9 +35,9 @@ Release `1.1.0` (owner, 2026-12-30), with SUB-137, SUB-138 and SUB-136, all merg
 
 ## Next step
 
-The owner merges the release PR, does the Safari check, runs `release.yml` for `1.1.0`, approves the packages on npm and then the `tag` job (runbook). Then Eucal upgrades and drops its workarounds for the three tasks, and the owner decides which of its tasks comes next. For SUB-133, Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
+The owner reviews and merges the PR for SUB-139. Eucal upgrades to `1.1.0` and drops its workarounds for SUB-136, SUB-137 and SUB-138. For SUB-133, Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
 
-Until then the projects upgrade to `1.0.2`, with the version named (Kultomat has it; Moneyverse had `1.0.0` on 2026-12-26); nothing public was removed or renamed since `0.34.0`. Moneyverse removes the changing `key` in `ChangeOrder.tsx`.
+The projects upgrade to `1.1.0`, with the version named (Kultomat had `1.0.2` on 2026-12-30; Moneyverse had `1.0.0` on 2026-12-26); nothing public was removed or renamed since `0.34.0`. Moneyverse removes the changing `key` in `ChangeOrder.tsx`.
 
 ## Blockers and open questions
 
@@ -55,7 +56,11 @@ Until then the projects upgrade to `1.0.2`, with the version named (Kultomat has
 
 ## Last verified
 
-2026-12-30, `chore/release-1.1.0` (on `f1a9088`): the frozen install, the release check for `1.1.0`, `format:check`, `lint`, `typecheck` and `build` passed. `pnpm audit --prod` finds nothing; `pnpm audit` finds one moderate advisory in ESLint's `minimatch` 11.0.10 (see the open points). No tests run locally on it; CI runs them on its PR.
+2026-12-30, `feat/button-field-size-tokens`, its first commit (on `76c7b6c`): `format:check`, `lint`, `typecheck`, `build` and all 320 unit tests passed. `size-tokens`, `button`, `button-look`, `form-fields`, `text-field`, `number-field`, `date-field`, `time-field`, `whole-pixels` and `eject-beside` on the five browser projects: 1562 passed, 78 skipped, and one test failed on all five because a new demo link had the name of another; renamed, `button`, `button-look`, `size-tokens` and `whole-pixels` ran again: 329 passed, 16 skipped. `test:next`: 148 passed. Not run: the other browser specs, `test:install`.
+
+Before that: 2026-12-30, `76c7b6c` (`1.1.0`): the release run passed all its jobs (checks, all browser projects, Next.js, install, stage, tag, site).
+
+Before that: 2026-12-30, `chore/release-1.1.0` (on `f1a9088`): the frozen install, the release check for `1.1.0`, `format:check`, `lint`, `typecheck` and `build` passed. `pnpm audit --prod` finds nothing; `pnpm audit` finds one moderate advisory in ESLint's `minimatch` 11.0.10 (see the open points). No tests run locally on it; CI runs them on its PR.
 
 Before that: 2026-12-30, #240, #241 and #242, each merged with CI passed on its last commit (checks, all browser projects, Next.js). `theme-menu` had single 30-second timeouts on mobile Chromium here on a busy machine, also without the change under test; none in CI. Not run: `test:install`, which the release runs.
 

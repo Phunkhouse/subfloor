@@ -82,6 +82,9 @@
 
     /* Form fields. The border is darker than `--sf-color-border`: the edge of a control needs a
        contrast of 3:1 (R-32). The font size is never under 16px, whatever the size here (R-33). */
+    /* Four are unset (R-222): `--sf-field-height` (`--sf-touch-target`, and never less),
+       `--sf-field-label-font-size` and `--sf-field-label-color` (the text around the label) and
+       `--sf-field-label-weight` (`--sf-title-weight`). */
     --sf-field-border-color: #71717a;
     --sf-field-font-size: 1rem;
     /* Your font's x-height / its size, such as 0.53: then a size under 16px shows, as smaller
@@ -210,6 +213,8 @@
        words' colour. */
     /* 1 keeps its size; 0.97 shrinks it a little while pressed (R-159). */
     --sf-button-pressed-scale: 1;
+    /* Two sizes are unset (R-222): `--sf-button-height` (`--sf-touch-target`, and never less) and
+       `--sf-button-font-size` (the text around the button). */
     --sf-button-weight: 600;
     --sf-button-padding: var(--sf-space-4);
     --sf-button-gap: var(--sf-space-2);
