@@ -1,5 +1,18 @@
 # @subfloor/react
 
+## 1.3.0
+
+### Minor Changes
+
+- e45291c: New component: `FileField`, for choosing one file (SUB-140). A native file input in the kit's field, under your own words (`chooseLabel`, `changeLabel`, `emptyLabel`), with the chosen file's name announced, a picture before the button (`lead`, in Astro a slot) and, in React, `onFileChange`. A press, the keyboard and a dropped file are the browser's own, and without JavaScript the browser's field stays. Plain HTML: `data-sf-file` on `.sf-file` with `initFileFields()`. Its box follows the new `--sf-file-*` tokens, its button the button tokens. Several files, upload progress and checks of the file are not part of it.
+
+### Patch Changes
+
+- e030201: A `short` `TextField` or `NumberField` in a flex row, or in another parent that shrinks to fit, takes only the width of its parts (`--sf-field-short-width`, the buttons, the gaps and the suffix), not the input's own default width (SUB-143). Remove a width of your own that worked around it; a row that relied on the extra room gets narrower.
+- Updated dependencies [e45291c]
+- Updated dependencies [e030201]
+  - @subfloor/core@1.3.0
+
 ## 1.2.0
 
 ### Minor Changes
