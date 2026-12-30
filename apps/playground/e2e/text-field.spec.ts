@@ -570,6 +570,35 @@ test('R-63: a hidden label takes no room, and is still the name', async ({
   ).toBeGreaterThan(15)
 })
 
+test('R-226: a short field in a row asks only for its own width and its suffix', async ({
+  page,
+}) => {
+  await page.goto('/form-fields/')
+  const widths = await page.locator('#budget').evaluate((input) => {
+    const whole = input.closest<HTMLElement>('.sf-field')!
+    const row = document.createElement('div')
+    row.style.cssText = 'display: flex; width: 600px'
+    whole.replaceWith(row)
+    row.append(whole, 'x')
+    // Words wider than the field would set its width.
+    for (const words of whole.querySelectorAll(
+      '.sf-field__label, .sf-field__hint, .sf-field__error',
+    ))
+      words.remove()
+    const wide = (el: Element) => el.getBoundingClientRect().width
+    const suffix = whole.querySelector('.sf-field__suffix')!
+    const gap = parseFloat(getComputedStyle(suffix.parentElement!).columnGap)
+    const parts = wide(input) + gap + wide(suffix)
+    const withSuffix = [wide(input), wide(whole) - parts]
+    // Without a suffix: the field alone.
+    suffix.parentElement!.replaceWith(input)
+    return [...withSuffix, wide(input), wide(whole)]
+  })
+  expect(widths[0]).toBe(96)
+  expect(Math.abs(widths[1]!)).toBeLessThan(0.1)
+  expect(widths.slice(2)).toEqual([96, 96])
+})
+
 test('R-60 to R-62: nothing is wider than a 320px screen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 })
   await load(page)

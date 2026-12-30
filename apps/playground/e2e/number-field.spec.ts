@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Number field: R-102 to R-104 and R-223 in docs/SPEC.md (decision 0022). Parsing, formatting and the step
+// Number field: R-102 to R-104, R-223 and R-226 in docs/SPEC.md (decision 0022). Parsing, formatting and the step
 // grid are in packages/core/test/numbers.test.ts; this proves the field in each browser.
 
 async function load(page: Page) {
@@ -693,3 +693,36 @@ test.describe('without JavaScript', () => {
     expect(width).toBeCloseTo(96, 1)
   })
 })
+
+for (const [id, wide] of [
+  // The number, a button and a gap on each side.
+  ['beside', 96 + 2 * 44 + 2 * 8],
+  ['react-beside', 96 + 2 * 44 + 2 * 8],
+  // Buttons inside the box.
+  ['count', 96 + 2 * 44],
+] as const)
+  test(`R-226: ${id}: a short field in a row asks only for the room of its parts, and shrinks`, async ({
+    page,
+  }) => {
+    await load(page)
+    // A row as a project makes one: the field, then something else.
+    const widths = (row: number) =>
+      field(page, id).evaluate((input, width) => {
+        const whole = input.closest<HTMLElement>('.sf-field')!
+        let parent = whole.parentElement!
+        if (!parent.matches('[data-row]')) {
+          parent = document.createElement('div')
+          parent.dataset.row = ''
+          whole.replaceWith(parent)
+          parent.append(whole, 'x')
+        }
+        parent.style.cssText = `display: flex; width: ${width}px`
+        return [whole, whole.querySelector('.sf-number')!].map(
+          (el) => el.getBoundingClientRect().width,
+        )
+      }, row)
+    expect(await widths(600)).toEqual([wide, wide])
+    const [narrow, number] = await widths(150)
+    expect(narrow).toBeLessThan(150)
+    expect(number).toBe(narrow)
+  })

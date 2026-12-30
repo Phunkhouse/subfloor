@@ -91,7 +91,8 @@
     );
 
     flex-basis: var(--_short);
-    width: min(100%, var(--_short));
+    width: var(--_short);
+    max-width: 100%;
   }
 
   /* Beside the box (R-223): − and + left and right of it, drawn as the kit's Button, by its tokens. */

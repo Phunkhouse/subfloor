@@ -205,15 +205,20 @@
     overflow-wrap: anywhere;
   }
 
+  /* Not `min(100%, …)`: a parent that shrinks to fit, such as a flex row, ignores a width with a
+     percentage in it when it makes room, and takes the input's own, wider one (R-226). */
   .sf-field[data-short]
     > :is(.sf-field__control, .sf-field__search, .sf-number) {
-    width: min(100%, var(--sf-field-short-width));
+    width: var(--sf-field-short-width);
+    max-width: 100%;
   }
 
   .sf-field[data-short]
     > .sf-field__row
     > :is(.sf-field__control, .sf-field__search, .sf-number) {
     flex: 0 1 var(--sf-field-short-width);
+    width: var(--sf-field-short-width);
+    max-width: 100%;
   }
 
   .sf-field__control::placeholder {
