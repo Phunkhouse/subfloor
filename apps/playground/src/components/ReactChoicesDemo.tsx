@@ -67,6 +67,12 @@ export default function ReactChoicesDemo() {
         onCheckedChange={(next) => add(`held ${next}`)}
       />
       <Switch
+        id="react-end"
+        label="React summary"
+        hint="Every Friday."
+        indicator="end"
+      />
+      <Switch
         id="react-alerts"
         label="Alerts"
         hint={

@@ -55,7 +55,10 @@ import Switch from '@subfloor/astro/Switch.astro'
 <!-- Cards with the radio in their top end corner. -->
 <RadioGroup id="group" name="group" label="Group" look="cards" indicator="corner" options={…} />
 
-<Switch id="alerts" name="alerts" label="Alerts" checked />`
+<Switch id="alerts" name="alerts" label="Alerts" checked />
+
+<!-- The box or switch after the words, at the row's end. -->
+<Switch id="news" name="news" label="News" indicator="end" />`
 
 const react = `import { Checkbox, RadioGroup, Switch } from '@subfloor/react'
 
@@ -86,7 +89,10 @@ const react = `import { Checkbox, RadioGroup, Switch } from '@subfloor/react'
 </CheckboxGroup>
 
 <Switch label="Alerts" checked={on} onCheckedChange={save}
-  hint={<>One e-mail a day. <a href="/example">See an example</a></>} />`
+  hint={<>One e-mail a day. <a href="/example">See an example</a></>} />
+
+// The box or switch after the words, at the row's end.
+<Switch label="News" indicator="end" />`
 
 const markup = `<div class="sf-choice">
   <input class="sf-choice__input" type="checkbox" id="terms" name="terms"
@@ -96,7 +102,8 @@ const markup = `<div class="sf-choice">
 </div>
 
 <!-- A switch: the same, with role="switch" on the input.
-     Partly ticked at first: data-sf-indeterminate on the checkbox. -->
+     Partly ticked at first: data-sf-indeterminate on the checkbox.
+     After the words: data-indicator="end" on the .sf-choice; the input stays first. -->
 
 <fieldset class="sf-choice-group" role="radiogroup" data-invalid
   aria-invalid="true" aria-describedby="plan-error">
@@ -287,6 +294,48 @@ const custom = `:root {
     <div class="narrow">
       <Checkbox id="long" label={long} hint={long} error={long} />
     </div>
+  </section>
+
+  <h2 id="end">The box or switch after the words</h2>
+  <p>
+    With <code>indicator="end"</code>, a <code>Checkbox</code> or{' '}
+    <code>Switch</code> stands after its words, at the end of the row, level
+    with their first line. The row takes the width of its place, as in a list of
+    settings; <code>width: fit-content</code> on it keeps the box next to the
+    words.
+  </p>
+  <section class="demo stack looks" aria-label="After the words">
+    <Switch
+      id="end-switch"
+      label="Weekly summary"
+      hint="Every Monday morning."
+      indicator="end"
+      checked
+    />
+    <Checkbox
+      id="end-box"
+      label="Spare tips"
+      error="Tick this to go on."
+      indicator="end"
+    />
+    <div class="narrow">
+      <Checkbox
+        id="end-long"
+        label={long}
+        hint={long}
+        error={long}
+        indicator="end"
+      />
+    </div>
+    <div dir="rtl">
+      <Checkbox id="end-rtl" label="Right to left, after" indicator="end" />
+    </div>
+    <Checkbox
+      id="end-fit"
+      fieldClass="fit"
+      label="Next to its words"
+      indicator="end"
+    />
   </section>
 
   <h2>Cards and tiles</h2>
@@ -737,6 +786,14 @@ const custom = `:root {
   /* A stack starts its items at their own width; these fill it. */
   .looks > :not(.narrow) {
     justify-self: stretch;
+  }
+
+  .looks > :global(.sf-choice) {
+    justify-self: stretch;
+  }
+
+  .looks > :global(.fit) {
+    width: fit-content;
   }
 
   .swatch {

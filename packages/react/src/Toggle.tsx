@@ -69,6 +69,8 @@ export interface ToggleRowProps {
   error?: ReactNode
   /** Classes for the row, for its place in a layout (`className` goes to the input). */
   fieldClassName?: string | undefined
+  /** The control before the words (`start`, the default) or after them, at the row's `end`. */
+  indicator?: 'start' | 'end' | undefined
 }
 
 export type ToggleInputProps = Omit<
@@ -86,6 +88,7 @@ export function Toggle({
   hint,
   error,
   fieldClassName,
+  indicator,
   onCheckedChange,
   role,
   inputRef,
@@ -143,6 +146,7 @@ export function Toggle({
   return (
     <div
       className={fieldClassName ? `sf-choice ${fieldClassName}` : 'sf-choice'}
+      data-indicator={indicator === 'end' ? 'end' : undefined}
     >
       {control}
       <label className="sf-choice__label" htmlFor={id}>

@@ -1,7 +1,7 @@
 /*
  * Choice: checkboxes, radio buttons and switches, and groups of them. Native inputs, drawn by the
  * kit. Markup: see the playground's Checkbox, radio and switch page. Requirements: docs/SPEC.md
- * (R-53 to R-58, R-138 to R-141, R-143 to R-145), decision 0013. The hint and error are the
+ * (R-53 to R-58, R-138 to R-141, R-143 to R-145, R-224), decision 0013. The hint and error are the
  * field's (field.css).
  */
 @layer subfloor {
@@ -50,6 +50,24 @@
 
   .sf-choice > :is(.sf-field__hint, .sf-field__error) {
     grid-column: 2;
+  }
+
+  /* The control after the words, at the row's end (R-224). It stays first in the markup, so both
+     are given the first grid row: placed by column alone, the label would go under it. */
+  .sf-choice[data-indicator='end'] {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .sf-choice[data-indicator='end'] > .sf-choice__input {
+    grid-area: 1 / 2;
+  }
+
+  .sf-choice[data-indicator='end'] > .sf-choice__label {
+    grid-area: 1 / 1;
+  }
+
+  .sf-choice[data-indicator='end'] > :is(.sf-field__hint, .sf-field__error) {
+    grid-column: 1;
   }
 
   /* Links in a label or hint are above the cover, and open instead. */

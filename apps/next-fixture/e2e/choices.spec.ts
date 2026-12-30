@@ -151,3 +151,22 @@ test('chips keep their count, fill and scrolling row after the CSS build (R-143 
   await expect(page.locator('#vegan')).toBeChecked()
   expect(errors).toEqual([])
 })
+
+test('a switch after its words keeps its place after the CSS build (R-224)', async ({
+  page,
+}) => {
+  await page.goto('/choices')
+  const row = page.locator('.sf-choice:has(> #after)')
+  const [box, control, words, hint] = await Promise.all(
+    [
+      row,
+      page.locator('#after'),
+      row.locator('.sf-choice__label'),
+      row.locator('.sf-field__hint'),
+    ].map(async (part) => (await part.boundingBox())!),
+  )
+  expect(control!.x + control!.width).toBeCloseTo(box!.x + box!.width, 0)
+  expect(words!.x).toBeCloseTo(box!.x, 0)
+  expect(hint!.x).toBeCloseTo(box!.x, 0)
+  expect(control!.y).toBeLessThan(hint!.y)
+})

@@ -19,6 +19,8 @@ export interface RowProps {
   error?: string | undefined
   /** Classes for the row (`class` goes to the input). */
   fieldClass?: string | undefined
+  /** The control before the words (`start`, the default) or after them, at the row's `end`. */
+  indicator?: 'start' | 'end' | undefined
 }
 
 export type InputProps = Omit<
@@ -40,6 +42,7 @@ const {
   hint,
   error,
   fieldClass,
+  indicator,
   role,
   count,
   class: className,
@@ -70,7 +73,10 @@ const attributes = {
 ---
 
 {label ? (
-  <div class:list={['sf-choice', fieldClass]}>
+  <div
+    class:list={['sf-choice', fieldClass]}
+    data-indicator={indicator === 'end' ? 'end' : undefined}
+  >
     <input {...attributes} class:list={['sf-choice__input', className]} />
     <label class="sf-choice__label" for={id}>
       {label}

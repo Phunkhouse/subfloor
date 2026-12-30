@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// Checkbox, radio and switch: requirements R-53 to R-58 in docs/SPEC.md (no-JS in no-js.spec.ts).
+// Checkbox, radio and switch: requirements R-53 to R-58 and R-224 in docs/SPEC.md (no-JS in no-js.spec.ts).
 
 async function load(page: Page) {
   await page.goto('/choices/')
@@ -126,7 +126,14 @@ test('R-53: React shows an error later, and `ref` reaches the input', async ({
   await expect(toppings).not.toHaveAttribute('data-invalid')
 })
 
-for (const id of ['mon', 'plan-1', 'alerts', 'react-alerts', 'react-plan-1']) {
+for (const id of [
+  'mon',
+  'plan-1',
+  'alerts',
+  'end-switch',
+  'react-alerts',
+  'react-plan-1',
+]) {
   test(`R-54: ${id}: the whole row can be pressed, and is at least 44px tall`, async ({
     page,
   }) => {
@@ -724,6 +731,87 @@ test('R-58: long words wrap, and nothing is wider than a 320px screen', async ({
   const box = (await page.locator('#long').boundingBox())!
   expect([box.width, box.height]).toEqual([24, 24])
   expect(box.y - (await long.boundingBox())!.y).toBeLessThanOrEqual(11)
+})
+
+/** Where a row's parts are, from the control's id. */
+const places = (page: Page, id: string) =>
+  row(page, id).evaluate((el) => {
+    const at = (part: Element | null) => {
+      if (!part) return undefined
+      const { left, right, top, bottom, width } = part.getBoundingClientRect()
+      return { left, right, top, bottom, width }
+    }
+    return {
+      row: at(el)!,
+      control: at(el.querySelector('.sf-choice__input'))!,
+      label: at(el.querySelector('.sf-choice__label'))!,
+      hint: at(el.querySelector('.sf-field__hint')),
+      error: at(el.querySelector('.sf-field__error')),
+      line: parseFloat(getComputedStyle(el).lineHeight),
+    }
+  })
+
+test('R-224: with indicator="end" the control is after the words, at the end of the row', async ({
+  page,
+}) => {
+  await load(page)
+  for (const id of ['end-switch', 'end-box', 'react-end', 'end-long']) {
+    const { row, control, label, hint, error, line } = await places(page, id)
+    expect(Math.abs(control.right - row.right), id).toBeLessThan(0.6)
+    expect(Math.abs(label.left - row.left), id).toBeLessThan(0.6)
+    // Level with the first line, as before the words (R-58).
+    const middle = (control.top + control.bottom) / 2
+    expect(Math.abs(middle - (label.top + line / 2)), id).toBeLessThan(1)
+    // The hint and error are under the words, never under the control.
+    let above = label
+    for (const part of [hint, error]) {
+      if (!part) continue
+      expect(Math.abs(part.left - label.left), id).toBeLessThan(0.6)
+      expect(part.right, id).toBeLessThanOrEqual(control.left)
+      expect(part.top, id).toBeGreaterThanOrEqual(above.bottom - 0.6)
+      above = part
+    }
+  }
+  // Without it, before the words as ever.
+  const before = await places(page, 'alerts')
+  expect(before.control.right).toBeLessThan(before.label.left)
+  // A row as wide as its words has the box next to them.
+  const fit = await places(page, 'end-fit')
+  expect(fit.row.width).toBeLessThan(250)
+  expect(fit.control.left - fit.label.right).toBeCloseTo(12, 0)
+})
+
+test('R-224: after the words, the name, description and reading order stay', async ({
+  page,
+}) => {
+  await load(page)
+  for (const [id, name, description] of [
+    ['end-switch', 'Weekly summary', 'Every Monday morning.'],
+    ['react-end', 'React summary', 'Every Friday.'],
+  ] as const) {
+    const control = page.locator(`#${id}`)
+    await expect(control).toHaveAccessibleName(name)
+    await expect(control).toHaveAccessibleDescription(description)
+    expect(
+      await control.evaluate(
+        (el) => el === el.parentElement!.firstElementChild,
+      ),
+    ).toBe(true)
+  }
+})
+
+test('R-224: right to left it is on the left, and long words keep their room at 320px', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await load(page)
+  const rtl = await places(page, 'end-rtl')
+  expect(Math.abs(rtl.control.left - rtl.row.left)).toBeLessThan(0.6)
+  expect(rtl.label.left).toBeGreaterThan(rtl.control.right)
+  const { row, control, label } = await places(page, 'end-long')
+  expect(control.width).toBeCloseTo(24, 1)
+  expect(label.right).toBeLessThanOrEqual(control.left)
+  expect(row.right).toBeLessThanOrEqual(320)
 })
 
 test('overview: the checkbox, radio and switch cards are the real ones', async ({

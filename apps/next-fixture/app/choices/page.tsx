@@ -20,6 +20,13 @@ export default function Choices() {
         ]}
       />
       <Switch id="alerts" label="Alerts" defaultChecked />
+      {/* After its words (R-224). */}
+      <Switch
+        id="after"
+        label="Weekly summary"
+        hint="Mondays."
+        indicator="end"
+      />
       {/* Cards and tiles (R-138 to R-141): a container query, `:has()` and logical places that
           the CSS build must keep. */}
       <RadioGroup
