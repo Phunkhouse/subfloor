@@ -1,5 +1,19 @@
 # @subfloor/react
 
+## 1.1.0
+
+### Minor Changes
+
+- 6c143d3: `MobileNav` takes your logo for its header, in place of the title, which still names the menu (SUB-138): the prop `logo` in React, the slot `logo` in Astro, `.sf-mobile-nav__logo` with `.sf-mobile-nav__name` in plain HTML. Screen readers skip the logo, so put no link in it. Astro's `MobileNav` now also passes on the dialog's `icon` slot.
+- f1a9088: `Segmented` and `SegmentedLinks` take `wrap="words"` (`data-wrap="words"` in plain HTML): each choice is as wide as its own words, and those that do not fit go on the next line (SUB-136). `--sf-segmented-columns` still makes equal columns, such as one on a phone. `wrap` alone stays equal columns.
+
+### Patch Changes
+
+- Updated dependencies [fd6852a]
+- Updated dependencies [6c143d3]
+- Updated dependencies [f1a9088]
+  - @subfloor/core@1.1.0
+
 ## 1.0.2
 
 ### Patch Changes
