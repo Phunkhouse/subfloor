@@ -86,6 +86,29 @@ test('R-220: a menu over the whole window; a logo wider than the header narrows'
   expect(close.x + close.width).toBeLessThanOrEqual(390)
 })
 
+test('R-220: beside an icon (R-170), a logo wider than the header narrows too', async ({
+  page,
+}) => {
+  await load(page)
+  await page.locator('#logo-nav .sf-dialog__title').evaluate((title) => {
+    title.querySelector('svg')!.setAttribute('width', '900')
+    const icon = document.createElement('span')
+    icon.className = 'sf-dialog__icon'
+    icon.setAttribute('aria-hidden', 'true')
+    icon.innerHTML = '<svg width="20" height="20"></svg>'
+    title.prepend(icon)
+  })
+  const dialog = await open(page, '#logo-nav', '#open-logo-nav')
+  const icon = (await dialog.locator('.sf-dialog__icon').boundingBox())!
+  const logo = (await dialog.locator('.sf-mobile-nav__logo svg').boundingBox())!
+  const close = (await dialog.locator('.sf-dialog__close').boundingBox())!
+  expect(icon.width).toBeCloseTo(20, 1)
+  expect(logo.width).toBeGreaterThan(100)
+  expect(logo.x).toBeGreaterThanOrEqual(icon.x + icon.width)
+  expect(logo.x + logo.width).toBeLessThanOrEqual(close.x)
+  expect(close.x + close.width).toBeLessThanOrEqual(390)
+})
+
 test('R-220: without a logo the title is drawn, in plain markup', async ({
   page,
 }) => {

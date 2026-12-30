@@ -55,7 +55,9 @@ The projects upgrade to `1.0.2`, with the version named (Kultomat has it; Moneyv
 
 ## Last verified
 
-2026-12-30, `feat/mobile-nav-logo`, its first commit (on `fd6852a`): `format:check`, `lint`, `typecheck`, `build` and all 320 unit tests passed. `mobile-nav-logo`, `mobile-nav`, `mobile-nav-top`, `title-icon`, `dialog-header-actions`, `dialog`, `no-js` and `eject-beside` on the five browser projects: 716 passed, 24 skipped. Not run: the other browser specs, `test:next`, `test:install`.
+2026-12-30, `feat/mobile-nav-logo`, its second commit (from Claude's review: a CSS rule that did nothing is gone, a logo beside an icon has a test): `format:check`, `lint`, `astro check`, `build` and `mobile-nav-logo` (30 passed on the five browser projects). CI runs the rest.
+
+Before that: 2026-12-30, `feat/mobile-nav-logo`, its first commit (on `fd6852a`): `format:check`, `lint`, `typecheck`, `build` and all 320 unit tests passed. `mobile-nav-logo`, `mobile-nav`, `mobile-nav-top`, `title-icon`, `dialog-header-actions`, `dialog`, `no-js` and `eject-beside` on the five browser projects: 716 passed, 24 skipped. Not run: the other browser specs, `test:next`, `test:install`.
 
 Before that: 2026-12-30, `f7a16c1` (merged as `fd6852a`, the same content): CI passed all its jobs (checks, all browser projects, Next.js), with no timeouts. Not run: `test:install`.
 

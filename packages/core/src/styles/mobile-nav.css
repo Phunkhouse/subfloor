@@ -61,12 +61,6 @@
     max-width: 100%;
   }
 
-  /* Beside an icon (R-170) the title is a flex row. */
-  .sf-dialog__icon ~ .sf-mobile-nav__logo {
-    flex: 0 1 auto;
-    min-width: 0;
-  }
-
   /* The title then only names the menu and its <nav>. */
   .sf-mobile-nav__name {
     position: absolute;

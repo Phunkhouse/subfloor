@@ -53,7 +53,7 @@ const icon = Astro.slots.has('icon')
   ? (await Astro.slots.render('icon')).trim()
   : ''
 // The same for what is drawn in the heading instead of the title's text: MobileNav's logo, which
-// has the title in it too, for the name (R-220).
+// has the title in it too, for the name (R-220). Internal: a project uses MobileNav's `logo`.
 const heading = Astro.slots.has('title')
   ? (await Astro.slots.render('title')).trim()
   : ''
