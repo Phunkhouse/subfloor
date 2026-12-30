@@ -116,6 +116,47 @@ test('R-219: at the end without a description, the pictures line up', async ({
   }
 })
 
+for (const id of ['country-menu', 'language-menu'])
+  test(`R-219: on a radio item the check mark comes after a picture at the end (${id})`, async ({
+    page,
+  }) => {
+    // As in plain HTML: Astro's Menu renders no radio items. Wider than its words need.
+    await page.locator(`#${id}`).evaluate((menu) => {
+      menu.style.minWidth = '15rem'
+      for (const item of menu.querySelectorAll('.sf-menu__item')) {
+        item.setAttribute('role', 'menuitemradio')
+        item.setAttribute('aria-checked', 'true')
+        const picture = item.querySelector<HTMLElement>('.sf-menu__image')
+        if (!picture) continue
+        picture.dataset.at = 'end'
+        item.append(picture)
+      }
+    })
+    const menu = await open(page, id)
+    const rooms = await menu
+      .locator('.sf-menu__item:has(.sf-menu__image)')
+      .evaluateAll((items) =>
+        items.map((item) => {
+          const mark = getComputedStyle(item, '::before')
+          return {
+            after:
+              item.getBoundingClientRect().right -
+              item.querySelector('img')!.getBoundingClientRect().right,
+            // The row's padding and the mark's own box with its margin at the end.
+            mark:
+              12 + parseFloat(mark.width) + parseFloat(mark.marginInlineEnd),
+          }
+        }),
+      )
+    expect(rooms).toHaveLength(2)
+    for (const { after, mark } of rooms) {
+      // Room for the mark, so it is not on the picture, and little more, so it is at the end.
+      expect(after).toBeGreaterThan(mark)
+      expect(after).toBeLessThan(mark + 20)
+      expect(Math.abs(after - rooms[0]!.after)).toBeLessThan(0.1)
+    }
+  })
+
 test('R-219: its room is there when it cannot load, and a token sets its size', async ({
   page,
 }) => {

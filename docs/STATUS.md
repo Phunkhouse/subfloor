@@ -54,7 +54,7 @@ The projects upgrade to `1.0.2`, with the version named (Kultomat has it; Moneyv
 
 ## Last verified
 
-2026-12-30, `feat/menu-item-image`, its first commit (on `4f85bee`): `format:check`, `lint`, `typecheck`, `build` and all 320 unit tests passed. `menu-description`, `popover`, `theme-menu` and `eject-beside` passed on all five browser projects; `menu-image` failed 6 times there through two faults in the test itself, and passed all 35 once those were fixed. Not run: the other browser specs, `test:next`, `test:install`.
+2026-12-30, `feat/menu-item-image`, its second commit (the check mark on a radio item with a picture at the end, from Claude's review): `format:check`, `lint` and `build` passed; `menu-image` passed all 45 on the five browser projects. `theme-menu` passed except for single 30-second timeouts on mobile Chromium, in a different test each time, on a busy machine; the same spec timed out once in 48 with the CSS from before the fix too, and passed 48 of 48 with it. The first commit passed CI, all 320 unit tests and the `menu-description`, `popover` and `eject-beside` specs. Not run on the second commit: the other browser specs, `test:next` (CI runs both), `test:install`.
 
 Before that: 2026-12-30, `5fc4c8a` (`1.0.2`): the release run passed all its jobs (checks, all browser projects, Next.js, install, stage, tag, site). Kultomat's date picker test passed 500 repeats twice on it (reported by the owner).
 

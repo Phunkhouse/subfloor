@@ -91,7 +91,9 @@
      margin, not the gap, so an item without an icon has no empty column before its words. */
   .sf-menu__item:has(> .sf-menu__description) {
     display: grid;
-    grid-template-columns: [lead] auto [text] minmax(0, 1fr) [end] auto;
+    grid-template-columns:
+      [lead] auto [text] minmax(0, 1fr)
+      [picture] auto [end] auto;
     /* A whole line for the words, whose trimmed margins lose a few hundredths (R-198). */
     grid-template-rows: minmax(1lh, auto);
     align-content: center;
@@ -129,8 +131,16 @@
   }
 
   .sf-menu__item:has(> .sf-menu__description) > .sf-menu__image[data-at='end'] {
-    grid-column: end;
+    grid-column: picture;
     margin-inline: var(--sf-space-2) 0;
+  }
+
+  /* On a radio item the picture takes the free room, so the check mark follows it at the very end
+     instead of sharing that room. With a description between them, the grid's columns do that. */
+  .sf-menu__item[role='menuitemradio']:has(
+      > .sf-menu__label + .sf-menu__image[data-at='end']
+    )::before {
+    margin-inline-start: 0.3125em;
   }
 
   .sf-menu__label,
