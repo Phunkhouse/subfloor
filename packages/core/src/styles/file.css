@@ -4,6 +4,7 @@
  */
 @layer subfloor {
   .sf-file {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     min-width: 0;
@@ -45,7 +46,11 @@
   /* Once the script runs (file-field.ts): the input covers the whole box, unseen, so a press or a
      dropped file anywhere on it is the browser's own. */
   :root[data-sf-files] .sf-file > .sf-field__control {
+    /* Out of the layout, so where the box shrinks to fit the input's own default width does not
+       count (R-227). WebKit counts it also with `width: 0` and `min-width: 100%`. */
+    position: absolute;
     z-index: 1;
+    inset: 0;
     height: 100%;
     min-height: 0;
     padding: 0;
