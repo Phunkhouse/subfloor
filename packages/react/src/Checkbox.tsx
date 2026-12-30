@@ -26,6 +26,7 @@ export type CheckboxProps = ToggleInputProps & {
         hint?: undefined
         error?: undefined
         fieldClassName?: undefined
+        indicator?: undefined
       }
   )
 
