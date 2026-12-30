@@ -1,7 +1,7 @@
 /*
  * Mobile nav: the dialog (data-placement="start" | "end" | "top") holding a list of links, with
  * groups of links in native <details>. Markup: see the playground's Mobile nav page.
- * Requirements: docs/SPEC.md (R-11 to R-15, R-86 to R-89).
+ * Requirements: docs/SPEC.md (R-11 to R-15, R-86 to R-89, R-220).
  */
 @layer subfloor {
   /* `[data-placement]` makes this more specific than the sidepanel's width in dialog.css: each
@@ -45,6 +45,30 @@
     transform: none;
     transition-duration: var(--sf-duration-exit);
     transition-timing-function: var(--sf-ease-exit);
+  }
+
+  /* The project's logo in place of the title (R-220): it sets its own size, and gives way only where
+     the header is narrower. */
+  .sf-mobile-nav__logo {
+    display: flex;
+    align-items: center;
+    min-height: 1lh;
+  }
+
+  .sf-mobile-nav__logo > * {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* The title then only names the menu and its <nav>. */
+  .sf-mobile-nav__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .sf-mobile-nav .sf-dialog__body {

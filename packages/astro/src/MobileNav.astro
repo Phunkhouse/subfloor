@@ -3,6 +3,8 @@
  * The phone menu: the @subfloor/core dialog with a list of links; the behaviour is the core's
  * `createMobileNav`, loaded by the script below. Open it with a button anywhere on the page:
  *   <button command="show-modal" commandfor="site-nav" aria-haspopup="dialog">Menu</button>
+ * The `logo` slot is a drawing in the header in place of the title, which still names the menu
+ * (R-220); the `icon` slot, one before the title (R-170). Screen readers skip both: no links there.
  */
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/mobile-nav.css'
@@ -53,6 +55,10 @@ const {
 } = Astro.props
 // `top` is the mobile nav's own placement (mobile-nav.css); Dialog only passes it on.
 const isGroup = (item: MobileNavItem): item is MobileNavGroup => 'links' in item
+// Rendered first, so a slot forwarded empty by a wrapper keeps the title in view.
+const logo = Astro.slots.has('logo')
+  ? (await Astro.slots.render('logo')).trim()
+  : ''
 ---
 
 <Dialog
@@ -65,6 +71,17 @@ const isGroup = (item: MobileNavItem): item is MobileNavGroup => 'links' in item
   data-sf-mobile-nav=""
   data-sf-close-at={closeAt}
 >
+  <slot name="icon" slot="icon" />
+  <Fragment slot="title">
+    {logo && (
+      <Fragment>
+        <span class="sf-mobile-nav__logo" aria-hidden="true">
+          <Fragment set:html={logo} />
+        </span>
+        <span class="sf-mobile-nav__name">{title}</span>
+      </Fragment>
+    )}
+  </Fragment>
   <nav class="sf-mobile-nav__nav" aria-labelledby={`${id}-title`}>
     {links.length > 0 && (
       <ul class="sf-mobile-nav__list">
