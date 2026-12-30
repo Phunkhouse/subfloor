@@ -79,7 +79,11 @@ test('R-220: a menu over the whole window; a logo wider than the header narrows'
   const dialog = await open(page, '#logo-nav', '#open-logo-nav')
   const box = (await dialog.boundingBox())!
   expect(box.x).toBeCloseTo(0, 0)
-  expect(box.width).toBeCloseTo(390, 0)
+  // The page's width: a classic scrollbar, as on Linux, keeps its track while it is open (R-02).
+  const pageWidth = await page.evaluate(
+    () => document.documentElement.clientWidth,
+  )
+  expect(box.width).toBeCloseTo(pageWidth, 0)
   const logo = (await dialog.locator('.sf-mobile-nav__logo svg').boundingBox())!
   const close = (await dialog.locator('.sf-dialog__close').boundingBox())!
   expect(logo.x + logo.width).toBeLessThanOrEqual(close.x)
