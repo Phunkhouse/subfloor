@@ -175,6 +175,12 @@ const custom = `/* No box, a filled button in the middle and the name under it. 
     set on the field. For no padding, write <code>0px</code>: a plain{' '}
     <code>0</code> breaks its height without JavaScript.
   </p>
+  <p>
+    It fills its place. For one as wide as its button and words, set{' '}
+    <code>width: fit-content</code> on <code>.sf-file</code>, and{' '}
+    <code>flex-basis: auto</code> on <code>.sf-file__words</code> so that short
+    words stay beside the button.
+  </p>
   <Code code={custom} lang="css" />
   <TokenTable only={['--sf-file', 'field', 'touch-target']} />
 

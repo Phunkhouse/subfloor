@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// File field: R-225 in docs/SPEC.md. The browser's own input does the choosing; this proves that it
+// File field: R-225 and R-227 in docs/SPEC.md. The browser's own input does the choosing; this proves that it
 // can be reached everywhere, and that the kit's words follow it.
 
 async function load(page: Page) {
@@ -210,6 +210,71 @@ test('R-225: a long name wraps, and nothing is wider than a 320px screen', async
     ),
   ).toBe(0)
 })
+
+for (const id of ['document', 'react-picture'])
+  test(`R-227: ${id}: where it shrinks to fit, it is as wide as its parts`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 900, height: 800 })
+    await load(page)
+    const measure = () =>
+      field(page, id).evaluate((root) => {
+        const rect = (el: Element) => el.getBoundingClientRect()
+        const box = root.querySelector('.sf-file__shown')!
+        const input = rect(root.querySelector('input')!)
+        const all = rect(box)
+        const style = getComputedStyle(box)
+        const parts = [...box.children].map(rect)
+        const room =
+          parseFloat(style.columnGap) * (parts.length - 1) +
+          2 *
+            (parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth))
+        return {
+          width: all.width,
+          around: root.parentElement!.clientWidth,
+          blank: all.width - room - parts.reduce((sum, p) => sum + p.width, 0),
+          // Every part begins above the end of the first one: one line.
+          oneLine: parts.every((p) => p.top < parts[0]!.bottom),
+          outside: Math.max(
+            Math.abs(input.left - all.left),
+            Math.abs(input.top - all.top),
+            Math.abs(input.right - all.right),
+            Math.abs(input.bottom - all.bottom),
+          ),
+        }
+      })
+    // As it is: it fills its place.
+    const full = await measure()
+    expect(full.width).toBeCloseTo(full.around, 0)
+    expect(full.outside).toBeLessThan(0.1)
+
+    await field(page, id).evaluate((root) => {
+      ;(root as HTMLElement).style.width = 'fit-content'
+    })
+    const alone = await measure()
+    expect(alone.outside).toBeLessThan(0.1)
+
+    // Short words beside the button, as the page says. It is no wider for that.
+    await field(page, id)
+      .locator('.sf-file__words')
+      .evaluate((words) => {
+        ;(words as HTMLElement).style.flexBasis = 'auto'
+      })
+    const empty = await measure()
+    expect(empty.width).toBeLessThan(full.width)
+    expect(empty.width).toBeCloseTo(alone.width, 0)
+    expect(Math.abs(empty.blank)).toBeLessThan(0.5)
+    expect(empty.oneLine).toBe(true)
+    expect(empty.outside).toBeLessThan(0.1)
+
+    // A file's name is one of its parts too.
+    await input(page, id).setInputFiles(file('a.pdf'))
+    await expect(name(page, id)).toHaveText('a.pdf')
+    const named = await measure()
+    expect(Math.abs(named.blank)).toBeLessThan(0.5)
+    expect(named.oneLine).toBe(true)
+    expect(named.outside).toBeLessThan(0.1)
+  })
 
 test('R-225: right to left, the button is at the right', async ({ page }) => {
   await load(page)

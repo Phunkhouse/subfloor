@@ -6,13 +6,14 @@ Updated: 2026-12-30 by Claude (agent)
 
 ## Goal
 
-The `1.3.0` release: the file field (SUB-140) and the width of `short` fields (SUB-143). The owner asked for its PR on 2026-12-30.
+SUB-145: a file field that shrinks to fit, for a patch after `1.3.0` (the owner started it on 2026-12-30; no release yet).
 
 ## State
 
-- `1.3.0` is prepared on `chore/release-1.3.0`, with its PR open: SUB-140 (#248, R-225, `FileField`) and SUB-143 (#249, R-226). Nothing public is removed or renamed. The names of `FileField` (`chooseLabel`, `changeLabel`, `emptyLabel`, `lead`, `onFileChange`, `--sf-file-*`) are fixed once it is published.
+- `1.3.0` is the latest release (2026-12-30, from `d29da0d`, #251): [the run](https://github.com/Phunkhouse/subfloor/actions/runs/52809079383) passed on its first attempt, npm has all three packages as `latest` with provenance and the checksums from the log of `stage`, the three tags exist and the site shows the new parts. It holds SUB-140 (#248, R-225, `FileField`) and SUB-143 (#249, R-226, done). Nothing public was removed or renamed.
+- SUB-145 (R-227) is written on `fix/file-field-width`, with its PR open: the unseen input is out of the layout (`file.css`), as WebKit counts its default width otherwise. Tests and a patch changeset are with it.
 - SUB-140 stays in Review for the owner's checks: a real file dropped on the field in Safari, and VoiceOver (the field's name, then the file's name; also after a reload with a file chosen).
-- `1.2.0` is the latest release (2026-12-30, from `cabbe22`, #247): [the run](https://github.com/Phunkhouse/subfloor/actions/runs/52745587139) passed on its first attempt, npm has all three packages as `latest` with provenance and the checksums from the log of `stage`, the three tags exist and the site shows the new parts. It holds SUB-139 (#244, R-222: six size tokens for buttons, fields and labels), SUB-135 (#245, R-223: `buttons="beside"` on `NumberField`) and SUB-141 (#246, R-224: `indicator="end"` on `Checkbox` and `Switch`), all done. Everything is opt-in; nothing public was removed or renamed.
+- `1.2.0` is released (2026-12-30, from `cabbe22`, #247): [the run](https://github.com/Phunkhouse/subfloor/actions/runs/52745587139) passed on its first attempt, npm has all three packages as `latest` with provenance and the checksums from the log of `stage`, the three tags exist and the site shows the new parts. It holds SUB-139 (#244, R-222: six size tokens for buttons, fields and labels), SUB-135 (#245, R-223: `buttons="beside"` on `NumberField`) and SUB-141 (#246, R-224: `indicator="end"` on `Checkbox` and `Switch`), all done. Everything is opt-in; nothing public was removed or renamed.
 - SUB-142 is merged (#250, `7800081`) and done: the token tables also list the 49 tokens without a default (`apps/playground/src/lib/unset-tokens.ts`), and `scripts/token-tables.test.ts` fails when one is missing.
 - `1.1.0` is released (2026-12-30, from `76c7b6c`, #243), with SUB-137 (R-219), SUB-138 (R-220) and SUB-136 (R-221), all done: [the run](https://github.com/Phunkhouse/subfloor/actions/runs/52729206315) passed on its first attempt, npm has all three packages as `latest` with provenance and the checksums from the log of `stage`, the three tags exist and the site shows the new parts. Nothing public was removed or renamed.
 - SUB-134 (R-218) is merged (#237, `af142b2`): once a dialog has closed, `finish()` in `dialog.ts` reads the page's style once, so focus goes back in WebKit also while a stylesheet loads. Done: Kultomat's test passed 500 repeats twice on `1.0.2` (owner, 2026-12-30).
@@ -37,7 +38,7 @@ The `1.3.0` release: the file field (SUB-140) and the width of `short` fields (S
 
 ## Next step
 
-The owner does the file field's checks (SUB-140), merges the release PR, does the Safari check, starts the release run and approves on npm (runbook). Then Eucal upgrades to `1.3.0` and drops its workarounds for SUB-135 to SUB-139 and its own width in `QuantityField.astro` (SUB-143) and its phone layout for SUB-141, and can replace its own file field with `FileField`; Kultomat can drop most of its `controlAt` rules. For SUB-133, Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
+The owner reviews SUB-145's PR. The owner's checks of the file field (SUB-140). Eucal is moving to `1.3.0` (its PR #20) and can drop the width of its file input after the next patch; Kultomat can drop most of its `controlAt` rules. For SUB-133, Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
 
 The projects upgrade to `1.3.0`, with the version named (Kultomat had `1.0.2` on 2026-12-30; Moneyverse had `1.0.0` on 2026-12-26); nothing public was removed or renamed since `0.34.0`. Moneyverse removes the changing `key` in `ChangeOrder.tsx`.
 
@@ -58,7 +59,11 @@ The projects upgrade to `1.3.0`, with the version named (Kultomat had `1.0.2` on
 
 ## Last verified
 
-2026-12-30, `chore/release-1.3.0` (on `7800081`): the frozen install, the release check for `1.3.0`, `format:check`, `lint`, `typecheck` and `build` passed. `pnpm audit --prod` finds nothing; `pnpm audit` finds one moderate advisory in ESLint's `minimatch` 11.0.10 (see the open points). No tests run locally on it; CI runs them on its PR.
+2026-12-30, `fix/file-field-width` (on `d29da0d`, the PR's first commit): `format:check`, `lint`, `typecheck` and `build` passed; the widths were measured in Chromium, WebKit and Firefox, also with Eucal's CSS. Tests: 328 unit tests; six specs (file field, whole pixels, focus rings, hidden, eject beside, site) on all five projects, 605 passed and 10 skipped; the Next.js fixture, 153 passed. Not run: the other specs (CI runs them) and `test:install` (the release runs it).
+
+Before that: 2026-12-30, `d29da0d` (`1.3.0`): the release run passed all its jobs (checks, all browser projects, Next.js, install, stage, tag, site).
+
+Before that: 2026-12-30, `chore/release-1.3.0` (on `7800081`): the frozen install, the release check for `1.3.0`, `format:check`, `lint`, `typecheck` and `build` passed. `pnpm audit --prod` finds nothing; `pnpm audit` finds one moderate advisory in ESLint's `minimatch` 11.0.10 (see the open points). No tests run locally on it; CI runs them on its PR.
 
 Before that: 2026-12-30, #250 merged with CI passed on `6ca9561`.
 
