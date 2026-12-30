@@ -1,6 +1,10 @@
 ---
-/** The tokens with their defaults, read from the built tokens.css so the table never drifts. */
+/**
+ * The tokens with their defaults, read from the built tokens.css so the table never drifts, and
+ * those without one, with what they fall back to (`unset-tokens.ts`).
+ */
 import tokens from '@subfloor/core/tokens.css?raw'
+import { unsetTokens } from '../lib/unset-tokens'
 
 interface Props {
   /** Only tokens whose name contains one of these. */
@@ -9,9 +13,21 @@ interface Props {
 
 const { only } = Astro.props
 const light = tokens.split('@media')[0] ?? ''
-const rows = [...light.matchAll(/(--sf-[\w-]+):\s*([^;]+);/g)]
-  .map(([, name, value]) => ({ name: name ?? '', value: (value ?? '').trim() }))
-  .filter((row) => !only || only.some((part) => row.name.includes(part)))
+const rows: { name: string; value?: string; unset?: string[] }[] = [
+  ...light.matchAll(/(--sf-[\w-]+):\s*([^;]+);/g),
+].map(([, name, value]) => ({ name: name ?? '', value: (value ?? '').trim() }))
+
+// An unset token goes after the last one of its component, such as `--sf-button-`.
+for (const [name, words] of Object.entries(unsetTokens)) {
+  const component = /^--sf-[a-z]+-/.exec(name)![0]
+  const last = rows.findLastIndex((row) => row.name.startsWith(component))
+  // Every second piece was in backticks.
+  const row = { name, unset: words.split('`') }
+  rows.splice(last < 0 ? rows.length : last + 1, 0, row)
+}
+const shown = rows.filter(
+  (row) => !only || only.some((part) => row.name.includes(part)),
+)
 ---
 
 <div class="table-scroll">
@@ -23,13 +39,22 @@ const rows = [...light.matchAll(/(--sf-[\w-]+):\s*([^;]+);/g)]
       </tr>
     </thead>
     <tbody>
-      {rows.map((row) => (
+      {shown.map((row) => (
         <tr>
           <td>
             <code>{row.name}</code>
           </td>
           <td>
-            <code>{row.value}</code>
+            {row.unset ? (
+              <>
+                Unset:{' '}
+                {row.unset.map((piece, i) =>
+                  i % 2 ? <code>{piece}</code> : piece,
+                )}
+              </>
+            ) : (
+              <code>{row.value}</code>
+            )}
           </td>
         </tr>
       ))}

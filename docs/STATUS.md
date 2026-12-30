@@ -6,14 +6,14 @@ Updated: 2026-12-30 by Claude (agent)
 
 ## Goal
 
-SUB-143: a short field's width in a flex row, for `1.3.0` with SUB-140 (the owner started it on 2026-12-30; no release yet).
+SUB-142: the tokens without a default in the playground's token tables, before the `1.3.0` release (the owner started it on 2026-12-30).
 
 ## State
 
 - SUB-140 (R-225) is merged (#248, `e45291c`), and stays in Review for the owner's two checks: `FileField` in React, Astro and plain HTML (`file-field.ts`, `file.css`), a demo page, tests, a Next.js page and a minor changeset. One file; no upload, progress or checks of the file. The names (`chooseLabel`, `changeLabel`, `emptyLabel`, `lead`, `onFileChange`, `--sf-file-*`) are the agent's, to check in the review.
 - `1.2.0` is the latest release (2026-12-30, from `cabbe22`, #247): [the run](https://github.com/Phunkhouse/subfloor/actions/runs/52745587139) passed on its first attempt, npm has all three packages as `latest` with provenance and the checksums from the log of `stage`, the three tags exist and the site shows the new parts. It holds SUB-139 (#244, R-222: six size tokens for buttons, fields and labels), SUB-135 (#245, R-223: `buttons="beside"` on `NumberField`) and SUB-141 (#246, R-224: `indicator="end"` on `Checkbox` and `Switch`), all done. Everything is opt-in; nothing public was removed or renamed.
-- SUB-143 (R-226) is written on `fix/short-field-width`, with its PR open: every `short` field, not only one with `buttons="beside"`, asked for the input's default width in a parent that shrinks to fit. Fixed in `field.css` and `number.css`, with tests and a patch changeset.
-- SUB-142 (Backlog): list unset tokens in the playground's tables.
+- SUB-143 (R-226), a `short` field's width in a flex row, is merged (#249, `e030201`), for `1.3.0`.
+- SUB-142 is written on `docs/unset-tokens`, with its PR open: `TokenTable` also lists the 49 tokens without a default, with what they fall back to (`apps/playground/src/lib/unset-tokens.ts`), and `scripts/token-tables.test.ts` fails when one is missing. No package changes, so no changeset.
 - `1.1.0` is released (2026-12-30, from `76c7b6c`, #243), with SUB-137 (R-219), SUB-138 (R-220) and SUB-136 (R-221), all done: [the run](https://github.com/Phunkhouse/subfloor/actions/runs/52729206315) passed on its first attempt, npm has all three packages as `latest` with provenance and the checksums from the log of `stage`, the three tags exist and the site shows the new parts. Nothing public was removed or renamed.
 - SUB-134 (R-218) is merged (#237, `af142b2`): once a dialog has closed, `finish()` in `dialog.ts` reads the page's style once, so focus goes back in WebKit also while a stylesheet loads. Done: Kultomat's test passed 500 repeats twice on `1.0.2` (owner, 2026-12-30).
 - `1.0.2` is released (2026-12-30, from `5fc4c8a`, #238), with SUB-134 as its only change to the packages: [the run](https://github.com/Phunkhouse/subfloor/actions/runs/52693777182) passed on its first attempt, npm has all three packages as `latest` with provenance and the checksums from the log of `stage`, and the three tags point at that commit.
@@ -37,7 +37,7 @@ SUB-143: a short field's width in a flex row, for `1.3.0` with SUB-140 (the owne
 
 ## Next step
 
-The owner reviews SUB-143's PR. For SUB-140 the owner drops a file on the field in Safari and listens to it with VoiceOver. Eucal upgrades to `1.2.0` and drops its workarounds for SUB-135 to SUB-139 and its phone layout for SUB-141; Kultomat can drop most of its `controlAt` rules. For SUB-133, Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
+The owner reviews SUB-142's PR; then the `1.3.0` release PR. For SUB-140 the owner drops a file on the field in Safari and listens to it with VoiceOver. Eucal upgrades to `1.2.0` and drops its workarounds for SUB-135 to SUB-139 and its phone layout for SUB-141; Kultomat can drop most of its `controlAt` rules. For SUB-133, Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
 
 The projects upgrade to `1.2.0`, with the version named (Kultomat had `1.0.2` on 2026-12-30; Moneyverse had `1.0.0` on 2026-12-26); nothing public was removed or renamed since `0.34.0`. Moneyverse removes the changing `key` in `ChangeOrder.tsx`.
 
@@ -58,7 +58,11 @@ The projects upgrade to `1.2.0`, with the version named (Kultomat had `1.0.2` on
 
 ## Last verified
 
-2026-12-30, `fix/short-field-width` (on `e45291c`, the PR's first commit): `format:check`, `lint`, `typecheck` and `build` passed; the widths were measured in Chromium, WebKit and Firefox. Tests: 325 unit tests; seven specs (number field, text field, form fields, size tokens, whole pixels, no-JavaScript, file field) on all five projects, 735 passed and 20 skipped; the Next.js fixture, 153 passed. Not run: the other specs (CI runs them) and `test:install` (the release runs it).
+2026-12-30, `docs/unset-tokens` (on `e030201`, the PR's first commit): `format:check`, `lint`, `typecheck` and `build` passed, and the built pages show every token of the list. Tests: 328 unit tests; the new one fails with a token taken out of the list and with an unused one added; the site spec on all five projects, 167 passed and 3 skipped. Not run: the other specs (CI runs them).
+
+Before that: 2026-12-30, #249 merged with CI passed on `e9d7fdb`.
+
+Before that: 2026-12-30, `fix/short-field-width` (on `e45291c`, the PR's first commit): `format:check`, `lint`, `typecheck` and `build` passed; the widths were measured in Chromium, WebKit and Firefox. Tests: 325 unit tests; seven specs (number field, text field, form fields, size tokens, whole pixels, no-JavaScript, file field) on all five projects, 735 passed and 20 skipped; the Next.js fixture, 153 passed. Not run: the other specs (CI runs them) and `test:install` (the release runs it).
 
 Before that: 2026-12-30, #248 merged with CI passed on `189d07b`.
 
