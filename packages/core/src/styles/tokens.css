@@ -94,7 +94,8 @@
     --sf-field-padding: var(--sf-space-3);
     --sf-field-short-width: 6rem;
     --sf-field-suffix-gap: var(--sf-space-2);
-    /* Number field, − and + beside the box (R-223): the gap to the number. Their size,
+    /* Number field, − and + beside the box (R-223): the gap to the number
+       (none is `0px`: a plain `0` cannot be added to lengths, and breaks the layout). Their size,
        `--sf-number-button-size`, is unset (`--sf-touch-target`); smaller ones keep that press area
        where there is room. */
     --sf-number-gap: var(--sf-space-2);

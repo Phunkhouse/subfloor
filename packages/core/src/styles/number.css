@@ -103,7 +103,8 @@
     column-gap: var(--_gap);
   }
 
-  /* The number keeps its room before a suffix goes to the next line. */
+  /* The least room for the number before a suffix goes to the next line. Not
+     `--sf-field-short-width`, though its default is the same: this field is not short. */
   :root[data-sf-numbers]
     .sf-field:not([data-short])
     > .sf-field__row

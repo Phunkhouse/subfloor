@@ -280,7 +280,8 @@ const amount = parseNumber(form.get('amount') ?? '')
     <code>--sf-number-gap</code> and <code>--sf-number-button-size</code>, which
     is <code>--sf-touch-target</code> when unset. A smaller button can still be
     pressed around its edge, up to a touch target, but not over the number: a
-    gap of half the difference gives it all of that.
+    gap of half the difference gives it all of that. For no gap, write{' '}
+    <code>0px</code>: a plain <code>0</code> breaks the layout.
   </p>
   <Code code={custom} lang="css" />
   <TokenTable only={['number', 'field', 'touch-target']} />
