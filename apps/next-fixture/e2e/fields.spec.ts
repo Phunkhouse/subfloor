@@ -23,6 +23,25 @@ test('the clear button and suffix work in a server component', async ({
   expect((await page.locator('#budget').boundingBox())!.width).toBe(96)
 })
 
+test("a project's own sizes survive the CSS build (R-222)", async ({
+  page,
+}) => {
+  await page.goto('/sizes')
+  const height = async (selector: string) =>
+    (await page.locator(selector).boundingBox())!.height
+  expect(await height('#sized')).toBe(56)
+  expect(await height('.sf-select[data-inline-label]')).toBe(56)
+  expect(await height('#sized-button')).toBe(60)
+  await expect(page.locator('#sized-button')).toHaveCSS('font-size', '20px')
+  const label = page.locator('label[for="sized"]')
+  await expect(label).toHaveCSS('font-size', '20px')
+  await expect(label).toHaveCSS('font-weight', '400')
+  await expect(label).toHaveCSS('color', 'rgb(82, 82, 91)')
+  expect(await height('label[for="sized"]')).toBe(30)
+  // Unset: as before.
+  expect(await height('#unsized')).toBe(44)
+})
+
 test('a date field has its calendar in a server component (R-64 to R-69)', async ({
   page,
 }) => {

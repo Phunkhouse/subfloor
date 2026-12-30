@@ -113,7 +113,8 @@
     position: relative;
     box-sizing: border-box;
     grid-template-columns: fit-content(60%) minmax(0, 1fr);
-    min-height: var(--sf-touch-target);
+    /* The height of the other fields (R-222), as in field.css. */
+    min-height: max(var(--sf-field-height, 0px), var(--sf-touch-target));
     border: var(--sf-border-width) solid var(--sf-field-border-color);
     border-radius: var(--sf-radius-control);
     background-color: var(--sf-color-surface);
@@ -140,7 +141,10 @@
   }
 
   .sf-select[data-inline-label] > .sf-field__control.sf-select__control {
-    min-height: calc(var(--sf-touch-target) - 2 * var(--sf-border-width));
+    min-height: calc(
+      max(var(--sf-field-height, 0px), var(--sf-touch-target)) - 2 *
+        var(--sf-border-width)
+    );
     padding-inline-start: 0;
     border: 0;
     background-color: transparent;

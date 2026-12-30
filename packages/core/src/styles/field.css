@@ -1,7 +1,7 @@
 /*
  * Field: the label, hint, control and error shared by Select, TextField and TextArea, and the
  * clear button and suffix of TextField. Markup: see the playground's Form fields page.
- * Requirements: docs/SPEC.md (R-28 to R-33, R-59 to R-63), decision 0014.
+ * Requirements: docs/SPEC.md (R-28 to R-33, R-59 to R-63, R-222), decision 0014.
  */
 @layer subfloor {
   .sf-field {
@@ -15,9 +15,19 @@
     color: var(--sf-color-text);
   }
 
+  /* The label's look in a project (R-222); unset, the text around it in the titles' weight. */
   .sf-field__label {
-    font-weight: var(--sf-title-weight);
-    line-height: var(--sf-line-height-whole);
+    color: var(--sf-field-label-color, inherit);
+    font-size: var(--sf-field-label-font-size, inherit);
+    font-weight: var(--sf-field-label-weight, var(--sf-title-weight));
+    /* The line height it inherits, for its own size, on whole pixels, as the hint's below. The
+       tangent gives a hair less than 1 for the same size: the 0.01px keeps a half rounding up. */
+    line-height: tan(
+      atan2(
+        round(1lh * tan(atan2(1em, var(--_sf-parent-size))) + 0.01px, 1px),
+        1em
+      )
+    );
   }
 
   /* Still the control's name (R-63). */
@@ -31,7 +41,7 @@
   }
 
   /* The size of the text around it, for the small text's line height (R-198; tokens.css). */
-  :where(:has(> .sf-field__hint, > .sf-field__error)) {
+  :where(:has(> .sf-field__label, > .sf-field__hint, > .sf-field__error)) {
     --_sf-parent-size: 1em;
   }
 
@@ -74,7 +84,8 @@
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
-    min-height: var(--sf-touch-target);
+    /* One height for a project's fields (R-222), never under a touch target (R-33). */
+    min-height: max(var(--sf-field-height, 0px), var(--sf-touch-target));
     margin: 0;
     padding: var(--sf-space-2) var(--sf-field-padding);
     border: var(--sf-border-width) solid var(--sf-field-border-color);

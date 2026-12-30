@@ -166,6 +166,14 @@ const custom = `:root {
   --sf-field-short-width: 8rem;
   --sf-caret-size: 1.25rem;
   --sf-caret-color: var(--brand);
+}
+
+/* One height for all your fields, and the look of their labels. */
+:root {
+  --sf-field-height: 60px;
+  --sf-field-label-font-size: 1.25rem;
+  --sf-field-label-weight: 400;
+  --sf-field-label-color: var(--muted-ink); /* keep 4.5:1 */
 }`
 
 const smallText = `:root {
@@ -554,6 +562,31 @@ probe.getBoundingClientRect().width / 1000`
   <h2>Customisation</h2>
   <Code code={custom} lang="css" />
 
+  <h3 id="own-size-title">Height and labels</h3>
+  <p>
+    <code>--sf-field-height</code> is one height for every field, also the
+    number, date and time fields and a select with its label inside. It is never
+    lower than <code>--sf-touch-target</code>, which it is when unset, and a
+    text area or a long value can be taller. The buttons inside a field keep
+    their size. <code>--sf-field-label-font-size</code>,{' '}
+    <code>--sf-field-label-weight</code> and <code>--sf-field-label-color</code>{' '}
+    set the labels above fields, not those of groups, checkboxes and radio
+    buttons.
+  </p>
+  <div class="demo fields" id="own-size">
+    <TextField id="size-name" label="Name" value="Handgloves" />
+    <TextField id="size-search" type="search" label="Search" value="Carrots" />
+    <Select id="size-sort" label="Sort">
+      <option>Newest first</option>
+      <option>By name</option>
+    </Select>
+    <Select id="size-inline" label="Sort" inlineLabel>
+      <option>Newest first</option>
+      <option>By name</option>
+    </Select>
+    <TextArea id="size-note" label="Note" rows={3} />
+  </div>
+
   <h3>Text under 16px</h3>
   <p>
     iOS zooms the page in on a field whose font size is under 16px. So a smaller{' '}
@@ -583,6 +616,14 @@ probe.getBoundingClientRect().width / 1000`
 </Docs>
 
 <style>
+  /* A project's own height and labels (R-222). */
+  #own-size {
+    --sf-field-height: 60px;
+    --sf-field-label-font-size: 1.25rem;
+    --sf-field-label-weight: 400;
+    --sf-field-label-color: var(--sf-color-muted);
+  }
+
   /* Geist, the playground's font. */
   #small-text {
     --sf-field-font-size: 14px;
