@@ -5,21 +5,26 @@ import Docs from '../layouts/Docs.astro'
 import Filler from '../components/Filler.astro'
 import ReactFileDemo from '../components/ReactFileDemo'
 import TokenTable from '../components/TokenTable.astro'
+import { url } from '../lib/url'
 
 const astro = `---
 import FileField from '@subfloor/astro/FileField.astro'
+import UploadIcon from '../icons/upload.svg'
 ---
 <FileField id="document" name="document" label="Dokument"
   hint="PDF nebo fotka, nejvýš 10 MB." accept=".pdf,image/*" required
   chooseLabel="Vybrat soubor" changeLabel="Změnit soubor"
-  emptyLabel="Soubor nevybrán" />`
+  emptyLabel="Soubor nevybrán">
+  <UploadIcon slot="icon" />
+</FileField>`
 
 const react = `import { FileField } from '@subfloor/react'
 
 // A File, or null. Check its size and type yourself and pass what is wrong.
 <FileField name="picture" label="Obrázek" accept="image/*"
   chooseLabel="Vybrat obrázek" changeLabel="Změnit obrázek"
-  emptyLabel="Bez obrázku" lead={<Avatar src={preview} />}
+  emptyLabel="Bez obrázku" icon={<UploadIcon />}
+  lead={<Avatar src={preview} />}
   error={tooBig ? 'Nejvýš 5 MB.' : undefined} onFileChange={pick} />`
 
 const markup = `<div class="sf-field">
@@ -29,8 +34,11 @@ const markup = `<div class="sf-field">
     <div class="sf-file__shown">
       <!-- Optional: <span class="sf-file__lead">a picture</span> -->
       <label class="sf-button" for="document">
-        <span class="sf-button__label sf-file__choose">Choose a file</span>
-        <span class="sf-button__label sf-file__change">Change the file</span>
+        <!-- The icon is optional. No space around it: its margin is the gap. -->
+        <span class="sf-button__label"><span class="sf-file__icon"
+          aria-hidden="true"><svg>…</svg></span><span
+          class="sf-file__choose">Choose a file</span><span
+          class="sf-file__change">Change the file</span></span>
       </label>
       <span class="sf-file__words">
         <span class="sf-file__name" role="status"></span>
@@ -107,7 +115,19 @@ const custom = `/* No box, a filled button in the middle and the name under it. 
       chooseLabel="Upload the form"
       changeLabel="Upload another form"
       emptyLabel="Nothing uploaded"
-    />
+    >
+      <svg
+        slot="icon"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="M12 16V4M6 10l6-6 6 6M4 20h16"></path>
+      </svg>
+    </FileField>
   </section>
 
   <h2>React</h2>
@@ -115,7 +135,8 @@ const custom = `/* No box, a filled button in the middle and the name under it. 
 
   <h2>Usage</h2>
   <p>
-    Astro. A picture before the button goes in the slot <code>lead</code>:
+    Astro. An icon before the button's words goes in the slot <code>icon</code>,
+    a picture before the button in the slot <code>lead</code>:
   </p>
   <Code code={astro} lang="astro" />
   <p>React:</p>
@@ -136,6 +157,11 @@ const custom = `/* No box, a filled button in the middle and the name under it. 
       words: <code>chooseLabel</code>, <code>changeLabel</code> once there is a
       file, and <code>emptyLabel</code> beside it. The button's words are part
       of the field's name, so voice control finds it by what it shows.
+    </li>
+    <li>
+      Your <code>icon</code> stands before the button's words, centred on them
+      as in a <a href={url('/button/')}>Button</a>, and stays when they change.
+      Screen readers skip it.
     </li>
     <li>
       The chosen file's name is a status that screen readers announce. A long
@@ -165,8 +191,8 @@ const custom = `/* No box, a filled button in the middle and the name under it. 
   <h2>Without JavaScript</h2>
   <p>
     The browser's own file field, in the kit's box: it names the chosen file
-    itself, in the browser's words. Your button's words and the picture before
-    them need the script.
+    itself, in the browser's words. Your button's words, its icon and the
+    picture before it need the script.
   </p>
 
   <h2>Customisation</h2>

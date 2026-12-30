@@ -3,7 +3,7 @@
  * One file (R-225): a native file input in the kit's field, under the project's own words. The
  * core's `initFileFields`, loaded below, writes the chosen file's name. Native attributes, such as
  * `accept` and `required`, go to the `<input>`. Without the script it is the browser's own field.
- * The slot `lead` is a picture before the button.
+ * Slots: `lead`, a picture before the button, and `icon`, your own drawing before the button's words.
  */
 // This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
 import '@subfloor/core/styles/button.css'
@@ -44,6 +44,10 @@ const {
   'aria-invalid': invalid,
   ...rest
 } = Astro.props
+// Rendered first and trimmed, so a wrapper that forwards it empty draws no icon (R-135).
+const icon = Astro.slots.has('icon')
+  ? (await Astro.slots.render('icon')).trim()
+  : ''
 // In the order they are shown.
 const described = [hint && `${id}-hint`, error && `${id}-error`, describedBy]
   .filter(Boolean)
@@ -74,8 +78,15 @@ const described = [hint && `${id}-hint`, error && `${id}-error`, describedBy]
         </span>
       )}
       <label class="sf-button" for={id}>
-        <span class="sf-button__label sf-file__choose">{chooseLabel}</span>
-        <span class="sf-button__label sf-file__change">{changeLabel}</span>
+        <span class="sf-button__label">
+          {icon && (
+            <span class="sf-file__icon" aria-hidden="true">
+              <Fragment set:html={icon} />
+            </span>
+          )}
+          <span class="sf-file__choose">{chooseLabel}</span>
+          <span class="sf-file__change">{changeLabel}</span>
+        </span>
       </label>
       <span class="sf-file__words">
         <span class="sf-file__name" role="status"></span>

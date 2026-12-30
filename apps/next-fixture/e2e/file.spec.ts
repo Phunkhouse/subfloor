@@ -19,6 +19,13 @@ test('a file field shows the kit’s words and the chosen name (R-225)', async (
   )
   expect(input).toEqual(box)
 
+  // The button's icon (R-228).
+  await expect(shown.locator('.sf-file__icon')).toHaveCSS('margin-right', '8px')
+  await expect(shown.locator('.sf-file__icon')).toHaveCSS(
+    'vertical-align',
+    'middle',
+  )
+
   await page.locator('#file').setInputFiles({
     name: 'report.pdf',
     mimeType: 'application/pdf',

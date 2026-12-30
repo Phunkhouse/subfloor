@@ -1,0 +1,11 @@
+---
+// A project's own wrapper (R-135): it forwards the optional icon.
+import type { ComponentProps } from 'astro/types'
+import FileField from '@subfloor/astro/FileField.astro'
+
+type Props = ComponentProps<typeof FileField>
+---
+
+<FileField {...Astro.props}>
+  <slot name="icon" slot="icon" />
+</FileField>

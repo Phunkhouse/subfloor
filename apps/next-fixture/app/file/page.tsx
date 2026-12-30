@@ -8,6 +8,7 @@ export default function File() {
         id="file"
         label="Document"
         hint="A PDF."
+        icon={<svg viewBox="0 0 10 10" width="20" height="20" />}
         lead={<svg viewBox="0 0 10 10" width="24" height="24" />}
       />
     </main>

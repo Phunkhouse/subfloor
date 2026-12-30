@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-// File field: R-225 and R-227 in docs/SPEC.md. The browser's own input does the choosing; this proves that it
+// File field: R-225, R-227 and R-228 in docs/SPEC.md. The browser's own input does the choosing; this proves that it
 // can be reached everywhere, and that the kit's words follow it.
 
 async function load(page: Page) {
@@ -275,6 +275,81 @@ for (const id of ['document', 'react-picture'])
     expect(named.oneLine).toBe(true)
     expect(named.outside).toBeLessThan(0.1)
   })
+
+for (const [id, choose, change, called] of [
+  ['own-file', 'Upload the form', 'Upload another form', 'Order form'],
+  [
+    'react-picture',
+    'Choose a picture',
+    'Change the picture',
+    'Account picture',
+  ],
+] as const)
+  test(`R-228: ${id}: an icon in the button, as in a Button, stays when its words change`, async ({
+    page,
+  }) => {
+    await load(page)
+    const button = shown(page, id).locator('.sf-button')
+    const icon = button.locator('.sf-file__icon')
+    // A drawing with words of its own is still not read out.
+    await icon.locator('svg').evaluate((svg) => {
+      const title = document.createElementNS(svg.namespaceURI!, 'title')
+      title.textContent = 'Arrow'
+      svg.prepend(title)
+    })
+    for (const [words, files] of [
+      [choose, []],
+      [change, [file('a.pdf')]],
+    ] as const) {
+      await input(page, id).setInputFiles([...files])
+      await expect(button.getByText(words, { exact: true })).toBeVisible()
+      await expect(icon).toBeVisible()
+      await expect(input(page, id)).toHaveAccessibleName(`${called} ${words}`)
+      const [drawn, text] = await Promise.all([
+        box(icon),
+        box(button.getByText(words, { exact: true })),
+      ])
+      // Before the words, by the button's own gap.
+      expect(text.x - drawn.x - drawn.width).toBeCloseTo(8, 0)
+    }
+
+    // Beside a plain Button with the same icon and words: the same height, the icon as high.
+    const [here, there] = await button.evaluate((label) => {
+      const plain = document.createElement('button')
+      plain.className = 'sf-button'
+      plain.innerHTML = '<span class="sf-button__label"></span>'
+      const words = label.querySelector('.sf-file__change')!.textContent!
+      plain.firstElementChild!.append(
+        label.querySelector('svg')!.cloneNode(true),
+        ` ${words}`,
+      )
+      label.after(plain)
+      return [label, plain].map((el) => {
+        const all = el.getBoundingClientRect()
+        const svg = el.querySelector('svg')!.getBoundingClientRect()
+        return { height: all.height, top: svg.top - all.top }
+      })
+    })
+    expect(here!.height).toBeCloseTo(there!.height, 1)
+    expect(Math.abs(here!.top - there!.top)).toBeLessThan(0.1)
+  })
+
+test('R-228: the markup of 1.3.0, with the words in two labels, still works', async ({
+  page,
+}) => {
+  await load(page)
+  const button = shown(page, 'document').locator('.sf-button')
+  await button.evaluate((label) => {
+    label.innerHTML =
+      '<span class="sf-button__label sf-file__choose">Pick</span>' +
+      '<span class="sf-button__label sf-file__change">Swap</span>'
+  })
+  await expect(button.getByText('Pick')).toBeVisible()
+  await expect(button.getByText('Swap')).toBeHidden()
+  await input(page, 'document').setInputFiles(file('a.pdf'))
+  await expect(button.getByText('Pick')).toBeHidden()
+  await expect(button.getByText('Swap')).toBeVisible()
+})
 
 test('R-225: right to left, the button is at the right', async ({ page }) => {
   await load(page)
