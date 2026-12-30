@@ -5,6 +5,7 @@ import {
   Checkbox,
   DateField,
   Disclosure,
+  FileField,
   Menu,
   MobileNav,
   Modal,
@@ -227,6 +228,11 @@ export function EarlyDemo({ startOpen }: { startOpen: boolean }) {
         locale="cs"
         value={1}
         onValueChange={(next) => add(`held-qty ${next}`)}
+      />
+      <FileField
+        id="file"
+        label="File"
+        onFileChange={(file) => add(`file ${file?.name}`)}
       />
       <DateField
         id="day"

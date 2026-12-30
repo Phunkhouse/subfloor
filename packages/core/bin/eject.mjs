@@ -399,6 +399,18 @@ export const COMPONENTS = {
     react: ['src/useEarlyChange.ts', 'src/Field.tsx', 'src/NumberField.tsx'],
     astro: ['src/Field.astro', 'src/NumberField.astro', 'src/release.ts'],
   },
+  'file-field': {
+    entry: './file-field',
+    hook: 'data-sf-file',
+    core: [
+      'src/file-field.ts',
+      'src/styles/field.css',
+      'src/styles/button.css',
+      'src/styles/file.css',
+    ],
+    react: ['src/Field.tsx', 'src/FileField.tsx'],
+    astro: ['src/Field.astro', 'src/FileField.astro', 'src/release.ts'],
+  },
   'text-area': {
     core: ['src/styles/field.css'],
     react: [
@@ -420,6 +432,7 @@ const ALIASES = {
   date: 'date-field',
   time: 'time-field',
   number: 'number-field',
+  file: 'file-field',
   'segmented-links': 'segmented',
   'button-link': 'button',
   checkbox: 'choice',

@@ -95,6 +95,7 @@ test('the Components panel lists the components by group, with the current one m
     'Calendar',
     'Time field',
     'Number field',
+    'File field',
     'Checkbox, radio and switch',
     'Segmented',
     'Button',

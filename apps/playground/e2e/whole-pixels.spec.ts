@@ -10,6 +10,7 @@ const PAGES = [
   'date-field',
   'disclosure',
   'empty-state',
+  'file-field',
   'form-fields',
   'number-field',
   'popover',

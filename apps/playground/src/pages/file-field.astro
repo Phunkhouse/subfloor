@@ -1,0 +1,219 @@
+---
+import { Code } from 'astro:components'
+import FileField from '@subfloor/astro/FileField.astro'
+import Docs from '../layouts/Docs.astro'
+import Filler from '../components/Filler.astro'
+import ReactFileDemo from '../components/ReactFileDemo'
+import TokenTable from '../components/TokenTable.astro'
+
+const astro = `---
+import FileField from '@subfloor/astro/FileField.astro'
+---
+<FileField id="document" name="document" label="Dokument"
+  hint="PDF nebo fotka, nejvýš 10 MB." accept=".pdf,image/*" required
+  chooseLabel="Vybrat soubor" changeLabel="Změnit soubor"
+  emptyLabel="Soubor nevybrán" />`
+
+const react = `import { FileField } from '@subfloor/react'
+
+// A File, or null. Check its size and type yourself and pass what is wrong.
+<FileField name="picture" label="Obrázek" accept="image/*"
+  chooseLabel="Vybrat obrázek" changeLabel="Změnit obrázek"
+  emptyLabel="Bez obrázku" lead={<Avatar src={preview} />}
+  error={tooBig ? 'Nejvýš 5 MB.' : undefined} onFileChange={pick} />`
+
+const markup = `<div class="sf-field">
+  <label class="sf-field__label" for="document">Document</label>
+  <div class="sf-file" data-sf-file>
+    <input class="sf-field__control" type="file" id="document" name="document">
+    <div class="sf-file__shown">
+      <!-- Optional: <span class="sf-file__lead">a picture</span> -->
+      <label class="sf-button" for="document">
+        <span class="sf-button__label sf-file__choose">Choose a file</span>
+        <span class="sf-button__label sf-file__change">Change the file</span>
+      </label>
+      <span class="sf-file__words">
+        <span class="sf-file__name" role="status"></span>
+        <span class="sf-file__empty" aria-hidden="true">No file chosen</span>
+      </span>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initFileFields } from '@subfloor/core'
+  initFileFields()
+</script>`
+
+const custom = `/* No box, a filled button in the middle and the name under it. */
+.upload {
+  --sf-file-border-color: transparent;
+  --sf-file-background: transparent;
+  --sf-file-padding: 0px;
+  --sf-button-bg: var(--navy);
+  --sf-button-color: white;
+  --sf-button-border-color: transparent;
+}
+.upload .sf-file__shown {
+  flex-direction: column;
+}
+.upload .sf-file__words {
+  flex: none;
+  max-width: 100%;
+}`
+---
+
+<Docs
+  title="File field"
+  description="One file, chosen by a press, by keyboard or by dropping it on the field. A native file input under your own words, with the chosen file's name."
+>
+  <section class="demo fields" aria-label="Demo">
+    <FileField
+      id="document"
+      label="Document"
+      hint="A PDF or a photo, at most 10 MB."
+      accept=".pdf,image/*"
+    />
+    <FileField
+      id="wrong-file"
+      label="Contract"
+      error="This file is too big. Choose one under 10 MB."
+    />
+    <FileField id="closed-file" label="Archive" disabled />
+  </section>
+
+  <h2>In a form</h2>
+  <form class="demo fields" id="file-form" aria-label="In a form">
+    <FileField id="attachment" name="attachment" label="Attachment" required />
+    <div class="actions">
+      <button id="file-submit" class="primary" type="submit">
+        Send
+      </button>
+      <button id="file-reset" type="reset">
+        Reset
+      </button>
+    </div>
+  </form>
+  <p>
+    Sent: <output id="file-sent">nothing yet</output>
+  </p>
+
+  <h2 id="own-title">Without the box</h2>
+  <section class="demo fields" aria-labelledby="own-title">
+    <FileField
+      id="own-file"
+      fieldClass="own-file"
+      label="Order form"
+      chooseLabel="Upload the form"
+      changeLabel="Upload another form"
+      emptyLabel="Nothing uploaded"
+    />
+  </section>
+
+  <h2>React</h2>
+  <ReactFileDemo client:load />
+
+  <h2>Usage</h2>
+  <p>
+    Astro. A picture before the button goes in the slot <code>lead</code>:
+  </p>
+  <Code code={astro} lang="astro" />
+  <p>React:</p>
+  <Code code={react} lang="tsx" />
+
+  <h2>Markup</h2>
+  <Code code={markup} lang="html" />
+
+  <h2>Behaviour</h2>
+  <ul>
+    <li>
+      The browser's own file input lies unseen over the whole box, so a press
+      anywhere on it, Space, a dropped file, <code>required</code> and the form
+      work as they always do.
+    </li>
+    <li>
+      The browser's button speaks the browser's language. This one has your
+      words: <code>chooseLabel</code>, <code>changeLabel</code> once there is a
+      file, and <code>emptyLabel</code> beside it. The button's words are part
+      of the field's name, so voice control finds it by what it shows.
+    </li>
+    <li>
+      The chosen file's name is a status that screen readers announce. A long
+      one wraps.
+    </li>
+    <li>
+      <code>accept</code> only filters the browser's list, and a dropped file
+      may be of any type. Check the type and size yourself, on the server too,
+      and pass what is wrong as <code>error</code>.
+    </li>
+    <li>
+      A form reset empties it. A script takes the file away with{' '}
+      <code>clear()</code> on what <code>createFileField</code> returns; in
+      React, give the field a new <code>key</code>.
+    </li>
+    <li>
+      React's <code>onFileChange</code> gets the file, or <code>null</code> when
+      the user takes it away, once per change, also for one chosen before React
+      hydrated. A form reset is not reported: listen to the form's own.
+    </li>
+    <li>
+      One file. Several at once, upload progress and a check of the file are not
+      part of it.
+    </li>
+  </ul>
+
+  <h2>Without JavaScript</h2>
+  <p>
+    The browser's own file field, in the kit's box: it names the chosen file
+    itself, in the browser's words. Your button's words and the picture before
+    them need the script.
+  </p>
+
+  <h2>Customisation</h2>
+  <p>
+    The button takes the button tokens (<code>--sf-button-bg</code> and so on),
+    set on the field. For no padding, write <code>0px</code>: a plain{' '}
+    <code>0</code> breaks its height without JavaScript.
+  </p>
+  <Code code={custom} lang="css" />
+  <TokenTable only={['--sf-file', 'field', 'touch-target']} />
+
+  <h2>Background</h2>
+  <Filler />
+</Docs>
+
+<script>
+  const form = document.getElementById('file-form') as HTMLFormElement
+  form.addEventListener('submit', (event) => {
+    event.preventDefault()
+    const file = new FormData(form).get('attachment') as File
+    document.getElementById('file-sent')!.textContent =
+      `${file.name} (${file.size} bytes)`
+  })
+</script>
+
+<style is:global>
+  .file-picture {
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  /* A project's own look, by tokens and the box's direction. */
+  .own-file {
+    --sf-file-border-color: transparent;
+    --sf-file-background: transparent;
+    --sf-file-padding: 0px;
+    --sf-button-bg: light-dark(#1e3a5f, #bfdbfe);
+    --sf-button-color: light-dark(#ffffff, #172554);
+    --sf-button-border-color: transparent;
+  }
+
+  .own-file .sf-file__shown {
+    flex-direction: column;
+  }
+
+  .own-file .sf-file__words {
+    flex: none;
+    max-width: 100%;
+  }
+</style>

@@ -161,6 +161,22 @@ const CASES: Case[] = [
     },
   },
   {
+    component: 'file-field',
+    script: 'FileField',
+    html: (hook, id) =>
+      `<div class="sf-file" ${hook}=""><input type="file" id="${id}" aria-label="File"><span class="sf-file__name" id="${id}-name"></span></div>`,
+    use: async (page, id) => {
+      await page.locator(`#${id}`).setInputFiles({
+        name: `${id}.txt`,
+        mimeType: 'text/plain',
+        buffer: Buffer.from('contents'),
+      })
+      await expect(page.locator(`#${id}-name`)).toHaveText(`${id}.txt`)
+      const value = `C:\\fakepath\\${id}.txt`
+      return [`input ${id} ${value}`, `change ${id} ${value}`]
+    },
+  },
+  {
     component: 'text-field',
     script: 'ClearButton',
     html: (_, id) =>

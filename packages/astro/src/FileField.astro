@@ -1,0 +1,101 @@
+---
+/**
+ * One file (R-225): a native file input in the kit's field, under the project's own words. The
+ * core's `initFileFields`, loaded below, writes the chosen file's name. Native attributes, such as
+ * `accept` and `required`, go to the `<input>`. Without the script it is the browser's own field.
+ * The slot `lead` is a picture before the button.
+ */
+// This component's styles (decision 0006); the project imports `@subfloor/core/base.css` once.
+import '@subfloor/core/styles/button.css'
+import '@subfloor/core/styles/file.css'
+import type { ComponentProps, HTMLAttributes } from 'astro/types'
+import Field from './Field.astro'
+
+type FieldProps = Omit<
+  ComponentProps<typeof Field>,
+  'suffix' | 'short' | 'ownLabel'
+>
+
+export type Props = FieldProps &
+  Omit<
+    HTMLAttributes<'input'>,
+    keyof FieldProps | 'type' | 'value' | 'multiple'
+  > & {
+    /** The button's words. They are also part of the field's name. Default "Choose a file". */
+    chooseLabel?: string | undefined
+    /** The button's words once there is a file. Default "Change the file". */
+    changeLabel?: string | undefined
+    /** Beside the button while there is no file. Default "No file chosen". */
+    emptyLabel?: string | undefined
+  }
+
+const {
+  id,
+  label,
+  hideLabel,
+  hint,
+  error,
+  fieldClass,
+  chooseLabel = 'Choose a file',
+  changeLabel = 'Change the file',
+  emptyLabel = 'No file chosen',
+  class: className,
+  'aria-describedby': describedBy,
+  'aria-invalid': invalid,
+  ...rest
+} = Astro.props
+// In the order they are shown.
+const described = [hint && `${id}-hint`, error && `${id}-error`, describedBy]
+  .filter(Boolean)
+  .join(' ')
+---
+
+<Field
+  id={id}
+  label={label}
+  hideLabel={hideLabel}
+  hint={hint}
+  error={error}
+  fieldClass={fieldClass}
+>
+  <div class="sf-file" data-sf-file="">
+    <input
+      {...rest}
+      type="file"
+      id={id}
+      class:list={['sf-field__control', className]}
+      aria-describedby={described || undefined}
+      aria-invalid={error ? 'true' : invalid}
+    />
+    <div class="sf-file__shown">
+      {Astro.slots.has('lead') && (
+        <span class="sf-file__lead">
+          <slot name="lead" />
+        </span>
+      )}
+      <label class="sf-button" for={id}>
+        <span class="sf-button__label sf-file__choose">{chooseLabel}</span>
+        <span class="sf-button__label sf-file__change">{changeLabel}</span>
+      </label>
+      <span class="sf-file__words">
+        <span class="sf-file__name" role="status"></span>
+        <span class="sf-file__empty" aria-hidden="true">
+          {emptyLabel}
+        </span>
+      </span>
+    </div>
+  </div>
+</Field>
+
+<script>
+  import { initFileFields } from '@subfloor/core'
+  import { release } from './release'
+
+  initFileFields()
+  // With view transitions: release what leaves before a swap, pick up what is new after. What
+  // stays (`transition:persist`), also in a React island, keeps its behaviour (R-213).
+  document.addEventListener('astro:before-swap', (event) => {
+    for (const one of initFileFields()) release(one, one.input, event)
+  })
+  document.addEventListener('astro:page-load', () => initFileFields())
+</script>

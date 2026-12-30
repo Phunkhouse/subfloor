@@ -23,6 +23,7 @@
     "./Select.astro": "./src/Select.astro",
     "./TextField.astro": "./src/TextField.astro",
     "./NumberField.astro": "./src/NumberField.astro",
+    "./FileField.astro": "./src/FileField.astro",
     "./Calendar.astro": "./src/Calendar.astro",
     "./DateField.astro": "./src/DateField.astro",
     "./TimeField.astro": "./src/TimeField.astro",

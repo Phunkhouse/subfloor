@@ -99,6 +99,13 @@
        `--sf-number-button-size`, is unset (`--sf-touch-target`); smaller ones keep that press area
        where there is room. */
     --sf-number-gap: var(--sf-space-2);
+    /* File field (R-225): the box around its button and the file's name; for none, a transparent
+       border and a padding of `0px` (a plain `0` cannot be added to lengths). */
+    --sf-file-border-color: var(--sf-field-border-color);
+    --sf-file-border-style: solid;
+    --sf-file-background: var(--sf-color-surface);
+    --sf-file-padding: var(--sf-space-1);
+    --sf-file-gap: var(--sf-space-3);
     --sf-caret-size: 1rem;
     --sf-caret-gap: var(--sf-space-2);
     --sf-caret-color: currentcolor;
