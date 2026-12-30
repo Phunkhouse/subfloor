@@ -6,13 +6,12 @@ Updated: 2026-12-30 by Claude (agent)
 
 ## Goal
 
-SUB-141, a checkbox's box after its words (owner, 2026-12-30: only that, no label above the box), before `1.2.0`, which also has SUB-139 and SUB-135, both merged, and waits for the owner's word. `1.1.0` is released.
+Release `1.2.0` (owner, 2026-12-30), with SUB-139, SUB-135 and SUB-141, all merged and done.
 
 ## State
 
-- SUB-141 (R-224) is on `feat/checkbox-indicator-end`, with its PR open: `indicator="end"` on `Checkbox` and `Switch` (React, Astro, plain HTML), CSS and one attribute, with demos, tests, a Next.js check, a consumer rule and a changeset.
-- SUB-135 (R-223) is merged (#245, `222660e`) and done, for `1.2.0`: `buttons="beside"` on `NumberField` (React, Astro, plain HTML), `--sf-number-button-size` and `--sf-number-gap`, with demos, tests, a Next.js check, a consumer rule and a changeset for `1.2.0`.
-- SUB-139 (R-222) is merged (#244, `b134057`) and done, for `1.2.0`: six size tokens for buttons, fields and labels, unset by default. SUB-142 (Backlog): list unset tokens in the playground's tables.
+- `1.2.0` is prepared on `chore/release-1.2.0`, with its PR open. It holds SUB-139 (#244, `b134057`, R-222: six size tokens for buttons, fields and labels), SUB-135 (#245, `222660e`, R-223: `buttons="beside"` on `NumberField`) and SUB-141 (#246, `2c8f2ee`, R-224: `indicator="end"` on `Checkbox` and `Switch`). Everything is opt-in; nothing public is removed or renamed.
+- SUB-142 (Backlog): list unset tokens in the playground's tables.
 - `1.1.0` is the latest release (2026-12-30, from `76c7b6c`, #243), with SUB-137 (R-219), SUB-138 (R-220) and SUB-136 (R-221), all done: [the run](https://github.com/Phunkhouse/subfloor/actions/runs/52729206315) passed on its first attempt, npm has all three packages as `latest` with provenance and the checksums from the log of `stage`, the three tags exist and the site shows the new parts. Nothing public was removed or renamed.
 - Of Eucal's seven tasks, SUB-140 is left in the Backlog. Proposed, not decided: SUB-140 (a file field) as `1.3.0` (SPEC, "Eucal's look").
 - SUB-134 (R-218) is merged (#237, `af142b2`): once a dialog has closed, `finish()` in `dialog.ts` reads the page's style once, so focus goes back in WebKit also while a stylesheet loads. Done: Kultomat's test passed 500 repeats twice on `1.0.2` (owner, 2026-12-30).
@@ -37,13 +36,13 @@ SUB-141, a checkbox's box after its words (owner, 2026-12-30: only that, no labe
 
 ## Next step
 
-The owner reviews and merges the PR for SUB-141; then the release PR for `1.2.0`. Eucal upgrades to `1.1.0` and drops its workarounds for SUB-136, SUB-137 and SUB-138. For SUB-133, Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
+The owner merges the release PR, does the Safari check, runs `release.yml` for `1.2.0`, approves the packages on npm and then the `tag` job (runbook). Then Eucal drops its workarounds for SUB-139, SUB-135 and SUB-141, and Kultomat most of its `controlAt` rules. Eucal upgrades to `1.1.0` and drops its workarounds for SUB-136, SUB-137 and SUB-138. For SUB-133, Moneyverse removes `src/ui/kit/numberInput.ts`, and the owner looks at a number field on the iPhone that offered the code.
 
-The projects upgrade to `1.1.0`, with the version named (Kultomat had `1.0.2` on 2026-12-30; Moneyverse had `1.0.0` on 2026-12-26); nothing public was removed or renamed since `0.34.0`. Moneyverse removes the changing `key` in `ChangeOrder.tsx`.
+Until then the projects upgrade to `1.1.0`, with the version named (Kultomat had `1.0.2` on 2026-12-30; Moneyverse had `1.0.0` on 2026-12-26); nothing public was removed or renamed since `0.34.0`. Moneyverse removes the changing `key` in `ChangeOrder.tsx`.
 
 ## Blockers and open questions
 
-- `minimatch` 11.0.10 has a moderate advisory (GHSA-p9q2-3w37-w9wr, 2026-12-30, fixed in 11.0.25; Dependabot alert 12). Only ESLint brings it, so no published package has it and `1.1.0` does not wait for it.
+- `minimatch` 11.0.10 has a moderate advisory (GHSA-p9q2-3w37-w9wr, 2026-12-30, fixed in 11.0.25; Dependabot alert 12). Only ESLint brings it, so no published package has it and `1.2.0` does not wait for it.
 - WebKit on Linux (CI, #229 and #230) left part of a field marked `data-autofocus` out of view when a small sheet opened for the first time (28px short), not when it opened again, so not from SUB-132. Likely the page's font arriving after the opening: on a Mac, WebKit then moves the scroll by 1 or 2px. Not proven on Linux; not seen in Safari. The test waits for the font now.
 - SUB-130 on iOS: the script lifts the dialog for one undrawn frame while Safari reads the field's place, so that Safari does not move the page. It depends on how Safari works today: look at it again on a new iOS. The owner found the movement good on their iPhone (2026-12-23).
 - `calendar.spec.ts`, SUB-102, failed twice in the first `0.33.3` run (iPhone project, 76.25px) and passed in the PR, in the second attempt and 30 times here. Likely the test, which waits only two frames for the script to move the tags; not proven. It now waits up to about a second for the layout to settle, and still fails if a tag stays cut.
@@ -58,18 +57,8 @@ The projects upgrade to `1.1.0`, with the version named (Kultomat had `1.0.2` on
 
 ## Last verified
 
-2026-12-30, `feat/checkbox-indicator-end`, its first commit (on `222660e`): `format:check`, `lint`, `typecheck`, `build` and all 320 unit tests passed. `choices`, `radio-looks`, `chip-looks`, `size-tokens`, `whole-pixels`, `focus-rings`, `hidden` and `no-js` on the five browser projects: 620 passed, 15 skipped. `test:next`: 149 passed. Not run: the other browser specs, `test:install`.
+2026-12-30, `chore/release-1.2.0` (on `2c8f2ee`): the frozen install, the release check for `1.2.0`, `format:check`, `lint`, `typecheck` and `build` passed. `pnpm audit --prod` finds nothing; `pnpm audit` finds one moderate advisory in ESLint's `minimatch` 11.0.10 (see the open points). No tests run locally on it; CI runs them on its PR.
 
-Before that: 2026-12-30, #245 (`076e77c`, merged as `222660e`, the same content): CI passed all its jobs.
-
-Before that: 2026-12-30, `feat/number-buttons-beside`, its first commit (on `b134057`): `format:check`, `lint`, `typecheck`, `build` and all 320 unit tests passed. `number-field`, `form-fields`, `text-field`, `size-tokens`, `whole-pixels`, `focus-rings`, `hidden`, `no-js` and `eject-beside` on the five browser projects: 901 passed, 19 skipped, and one test of `size-tokens` failed on all five, as it expected 44px buttons in a new demo of 30px ones; corrected, `size-tokens` passed (25). `test:next`: 148 passed. Not run: the other browser specs, `test:install`.
-
-Before that: 2026-12-30, #244 (`34a1f7c`, merged as `b134057`, the same content): CI passed all its jobs.
+Before that: 2026-12-30, #244, #245 and #246, each merged with CI passed on its last commit (checks, all browser projects, Next.js). Not run: `test:install`, which the release runs.
 
 Before that: 2026-12-30, `76c7b6c` (`1.1.0`): the release run passed all its jobs (checks, all browser projects, Next.js, install, stage, tag, site).
-
-Before that: 2026-12-30, `chore/release-1.1.0` (on `f1a9088`): the frozen install, the release check for `1.1.0`, `format:check`, `lint`, `typecheck` and `build` passed. `pnpm audit --prod` finds nothing; `pnpm audit` finds one moderate advisory in ESLint's `minimatch` 11.0.10 (see the open points). No tests run locally on it; CI runs them on its PR.
-
-Before that: 2026-12-30, #240, #241 and #242, each merged with CI passed on its last commit (checks, all browser projects, Next.js). `theme-menu` had single 30-second timeouts on mobile Chromium here on a busy machine, also without the change under test; none in CI. Not run: `test:install`, which the release runs.
-
-Before that: 2026-12-30, `5fc4c8a` (`1.0.2`): the release run passed all its jobs (checks, all browser projects, Next.js, install, stage, tag, site). Kultomat's date picker test passed 500 repeats twice on it (reported by the owner).
