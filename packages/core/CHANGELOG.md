@@ -1,5 +1,13 @@
 # @subfloor/core
 
+## 1.2.0
+
+### Minor Changes
+
+- b134057: One size for a project's buttons and fields, by tokens (SUB-139): `--sf-button-height` and `--sf-button-font-size` for buttons, `--sf-field-height` for every field, and `--sf-field-label-font-size`, `--sf-field-label-weight` and `--sf-field-label-color` for the labels above fields. Unset, everything looks as before, except where your own CSS sets a field label's `font-size` without a line height: its line now follows that size. A height is never under `--sf-touch-target`; an icon-only button stays square, and a text button keeps the size of its sentence.
+- 2c8f2ee: `Checkbox` and `Switch` take `indicator="end"` (`data-indicator="end"` on `.sf-choice` in plain HTML): the box or switch stands after its words, at the end of the row and level with their first line, with the hint and error under the words (SUB-141). Without it, nothing changes.
+- 222660e: `NumberField` takes `buttons="beside"` (`data-buttons="beside"` on `.sf-number` in plain HTML): − and + stand left and right of the box, not inside it, and look like the kit's buttons, by the button tokens (SUB-135). `--sf-number-button-size` and `--sf-number-gap` set their size and the gap; with `short`, `--sf-field-short-width` is the number's width. A button drawn smaller than 44px keeps a press area of 44px where the gap has room for it. `buttons` alone stays as it is.
+
 ## 1.1.0
 
 ### Minor Changes
